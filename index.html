@@ -315,7 +315,7 @@ const STIMULI = {
     durations: { amrap: [10, 12, 15, 18, 20], fortime: [10, 12, 15, 20], emom: [10, 12, 15, 16, 20] },
     moves: [2, 4], roundSeconds: [80, 180], fill: [0.65, 0.85], emomWork: [0.55, 0.7],
     intervals: { work: [3, 4], rest: [1, 2] },
-    repCeiling: 1, monoShare: 0.8, monoBias: 0.2, maxMono: 1, volumeCap: 8, cardioFloor: { cal: 10, m: 200 },
+    repCeiling: 1, monoShare: 0.8, monoBias: 0.2, maxMono: 1, volumeCap: 6.5, cardioFloor: { cal: 10, m: 200 },
     structures: { couplet: 3, triplet: 3, chipper: 2, '21-15-9': 2, '15-12-9': 2, '12-9-6': 1, 'descending-ladder': 3, 'ascending-ladder': 3, intervals: 1, emom: 3, 'emom-rounds': 2 },
     weights: { redundancy: 1, fatigue: 0.5, complexity: 1, transitions: 0.5, modalityMix: 0.5, needMono: 0, balance: 0.8 },
   },
@@ -331,10 +331,11 @@ const STIMULI = {
 };
 
 // pace multiplies every movement's seconds per rep; complexity is the average technical complexity tolerated before penalty.
+// volume multiplies the stimulus volumeCap; repCeiling multiplies the stimulus repCeiling.
 const DIFFICULTY = {
-  beginner: { name: 'Beginner', rank: 0, pace: 1.35, complexity: 1.3 },
-  intermediate: { name: 'Intermediate', rank: 1, pace: 1, complexity: 1.8 },
-  advanced: { name: 'Advanced', rank: 2, pace: 0.85, complexity: 2.5 },
+  beginner: { name: 'Beginner', rank: 0, pace: 1.7, complexity: 1.3, volume: 0.66, repCeiling: 0.6 },
+  intermediate: { name: 'Intermediate', rank: 1, pace: 1, complexity: 1.8, volume: 1.05, repCeiling: 1 },
+  advanced: { name: 'Advanced', rank: 2, pace: 0.85, complexity: 2.5, volume: 1.3, repCeiling: 1 },
 };
 
 // Prescriptions snap to these values. Calories step by 5 up to 30 and by 10 above.
@@ -414,7 +415,7 @@ const MAX_REQUIRED = 6;
   function fit(m, raw, ctx, scale) {
     const floor = ctx.stim.cardioFloor[m.unit] ?? 1;
     const steps = ROUNDING[m.unit].filter((s) => s >= floor && (!m.unilateral || s % 2 === 0));
-    const ceiling = m.unit === 'reps' ? ctx.stim.repCeiling : 1;
+    const ceiling = m.unit === 'reps' ? ctx.stim.repCeiling * ctx.diff.repCeiling : 1;
     const v = Math.min(Math.max(raw, m.reps.min, floor), Math.max(m.reps.min, m.reps.max * scale * ceiling));
     return nearest(steps, v);
   }
@@ -576,8 +577,8 @@ const MAX_REQUIRED = 6;
   function plausible(w, ms, stim) {
     const e = estimate(w);
     if (!CHECKS[w.scheme.kind](e, w, ms)) return false;
-    // Faster athletes get proportionally more reps from the same time, so the cap scales with pace.
-    const cap = (stim.volumeCap * Math.max(1, w.duration / 15)) / DIFFICULTY[w.difficulty].pace;
+    // Local muscular tolerance grows slower than the clock, so volume past 15 minutes scales with the square root of time.
+    const cap = stim.volumeCap * Math.sqrt(Math.max(1, w.duration / 15)) * DIFFICULTY[w.difficulty].volume;
     return ms.every((m, i) => m.unit !== 'reps' || e.volume[i] <= m.reps.max * cap);
   }
 

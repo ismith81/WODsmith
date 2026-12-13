@@ -46,9 +46,13 @@ const SEEDS_PER_CELL = 2;
 const usable = (m, prefs) => (m.equipment.length ? m.equipment.every((e) => prefs.equipment.includes(e)) : prefs.bodyweight);
 const amounts = (item) => [item.amount].flat();
 const NO_REST_KINDS = ['amrap', 'rounds', 'chipper', 'ladder'];
+const UPPER_PATTERNS = ['horizontal-push', 'vertical-push', 'vertical-pull', 'horizontal-pull'];
+const pushOrPullGymnastics = (m) => m.modality === 'G' && m.patterns.primary.some((p) => UPPER_PATTERNS.includes(p));
+// Calibrated on a 20-minute Cindy: about 10 rounds (100 push-ups) for a beginner, 15 to 20 (150 to 200) intermediate.
+const PUSH_PULL_LIMIT = { beginner: 160, intermediate: 250, advanced: 320 };
 
 const failures = [];
-const stats = { generated: 0, ok: 0, expectedFailures: 0, pickFailures: 0, byFormat: {}, byStructure: {} };
+const stats = { generated: 0, ok: 0, expectedFailures: 0, pickFailures: 0, byFormat: {}, byStructure: {}, maxPushPull: { beginner: 0, intermediate: 0, advanced: 0 } };
 const samples = [];
 
 function fail(caseInfo, message) {
@@ -119,6 +123,26 @@ function validate(res, prefs, locked, seed) {
     emom: () => est.seconds <= w.scheme.interval * 60 * 0.9,
   };
   check(VOLUME_RULES[w.scheme.kind](), `${w.scheme.kind} volume off: ${Math.round(est.seconds)}s, ${est.rounds.toFixed(1)} rounds, ${w.duration} min`);
+  const TOTAL_REPS = {
+    amrap: (a) => a[0] * est.rounds,
+    rounds: (a) => a[0] * w.scheme.rounds,
+    chipper: (a) => a[0],
+    ladder: (a, i) => (w.scheme.open ? est.volume[i] : a.reduce((t, x) => t + x, 0)),
+    intervals: (a) => a[0] * est.rounds * w.scheme.sets,
+    sets: (a) => a[0] * w.scheme.sets,
+    emom: (a) => a[0] * w.scheme.rounds,
+  };
+  if (w.difficulty === 'beginner' && ['amrap', 'intervals'].includes(w.scheme.kind)) {
+    w.items.forEach((it, i) => {
+      if (it.unit === 'reps') check(it.amount <= ms[i].reps.max * 0.75, `beginner gets ${it.amount} ${it.id} per round, top of its range is ${ms[i].reps.max}`);
+    });
+  }
+  w.items.forEach((it, i) => {
+    if (!pushOrPullGymnastics(ms[i])) return;
+    const total = TOTAL_REPS[w.scheme.kind](amounts(it), i);
+    stats.maxPushPull[w.difficulty] = Math.max(stats.maxPushPull[w.difficulty], total);
+    check(total <= PUSH_PULL_LIMIT[w.difficulty], `${w.difficulty} gets ${Math.round(total)} ${it.id} in ${w.duration} min ${w.scheme.kind}`);
+  });
   w.items.forEach((it, i) => {
     const m = ms[i];
     const scale = w.scheme.kind === 'chipper' ? 3 : 1.5;
@@ -294,6 +318,7 @@ if (failures.length > 40) {
   console.log(`... and ${failures.length - 40} more. All failures by kind:`);
   for (const [kind, n] of [...kinds].sort((a, b) => b[1] - a[1])) console.log(`  ${n}x ${kind}`);
 }
+console.log(`most push/pull gymnastics reps: ${JSON.stringify(Object.fromEntries(Object.entries(stats.maxPushPull).map(([k, v]) => [k, Math.round(v)])))}`);
 console.log(`structures: ${JSON.stringify(stats.byStructure)}`);
 console.log(`formats: ${JSON.stringify(stats.byFormat)}`);
 console.log(`${failures.length ? 'FAILED' : 'PASSED'}: ${stats.generated} generations, ${stats.ok} workouts validated, ${stats.expectedFailures} expected rejections, ${stats.pickFailures} random-pick rejections, ${failures.length} failures`);
