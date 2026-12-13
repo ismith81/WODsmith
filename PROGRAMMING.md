@@ -48,4 +48,5 @@ Every number below is an estimate chosen for this engine. None is an official Cr
 ## Checking changes
 
 Run `node tests/engine.test.mjs` after editing any table. It sweeps several thousand seeded generations and fails on any broken rule.
+It also measures what an athlete sees across many default sessions (the weightlifting and barbell share, movement coverage, calories on the floor, couplets in long For Time pieces) against fixed thresholds, and prints those numbers.
 Add `--samples 20` to print workouts to read as a coach.
