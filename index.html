@@ -296,6 +296,7 @@ const STRUCTURES = {
 
 // roundSeconds: target length of one round. fill: target share of a For Time cap. emomWork: work share of each interval.
 // monoShare: time weight of a cardio piece versus one other movement. monoBias: chance to seed a cardio piece first.
+// cardioSeconds: shortest effort a calorie or distance piece gets inside a round or rung, however many movements share it.
 // maxMono: most monostructural pieces the engine adds on its own; at least one movement is always W or G.
 // repCeiling: share of a movement's per-round max that one set may use.
 // volumeCap: max total reps per movement per 15 minutes, as a multiple of its per-round max.
@@ -306,7 +307,7 @@ const STIMULI = {
     durations: { amrap: [10, 12, 14, 15, 18, 20], fortime: [10, 12, 15, 18, 20], emom: [10, 12, 15, 16, 20] },
     moves: [2, 4], roundSeconds: [70, 160], fill: [0.65, 0.85], emomWork: [0.55, 0.7],
     intervals: { work: [3, 4], rest: [1] },
-    repCeiling: 1, monoShare: 1.2, monoBias: 0.5, maxMono: 1, volumeCap: 6, cardioFloor: { cal: 10, m: 200 },
+    repCeiling: 1, monoShare: 1.2, cardioSeconds: 55, monoBias: 0.5, maxMono: 1, volumeCap: 6, cardioFloor: { cal: 10, m: 200 },
     structures: { couplet: 3, triplet: 4, chipper: 2, '21-15-9': 2, '15-12-9': 2, '12-9-6': 1, 'descending-ladder': 2, 'ascending-ladder': 2, intervals: 2, emom: 3, 'emom-rounds': 2 },
     weights: { redundancy: 3, fatigue: 1, complexity: 1, transitions: 0.5, modalityMix: 1.5, needMono: 0, balance: 1.5 },
   },
@@ -315,7 +316,7 @@ const STIMULI = {
     durations: { amrap: [15, 18, 20, 24, 25, 30], fortime: [15, 20, 25, 30], emom: [16, 20, 24, 30] },
     moves: [2, 5], roundSeconds: [100, 240], fill: [0.7, 0.85], emomWork: [0.6, 0.75],
     intervals: { work: [4, 5], rest: [1] },
-    repCeiling: 0.7, monoShare: 2.2, monoBias: 0.9, maxMono: 2, volumeCap: 6, cardioFloor: { cal: 10, m: 200 },
+    repCeiling: 0.7, monoShare: 2.2, cardioSeconds: 60, monoBias: 0.9, maxMono: 2, volumeCap: 6, cardioFloor: { cal: 10, m: 200 },
     structures: { couplet: 2, triplet: 4, chipper: 3, '21-15-9': 0, '15-12-9': 0, '12-9-6': 0, 'descending-ladder': 1, 'ascending-ladder': 1, intervals: 3, emom: 3, 'emom-rounds': 3 },
     weights: { redundancy: 2.5, fatigue: 1.5, complexity: 2, transitions: 0.5, modalityMix: 1, needMono: 6, balance: 1 },
   },
@@ -324,7 +325,7 @@ const STIMULI = {
     durations: { amrap: [10, 12, 15, 18, 20], fortime: [10, 12, 15, 20], emom: [10, 12, 15, 16, 20] },
     moves: [2, 4], roundSeconds: [80, 180], fill: [0.65, 0.85], emomWork: [0.55, 0.7],
     intervals: { work: [3, 4], rest: [1, 2] },
-    repCeiling: 1, monoShare: 0.8, monoBias: 0.2, maxMono: 1, volumeCap: 6.5, cardioFloor: { cal: 10, m: 200 },
+    repCeiling: 1, monoShare: 0.8, cardioSeconds: 55, monoBias: 0.2, maxMono: 1, volumeCap: 6.5, cardioFloor: { cal: 10, m: 200 },
     structures: { couplet: 3, triplet: 3, chipper: 2, '21-15-9': 2, '15-12-9': 2, '12-9-6': 1, 'descending-ladder': 3, 'ascending-ladder': 3, intervals: 1, emom: 3, 'emom-rounds': 2 },
     weights: { redundancy: 1, fatigue: 0.5, complexity: 1, transitions: 0.5, modalityMix: 0.5, needMono: 0, balance: 0.8 },
   },
@@ -333,7 +334,7 @@ const STIMULI = {
     durations: { amrap: [5, 6, 7, 8, 10], fortime: [5, 6, 8, 10], emom: [6, 8, 10, 12] },
     moves: [2, 3], roundSeconds: [35, 80], fill: [0.65, 0.85], emomWork: [0.4, 0.55],
     intervals: { work: [2, 3], rest: [1, 2] },
-    repCeiling: 1, monoShare: 1, monoBias: 0.4, maxMono: 1, volumeCap: 5, cardioFloor: { cal: 10, m: 100 }, maxContinuous: 12,
+    repCeiling: 1, monoShare: 1, cardioSeconds: 35, monoBias: 0.4, maxMono: 1, volumeCap: 5, cardioFloor: { cal: 10, m: 100 }, maxContinuous: 12,
     structures: { couplet: 4, triplet: 2, chipper: 0, '21-15-9': 3, '15-12-9': 3, '12-9-6': 3, 'descending-ladder': 1, 'ascending-ladder': 2, intervals: 3, 'timed-sets': 3, emom: 3, 'emom-rounds': 2 },
     weights: { redundancy: 3, fatigue: 1, complexity: 1.5, transitions: 2, modalityMix: 0.5, needMono: 0, balance: 1 },
   },
@@ -438,7 +439,11 @@ const MAX_REQUIRED = 6;
     const work = Math.max(budget - transitions(ms, loop), 10);
     const weights = ms.map((m) => (isMono(m) ? ctx.stim.monoShare : 1));
     const total = sum(weights);
-    return ms.map((m, i) => fit(m, (work * weights[i]) / total / secondsPer(m, ctx.diff), ctx, scale));
+    return ms.map((m, i) => {
+      const s = (work * weights[i]) / total;
+      // The round grows to fit a meaningful cardio effort rather than squeezing the other movements.
+      return fit(m, (m.unit in ctx.stim.cardioFloor ? Math.max(s, ctx.stim.cardioSeconds) : s) / secondsPer(m, ctx.diff), ctx, scale);
+    });
   }
 
   const amountAt = (amount, r, open) => {
@@ -477,7 +482,7 @@ const MAX_REQUIRED = 6;
       // Calories and metres stay constant per rung: a scaled 21-15-9 cal would break the cardio rounding steps.
       const amounts = ms.map((m) => (m.unit === 'reps'
         ? rungs.map((r) => r * factor(m))
-        : fit(m, (share * ctx.stim.monoShare) / secondsPer(m, ctx.diff), ctx, 1)));
+        : fit(m, Math.max(share * ctx.stim.monoShare, ctx.stim.cardioSeconds) / secondsPer(m, ctx.diff), ctx, 1)));
       return { scheme: { kind: 'ladder', rungs, open: !!s.open }, amounts, duration: ctx.duration };
     },
 
