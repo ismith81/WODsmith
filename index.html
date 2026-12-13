@@ -237,7 +237,7 @@ const MOVEMENTS = [
   { id: 'kb-swing', name: 'Kettlebell swings', equipment: ['kettlebell'], modality: 'W', patterns: { primary: ['hinge'], secondary: ['grip'] }, muscles: ['glutes', 'hamstrings', 'back'], fatigue: { grip: 2, shoulder: 1, lowBack: 2, legs: 2, core: 1 }, complexity: 1, unilateral: false, unit: 'reps', pace: 2.0, reps: { min: 10, max: 30 }, minLevel: 'beginner', stimuli: ALL_STIMULI, formats: ALL_FORMATS },
   { id: 'goblet-squat', name: 'Goblet squats', equipment: ['kettlebell'], modality: 'W', patterns: { primary: ['squat'], secondary: ['core'] }, muscles: ['quads', 'glutes'], fatigue: { grip: 1, shoulder: 1, lowBack: 1, legs: 3, core: 1 }, complexity: 1, unilateral: false, unit: 'reps', pace: 2.4, reps: { min: 10, max: 25 }, minLevel: 'beginner', stimuli: ALL_STIMULI, formats: ALL_FORMATS },
   { id: 'kb-snatch', name: 'Alternating KB snatches', equipment: ['kettlebell'], modality: 'W', patterns: { primary: ['hinge', 'vertical-push'], secondary: ['grip'] }, muscles: ['glutes', 'hamstrings', 'shoulders'], fatigue: { grip: 2, shoulder: 2, lowBack: 1, legs: 1, core: 1 }, complexity: 2, unilateral: true, schemeFactor: 2, unit: 'reps', pace: 2.5, reps: { min: 8, max: 24 }, minLevel: 'intermediate', stimuli: ALL_STIMULI, formats: ALL_FORMATS },
-  { id: 'turkish-get-up', name: 'Alternating Turkish get-ups', equipment: ['kettlebell'], modality: 'W', patterns: { primary: ['core'], secondary: ['lunge', 'vertical-push'] }, muscles: ['shoulders', 'core', 'glutes'], fatigue: { grip: 1, shoulder: 2, lowBack: 1, legs: 1, core: 2 }, complexity: 3, unilateral: true, schemeFactor: 2, unit: 'reps', pace: 15, reps: { min: 2, max: 6 }, minLevel: 'intermediate', stimuli: ['balanced', 'endurance'], formats: ['amrap', 'emom'] },
+  { id: 'turkish-get-up', name: 'Alternating Turkish get-ups', equipment: ['kettlebell'], modality: 'W', patterns: { primary: ['core', 'lunge', 'vertical-push'], secondary: [] }, muscles: ['shoulders', 'core', 'glutes'], fatigue: { grip: 1, shoulder: 2, lowBack: 1, legs: 1, core: 2 }, complexity: 3, unilateral: true, schemeFactor: 2, unit: 'reps', pace: 15, reps: { min: 2, max: 6 }, minLevel: 'intermediate', stimuli: ['balanced', 'endurance'], formats: ['amrap', 'emom'] },
 
   { id: 'pull-up', name: 'Pull-ups', equipment: ['pullup-bar'], modality: 'G', patterns: { primary: ['vertical-pull'], secondary: ['grip', 'core'] }, muscles: ['lats', 'biceps'], fatigue: { grip: 2, shoulder: 1, lowBack: 0, legs: 0, core: 1 }, complexity: 1, unilateral: false, unit: 'reps', pace: 2.4, reps: { min: 5, max: 21 }, minLevel: 'intermediate', stimuli: ALL_STIMULI, formats: ALL_FORMATS },
   { id: 'jumping-pull-up', name: 'Jumping pull-ups', equipment: ['pullup-bar'], modality: 'G', patterns: { primary: ['vertical-pull'], secondary: ['grip'] }, muscles: ['lats', 'biceps', 'quads'], fatigue: { grip: 1, shoulder: 1, lowBack: 0, legs: 1, core: 0 }, complexity: 1, unilateral: false, unit: 'reps', pace: 2.0, reps: { min: 8, max: 21 }, minLevel: 'beginner', maxLevel: 'beginner', stimuli: ALL_STIMULI, formats: ALL_FORMATS },
@@ -469,7 +469,8 @@ const MAX_REQUIRED = 6;
       const rungs = s.open ? [1, 2, 3, 4].map((k) => k * step) : pick(ctx.rng, s.rungs);
       const repMs = ms.filter((m) => m.unit === 'reps');
       if (ms.length - repMs.length > 1) return null;
-      if (!s.open && repMs.some((m) => rungs[0] * factor(m) > m.reps.max)) return null;
+      // The first rung is the peak set and gets broken up like one, so it may pass the per-round range.
+      if (!s.open && repMs.some((m) => rungs[0] * factor(m) > m.reps.max * 1.5)) return null;
       if (s.open && repMs.some((m) => step * factor(m) * 2 < m.reps.min)) return null;
       const avgRung = sum(rungs) / rungs.length;
       const share = repMs.length ? sum(repMs.map((m) => avgRung * factor(m) * secondsPer(m, ctx.diff))) / repMs.length : 45;
@@ -605,10 +606,10 @@ const MAX_REQUIRED = 6;
         const shared = a.primary.filter((p) => b.primary.includes(p)).length;
         const crossed = a.primary.filter((p) => b.secondary.includes(p)).length + b.primary.filter((p) => a.secondary.includes(p)).length;
         s -= wt.redundancy * (shared + 0.25 * crossed);
-        s -= wt.fatigue * sum(FATIGUE_KEYS.map((k) => Math.min(ms[i].fatigue[k], ms[j].fatigue[k])));
+        // A score of 1 is stabilising involvement, not local fatigue; only load both movements put on an area beyond it overlaps.
+        s -= wt.fatigue * sum(FATIGUE_KEYS.map((k) => Math.max(0, Math.min(ms[i].fatigue[k], ms[j].fatigue[k]) - 1)));
       }
     }
-    for (const k of FATIGUE_KEYS) s -= wt.fatigue * Math.max(0, sum(ms.map((m) => m.fatigue[k])) - 4);
 
     const tags = ms.flatMap((m) => m.patterns.primary.map((p) => PATTERNS[p]));
     const count = (key, value) => tags.filter((t) => t[key] === value).length;

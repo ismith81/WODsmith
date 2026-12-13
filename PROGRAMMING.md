@@ -26,7 +26,7 @@ Every number below is an estimate chosen for this engine. None is an official Cr
 
 - **Pace.** Each movement has a sustainable seconds-per-rep (or per calorie or metre) for an intermediate athlete inside a mixed-modal workout. For example, thrusters are 2.8 s, a rowed calorie is 3.6 s and running is 0.33 s per metre. Paces are used only internally and are never displayed.
 - **Difficulty multipliers.** Beginner paces are multiplied by 1.7 and advanced paces by 0.85. The beginner value is calibrated so a 20-minute AMRAP of 5 pull-ups, 10 push-ups and 15 air squats estimates about 10 rounds for a beginner and 16 for an intermediate athlete. Difficulty also gates movements through `minLevel` and `maxLevel`, for example jumping pull-ups for beginners only.
-- **Fatigue scores.** Each movement carries a local fatigue score of 0 to 3 for grip, shoulder, low back, legs and core. Pairs are penalized by their summed overlap, and a workout is penalized when any area totals more than 4.
+- **Fatigue scores.** Each movement carries a local fatigue score of 0 to 3 for grip, shoulder, low back, legs and core. A pair is penalized for the load both movements put on the same area beyond 1, because a 1 is stabilising involvement, not local fatigue. Thrusters with pull-ups overlap nowhere. Deadlifts with toes-to-bar overlap on grip, and handstand push-ups with dips overlap on the shoulders. There is no penalty on an area's total, so load alone is never penalized.
 - **Compatibility score.** The engine combines weighted bonuses and penalties for push/pull, upper/lower, knee/hip, anterior/posterior, shared primary patterns, modality mix, average complexity, equipment changes and missing cardio (Engine only). The weights per stimulus live in `STIMULI[*].weights`.
 - **Hard redundancy rule.** Two movements with the same primary patterns on the same equipment, such as pull-ups and chest-to-bar, never appear together unless the user requires both.
 - **Monostructural limit.** At most one monostructural movement is added automatically (two for Engine), and at least one movement is always weightlifting or gymnastics.
@@ -42,7 +42,7 @@ Every number below is an estimate chosen for this engine. None is an official Cr
 - **Transitions.** A change between movements costs 3 s on the same equipment and 10 s otherwise.
 - **Rounding steps.** Reps snap to familiar numbers (for example 12, 15, 21, 25 and 30). Calories step by 5 up to 30 and by 10 above. Runs use 100, 200, 400 or 800 m. Rows and skis are prescribed in calories only.
 - **Cardio floors.** The minimum is 10 calories and 200 m. Sprint allows a 100 m run.
-- **Ladders.** Rungs are multiplied by a per-movement `schemeFactor`, so 21-15-9 double-unders become 42-30-18. Calories and distances stay constant across rungs.
+- **Ladders.** Rungs are multiplied by a per-movement `schemeFactor`, so 21-15-9 double-unders become 42-30-18. The first rung may reach 1.5 times a movement's per-round maximum, as one big opening set. Calories and distances stay constant across rungs.
 - **Selection.** For one structure, the engine builds up to 200 candidates and stops early at 40 valid ones. It keeps those whose score is within 2.5 of the best, then picks one of the top 5 at random.
 
 ## Checking changes
