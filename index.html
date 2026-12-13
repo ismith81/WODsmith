@@ -5,8 +5,155 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a0a0b">
 <title>WODsmith</title>
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #0a0a0b;
+  --surface: #151517;
+  --line: #2c2c31;
+  --text: #f4f4f5;
+  --muted: #a8a8b3;
+  --accent: #d4ff3a;
+  --accent-ink: #0a0a0b;
+  --exclude: #ff7a6b;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--text); }
+body {
+  font: 16px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; touch-action: manipulation; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.top {
+  display: flex; justify-content: space-between; align-items: center;
+  max-width: 560px; margin: 0 auto;
+  padding: max(12px, env(safe-area-inset-top)) 20px 0;
+}
+.brand { margin: 0; font-size: 14px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+.ghost {
+  min-height: 44px; padding: 0 16px; border-radius: 999px;
+  border: 1px solid var(--line); background: transparent; font-weight: 600;
+}
+
+main { max-width: 560px; margin: 0 auto; padding: 16px 20px calc(108px + env(safe-area-inset-bottom)); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 24px 20px; }
+.stimulus { margin: 0 0 8px; color: var(--accent); font-size: 13px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+.title { margin: 0; font-size: clamp(34px, 10vw, 48px); line-height: 1.02; font-weight: 900; letter-spacing: -.02em; }
+.detail { margin: 8px 0 20px; color: var(--muted); font-size: 15px; }
+.items { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.item { display: flex; align-items: center; gap: 12px; min-height: 68px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.item-text { flex: 1; font-size: 20px; font-weight: 700; line-height: 1.2; }
+.item-label { display: block; margin-bottom: 2px; color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+.amount { font-variant-numeric: tabular-nums; margin-right: .3em; }
+.lock {
+  flex: none; display: grid; place-items: center; width: 48px; height: 48px;
+  border: 1px solid var(--line); border-radius: 12px; background: transparent; color: var(--muted);
+}
+.lock svg { width: 22px; height: 22px; }
+.lock .shackle-closed { display: none; }
+.lock[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.lock[aria-pressed="true"] .shackle-open { display: none; }
+.lock[aria-pressed="true"] .shackle-closed { display: inline; }
+.summary { margin: 18px 0 0; color: var(--muted); font-size: 15px; }
+.reason { margin: 0 0 12px; padding: 20px; border: 1px solid var(--exclude); border-radius: 16px; color: var(--text); font-weight: 600; }
+
+.bar { position: fixed; left: 0; right: 0; bottom: 0; padding: 12px 20px calc(12px + env(safe-area-inset-bottom)); background: var(--bg); border-top: 1px solid var(--line); }
+.generate {
+  display: block; width: 100%; max-width: 520px; min-height: 60px; margin: 0 auto;
+  border: 0; border-radius: 16px; background: var(--accent); color: var(--accent-ink);
+  font-size: 18px; font-weight: 900; letter-spacing: .06em; text-transform: uppercase;
+}
+.generate:active { transform: scale(.99); }
+
+dialog {
+  width: 100%; max-width: 560px; max-height: 88dvh; margin: auto auto 0; padding: 0;
+  border: 1px solid var(--line); border-bottom: 0; border-radius: 20px 20px 0 0;
+  background: var(--surface); color: var(--text);
+}
+dialog::backdrop { background: rgba(0, 0, 0, .65); }
+.sheet-head {
+  position: sticky; top: 0; z-index: 1; display: flex; justify-content: space-between; align-items: center;
+  padding: 12px 20px; background: var(--surface); border-bottom: 1px solid var(--line);
+}
+.sheet-head h2 { margin: 0; font-size: 17px; }
+.done { min-height: 44px; padding: 0 20px; border: 0; border-radius: 999px; background: var(--text); color: var(--bg); font-weight: 800; }
+.sheet-body { padding: 20px 20px calc(24px + env(safe-area-inset-bottom)); }
+.group { margin: 0 0 24px; }
+.label { display: block; margin: 0 0 8px; color: var(--muted); font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+.seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; padding: 4px; border-radius: 12px; background: var(--bg); }
+.seg.grid { grid-auto-flow: row; grid-template-columns: 1fr 1fr; }
+.seg button { min-height: 44px; padding: 0 6px; border: 0; border-radius: 9px; background: transparent; font-size: 15px; font-weight: 600; }
+.seg button[aria-pressed="true"] { background: var(--text); color: var(--bg); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { min-height: 44px; min-width: 52px; padding: 0 16px; border: 1px solid var(--line); border-radius: 999px; background: transparent; font-weight: 600; }
+.chip[aria-pressed="true"] { background: var(--text); border-color: var(--text); color: var(--bg); }
+.switch {
+  display: flex; justify-content: space-between; align-items: center; width: 100%; min-height: 52px; padding: 0 16px;
+  border: 1px solid var(--line); border-radius: 14px; background: transparent; font-weight: 600;
+}
+.switch .track { position: relative; width: 48px; height: 28px; border-radius: 999px; background: var(--line); }
+.switch .track::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: var(--muted); transition: transform .15s; }
+.switch[aria-checked="true"] .track { background: var(--accent); }
+.switch[aria-checked="true"] .track::after { background: var(--accent-ink); transform: translateX(20px); }
+.search { width: 100%; min-height: 48px; margin-bottom: 8px; padding: 0 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg); font-size: 16px; }
+.moves { list-style: none; margin: 0; padding: 0; }
+.move {
+  display: flex; justify-content: space-between; align-items: center; width: 100%; min-height: 48px; padding: 0 4px;
+  border: 0; border-bottom: 1px solid var(--line); background: transparent; text-align: left; font-weight: 600;
+}
+.move .tag { font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+.move[data-state="include"] .tag { color: var(--accent); }
+.move[data-state="exclude"] .tag { color: var(--exclude); }
+.move[data-state="exclude"] .name { color: var(--muted); text-decoration: line-through; }
+</style>
 </head>
 <body>
+<header class="top">
+  <h1 class="brand">WODsmith</h1>
+  <button class="ghost" id="open-settings" type="button" aria-haspopup="dialog">Settings</button>
+</header>
+
+<main>
+  <p class="reason" id="reason" role="alert" hidden></p>
+  <article class="card" id="card" aria-live="polite" hidden>
+    <p class="stimulus" id="stimulus"></p>
+    <h2 class="title" id="title"></h2>
+    <p class="detail" id="detail"></p>
+    <ul class="items" id="items"></ul>
+    <p class="summary" id="summary"></p>
+  </article>
+</main>
+
+<div class="bar">
+  <button class="generate" id="generate" type="button">Generate WOD</button>
+</div>
+
+<dialog id="settings" aria-labelledby="settings-title">
+  <div class="sheet-head">
+    <h2 id="settings-title">Settings</h2>
+    <button class="done" id="close-settings" type="button">Done</button>
+  </div>
+  <div class="sheet-body">
+    <div class="group" role="group" aria-labelledby="l-format"><span class="label" id="l-format">Format</span><div class="seg" id="format"></div></div>
+    <div class="group" role="group" aria-labelledby="l-duration"><span class="label" id="l-duration">Minutes</span><div class="chips" id="duration"></div></div>
+    <div class="group" role="group" aria-labelledby="l-stimulus"><span class="label" id="l-stimulus">Stimulus</span><div class="seg grid" id="stimulus-choice"></div></div>
+    <div class="group" role="group" aria-labelledby="l-difficulty"><span class="label" id="l-difficulty">Difficulty</span><div class="seg" id="difficulty"></div></div>
+    <div class="group" role="group" aria-labelledby="l-equipment"><span class="label" id="l-equipment">Equipment</span><div class="chips" id="equipment"></div></div>
+    <div class="group">
+      <button class="switch" id="bodyweight" type="button" role="switch" aria-checked="true">Bodyweight movements<span class="track" aria-hidden="true"></span></button>
+    </div>
+    <div class="group">
+      <label class="label" for="move-search">Movements</label>
+      <input class="search" id="move-search" type="search" placeholder="Search" autocomplete="off">
+      <ul class="moves" id="moves"></ul>
+    </div>
+  </div>
+</dialog>
+
 <script id="wodsmith-data">
 const ALL_STIMULI = ['balanced', 'engine', 'endurance', 'sprint'];
 const ALL_FORMATS = ['amrap', 'emom', 'fortime'];
@@ -607,6 +754,162 @@ const MAX_REQUIRED = 6;
     generate, describe, estimate,
     MOVEMENTS, EQUIPMENT, STRUCTURES, STIMULI, DIFFICULTY, FORMATS, PATTERNS, ROUNDING,
   };
+})();
+</script>
+
+<script>
+(() => {
+  const W = globalThis.WODsmith;
+  const $ = (id) => document.getElementById(id);
+  const DURATIONS = [null, 5, 8, 10, 12, 15, 20, 25, 30];
+  const LOCK_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">'
+    + '<rect x="5" y="11" width="14" height="10" rx="2"/><path class="shackle-closed" d="M8 11V7a4 4 0 0 1 8 0v4"/>'
+    + '<path class="shackle-open" d="M8 11V7a4 4 0 0 1 7.6-1.7"/></svg>';
+
+  const prefs = {
+    format: 'random', duration: null, stimulus: 'balanced', difficulty: 'intermediate',
+    equipment: W.EQUIPMENT.map((e) => e.id), bodyweight: true,
+  };
+  const moveState = new Map();
+  const locks = new Set();
+  let dirty = false;
+
+  const idsIn = (state) => [...moveState].filter(([, s]) => s === state).map(([id]) => id);
+
+  function button(text, className, attrs = {}) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = className;
+    b.textContent = text;
+    for (const [k, v] of Object.entries(attrs)) b.setAttribute(k, v);
+    return b;
+  }
+
+  function generate() {
+    const res = W.generate({ ...prefs, include: idsIn('include'), exclude: idsIn('exclude') }, { locked: [...locks] });
+    $('reason').hidden = res.ok;
+    // The last workout stays on screen after a failure so its lock toggles remain reachable.
+    if (!res.ok) {
+      $('reason').textContent = res.reason;
+      return;
+    }
+    $('card').hidden = false;
+    const w = res.workout;
+    const d = W.describe(w);
+    $('stimulus').textContent = W.STIMULI[w.stimulus].name;
+    $('title').textContent = d.title;
+    $('detail').textContent = d.detail;
+    $('items').replaceChildren(...d.lines.map(itemRow));
+    $('summary').textContent = w.summary;
+  }
+
+  function itemRow(line) {
+    const li = document.createElement('li');
+    li.className = 'item';
+    const text = document.createElement('div');
+    text.className = 'item-text';
+    if (line.label) {
+      const label = document.createElement('span');
+      label.className = 'item-label';
+      label.textContent = line.label;
+      text.append(label);
+    }
+    const amount = document.createElement('span');
+    amount.className = 'amount';
+    amount.textContent = line.amount;
+    text.append(amount, line.name);
+    const lock = button('', 'lock', { 'aria-pressed': locks.has(line.id), 'aria-label': `Lock ${line.name}` });
+    lock.innerHTML = LOCK_ICON;
+    lock.addEventListener('click', () => {
+      if (locks.has(line.id)) locks.delete(line.id);
+      else locks.add(line.id);
+      lock.setAttribute('aria-pressed', locks.has(line.id));
+      updateGenerateLabel();
+    });
+    li.append(text, lock);
+    return li;
+  }
+
+  function updateGenerateLabel() {
+    $('generate').textContent = locks.size ? `Generate WOD · ${locks.size} locked` : 'Generate WOD';
+  }
+
+  function segmented(el, options, key) {
+    const buttons = options.map(([value, label]) => {
+      const b = button(label, el.classList.contains('chips') ? 'chip' : '', { 'aria-pressed': prefs[key] === value });
+      b.addEventListener('click', () => {
+        prefs[key] = value;
+        dirty = true;
+        buttons.forEach((x, i) => x.setAttribute('aria-pressed', options[i][0] === value));
+      });
+      return b;
+    });
+    el.replaceChildren(...buttons);
+  }
+
+  function buildSettings() {
+    segmented($('format'), [['random', 'Random'], ...Object.entries(W.FORMATS).map(([id, f]) => [id, f.name])], 'format');
+    segmented($('duration'), DURATIONS.map((d) => [d, d === null ? 'Auto' : String(d)]), 'duration');
+    segmented($('stimulus-choice'), Object.entries(W.STIMULI).map(([id, s]) => [id, s.name]), 'stimulus');
+    segmented($('difficulty'), Object.entries(W.DIFFICULTY).map(([id, d]) => [id, d.name]), 'difficulty');
+
+    $('equipment').replaceChildren(...W.EQUIPMENT.map((e) => {
+      const b = button(e.name, 'chip', { 'aria-pressed': prefs.equipment.includes(e.id) });
+      b.addEventListener('click', () => {
+        const on = !prefs.equipment.includes(e.id);
+        prefs.equipment = on ? [...prefs.equipment, e.id] : prefs.equipment.filter((x) => x !== e.id);
+        b.setAttribute('aria-pressed', on);
+        dirty = true;
+      });
+      return b;
+    }));
+
+    $('bodyweight').addEventListener('click', (ev) => {
+      prefs.bodyweight = !prefs.bodyweight;
+      ev.currentTarget.setAttribute('aria-checked', prefs.bodyweight);
+      dirty = true;
+    });
+
+    const NEXT = { neutral: 'include', include: 'exclude', exclude: 'neutral' };
+    const TAG = { neutral: '', include: 'Include', exclude: 'Exclude' };
+    const sorted = [...W.MOVEMENTS].sort((a, b) => a.name.localeCompare(b.name));
+    $('moves').replaceChildren(...sorted.map((m) => {
+      const li = document.createElement('li');
+      const b = button('', 'move', { 'data-state': 'neutral', 'aria-label': m.name });
+      const name = document.createElement('span');
+      name.className = 'name';
+      name.textContent = m.name;
+      const tag = document.createElement('span');
+      tag.className = 'tag';
+      b.append(name, tag);
+      b.addEventListener('click', () => {
+        const state = NEXT[moveState.get(m.id) ?? 'neutral'];
+        if (state === 'neutral') moveState.delete(m.id);
+        else moveState.set(m.id, state);
+        b.dataset.state = state;
+        tag.textContent = TAG[state];
+        b.setAttribute('aria-label', TAG[state] ? `${m.name}, ${TAG[state].toLowerCase()}` : m.name);
+        dirty = true;
+      });
+      li.append(b);
+      li.dataset.search = m.name.toLowerCase();
+      return li;
+    }));
+    $('move-search').addEventListener('input', (ev) => {
+      const q = ev.target.value.trim().toLowerCase();
+      for (const li of $('moves').children) li.hidden = !li.dataset.search.includes(q);
+    });
+  }
+
+  buildSettings();
+  $('generate').addEventListener('click', generate);
+  $('open-settings').addEventListener('click', () => $('settings').showModal());
+  $('close-settings').addEventListener('click', () => $('settings').close());
+  $('settings').addEventListener('close', () => {
+    if (dirty) generate();
+    dirty = false;
+  });
+  generate();
 })();
 </script>
 </body>
