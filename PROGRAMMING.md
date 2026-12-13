@@ -30,6 +30,7 @@ Every number below is an estimate chosen for this engine. None is an official Cr
 - **Compatibility score.** The engine combines weighted bonuses and penalties for push/pull, upper/lower, knee/hip, anterior/posterior, shared primary patterns, modality mix, average complexity, equipment changes and missing cardio (Engine only). The weights per stimulus live in `STIMULI[*].weights`.
 - **Hard redundancy rule.** Two movements with the same primary patterns on the same equipment, such as pull-ups and chest-to-bar, never appear together unless the user requires both.
 - **Monostructural limit.** At most one monostructural movement is added automatically (two for Engine), and at least one movement is always weightlifting or gymnastics.
+- **Long pieces.** From 25 minutes (`LONG_PIECE`), a couplet's structure weight is multiplied by 0.3 (`longWeight`), so long pieces lean on triplets and chippers. A chipper takes its own 4 to 6 movements, not the stimulus movement limit, because one pass has no repeated transitions.
 - **Time domains.** The defaults per stimulus are Sprint 5 to 10 minutes, Balanced and Muscular Endurance 10 to 20, and Engine 15 to 30.
 - **Round targets.** One AMRAP round should take 35 to 80 s (Sprint), 70 to 160 s (Balanced), 80 to 180 s (Muscular Endurance) or 100 to 240 s (Engine).
 - **Cap fill.** A For Time workout is built to finish in 65 to 85 percent of its cap. It is rejected if the estimate falls outside 50 to 92 percent.

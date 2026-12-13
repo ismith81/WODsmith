@@ -279,10 +279,11 @@ const MOVEMENTS = [
 
 // time: allowed minutes (AMRAP/EMOM length or For Time cap). moves: movement count. build: engine builder key.
 // rests: the structure has rest built in, so it may run longer than a stimulus's maxContinuous.
+// longWeight: multiplies the stimulus weight from LONG_PIECE minutes on. ownMoves: one pass, so the stimulus movement cap does not apply.
 const STRUCTURES = {
-  couplet: { name: 'Couplet', formats: ['amrap', 'fortime'], moves: [2, 2], time: [5, 30], build: 'rounds' },
+  couplet: { name: 'Couplet', formats: ['amrap', 'fortime'], moves: [2, 2], time: [5, 30], build: 'rounds', longWeight: 0.3 },
   triplet: { name: 'Triplet', formats: ['amrap', 'fortime'], moves: [3, 3], time: [7, 30], build: 'rounds' },
-  chipper: { name: 'Chipper', formats: ['fortime'], moves: [4, 6], time: [12, 30], build: 'chipper' },
+  chipper: { name: 'Chipper', formats: ['fortime'], moves: [4, 6], time: [12, 30], build: 'chipper', ownMoves: true },
   '21-15-9': { name: '21-15-9', formats: ['fortime'], moves: [2, 3], time: [5, 15], build: 'ladder', rungs: [[21, 15, 9]] },
   '15-12-9': { name: '15-12-9', formats: ['fortime'], moves: [2, 3], time: [5, 12], build: 'ladder', rungs: [[15, 12, 9]] },
   '12-9-6': { name: '12-9-6', formats: ['fortime'], moves: [2, 3], time: [4, 10], build: 'ladder', rungs: [[12, 9, 6]] },
@@ -368,6 +369,8 @@ const ROUND_COUNTS = [2, 3, 4, 5, 6, 7, 8, 10, 12];
 const TRANSITION_SECONDS = { same: 3, change: 10 };
 // Estimated For Time duration must land in this share of the cap.
 const CAP_FILL = [0.5, 0.92];
+// From this many minutes, two movements make too many identical rounds, so structures apply their longWeight.
+const LONG_PIECE = 25;
 const MAX_ATTEMPTS_PER_STRUCTURE = 200;
 const ENOUGH_CANDIDATES = 40;
 const TOP_CANDIDATES = 5;
@@ -726,10 +729,10 @@ const MAX_REQUIRED = 6;
       const fpool = pool.filter((m) => m.formats.includes(format));
       for (const [id, s] of Object.entries(STRUCTURES)) {
         const lo = Math.max(s.moves[0], required.length);
-        const hi = Math.min(s.moves[1], Math.max(stim.moves[1], required.length));
+        const hi = Math.min(s.moves[1], Math.max(s.ownMoves ? s.moves[1] : stim.moves[1], required.length));
         if (!s.formats.includes(format) || duration < s.time[0] || duration > s.time[1] || lo > hi || fpool.length + required.length < lo) continue;
         if (!s.rests && duration > (stim.maxContinuous ?? Infinity)) continue;
-        options.push({ id, s, format, duration, fpool, lo, hi, weight: stim.structures[id] ?? 0 });
+        options.push({ id, s, format, duration, fpool, lo, hi, weight: (stim.structures[id] ?? 0) * (duration >= LONG_PIECE ? s.longWeight ?? 1 : 1) });
       }
     }
 
