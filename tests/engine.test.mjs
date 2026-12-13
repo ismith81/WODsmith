@@ -324,6 +324,8 @@ STIMULI.forEach((stimulus, k) => {
   dist.push(row);
   if (row.weightlifting < WL_MIN[stimulus]) fail(distInfo(stimulus), `${stimulus}: weightlifting in ${pct(row.weightlifting)} of workouts, want at least ${pct(WL_MIN[stimulus])}`);
   // A Sprint effort is meant to be that short, so its cardio rightly sits on the floor.
+  const topCal = Math.max(...Object.values(cals.reduce((n, c) => ({ ...n, [c]: (n[c] ?? 0) + 1 }), {}))) / cals.length;
+  if (stimulus !== 'sprint' && topCal > 0.5) fail(distInfo(stimulus), `${stimulus}: one calorie value is ${pct(topCal)} of calorie prescriptions, want at most 50%`);
   if (stimulus !== 'sprint' && row.calFloor > 0.4) fail(distInfo(stimulus), `${stimulus}: ${pct(row.calFloor)} of calorie prescriptions sit on the ${floor} cal floor, want at most 40%`);
   if (stimulus !== 'balanced') return;
   if (row.barbell < 0.35) fail(distInfo(stimulus), `balanced: barbell in ${pct(row.barbell)} of workouts, want at least 35%`);
