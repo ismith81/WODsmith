@@ -52,7 +52,7 @@ const pushOrPullGymnastics = (m) => m.modality === 'G' && m.patterns.primary.som
 const PUSH_PULL_LIMIT = { beginner: 160, intermediate: 250, advanced: 320 };
 
 const failures = [];
-const stats = { generated: 0, ok: 0, expectedFailures: 0, pickFailures: 0, byFormat: {}, byStructure: {}, maxPushPull: { beginner: 0, intermediate: 0, advanced: 0 } };
+const stats = { generated: 0, ok: 0, expectedFailures: 0, pickFailures: 0, byFormat: {}, byStructure: {}, maxPushPull: { beginner: 0, intermediate: 0, advanced: 0 }, maxHighSkill: 0, maxDoubleUnders: 0 };
 const samples = [];
 
 function fail(caseInfo, message) {
@@ -143,6 +143,14 @@ function validate(res, prefs, locked, seed) {
     stats.maxPushPull[w.difficulty] = Math.max(stats.maxPushPull[w.difficulty], total);
     check(total <= PUSH_PULL_LIMIT[w.difficulty], `${w.difficulty} gets ${Math.round(total)} ${it.id} in ${w.duration} min ${w.scheme.kind}`);
   });
+  const totalOf = (keep) => w.items.reduce((t, it, i) => t + (keep(ms[i]) ? TOTAL_REPS[w.scheme.kind](amounts(it), i) : 0), 0);
+  // Pistols are left out: Mary programs 10 a round for 20 minutes, so their volume follows the general cap.
+  const highSkill = totalOf((m) => pushOrPullGymnastics(m) && m.complexity === 3);
+  const doubleUnders = totalOf((m) => m.id === 'double-under');
+  stats.maxHighSkill = Math.max(stats.maxHighSkill, highSkill);
+  stats.maxDoubleUnders = Math.max(stats.maxDoubleUnders, doubleUnders);
+  check(highSkill <= 40, `${Math.round(highSkill)} muscle-up-class reps in ${w.duration} min ${w.scheme.kind}, want at most 40`);
+  check(doubleUnders <= 600, `${Math.round(doubleUnders)} double-unders in ${w.duration} min ${w.scheme.kind}, want at most 600`);
   w.items.forEach((it, i) => {
     const m = ms[i];
     const scale = w.scheme.kind === 'chipper' ? 3 : 1.5;
@@ -290,6 +298,52 @@ for (const duration of [20, 30]) {
   }
 }
 
+// Distribution at default settings (full gym, Intermediate): what an athlete sees across many sessions.
+const DIST_N = 600;
+const share = (ws, f) => ws.filter(f).length / ws.length;
+const pct = (x) => `${(x * 100).toFixed(1)}%`;
+const moves = (w) => w.items.map((it) => BY_ID.get(it.id));
+const batch = (prefs, n, seed0) => Array.from({ length: n }, (_, i) => {
+  const full = { format: 'random', duration: null, difficulty: 'intermediate', ...EQUIPMENT_SETS['full gym'], ...prefs };
+  stats.generated++;
+  const w = validate(run(full, {}, seed0 + i), full, [], seed0 + i);
+  if (w) stats.ok++;
+  else fail({ seed: seed0 + i, prefs: full, locked: [] }, 'default-settings generation failed');
+  return w;
+}).filter(Boolean);
+const distInfo = (stimulus) => ({ seed: 'distribution', prefs: { stimulus }, locked: [] });
+const lifts = (w) => moves(w).some((m) => m.modality === 'W');
+const barbell = (w) => moves(w).some((m) => m.modality === 'W' && m.equipment.includes('barbell'));
+const WL_MIN = { balanced: 0.7, endurance: 0.7, sprint: 0.7, engine: 0.35 };
+const dist = [];
+STIMULI.forEach((stimulus, k) => {
+  const ws = batch({ stimulus }, DIST_N, 400000 + k * DIST_N);
+  const floor = W.STIMULI[stimulus].cardioFloor.cal;
+  const cals = ws.flatMap((w) => w.items.filter((it) => it.unit === 'cal').flatMap(amounts));
+  const row = { stimulus, weightlifting: share(ws, lifts), barbell: share(ws, barbell), calFloor: cals.filter((a) => a === floor).length / cals.length };
+  dist.push(row);
+  if (row.weightlifting < WL_MIN[stimulus]) fail(distInfo(stimulus), `${stimulus}: weightlifting in ${pct(row.weightlifting)} of workouts, want at least ${pct(WL_MIN[stimulus])}`);
+  // A Sprint effort is meant to be that short, so its cardio rightly sits on the floor.
+  const topCal = Math.max(...Object.values(cals.reduce((n, c) => ({ ...n, [c]: (n[c] ?? 0) + 1 }), {}))) / cals.length;
+  if (stimulus !== 'sprint' && topCal > 0.5) fail(distInfo(stimulus), `${stimulus}: one calorie value is ${pct(topCal)} of calorie prescriptions, want at most 50%`);
+  if (stimulus !== 'sprint' && row.calFloor > 0.4) fail(distInfo(stimulus), `${stimulus}: ${pct(row.calFloor)} of calorie prescriptions sit on the ${floor} cal floor, want at most 40%`);
+  if (stimulus !== 'balanced') return;
+  if (row.barbell < 0.35) fail(distInfo(stimulus), `balanced: barbell in ${pct(row.barbell)} of workouts, want at least 35%`);
+  const pool = W.MOVEMENTS.filter((m) => LEVEL[m.minLevel] <= 1 && LEVEL[m.maxLevel ?? 'advanced'] >= 1 && m.stimuli.includes('balanced'));
+  const rare = pool.map((m) => [m.id, share(ws, (w) => w.items.some((it) => it.id === m.id))]).filter(([, x]) => x < 0.01);
+  row.rare = rare.length;
+  rare.forEach(([id, x]) => fail(distInfo(stimulus), `balanced: ${id} in ${pct(x)} of workouts, want at least 1%`));
+});
+// Only stimuli that run 25 to 30 minutes without rest; a long Sprint is sets with rest.
+const LONG_N = 100;
+const couplets = [];
+STIMULI.filter((stimulus) => (W.STIMULI[stimulus].maxContinuous ?? Infinity) >= 25).forEach((stimulus, k) => DIFFICULTIES.forEach((difficulty, d) => {
+  const ws = [25, 30].flatMap((duration, t) => batch({ format: 'fortime', duration, stimulus, difficulty }, LONG_N, 600000 + (k * 6 + d * 2 + t) * LONG_N));
+  const x = share(ws, (w) => w.structure === 'couplet');
+  couplets.push(`${stimulus} ${difficulty} ${pct(x)}`);
+  if (x > 0.35) fail({ seed: 'distribution', prefs: { format: 'fortime', duration: '25-30', stimulus, difficulty }, locked: [] }, `${stimulus} ${difficulty}: couplets are ${pct(x)} of 25-30 min For Time, want at most 35%`);
+}));
+
 const sampleArg = process.argv.indexOf('--samples');
 if (sampleArg !== -1) {
   const n = Number(process.argv[sampleArg + 1] ?? 20);
@@ -319,6 +373,9 @@ if (failures.length > 40) {
   for (const [kind, n] of [...kinds].sort((a, b) => b[1] - a[1])) console.log(`  ${n}x ${kind}`);
 }
 console.log(`most push/pull gymnastics reps: ${JSON.stringify(Object.fromEntries(Object.entries(stats.maxPushPull).map(([k, v]) => [k, Math.round(v)])))}`);
+console.log(`most muscle-up-class reps: ${Math.round(stats.maxHighSkill)}, most double-unders: ${Math.round(stats.maxDoubleUnders)}`);
+dist.forEach((r) => console.log(`distribution ${r.stimulus}: weightlifting ${pct(r.weightlifting)}, barbell ${pct(r.barbell)}, cal on floor ${pct(r.calFloor)}${r.rare === undefined ? '' : `, movements under 1%: ${r.rare}`}`));
+console.log(`couplets in 25-30 min For Time: ${couplets.join(', ')}`);
 console.log(`structures: ${JSON.stringify(stats.byStructure)}`);
 console.log(`formats: ${JSON.stringify(stats.byFormat)}`);
 console.log(`${failures.length ? 'FAILED' : 'PASSED'}: ${stats.generated} generations, ${stats.ok} workouts validated, ${stats.expectedFailures} expected rejections, ${stats.pickFailures} random-pick rejections, ${failures.length} failures`);

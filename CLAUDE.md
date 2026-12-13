@@ -6,7 +6,7 @@ WODsmith is a mobile-first CrossFit workout generator. It is a single static `in
 
 ## Commands
 
-- `node tests/engine.test.mjs` runs the seeded engine sweep: several thousand generations across format × duration × stimulus × difficulty × equipment set, plus locks, includes, excludes and impossible-prefs fixtures. It takes about 30 s and exits non-zero on any failure. Each failure prints the seed, prefs and locks needed to reproduce it.
+- `node tests/engine.test.mjs` runs the seeded engine sweep: several thousand generations across format × duration × stimulus × difficulty × equipment set, plus locks, includes, excludes and impossible-prefs fixtures, plus distribution checks over seeded batches at default settings. It takes about a minute and exits non-zero on any failure. Each failure prints the seed, prefs and locks needed to reproduce it.
 - `node tests/engine.test.mjs --samples 20` also prints 20 workouts in readable form. Read them as a coach after you change any table; the asserts do not catch every bad pairing.
 - There is no single-test runner. To reproduce one case, call `WODsmith.generate(prefs, { locked, rng: mulberry32(seed) })` with the seed, prefs and locks from the failure message. `mulberry32` and the vm loader are at the top of `tests/engine.test.mjs`.
 - Open `index.html` directly in a browser to run the app.

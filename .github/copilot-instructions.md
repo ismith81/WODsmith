@@ -4,7 +4,7 @@ WODsmith is a mobile-first CrossFit workout generator: one static `index.html` w
 
 ## Commands
 
-- `node tests/engine.test.mjs` runs the seeded engine sweep and exits non-zero on any failure. Each failure prints the seed, prefs and locks needed to reproduce it.
+- `node tests/engine.test.mjs` runs the seeded engine sweep and the distribution checks at default settings, and exits non-zero on any failure. Each failure prints the seed, prefs and locks needed to reproduce it.
 - `node tests/engine.test.mjs --samples 20` also prints readable sample workouts for review.
 
 ## Architecture

@@ -237,18 +237,18 @@ const MOVEMENTS = [
   { id: 'kb-swing', name: 'Kettlebell swings', equipment: ['kettlebell'], modality: 'W', patterns: { primary: ['hinge'], secondary: ['grip'] }, muscles: ['glutes', 'hamstrings', 'back'], fatigue: { grip: 2, shoulder: 1, lowBack: 2, legs: 2, core: 1 }, complexity: 1, unilateral: false, unit: 'reps', pace: 2.0, reps: { min: 10, max: 30 }, minLevel: 'beginner', stimuli: ALL_STIMULI, formats: ALL_FORMATS },
   { id: 'goblet-squat', name: 'Goblet squats', equipment: ['kettlebell'], modality: 'W', patterns: { primary: ['squat'], secondary: ['core'] }, muscles: ['quads', 'glutes'], fatigue: { grip: 1, shoulder: 1, lowBack: 1, legs: 3, core: 1 }, complexity: 1, unilateral: false, unit: 'reps', pace: 2.4, reps: { min: 10, max: 25 }, minLevel: 'beginner', stimuli: ALL_STIMULI, formats: ALL_FORMATS },
   { id: 'kb-snatch', name: 'Alternating KB snatches', equipment: ['kettlebell'], modality: 'W', patterns: { primary: ['hinge', 'vertical-push'], secondary: ['grip'] }, muscles: ['glutes', 'hamstrings', 'shoulders'], fatigue: { grip: 2, shoulder: 2, lowBack: 1, legs: 1, core: 1 }, complexity: 2, unilateral: true, schemeFactor: 2, unit: 'reps', pace: 2.5, reps: { min: 8, max: 24 }, minLevel: 'intermediate', stimuli: ALL_STIMULI, formats: ALL_FORMATS },
-  { id: 'turkish-get-up', name: 'Alternating Turkish get-ups', equipment: ['kettlebell'], modality: 'W', patterns: { primary: ['core'], secondary: ['lunge', 'vertical-push'] }, muscles: ['shoulders', 'core', 'glutes'], fatigue: { grip: 1, shoulder: 2, lowBack: 1, legs: 1, core: 2 }, complexity: 3, unilateral: true, schemeFactor: 2, unit: 'reps', pace: 15, reps: { min: 2, max: 6 }, minLevel: 'intermediate', stimuli: ['balanced', 'endurance'], formats: ['amrap', 'emom'] },
+  { id: 'turkish-get-up', name: 'Alternating Turkish get-ups', equipment: ['kettlebell'], modality: 'W', patterns: { primary: ['core', 'lunge', 'vertical-push'], secondary: [] }, muscles: ['shoulders', 'core', 'glutes'], fatigue: { grip: 1, shoulder: 2, lowBack: 1, legs: 1, core: 2 }, complexity: 3, unilateral: true, schemeFactor: 2, unit: 'reps', pace: 15, reps: { min: 2, max: 6 }, minLevel: 'intermediate', stimuli: ['balanced', 'endurance'], formats: ['amrap', 'emom'] },
 
   { id: 'pull-up', name: 'Pull-ups', equipment: ['pullup-bar'], modality: 'G', patterns: { primary: ['vertical-pull'], secondary: ['grip', 'core'] }, muscles: ['lats', 'biceps'], fatigue: { grip: 2, shoulder: 1, lowBack: 0, legs: 0, core: 1 }, complexity: 1, unilateral: false, unit: 'reps', pace: 2.4, reps: { min: 5, max: 21 }, minLevel: 'intermediate', stimuli: ALL_STIMULI, formats: ALL_FORMATS },
   { id: 'jumping-pull-up', name: 'Jumping pull-ups', equipment: ['pullup-bar'], modality: 'G', patterns: { primary: ['vertical-pull'], secondary: ['grip'] }, muscles: ['lats', 'biceps', 'quads'], fatigue: { grip: 1, shoulder: 1, lowBack: 0, legs: 1, core: 0 }, complexity: 1, unilateral: false, unit: 'reps', pace: 2.0, reps: { min: 8, max: 21 }, minLevel: 'beginner', maxLevel: 'beginner', stimuli: ALL_STIMULI, formats: ALL_FORMATS },
   { id: 'chest-to-bar', name: 'Chest-to-bar pull-ups', equipment: ['pullup-bar'], modality: 'G', patterns: { primary: ['vertical-pull'], secondary: ['grip', 'core'] }, muscles: ['lats', 'biceps'], fatigue: { grip: 2, shoulder: 2, lowBack: 0, legs: 0, core: 1 }, complexity: 2, unilateral: false, unit: 'reps', pace: 3.0, reps: { min: 4, max: 15 }, minLevel: 'intermediate', stimuli: ALL_STIMULI, formats: ALL_FORMATS },
-  { id: 'bar-muscle-up', name: 'Bar muscle-ups', equipment: ['pullup-bar'], modality: 'G', patterns: { primary: ['vertical-pull', 'vertical-push'], secondary: ['grip', 'core'] }, muscles: ['lats', 'triceps', 'chest'], fatigue: { grip: 2, shoulder: 3, lowBack: 0, legs: 0, core: 2 }, complexity: 3, unilateral: false, unit: 'reps', pace: 5.0, reps: { min: 2, max: 10 }, minLevel: 'advanced', stimuli: ['balanced', 'endurance', 'sprint'], formats: ALL_FORMATS },
+  { id: 'bar-muscle-up', name: 'Bar muscle-ups', equipment: ['pullup-bar'], modality: 'G', patterns: { primary: ['vertical-pull', 'vertical-push'], secondary: ['grip', 'core'] }, muscles: ['lats', 'triceps', 'chest'], fatigue: { grip: 2, shoulder: 3, lowBack: 0, legs: 0, core: 2 }, complexity: 3, skillVolume: 'high-skill', unilateral: false, unit: 'reps', pace: 5.0, reps: { min: 2, max: 10 }, minLevel: 'advanced', stimuli: ['balanced', 'endurance', 'sprint'], formats: ALL_FORMATS },
   { id: 'toes-to-bar', name: 'Toes-to-bar', equipment: ['pullup-bar'], modality: 'G', patterns: { primary: ['core'], secondary: ['grip', 'vertical-pull'] }, muscles: ['abs', 'hip flexors', 'lats'], fatigue: { grip: 3, shoulder: 1, lowBack: 0, legs: 0, core: 3 }, complexity: 2, unilateral: false, unit: 'reps', pace: 2.8, reps: { min: 5, max: 21 }, minLevel: 'intermediate', stimuli: ALL_STIMULI, formats: ALL_FORMATS },
   { id: 'knees-to-elbows', name: 'Knees-to-elbows', equipment: ['pullup-bar'], modality: 'G', patterns: { primary: ['core'], secondary: ['grip'] }, muscles: ['abs', 'hip flexors'], fatigue: { grip: 2, shoulder: 1, lowBack: 0, legs: 0, core: 3 }, complexity: 1, unilateral: false, unit: 'reps', pace: 2.2, reps: { min: 6, max: 21 }, minLevel: 'beginner', maxLevel: 'intermediate', stimuli: ALL_STIMULI, formats: ALL_FORMATS },
 
   { id: 'ring-row', name: 'Ring rows', equipment: ['rings'], modality: 'G', patterns: { primary: ['horizontal-pull'], secondary: ['grip'] }, muscles: ['upper back', 'biceps'], fatigue: { grip: 1, shoulder: 1, lowBack: 0, legs: 0, core: 1 }, complexity: 1, unilateral: false, unit: 'reps', pace: 2.0, reps: { min: 8, max: 21 }, minLevel: 'beginner', maxLevel: 'intermediate', stimuli: ALL_STIMULI, formats: ALL_FORMATS },
   { id: 'ring-dip', name: 'Ring dips', equipment: ['rings'], modality: 'G', patterns: { primary: ['vertical-push'], secondary: ['core'] }, muscles: ['triceps', 'chest', 'shoulders'], fatigue: { grip: 1, shoulder: 3, lowBack: 0, legs: 0, core: 1 }, complexity: 2, unilateral: false, unit: 'reps', pace: 3.0, reps: { min: 5, max: 15 }, minLevel: 'intermediate', stimuli: ALL_STIMULI, formats: ALL_FORMATS },
-  { id: 'ring-muscle-up', name: 'Ring muscle-ups', equipment: ['rings'], modality: 'G', patterns: { primary: ['vertical-pull', 'vertical-push'], secondary: ['grip', 'core'] }, muscles: ['lats', 'triceps', 'chest'], fatigue: { grip: 2, shoulder: 3, lowBack: 0, legs: 0, core: 2 }, complexity: 3, unilateral: false, unit: 'reps', pace: 6.0, reps: { min: 2, max: 8 }, minLevel: 'advanced', stimuli: ['balanced', 'endurance', 'sprint'], formats: ALL_FORMATS },
+  { id: 'ring-muscle-up', name: 'Ring muscle-ups', equipment: ['rings'], modality: 'G', patterns: { primary: ['vertical-pull', 'vertical-push'], secondary: ['grip', 'core'] }, muscles: ['lats', 'triceps', 'chest'], fatigue: { grip: 2, shoulder: 3, lowBack: 0, legs: 0, core: 2 }, complexity: 3, skillVolume: 'high-skill', unilateral: false, unit: 'reps', pace: 6.0, reps: { min: 2, max: 8 }, minLevel: 'advanced', stimuli: ['balanced', 'endurance', 'sprint'], formats: ALL_FORMATS },
 
   { id: 'box-jump', name: 'Box jumps', equipment: ['box'], modality: 'G', patterns: { primary: ['jump'], secondary: ['squat'] }, muscles: ['quads', 'glutes', 'calves'], fatigue: { grip: 0, shoulder: 0, lowBack: 0, legs: 3, core: 0 }, complexity: 1, unilateral: false, unit: 'reps', pace: 2.6, reps: { min: 6, max: 24 }, minLevel: 'beginner', stimuli: ALL_STIMULI, formats: ALL_FORMATS },
   { id: 'box-jump-over', name: 'Box jump-overs', equipment: ['box'], modality: 'G', patterns: { primary: ['jump'], secondary: ['squat'] }, muscles: ['quads', 'glutes', 'calves'], fatigue: { grip: 0, shoulder: 0, lowBack: 0, legs: 3, core: 0 }, complexity: 1, unilateral: false, unit: 'reps', pace: 3.4, reps: { min: 6, max: 20 }, minLevel: 'intermediate', stimuli: ALL_STIMULI, formats: ALL_FORMATS },
@@ -268,10 +268,10 @@ const MOVEMENTS = [
 
   { id: 'wall-ball', name: 'Wall-ball shots', equipment: ['medball'], modality: 'W', patterns: { primary: ['squat', 'vertical-push'], secondary: [] }, muscles: ['quads', 'glutes', 'shoulders'], fatigue: { grip: 0, shoulder: 2, lowBack: 1, legs: 3, core: 1 }, complexity: 1, unilateral: false, unit: 'reps', pace: 2.6, reps: { min: 10, max: 30 }, minLevel: 'beginner', stimuli: ALL_STIMULI, formats: ALL_FORMATS },
 
-  { id: 'double-under', name: 'Double-unders', equipment: ['jump-rope'], modality: 'M', patterns: { primary: ['jump'], secondary: [] }, muscles: ['calves', 'shoulders'], fatigue: { grip: 0, shoulder: 1, lowBack: 0, legs: 2, core: 0 }, complexity: 2, unilateral: false, schemeFactor: 2, unit: 'reps', pace: 0.6, reps: { min: 20, max: 100 }, minLevel: 'intermediate', stimuli: ALL_STIMULI, formats: ALL_FORMATS },
+  { id: 'double-under', name: 'Double-unders', equipment: ['jump-rope'], modality: 'M', patterns: { primary: ['jump'], secondary: [] }, muscles: ['calves', 'shoulders'], fatigue: { grip: 0, shoulder: 1, lowBack: 0, legs: 2, core: 0 }, complexity: 2, skillVolume: 'double-under', unilateral: false, schemeFactor: 2, unit: 'reps', pace: 0.6, reps: { min: 20, max: 100 }, minLevel: 'intermediate', stimuli: ALL_STIMULI, formats: ALL_FORMATS },
   { id: 'single-under', name: 'Single-unders', equipment: ['jump-rope'], modality: 'M', patterns: { primary: ['jump'], secondary: [] }, muscles: ['calves'], fatigue: { grip: 0, shoulder: 0, lowBack: 0, legs: 1, core: 0 }, complexity: 1, unilateral: false, schemeFactor: 3, unit: 'reps', pace: 0.45, reps: { min: 30, max: 150 }, minLevel: 'beginner', maxLevel: 'beginner', stimuli: ALL_STIMULI, formats: ALL_FORMATS },
   { id: 'row', name: 'Row', equipment: ['rower'], modality: 'M', patterns: { primary: ['cyclical'], secondary: ['hinge', 'horizontal-pull'] }, muscles: ['legs', 'back', 'arms'], fatigue: { grip: 1, shoulder: 0, lowBack: 1, legs: 2, core: 0 }, complexity: 1, unilateral: false, unit: 'cal', pace: 3.6, reps: { min: 8, max: 30 }, minLevel: 'beginner', stimuli: ALL_STIMULI, formats: ALL_FORMATS },
-  { id: 'ski', name: 'Ski', equipment: ['ski'], modality: 'M', patterns: { primary: ['cyclical'], secondary: ['hinge', 'vertical-pull'] }, muscles: ['lats', 'triceps', 'core'], fatigue: { grip: 1, shoulder: 1, lowBack: 1, legs: 1, core: 1 }, complexity: 1, unilateral: false, unit: 'cal', pace: 4.0, reps: { min: 8, max: 25 }, minLevel: 'beginner', stimuli: ALL_STIMULI, formats: ALL_FORMATS },
+  { id: 'ski', name: 'Ski', equipment: ['ski'], modality: 'M', patterns: { primary: ['cyclical'], secondary: ['hinge', 'vertical-pull'] }, muscles: ['lats', 'triceps', 'core'], fatigue: { grip: 1, shoulder: 2, lowBack: 1, legs: 1, core: 2 }, complexity: 1, unilateral: false, unit: 'cal', pace: 4.0, reps: { min: 8, max: 25 }, minLevel: 'beginner', stimuli: ALL_STIMULI, formats: ALL_FORMATS },
   { id: 'echo-bike', name: 'Echo Bike', equipment: ['echo-bike'], modality: 'M', patterns: { primary: ['cyclical'], secondary: [] }, muscles: ['quads', 'glutes', 'arms'], fatigue: { grip: 0, shoulder: 1, lowBack: 0, legs: 2, core: 0 }, complexity: 1, unilateral: false, unit: 'cal', pace: 3.2, reps: { min: 6, max: 30 }, minLevel: 'beginner', stimuli: ALL_STIMULI, formats: ALL_FORMATS },
   { id: 'assault-bike', name: 'Assault Bike', equipment: ['assault-bike'], modality: 'M', patterns: { primary: ['cyclical'], secondary: [] }, muscles: ['quads', 'glutes', 'arms'], fatigue: { grip: 0, shoulder: 1, lowBack: 0, legs: 2, core: 0 }, complexity: 1, unilateral: false, unit: 'cal', pace: 3.6, reps: { min: 6, max: 30 }, minLevel: 'beginner', stimuli: ALL_STIMULI, formats: ALL_FORMATS },
   { id: 'run', name: 'Run', equipment: ['run'], modality: 'M', patterns: { primary: ['cyclical'], secondary: [] }, muscles: ['legs', 'calves'], fatigue: { grip: 0, shoulder: 0, lowBack: 0, legs: 2, core: 0 }, complexity: 1, unilateral: false, unit: 'm', pace: 0.33, reps: { min: 100, max: 800 }, minLevel: 'beginner', stimuli: ALL_STIMULI, formats: ALL_FORMATS },
@@ -279,10 +279,11 @@ const MOVEMENTS = [
 
 // time: allowed minutes (AMRAP/EMOM length or For Time cap). moves: movement count. build: engine builder key.
 // rests: the structure has rest built in, so it may run longer than a stimulus's maxContinuous.
+// longWeight: multiplies the stimulus weight from LONG_PIECE minutes on. ownMoves: one pass, so the stimulus movement cap does not apply.
 const STRUCTURES = {
-  couplet: { name: 'Couplet', formats: ['amrap', 'fortime'], moves: [2, 2], time: [5, 30], build: 'rounds' },
+  couplet: { name: 'Couplet', formats: ['amrap', 'fortime'], moves: [2, 2], time: [5, 30], build: 'rounds', longWeight: 0.3 },
   triplet: { name: 'Triplet', formats: ['amrap', 'fortime'], moves: [3, 3], time: [7, 30], build: 'rounds' },
-  chipper: { name: 'Chipper', formats: ['fortime'], moves: [4, 6], time: [12, 30], build: 'chipper' },
+  chipper: { name: 'Chipper', formats: ['fortime'], moves: [4, 6], time: [12, 30], build: 'chipper', ownMoves: true },
   '21-15-9': { name: '21-15-9', formats: ['fortime'], moves: [2, 3], time: [5, 15], build: 'ladder', rungs: [[21, 15, 9]] },
   '15-12-9': { name: '15-12-9', formats: ['fortime'], moves: [2, 3], time: [5, 12], build: 'ladder', rungs: [[15, 12, 9]] },
   '12-9-6': { name: '12-9-6', formats: ['fortime'], moves: [2, 3], time: [4, 10], build: 'ladder', rungs: [[12, 9, 6]] },
@@ -296,6 +297,7 @@ const STRUCTURES = {
 
 // roundSeconds: target length of one round. fill: target share of a For Time cap. emomWork: work share of each interval.
 // monoShare: time weight of a cardio piece versus one other movement. monoBias: chance to seed a cardio piece first.
+// cardioSeconds: range for the shortest effort a calorie or distance piece gets inside a round or rung, however many movements share it.
 // maxMono: most monostructural pieces the engine adds on its own; at least one movement is always W or G.
 // repCeiling: share of a movement's per-round max that one set may use.
 // volumeCap: max total reps per movement per 15 minutes, as a multiple of its per-round max.
@@ -306,7 +308,7 @@ const STIMULI = {
     durations: { amrap: [10, 12, 14, 15, 18, 20], fortime: [10, 12, 15, 18, 20], emom: [10, 12, 15, 16, 20] },
     moves: [2, 4], roundSeconds: [70, 160], fill: [0.65, 0.85], emomWork: [0.55, 0.7],
     intervals: { work: [3, 4], rest: [1] },
-    repCeiling: 1, monoShare: 1.2, monoBias: 0.5, maxMono: 1, volumeCap: 6, cardioFloor: { cal: 10, m: 200 },
+    repCeiling: 1, monoShare: 1.2, cardioSeconds: [45, 90], monoBias: 0.5, maxMono: 1, volumeCap: 6, cardioFloor: { cal: 10, m: 200 },
     structures: { couplet: 3, triplet: 4, chipper: 2, '21-15-9': 2, '15-12-9': 2, '12-9-6': 1, 'descending-ladder': 2, 'ascending-ladder': 2, intervals: 2, emom: 3, 'emom-rounds': 2 },
     weights: { redundancy: 3, fatigue: 1, complexity: 1, transitions: 0.5, modalityMix: 1.5, needMono: 0, balance: 1.5 },
   },
@@ -315,7 +317,7 @@ const STIMULI = {
     durations: { amrap: [15, 18, 20, 24, 25, 30], fortime: [15, 20, 25, 30], emom: [16, 20, 24, 30] },
     moves: [2, 5], roundSeconds: [100, 240], fill: [0.7, 0.85], emomWork: [0.6, 0.75],
     intervals: { work: [4, 5], rest: [1] },
-    repCeiling: 0.7, monoShare: 2.2, monoBias: 0.9, maxMono: 2, volumeCap: 6, cardioFloor: { cal: 10, m: 200 },
+    repCeiling: 0.7, monoShare: 2.2, cardioSeconds: [50, 110], monoBias: 0.9, maxMono: 2, volumeCap: 6, cardioFloor: { cal: 10, m: 200 },
     structures: { couplet: 2, triplet: 4, chipper: 3, '21-15-9': 0, '15-12-9': 0, '12-9-6': 0, 'descending-ladder': 1, 'ascending-ladder': 1, intervals: 3, emom: 3, 'emom-rounds': 3 },
     weights: { redundancy: 2.5, fatigue: 1.5, complexity: 2, transitions: 0.5, modalityMix: 1, needMono: 6, balance: 1 },
   },
@@ -324,7 +326,7 @@ const STIMULI = {
     durations: { amrap: [10, 12, 15, 18, 20], fortime: [10, 12, 15, 20], emom: [10, 12, 15, 16, 20] },
     moves: [2, 4], roundSeconds: [80, 180], fill: [0.65, 0.85], emomWork: [0.55, 0.7],
     intervals: { work: [3, 4], rest: [1, 2] },
-    repCeiling: 1, monoShare: 0.8, monoBias: 0.2, maxMono: 1, volumeCap: 6.5, cardioFloor: { cal: 10, m: 200 },
+    repCeiling: 1, monoShare: 0.8, cardioSeconds: [45, 80], monoBias: 0.2, maxMono: 1, volumeCap: 6.5, cardioFloor: { cal: 10, m: 200 },
     structures: { couplet: 3, triplet: 3, chipper: 2, '21-15-9': 2, '15-12-9': 2, '12-9-6': 1, 'descending-ladder': 3, 'ascending-ladder': 3, intervals: 1, emom: 3, 'emom-rounds': 2 },
     weights: { redundancy: 1, fatigue: 0.5, complexity: 1, transitions: 0.5, modalityMix: 0.5, needMono: 0, balance: 0.8 },
   },
@@ -333,7 +335,7 @@ const STIMULI = {
     durations: { amrap: [5, 6, 7, 8, 10], fortime: [5, 6, 8, 10], emom: [6, 8, 10, 12] },
     moves: [2, 3], roundSeconds: [35, 80], fill: [0.65, 0.85], emomWork: [0.4, 0.55],
     intervals: { work: [2, 3], rest: [1, 2] },
-    repCeiling: 1, monoShare: 1, monoBias: 0.4, maxMono: 1, volumeCap: 5, cardioFloor: { cal: 10, m: 100 }, maxContinuous: 12,
+    repCeiling: 1, monoShare: 1, cardioSeconds: [25, 45], monoBias: 0.4, maxMono: 1, volumeCap: 5, cardioFloor: { cal: 10, m: 100 }, maxContinuous: 12,
     structures: { couplet: 4, triplet: 2, chipper: 0, '21-15-9': 3, '15-12-9': 3, '12-9-6': 3, 'descending-ladder': 1, 'ascending-ladder': 2, intervals: 3, 'timed-sets': 3, emom: 3, 'emom-rounds': 2 },
     weights: { redundancy: 3, fatigue: 1, complexity: 1.5, transitions: 2, modalityMix: 0.5, needMono: 0, balance: 1 },
   },
@@ -359,10 +361,16 @@ const ROUNDING = {
   m: [100, 200, 400, 800],
 };
 
+// Most total reps per workout, whatever its length, for movements whose technique breaks down before the clock runs out.
+// Movements with the same skillVolume key share one budget.
+const SKILL_VOLUME = { 'high-skill': 40, 'double-under': 600 };
+
 const ROUND_COUNTS = [2, 3, 4, 5, 6, 7, 8, 10, 12];
 const TRANSITION_SECONDS = { same: 3, change: 10 };
 // Estimated For Time duration must land in this share of the cap.
 const CAP_FILL = [0.5, 0.92];
+// From this many minutes, two movements make too many identical rounds, so structures apply their longWeight.
+const LONG_PIECE = 25;
 const MAX_ATTEMPTS_PER_STRUCTURE = 200;
 const ENOUGH_CANDIDATES = 40;
 const TOP_CANDIDATES = 5;
@@ -437,8 +445,19 @@ const MAX_REQUIRED = 6;
   function allocate(ms, budget, ctx, { scale = 1, loop = true } = {}) {
     const work = Math.max(budget - transitions(ms, loop), 10);
     const weights = ms.map((m) => (isMono(m) ? ctx.stim.monoShare : 1));
-    const total = sum(weights);
-    return ms.map((m, i) => fit(m, (work * weights[i]) / total / secondsPer(m, ctx.diff), ctx, scale));
+    const even = weights.map((w) => (work * w) / sum(weights));
+    // A skill budget caps a movement's share of each round at the share of the whole workout the budget allows,
+    // so the total holds however many rounds follow. The time it gives up goes to the uncapped movements.
+    const capped = ms.map((m, i) => (m.skillVolume
+      ? Math.min(even[i], (work * SKILL_VOLUME[m.skillVolume] * secondsPer(m, ctx.diff)) / (ctx.duration * 60))
+      : even[i]));
+    const free = sum(weights.filter((_, i) => capped[i] === even[i]));
+    const spare = sum(even) - sum(capped);
+    return ms.map((m, i) => {
+      const s = capped[i] === even[i] ? even[i] + (spare * weights[i]) / free : capped[i];
+      // The round grows to fit a meaningful cardio effort rather than squeezing the other movements.
+      return fit(m, (m.unit in ctx.stim.cardioFloor ? Math.max(s, between(ctx.rng, ctx.stim.cardioSeconds)) : s) / secondsPer(m, ctx.diff), ctx, scale);
+    });
   }
 
   const amountAt = (amount, r, open) => {
@@ -469,14 +488,15 @@ const MAX_REQUIRED = 6;
       const rungs = s.open ? [1, 2, 3, 4].map((k) => k * step) : pick(ctx.rng, s.rungs);
       const repMs = ms.filter((m) => m.unit === 'reps');
       if (ms.length - repMs.length > 1) return null;
-      if (!s.open && repMs.some((m) => rungs[0] * factor(m) > m.reps.max)) return null;
+      // The first rung is the peak set and gets broken up like one, so it may pass the per-round range.
+      if (!s.open && repMs.some((m) => rungs[0] * factor(m) > m.reps.max * 1.5)) return null;
       if (s.open && repMs.some((m) => step * factor(m) * 2 < m.reps.min)) return null;
       const avgRung = sum(rungs) / rungs.length;
       const share = repMs.length ? sum(repMs.map((m) => avgRung * factor(m) * secondsPer(m, ctx.diff))) / repMs.length : 45;
       // Calories and metres stay constant per rung: a scaled 21-15-9 cal would break the cardio rounding steps.
       const amounts = ms.map((m) => (m.unit === 'reps'
         ? rungs.map((r) => r * factor(m))
-        : fit(m, (share * ctx.stim.monoShare) / secondsPer(m, ctx.diff), ctx, 1)));
+        : fit(m, Math.max(share * ctx.stim.monoShare, between(ctx.rng, ctx.stim.cardioSeconds)) / secondsPer(m, ctx.diff), ctx, 1)));
       return { scheme: { kind: 'ladder', rungs, open: !!s.open }, amounts, duration: ctx.duration };
     },
 
@@ -593,7 +613,10 @@ const MAX_REQUIRED = 6;
     if (!CHECKS[w.scheme.kind](e, w, ms)) return false;
     // Local muscular tolerance grows slower than the clock, so volume past 15 minutes scales with the square root of time.
     const cap = stim.volumeCap * Math.sqrt(Math.max(1, w.duration / 15)) * DIFFICULTY[w.difficulty].volume;
-    return ms.every((m, i) => m.unit !== 'reps' || e.volume[i] <= m.reps.max * cap);
+    if (!ms.every((m, i) => m.unit !== 'reps' || e.volume[i] <= m.reps.max * cap)) return false;
+    const skill = {};
+    ms.forEach((m, i) => { if (m.skillVolume) skill[m.skillVolume] = (skill[m.skillVolume] ?? 0) + e.volume[i]; });
+    return Object.entries(skill).every(([k, v]) => v <= SKILL_VOLUME[k]);
   }
 
   function score(ms, ctx) {
@@ -605,10 +628,10 @@ const MAX_REQUIRED = 6;
         const shared = a.primary.filter((p) => b.primary.includes(p)).length;
         const crossed = a.primary.filter((p) => b.secondary.includes(p)).length + b.primary.filter((p) => a.secondary.includes(p)).length;
         s -= wt.redundancy * (shared + 0.25 * crossed);
-        s -= wt.fatigue * sum(FATIGUE_KEYS.map((k) => Math.min(ms[i].fatigue[k], ms[j].fatigue[k])));
+        // A score of 1 is stabilising involvement, not local fatigue; only load both movements put on an area beyond it overlaps.
+        s -= wt.fatigue * sum(FATIGUE_KEYS.map((k) => Math.max(0, Math.min(ms[i].fatigue[k], ms[j].fatigue[k]) - 1)));
       }
     }
-    for (const k of FATIGUE_KEYS) s -= wt.fatigue * Math.max(0, sum(ms.map((m) => m.fatigue[k])) - 4);
 
     const tags = ms.flatMap((m) => m.patterns.primary.map((p) => PATTERNS[p]));
     const count = (key, value) => tags.filter((t) => t[key] === value).length;
@@ -706,10 +729,10 @@ const MAX_REQUIRED = 6;
       const fpool = pool.filter((m) => m.formats.includes(format));
       for (const [id, s] of Object.entries(STRUCTURES)) {
         const lo = Math.max(s.moves[0], required.length);
-        const hi = Math.min(s.moves[1], Math.max(stim.moves[1], required.length));
+        const hi = Math.min(s.moves[1], Math.max(s.ownMoves ? s.moves[1] : stim.moves[1], required.length));
         if (!s.formats.includes(format) || duration < s.time[0] || duration > s.time[1] || lo > hi || fpool.length + required.length < lo) continue;
         if (!s.rests && duration > (stim.maxContinuous ?? Infinity)) continue;
-        options.push({ id, s, format, duration, fpool, lo, hi, weight: stim.structures[id] ?? 0 });
+        options.push({ id, s, format, duration, fpool, lo, hi, weight: (stim.structures[id] ?? 0) * (duration >= LONG_PIECE ? s.longWeight ?? 1 : 1) });
       }
     }
 
