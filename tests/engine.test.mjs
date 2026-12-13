@@ -45,6 +45,7 @@ const SEEDS_PER_CELL = 2;
 
 const usable = (m, prefs) => (m.equipment.length ? m.equipment.every((e) => prefs.equipment.includes(e)) : prefs.bodyweight);
 const amounts = (item) => [item.amount].flat();
+const NO_REST_KINDS = ['amrap', 'rounds', 'chipper', 'ladder'];
 
 const failures = [];
 const stats = { generated: 0, ok: 0, expectedFailures: 0, pickFailures: 0, byFormat: {}, byStructure: {} };
@@ -101,7 +102,8 @@ function validate(res, prefs, locked, seed) {
     chipper: () => w.format === 'fortime',
     ladder: () => w.items.every((it) => !Array.isArray(it.amount)
       || it.amount.every((a, i) => i === 0 || (w.scheme.open ? a > it.amount[i - 1] : a < it.amount[i - 1]))),
-    intervals: () => w.duration === w.scheme.sets * w.scheme.work + (w.scheme.sets - 1) * w.scheme.rest,
+    intervals: () => w.format === 'amrap' && w.duration === w.scheme.sets * w.scheme.work + (w.scheme.sets - 1) * w.scheme.rest,
+    sets: () => w.format === 'fortime' && w.scheme.rest >= 1 && w.duration === w.scheme.sets * w.scheme.work + (w.scheme.sets - 1) * w.scheme.rest,
     emom: () => w.duration === w.scheme.rounds * w.scheme.interval * (w.scheme.rotate ? w.items.length : 1),
   };
   check(SCHEME_RULES[w.scheme.kind]?.() === true, `incoherent ${w.scheme.kind} scheme ${JSON.stringify(w.scheme)} for ${w.duration} min`);
@@ -113,6 +115,7 @@ function validate(res, prefs, locked, seed) {
     chipper: () => est.seconds <= w.duration * 60 && est.seconds >= w.duration * 60 * 0.4,
     ladder: () => (w.scheme.open ? est.rounds >= 3 : est.seconds <= w.duration * 60 && est.seconds >= w.duration * 60 * 0.4),
     intervals: () => est.rounds >= 1.5,
+    sets: () => est.seconds <= w.scheme.work * 60 && est.seconds >= w.scheme.work * 60 * 0.4,
     emom: () => est.seconds <= w.scheme.interval * 60 * 0.9,
   };
   check(VOLUME_RULES[w.scheme.kind](), `${w.scheme.kind} volume off: ${Math.round(est.seconds)}s, ${est.rounds.toFixed(1)} rounds, ${w.duration} min`);
@@ -140,6 +143,7 @@ function validate(res, prefs, locked, seed) {
     check(ms.some((m) => m.modality !== 'M'), 'workout is only monostructural');
     if (w.stimulus === 'sprint') check(ms.length <= 3, `sprint with ${ms.length} movements`);
   }
+  if (w.stimulus === 'sprint' && NO_REST_KINDS.includes(w.scheme.kind)) check(w.duration <= 12, `sprint runs ${w.duration} min without rest as ${w.scheme.kind}`);
 
   w.items.forEach((it) => {
     const sprint = w.stimulus === 'sprint';
@@ -247,6 +251,19 @@ if (!defaults.ok) fail({ seed: 'Math.random', prefs: {}, locked: [] }, `generate
 const thrusterPullUp = W.generate({ equipment: ['barbell', 'pullup-bar'], bodyweight: false, include: ['thruster', 'pull-up'] }, { rng: mulberry32(42) });
 if (!thrusterPullUp.ok || thrusterPullUp.workout.items.map((it) => it.id).sort().join() !== 'pull-up,thruster') {
   fail({ seed: 42, prefs: { include: ['thruster', 'pull-up'] }, locked: [] }, `thruster + pull-up couplet expected, got ${JSON.stringify(thrusterPullUp)}`);
+}
+
+for (const duration of [20, 30]) {
+  for (const difficulty of DIFFICULTIES) {
+    const prefs = { format: 'fortime', duration, stimulus: 'sprint', difficulty, equipment: ALL_EQUIPMENT, bodyweight: true };
+    const res = run(prefs, {}, 700000 + duration);
+    stats.generated++;
+    const w = validate(res, prefs, [], 700000 + duration);
+    const d = w && W.describe(w);
+    if (!w || w.scheme.kind !== 'sets' || w.scheme.rest < 1 || !/^\d+ Sets For Time$/.test(d.title)) {
+      fail({ seed: 700000 + duration, prefs, locked: [] }, `sprint for time ${duration} min not rest-based sets: ${JSON.stringify(w?.scheme ?? res.reason)}`);
+    } else stats.ok++;
+  }
 }
 
 const sampleArg = process.argv.indexOf('--samples');

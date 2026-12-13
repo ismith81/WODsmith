@@ -269,6 +269,7 @@ const MOVEMENTS = [
 ];
 
 // time: allowed minutes (AMRAP/EMOM length or For Time cap). moves: movement count. build: engine builder key.
+// rests: the structure has rest built in, so it may run longer than a stimulus's maxContinuous.
 const STRUCTURES = {
   couplet: { name: 'Couplet', formats: ['amrap', 'fortime'], moves: [2, 2], time: [5, 30], build: 'rounds' },
   triplet: { name: 'Triplet', formats: ['amrap', 'fortime'], moves: [3, 3], time: [7, 30], build: 'rounds' },
@@ -278,9 +279,10 @@ const STRUCTURES = {
   '12-9-6': { name: '12-9-6', formats: ['fortime'], moves: [2, 3], time: [4, 10], build: 'ladder', rungs: [[12, 9, 6]] },
   'descending-ladder': { name: 'Descending ladder', formats: ['fortime'], moves: [2, 3], time: [8, 20], build: 'ladder', rungs: [[10, 9, 8, 7, 6, 5, 4, 3, 2, 1], [20, 16, 12, 8, 4]] },
   'ascending-ladder': { name: 'Ascending ladder', formats: ['amrap'], moves: [2, 3], time: [6, 20], build: 'ladder', open: true, steps: [1, 2, 3] },
-  intervals: { name: 'Intervals', formats: ['amrap'], moves: [2, 3], time: [8, 30], build: 'intervals', sets: [3, 8] },
-  emom: { name: 'EMOM', formats: ['emom'], moves: [2, 4], time: [4, 30], build: 'emom', intervals: [1], rotate: true },
-  'emom-rounds': { name: 'Every few minutes', formats: ['emom'], moves: [2, 3], time: [8, 30], build: 'emom', intervals: [2, 3, 4], rotate: false },
+  intervals: { name: 'Intervals', formats: ['amrap'], moves: [2, 3], time: [8, 30], build: 'intervals', sets: [3, 8], rests: true },
+  'timed-sets': { name: 'Sets for time', formats: ['fortime'], moves: [2, 3], time: [8, 30], build: 'intervals', sets: [3, 8], rests: true },
+  emom: { name: 'EMOM', formats: ['emom'], moves: [2, 4], time: [4, 30], build: 'emom', intervals: [1], rotate: true, rests: true },
+  'emom-rounds': { name: 'Every few minutes', formats: ['emom'], moves: [2, 3], time: [8, 30], build: 'emom', intervals: [2, 3, 4], rotate: false, rests: true },
 };
 
 // roundSeconds: target length of one round. fill: target share of a For Time cap. emomWork: work share of each interval.
@@ -288,6 +290,7 @@ const STRUCTURES = {
 // maxMono: most monostructural pieces the engine adds on its own; at least one movement is always W or G.
 // repCeiling: share of a movement's per-round max that one set may use.
 // volumeCap: max total reps per movement per 15 minutes, as a multiple of its per-round max.
+// maxContinuous: longest piece in minutes without rest; longer sessions only get structures that rest.
 const STIMULI = {
   balanced: {
     name: 'Balanced', summary: 'spread so no single area takes all the work',
@@ -321,8 +324,8 @@ const STIMULI = {
     durations: { amrap: [5, 6, 7, 8, 10], fortime: [5, 6, 8, 10], emom: [6, 8, 10, 12] },
     moves: [2, 3], roundSeconds: [35, 80], fill: [0.65, 0.85], emomWork: [0.4, 0.55],
     intervals: { work: [2, 3], rest: [1, 2] },
-    repCeiling: 1, monoShare: 1, monoBias: 0.4, maxMono: 1, volumeCap: 5, cardioFloor: { cal: 10, m: 100 },
-    structures: { couplet: 4, triplet: 2, chipper: 0, '21-15-9': 3, '15-12-9': 3, '12-9-6': 3, 'descending-ladder': 1, 'ascending-ladder': 2, intervals: 3, emom: 3, 'emom-rounds': 2 },
+    repCeiling: 1, monoShare: 1, monoBias: 0.4, maxMono: 1, volumeCap: 5, cardioFloor: { cal: 10, m: 100 }, maxContinuous: 12,
+    structures: { couplet: 4, triplet: 2, chipper: 0, '21-15-9': 3, '15-12-9': 3, '12-9-6': 3, 'descending-ladder': 1, 'ascending-ladder': 2, intervals: 3, 'timed-sets': 3, emom: 3, 'emom-rounds': 2 },
     weights: { redundancy: 3, fatigue: 1, complexity: 1.5, transitions: 2, modalityMix: 0.5, needMono: 0, balance: 1 },
   },
 };
@@ -474,8 +477,13 @@ const MAX_REQUIRED = 6;
       }
       if (!options.length) return null;
       const o = pick(ctx.rng, options);
+      const sets = { sets: o.sets, work: o.work, rest: o.rest };
+      if (ctx.format === 'fortime') {
+        const target = o.work * 60 * between(ctx.rng, ctx.stim.fill);
+        return { scheme: { kind: 'sets', ...sets }, amounts: allocate(ms, target, ctx, { loop: false }), duration: o.total };
+      }
       const target = Math.min(between(ctx.rng, ctx.stim.roundSeconds), (o.work * 60) / 2);
-      return { scheme: { kind: 'intervals', sets: o.sets, work: o.work, rest: o.rest }, amounts: allocate(ms, target, ctx), duration: o.total };
+      return { scheme: { kind: 'intervals', ...sets }, amounts: allocate(ms, target, ctx), duration: o.total };
     },
 
     emom(ctx, ms, s) {
@@ -532,6 +540,10 @@ const MAX_REQUIRED = 6;
       const rounds = (w.scheme.work * 60) / seconds;
       return { seconds, rounds, volume: at(0).map((a) => a * rounds * w.scheme.sets) };
     },
+    sets(w, ms, at, diff) {
+      const n = w.scheme.sets;
+      return { seconds: roundTime(ms, at(0), diff, false), rounds: n, volume: at(0).map((a) => a * n) };
+    },
     emom(w, ms, at, diff) {
       const seconds = w.scheme.rotate
         ? Math.max(...ms.map((m, i) => at(0)[i] * secondsPer(m, diff)))
@@ -546,7 +558,8 @@ const MAX_REQUIRED = 6;
     return ESTIMATES[w.scheme.kind](w, ms, at, DIFFICULTY[w.difficulty]);
   }
 
-  const fillsCap = (e, w) => e.seconds / (w.duration * 60) >= CAP_FILL[0] && e.seconds / (w.duration * 60) <= CAP_FILL[1];
+  const fills = (seconds, minutes) => seconds / (minutes * 60) >= CAP_FILL[0] && seconds / (minutes * 60) <= CAP_FILL[1];
+  const fillsCap = (e, w) => fills(e.seconds, w.duration);
 
   const CHECKS = {
     amrap: (e) => e.rounds >= 2 && e.rounds <= 20,
@@ -556,6 +569,7 @@ const MAX_REQUIRED = 6;
       ? e.rounds >= 3 && e.rounds <= 10 && ms.every((m, i) => m.unit !== 'reps' || w.items[i].amount[0] * Math.ceil(e.rounds) <= m.reps.max * 1.5)
       : fillsCap(e, w)),
     intervals: (e) => e.rounds >= 1.5 && e.rounds <= 8,
+    sets: (e, w) => fills(e.seconds, w.scheme.work),
     emom: (e, w) => e.seconds <= w.scheme.interval * 60 * 0.85 && e.seconds >= w.scheme.interval * 60 * 0.25,
   };
 
@@ -679,6 +693,7 @@ const MAX_REQUIRED = 6;
         const lo = Math.max(s.moves[0], required.length);
         const hi = Math.min(s.moves[1], Math.max(stim.moves[1], required.length));
         if (!s.formats.includes(format) || duration < s.time[0] || duration > s.time[1] || lo > hi || fpool.length + required.length < lo) continue;
+        if (!s.rests && duration > (stim.maxContinuous ?? Infinity)) continue;
         options.push({ id, s, format, duration, fpool, lo, hi, weight: stim.structures[id] ?? 0 });
       }
     }
@@ -733,6 +748,7 @@ const MAX_REQUIRED = 6;
       ? [`AMRAP ${w.duration}`, s.name]
       : [`${rungLabel(w.scheme.rungs)} For Time`, s.name === rungLabel(w.scheme.rungs) ? `${w.duration} min cap` : `${s.name} · ${w.duration} min cap`]),
     intervals: (w) => [`${w.scheme.sets} × ${w.scheme.work} min AMRAP`, `${w.scheme.rest} min rest between sets · ${w.duration} min`],
+    sets: (w) => [`${w.scheme.sets} Sets For Time`, `${w.scheme.work} min cap each · ${w.scheme.rest} min rest · ${w.duration} min`],
     emom: (w) => (w.scheme.interval === 1
       ? [`EMOM ${w.duration}`, `${w.scheme.rounds} rounds of ${w.items.length} stations`]
       : [`Every ${w.scheme.interval} min × ${w.scheme.rounds}`, `${w.duration} min`]),
