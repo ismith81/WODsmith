@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0a0b">
+<title>WODsmith</title>
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #0a0a0b;
+  --surface: #151517;
+  --line: #2c2c31;
+  --text: #f4f4f5;
+  --muted: #a8a8b3;
+  --accent: #d4ff3a;
+  --accent-ink: #0a0a0b;
+  --exclude: #ff7a6b;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--text); }
+body {
+  font: 16px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; touch-action: manipulation; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.top {
+  display: flex; justify-content: space-between; align-items: center;
+  max-width: 560px; margin: 0 auto;
+  padding: max(12px, env(safe-area-inset-top)) 20px 0;
+}
+.brand { margin: 0; font-size: 14px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+.ghost {
+  min-height: 44px; padding: 0 16px; border-radius: 999px;
+  border: 1px solid var(--line); background: transparent; font-weight: 600;
+}
+
+main { max-width: 560px; margin: 0 auto; padding: 16px 20px calc(108px + env(safe-area-inset-bottom)); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 24px 20px; }
+.stimulus { margin: 0 0 8px; color: var(--accent); font-size: 13px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+.title { margin: 0; font-size: clamp(34px, 10vw, 48px); line-height: 1.02; font-weight: 900; letter-spacing: -.02em; }
+.detail { margin: 8px 0 20px; color: var(--muted); font-size: 15px; }
+.items { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.item { display: flex; align-items: center; gap: 12px; min-height: 68px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.item-text { flex: 1; font-size: 20px; font-weight: 700; line-height: 1.2; }
+.item-label { display: block; margin-bottom: 2px; color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+.amount { font-variant-numeric: tabular-nums; margin-right: .3em; }
+.lock {
+  flex: none; display: grid; place-items: center; width: 48px; height: 48px;
+  border: 1px solid var(--line); border-radius: 12px; background: transparent; color: var(--muted);
+}
+.lock svg { width: 22px; height: 22px; }
+.lock .shackle-closed { display: none; }
+.lock[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.lock[aria-pressed="true"] .shackle-open { display: none; }
+.lock[aria-pressed="true"] .shackle-closed { display: inline; }
+.summary { margin: 18px 0 0; color: var(--muted); font-size: 15px; }
+.reason { margin: 0 0 12px; padding: 20px; border: 1px solid var(--exclude); border-radius: 16px; color: var(--text); font-weight: 600; }
+
+.bar { position: fixed; left: 0; right: 0; bottom: 0; padding: 12px 20px calc(12px + env(safe-area-inset-bottom)); background: var(--bg); border-top: 1px solid var(--line); }
+.generate {
+  display: block; width: 100%; max-width: 520px; min-height: 60px; margin: 0 auto;
+  border: 0; border-radius: 16px; background: var(--accent); color: var(--accent-ink);
+  font-size: 18px; font-weight: 900; letter-spacing: .06em; text-transform: uppercase;
+}
+.generate:active { transform: scale(.99); }
+
+dialog {
+  width: 100%; max-width: 560px; max-height: 88dvh; margin: auto auto 0; padding: 0;
+  border: 1px solid var(--line); border-bottom: 0; border-radius: 20px 20px 0 0;
+  background: var(--surface); color: var(--text);
+}
+dialog::backdrop { background: rgba(0, 0, 0, .65); }
+.sheet-head {
+  position: sticky; top: 0; z-index: 1; display: flex; justify-content: space-between; align-items: center;
+  padding: 12px 20px; background: var(--surface); border-bottom: 1px solid var(--line);
+}
+.sheet-head h2 { margin: 0; font-size: 17px; }
+.done { min-height: 44px; padding: 0 20px; border: 0; border-radius: 999px; background: var(--text); color: var(--bg); font-weight: 800; }
+.sheet-body { padding: 20px 20px calc(24px + env(safe-area-inset-bottom)); }
+.group { margin: 0 0 24px; }
+.label { display: block; margin: 0 0 8px; color: var(--muted); font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+.label-row { display: flex; justify-content: space-between; align-items: center; margin: 0 0 8px; }
+.label-row .label { margin: 0; }
+.info-toggle { width: 44px; height: 44px; margin: -12px -10px -12px 0; border: 0; background: transparent; color: var(--muted); font: italic 800 15px/1 Georgia, serif; }
+.info-toggle span { display: inline-grid; place-items: center; width: 22px; height: 22px; border: 1.5px solid currentColor; border-radius: 50%; }
+.info-toggle[aria-expanded="true"] { color: var(--accent); }
+.info { margin: 0 0 12px; padding: 14px 16px; border-radius: 12px; background: var(--bg); font-size: 14px; line-height: 1.45; }
+.info dt { font-weight: 800; }
+.info dd { margin: 2px 0 10px; color: var(--muted); }
+.info dd:last-child { margin-bottom: 0; }
+.seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; padding: 4px; border-radius: 12px; background: var(--bg); }
+.seg.grid { grid-auto-flow: row; grid-template-columns: 1fr 1fr; }
+.seg button { min-height: 44px; padding: 0 6px; border: 0; border-radius: 9px; background: transparent; font-size: 15px; font-weight: 600; }
+.seg button[aria-pressed="true"] { background: var(--text); color: var(--bg); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { min-height: 44px; min-width: 52px; padding: 0 16px; border: 1px solid var(--line); border-radius: 999px; background: transparent; font-weight: 600; }
+.chip[aria-pressed="true"] { background: var(--text); border-color: var(--text); color: var(--bg); }
+.switch {
+  display: flex; justify-content: space-between; align-items: center; width: 100%; min-height: 52px; padding: 0 16px;
+  border: 1px solid var(--line); border-radius: 14px; background: transparent; font-weight: 600;
+}
+.switch .track { position: relative; width: 48px; height: 28px; border-radius: 999px; background: var(--line); }
+.switch .track::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: var(--muted); transition: transform .15s; }
+.switch[aria-checked="true"] .track { background: var(--accent); }
+.switch[aria-checked="true"] .track::after { background: var(--accent-ink); transform: translateX(20px); }
+.search { width: 100%; min-height: 48px; margin-bottom: 8px; padding: 0 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg); font-size: 16px; }
+.moves { list-style: none; margin: 0; padding: 0; }
+.move {
+  display: flex; justify-content: space-between; align-items: center; width: 100%; min-height: 48px; padding: 0 4px;
+  border: 0; border-bottom: 1px solid var(--line); background: transparent; text-align: left; font-weight: 600;
+}
+.move .tag { font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+.move[data-state="include"] .tag { color: var(--accent); }
+.move[data-state="exclude"] .tag { color: var(--exclude); }
+.move[data-state="exclude"] .name { color: var(--muted); text-decoration: line-through; }
+</style>
+</head>
+<body>
+<header class="top">
+  <h1 class="brand">WODsmith</h1>
+  <button class="ghost" id="open-settings" type="button" aria-haspopup="dialog">Settings</button>
+</header>
+
+<main>
+  <p class="reason" id="reason" role="alert" hidden></p>
+  <article class="card" id="card" aria-live="polite" hidden>
+    <p class="stimulus" id="stimulus"></p>
+    <h2 class="title" id="title"></h2>
+    <p class="detail" id="detail"></p>
+    <ul class="items" id="items"></ul>
+    <p class="summary" id="summary"></p>
+  </article>
+</main>
+
+<div class="bar">
+  <button class="generate" id="generate" type="button">Generate WOD</button>
+</div>
+
+<dialog id="settings" aria-labelledby="settings-title">
+  <div class="sheet-head">
+    <h2 id="settings-title">Settings</h2>
+    <button class="done" id="close-settings" type="button">Done</button>
+  </div>
+  <div class="sheet-body">
+    <div class="group" role="group" aria-labelledby="l-format"><span class="label" id="l-format">Format</span><div class="seg" id="format"></div></div>
+    <div class="group" role="group" aria-labelledby="l-duration"><span class="label" id="l-duration">Minutes</span><div class="chips" id="duration"></div></div>
+    <div class="group" role="group" aria-labelledby="l-stimulus"><div class="label-row"><span class="label" id="l-stimulus">Stimulus</span><button type="button" class="info-toggle" aria-expanded="false" aria-controls="stimulus-info" aria-label="What stimulus means"><span aria-hidden="true">i</span></button></div><dl class="info" id="stimulus-info" hidden></dl><div class="seg grid" id="stimulus-choice"></div></div>
+    <div class="group" role="group" aria-labelledby="l-difficulty"><div class="label-row"><span class="label" id="l-difficulty">Difficulty</span><button type="button" class="info-toggle" aria-expanded="false" aria-controls="difficulty-info" aria-label="What difficulty means"><span aria-hidden="true">i</span></button></div><dl class="info" id="difficulty-info" hidden></dl><div class="seg" id="difficulty"></div></div>
+    <div class="group" role="group" aria-labelledby="l-equipment"><span class="label" id="l-equipment">Equipment</span><div class="chips" id="equipment"></div></div>
+    <div class="group">
+      <button class="switch" id="bodyweight" type="button" role="switch" aria-checked="true">Bodyweight movements<span class="track" aria-hidden="true"></span></button>
+    </div>
+    <div class="group">
+      <label class="label" for="move-search">Movements</label>
+      <input class="search" id="move-search" type="search" placeholder="Search" autocomplete="off">
+      <ul class="moves" id="moves"></ul>
+    </div>
+  </div>
+</dialog>
+
+<script id="wodsmith-data">
+const ALL_STIMULI = ['balanced', 'engine', 'endurance', 'sprint'];
+const ALL_FORMATS = ['amrap', 'emom', 'fortime'];
+
+const FORMATS = {
+  amrap: { name: 'AMRAP' },
+  emom: { name: 'EMOM' },
+  fortime: { name: 'For Time' },
+};
+
+const EQUIPMENT = [
+  { id: 'barbell', name: 'Barbell' },
+  { id: 'dumbbell', name: 'Dumbbells' },
+  { id: 'kettlebell', name: 'Kettlebell' },
+  { id: 'pullup-bar', name: 'Pull-up bar' },
+  { id: 'rings', name: 'Rings' },
+  { id: 'box', name: 'Box' },
+  { id: 'medball', name: 'Wall ball' },
+  { id: 'jump-rope', name: 'Jump rope' },
+  { id: 'rower', name: 'Rower' },
+  { id: 'ski', name: 'SkiErg' },
+  { id: 'echo-bike', name: 'Echo Bike' },
+  { id: 'assault-bike', name: 'Assault Bike' },
+  { id: 'run', name: 'Run route' },
+];
+
+const PATTERNS = {
+  squat:             { noun: 'squat',   region: 'lower', dir: null,   axis: 'knee', chain: 'anterior' },
+  lunge:             { noun: 'lunge',   region: 'lower', dir: null,   axis: 'knee', chain: 'anterior' },
+  hinge:             { noun: 'hinge',   region: 'lower', dir: null,   axis: 'hip',  chain: 'posterior' },
+  jump:              { noun: 'jump',    region: 'lower', dir: null,   axis: null,   chain: null },
+  'vertical-push':   { noun: 'press',   region: 'upper', dir: 'push', axis: null,   chain: null },
+  'horizontal-push': { noun: 'push',    region: 'upper', dir: 'push', axis: null,   chain: 'anterior' },
+  'vertical-pull':   { noun: 'pull',    region: 'upper', dir: 'pull', axis: null,   chain: 'posterior' },
+  'horizontal-pull': { noun: 'row',     region: 'upper', dir: 'pull', axis: null,   chain: 'posterior' },
+  core:              { noun: 'midline', region: 'core',  dir: null,   axis: null,   chain: 'anterior' },
+  grip:              { noun: 'grip',    region: 'upper', dir: null,   axis: null,   chain: null },
+  cyclical:          { noun: 'cardio',  region: 'full',  dir: null,   axis: null,   chain: null },
+};
+
+const FATIGUE_KEYS = ['grip', 'shoulder', 'lowBack', 'legs', 'core'];
+
+// pace = sustainable seconds per rep, calorie or metre for an intermediate athlete inside a mixed-modal workout.
+// maxLevel marks scaled variants that only beginners should get unasked.
+// schemeFactor multiplies ladder rungs (21-15-9 double-unders become 42-30-18); unilateral rows use 2 to keep sides even.
+const MOVEMENTS = [
+  { id: 'deadlift', name: 'Deadlifts', equipment: ['barbell'], modality: 'W', patterns: { primary: ['hinge'], secondary: ['grip'] }, muscles: ['hamstrings', 'glutes', 'back'], fatigue: { grip: 2, shoulder: 0, lowBack: 3, legs: 2, core: 1 }, complexity: 1, unilateral: false, unit: 'reps', pace: 2.4, reps: { min: 5, max: 21 }, minLevel: 'beginner', stimuli: ALL_STIMULI, formats: ALL_FORMATS },
+  { id: 'power-clean', name: 'Power cleans', equipment: ['barbell'], modality: 'W', patterns: { primary: ['hinge'], secondary: ['squat', 'vertical-pull'] }, muscles: ['hamstrings', 'glutes', 'traps', 'quads'], fatigue: { grip: 2, shoulder: 1, lowBack: 2, legs: 2, core: 1 }, complexity: 2, unilateral: false, unit: 'reps', pace: 3.0, reps: { min: 3, max: 15 }, minLevel: 'intermediate', stimuli: ALL_STIMULI, formats: ALL_FORMATS },
+  { id: 'hang-power-clean', name: 'Hang power cleans', equipment: ['barbell'], modality: 'W', patterns: { primary: ['hinge', 'vertical-pull'], secondary: ['squat'] }, muscles: ['glutes', 'hamstrings', 'traps'], fatigue: { grip: 2, shoulder: 1, lowBack: 2, legs: 1, core: 1 }, complexity: 2, unilateral: false, unit: 'reps', pace: 2.8, reps: { min: 5, max: 15 }, minLevel: 'intermediate', stimuli: ALL_STIMULI, formats: ALL_FORMATS },
+  { id: 'squat-clean', name: 'Squat cleans', equipment: ['barbell'], modality: 'W', patterns: { primary: ['hinge', 'squat'], secondary: [] }, muscles: ['quads', 'glutes', 'hamstrings', 'traps'], fatigue: { grip: 2, shoulder: 1, lowBack: 2, legs: 3, core: 1 }, complexity: 3, unilateral: false, unit: 'reps', pace: 3.6, reps: { min: 3, max: 12 }, minLevel: 'advanced', stimuli: ['balanced', 'endurance', 'sprint'], formats: ALL_FORMATS },
+  { id: 'thruster', name: 'Thrusters', equipment: ['barbell'], modality: 'W', patterns: { primary: ['squat', 'vertical-push'], secondary: ['core'] }, muscles: ['quads', 'glutes', 'shoulders', 'triceps'], fatigue: { grip: 0, shoulder: 2, lowBack: 1, legs: 3, core: 1 }, complexity: 1, unilateral: false, unit: 'reps', pace: 2.8, reps: { min: 5, max: 21 }, minLevel: 'beginner', stimuli: ALL_STIMULI, formats: ALL_FORMATS },
+  { id: 'front-squat', name: 'Front squats', equipment: ['barbell'], modality: 'W', patterns: { primary: ['squat'], secondary: ['core'] }, muscles: ['quads', 'glutes'], fatigue: { grip: 0, shoulder: 1, lowBack: 1, legs: 3, core: 2 }, complexity: 1, unilateral: false, unit: 'reps', pace: 2.8, reps: { min: 5, max: 15 }, minLevel: 'beginner', stimuli: ALL_STIMULI, formats: ALL_FORMATS },
+  { id: 'overhead-squat', name: 'Overhead squats', equipment: ['barbell'], modality: 'W', patterns: { primary: ['squat'], secondary: ['vertical-push', 'core'] }, muscles: ['quads', 'glutes', 'shoulders'], fatigue: { grip: 1, shoulder: 2, lowBack: 1, legs: 3, core: 2 }, complexity: 3, unilateral: false, unit: 'reps', pace: 3.4, reps: { min: 3, max: 12 }, minLevel: 'advanced', stimuli: ['balanced', 'endurance', 'sprint'], formats: ALL_FORMATS },
+  { id: 'push-press', name: 'Push presses', equipment: ['barbell'], modality: 'W', patterns: { primary: ['vertical-push'], secondary: ['squat'] }, muscles: ['shoulders', 'triceps'], fatigue: { grip: 0, shoulder: 3, lowBack: 1, legs: 1, core: 1 }, complexity: 1, unilateral: false, unit: 'reps', pace: 2.4, reps: { min: 5, max: 15 }, minLevel: 'beginner', stimuli: ALL_STIMULI, formats: ALL_FORMATS },
+  { id: 'shoulder-to-overhead', name: 'Shoulder-to-overheads', equipment: ['barbell'], modality: 'W', patterns: { primary: ['vertical-push'], secondary: ['squat'] }, muscles: ['shoulders', 'triceps'], fatigue: { grip: 0, shoulder: 3, lowBack: 1, legs: 1, core: 1 }, complexity: 2, unilateral: false, unit: 'reps', pace: 2.4, reps: { min: 5, max: 15 }, minLevel: 'intermediate', stimuli: ALL_STIMULI, formats: ALL_FORMATS },
+  { id: 'sumo-deadlift-high-pull', name: 'Sumo deadlift high pulls', equipment: ['barbell'], modality: 'W', patterns: { primary: ['hinge', 'vertical-pull'], secondary: [] }, muscles: ['glutes', 'hamstrings', 'traps', 'shoulders'], fatigue: { grip: 2, shoulder: 2, lowBack: 2, legs: 2, core: 1 }, complexity: 2, unilateral: false, unit: 'reps', pace: 2.2, reps: { min: 8, max: 21 }, minLevel: 'intermediate', stimuli: ['balanced', 'engine', 'endurance'], formats: ALL_FORMATS },
+  { id: 'power-snatch', name: 'Power snatches', equipment: ['barbell'], modality: 'W', patterns: { primary: ['hinge', 'vertical-push'], secondary: ['squat'] }, muscles: ['hamstrings', 'glutes', 'traps', 'shoulders'], fatigue: { grip: 2, shoulder: 2, lowBack: 2, legs: 2, core: 1 }, complexity: 3, unilateral: false, unit: 'reps', pace: 3.2, reps: { min: 3, max: 12 }, minLevel: 'intermediate', stimuli: ['balanced', 'endurance', 'sprint'], formats: ALL_FORMATS },
+  { id: 'clean-and-jerk', name: 'Clean and jerks', equipment: ['barbell'], modality: 'W', patterns: { primary: ['hinge', 'vertical-push'], secondary: ['squat'] }, muscles: ['hamstrings', 'glutes', 'quads', 'shoulders'], fatigue: { grip: 2, shoulder: 2, lowBack: 2, legs: 2, core: 1 }, complexity: 3, unilateral: false, unit: 'reps', pace: 4.5, reps: { min: 2, max: 10 }, minLevel: 'advanced', stimuli: ['balanced', 'endurance', 'sprint'], formats: ALL_FORMATS },
+  { id: 'front-rack-lunge', name: 'Front-rack lunges', equipment: ['barbell'], modality: 'W', patterns: { primary: ['lunge'], secondary: ['core'] }, muscles: ['quads', 'glutes'], fatigue: { grip: 0, shoulder: 1, lowBack: 1, legs: 3, core: 2 }, complexity: 1, unilateral: true, schemeFactor: 2, unit: 'reps', pace: 2.6, reps: { min: 6, max: 20 }, minLevel: 'intermediate', stimuli: ['balanced', 'endurance'], formats: ALL_FORMATS },
+  { id: 'bar-facing-burpee', name: 'Bar-facing burpees', equipment: ['barbell'], modality: 'G', patterns: { primary: ['horizontal-push', 'jump'], secondary: ['squat'] }, muscles: ['chest', 'triceps', 'quads'], fatigue: { grip: 0, shoulder: 2, lowBack: 0, legs: 2, core: 1 }, complexity: 1, unilateral: false, unit: 'reps', pace: 4.2, reps: { min: 5, max: 15 }, minLevel: 'beginner', stimuli: ALL_STIMULI, formats: ALL_FORMATS },
+
+  { id: 'db-snatch', name: 'Alternating DB snatches', equipment: ['dumbbell'], modality: 'W', patterns: { primary: ['hinge', 'vertical-push'], secondary: [] }, muscles: ['glutes', 'hamstrings', 'shoulders'], fatigue: { grip: 2, shoulder: 2, lowBack: 1, legs: 2, core: 1 }, complexity: 2, unilateral: true, schemeFactor: 2, unit: 'reps', pace: 2.2, reps: { min: 10, max: 30 }, minLevel: 'beginner', stimuli: ALL_STIMULI, formats: ALL_FORMATS },
+  { id: 'db-clean-and-jerk', name: 'Alternating DB hang clean and jerks', equipment: ['dumbbell'], modality: 'W', patterns: { primary: ['hinge', 'vertical-push'], secondary: ['squat'] }, muscles: ['glutes', 'quads', 'shoulders'], fatigue: { grip: 2, shoulder: 2, lowBack: 1, legs: 2, core: 1 }, complexity: 2, unilateral: true, schemeFactor: 2, unit: 'reps', pace: 3.0, reps: { min: 6, max: 20 }, minLevel: 'intermediate', stimuli: ALL_STIMULI, formats: ALL_FORMATS },
+  { id: 'db-thruster', name: 'DB thrusters', equipment: ['dumbbell'], modality: 'W', patterns: { primary: ['squat', 'vertical-push'], secondary: ['core'] }, muscles: ['quads', 'glutes', 'shoulders'], fatigue: { grip: 1, shoulder: 2, lowBack: 1, legs: 3, core: 1 }, complexity: 1, unilateral: false, unit: 'reps', pace: 2.6, reps: { min: 6, max: 20 }, minLevel: 'beginner', stimuli: ALL_STIMULI, formats: ALL_FORMATS },
+  { id: 'db-front-squat', name: 'DB front squats', equipment: ['dumbbell'], modality: 'W', patterns: { primary: ['squat'], secondary: ['core'] }, muscles: ['quads', 'glutes'], fatigue: { grip: 1, shoulder: 1, lowBack: 1, legs: 3, core: 1 }, complexity: 1, unilateral: false, unit: 'reps', pace: 2.4, reps: { min: 8, max: 20 }, minLevel: 'beginner', stimuli: ALL_STIMULI, formats: ALL_FORMATS },
+  { id: 'db-push-press', name: 'DB push presses', equipment: ['dumbbell'], modality: 'W', patterns: { primary: ['vertical-push'], secondary: ['squat'] }, muscles: ['shoulders', 'triceps'], fatigue: { grip: 1, shoulder: 3, lowBack: 0, legs: 1, core: 1 }, complexity: 1, unilateral: false, unit: 'reps', pace: 2.3, reps: { min: 8, max: 20 }, minLevel: 'beginner', stimuli: ALL_STIMULI, formats: ALL_FORMATS },
+  { id: 'db-deadlift', name: 'DB deadlifts', equipment: ['dumbbell'], modality: 'W', patterns: { primary: ['hinge'], secondary: ['grip'] }, muscles: ['hamstrings', 'glutes', 'back'], fatigue: { grip: 2, shoulder: 0, lowBack: 2, legs: 2, core: 1 }, complexity: 1, unilateral: false, unit: 'reps', pace: 2.0, reps: { min: 10, max: 25 }, minLevel: 'beginner', stimuli: ALL_STIMULI, formats: ALL_FORMATS },
+  { id: 'db-walking-lunge', name: 'DB walking lunges', equipment: ['dumbbell'], modality: 'W', patterns: { primary: ['lunge'], secondary: ['grip'] }, muscles: ['quads', 'glutes'], fatigue: { grip: 2, shoulder: 0, lowBack: 1, legs: 3, core: 1 }, complexity: 1, unilateral: true, schemeFactor: 2, unit: 'reps', pace: 2.4, reps: { min: 10, max: 30 }, minLevel: 'beginner', stimuli: ['balanced', 'endurance'], formats: ALL_FORMATS },
+  { id: 'db-box-step-over', name: 'DB box step-overs', equipment: ['dumbbell', 'box'], modality: 'W', patterns: { primary: ['lunge'], secondary: ['grip'] }, muscles: ['quads', 'glutes'], fatigue: { grip: 2, shoulder: 0, lowBack: 1, legs: 3, core: 1 }, complexity: 1, unilateral: true, schemeFactor: 2, unit: 'reps', pace: 3.5, reps: { min: 8, max: 24 }, minLevel: 'beginner', stimuli: ['balanced', 'engine', 'endurance'], formats: ALL_FORMATS },
+  { id: 'devil-press', name: 'Devil presses', equipment: ['dumbbell'], modality: 'W', patterns: { primary: ['hinge', 'horizontal-push'], secondary: ['vertical-push'] }, muscles: ['chest', 'glutes', 'shoulders'], fatigue: { grip: 2, shoulder: 2, lowBack: 2, legs: 2, core: 1 }, complexity: 2, unilateral: false, unit: 'reps', pace: 5.0, reps: { min: 4, max: 12 }, minLevel: 'intermediate', stimuli: ['balanced', 'endurance', 'sprint'], formats: ALL_FORMATS },
+
+  { id: 'kb-swing', name: 'Kettlebell swings', equipment: ['kettlebell'], modality: 'W', patterns: { primary: ['hinge'], secondary: ['grip'] }, muscles: ['glutes', 'hamstrings', 'back'], fatigue: { grip: 2, shoulder: 1, lowBack: 2, legs: 2, core: 1 }, complexity: 1, unilateral: false, unit: 'reps', pace: 2.0, reps: { min: 10, max: 30 }, minLevel: 'beginner', stimuli: ALL_STIMULI, formats: ALL_FORMATS },
+  { id: 'goblet-squat', name: 'Goblet squats', equipment: ['kettlebell'], modality: 'W', patterns: { primary: ['squat'], secondary: ['core'] }, muscles: ['quads', 'glutes'], fatigue: { grip: 1, shoulder: 1, lowBack: 1, legs: 3, core: 1 }, complexity: 1, unilateral: false, unit: 'reps', pace: 2.4, reps: { min: 10, max: 25 }, minLevel: 'beginner', stimuli: ALL_STIMULI, formats: ALL_FORMATS },
+  { id: 'kb-snatch', name: 'Alternating KB snatches', equipment: ['kettlebell'], modality: 'W', patterns: { primary: ['hinge', 'vertical-push'], secondary: ['grip'] }, muscles: ['glutes', 'hamstrings', 'shoulders'], fatigue: { grip: 2, shoulder: 2, lowBack: 1, legs: 1, core: 1 }, complexity: 2, unilateral: true, schemeFactor: 2, unit: 'reps', pace: 2.5, reps: { min: 8, max: 24 }, minLevel: 'intermediate', stimuli: ALL_STIMULI, formats: ALL_FORMATS },
+  { id: 'turkish-get-up', name: 'Alternating Turkish get-ups', equipment: ['kettlebell'], modality: 'W', patterns: { primary: ['core'], secondary: ['lunge', 'vertical-push'] }, muscles: ['shoulders', 'core', 'glutes'], fatigue: { grip: 1, shoulder: 2, lowBack: 1, legs: 1, core: 2 }, complexity: 3, unilateral: true, schemeFactor: 2, unit: 'reps', pace: 15, reps: { min: 2, max: 6 }, minLevel: 'intermediate', stimuli: ['balanced', 'endurance'], formats: ['amrap', 'emom'] },
+
+  { id: 'pull-up', name: 'Pull-ups', equipment: ['pullup-bar'], modality: 'G', patterns: { primary: ['vertical-pull'], secondary: ['grip', 'core'] }, muscles: ['lats', 'biceps'], fatigue: { grip: 2, shoulder: 1, lowBack: 0, legs: 0, core: 1 }, complexity: 1, unilateral: false, unit: 'reps', pace: 2.4, reps: { min: 5, max: 21 }, minLevel: 'intermediate', stimuli: ALL_STIMULI, formats: ALL_FORMATS },
+  { id: 'jumping-pull-up', name: 'Jumping pull-ups', equipment: ['pullup-bar'], modality: 'G', patterns: { primary: ['vertical-pull'], secondary: ['grip'] }, muscles: ['lats', 'biceps', 'quads'], fatigue: { grip: 1, shoulder: 1, lowBack: 0, legs: 1, core: 0 }, complexity: 1, unilateral: false, unit: 'reps', pace: 2.0, reps: { min: 8, max: 21 }, minLevel: 'beginner', maxLevel: 'beginner', stimuli: ALL_STIMULI, formats: ALL_FORMATS },
+  { id: 'chest-to-bar', name: 'Chest-to-bar pull-ups', equipment: ['pullup-bar'], modality: 'G', patterns: { primary: ['vertical-pull'], secondary: ['grip', 'core'] }, muscles: ['lats', 'biceps'], fatigue: { grip: 2, shoulder: 2, lowBack: 0, legs: 0, core: 1 }, complexity: 2, unilateral: false, unit: 'reps', pace: 3.0, reps: { min: 4, max: 15 }, minLevel: 'intermediate', stimuli: ALL_STIMULI, formats: ALL_FORMATS },
+  { id: 'bar-muscle-up', name: 'Bar muscle-ups', equipment: ['pullup-bar'], modality: 'G', patterns: { primary: ['vertical-pull', 'vertical-push'], secondary: ['grip', 'core'] }, muscles: ['lats', 'triceps', 'chest'], fatigue: { grip: 2, shoulder: 3, lowBack: 0, legs: 0, core: 2 }, complexity: 3, unilateral: false, unit: 'reps', pace: 5.0, reps: { min: 2, max: 10 }, minLevel: 'advanced', stimuli: ['balanced', 'endurance', 'sprint'], formats: ALL_FORMATS },
+  { id: 'toes-to-bar', name: 'Toes-to-bar', equipment: ['pullup-bar'], modality: 'G', patterns: { primary: ['core'], secondary: ['grip', 'vertical-pull'] }, muscles: ['abs', 'hip flexors', 'lats'], fatigue: { grip: 3, shoulder: 1, lowBack: 0, legs: 0, core: 3 }, complexity: 2, unilateral: false, unit: 'reps', pace: 2.8, reps: { min: 5, max: 21 }, minLevel: 'intermediate', stimuli: ALL_STIMULI, formats: ALL_FORMATS },
+  { id: 'knees-to-elbows', name: 'Knees-to-elbows', equipment: ['pullup-bar'], modality: 'G', patterns: { primary: ['core'], secondary: ['grip'] }, muscles: ['abs', 'hip flexors'], fatigue: { grip: 2, shoulder: 1, lowBack: 0, legs: 0, core: 3 }, complexity: 1, unilateral: false, unit: 'reps', pace: 2.2, reps: { min: 6, max: 21 }, minLevel: 'beginner', maxLevel: 'intermediate', stimuli: ALL_STIMULI, formats: ALL_FORMATS },
+
+  { id: 'ring-row', name: 'Ring rows', equipment: ['rings'], modality: 'G', patterns: { primary: ['horizontal-pull'], secondary: ['grip'] }, muscles: ['upper back', 'biceps'], fatigue: { grip: 1, shoulder: 1, lowBack: 0, legs: 0, core: 1 }, complexity: 1, unilateral: false, unit: 'reps', pace: 2.0, reps: { min: 8, max: 21 }, minLevel: 'beginner', maxLevel: 'intermediate', stimuli: ALL_STIMULI, formats: ALL_FORMATS },
+  { id: 'ring-dip', name: 'Ring dips', equipment: ['rings'], modality: 'G', patterns: { primary: ['vertical-push'], secondary: ['core'] }, muscles: ['triceps', 'chest', 'shoulders'], fatigue: { grip: 1, shoulder: 3, lowBack: 0, legs: 0, core: 1 }, complexity: 2, unilateral: false, unit: 'reps', pace: 3.0, reps: { min: 5, max: 15 }, minLevel: 'intermediate', stimuli: ALL_STIMULI, formats: ALL_FORMATS },
+  { id: 'ring-muscle-up', name: 'Ring muscle-ups', equipment: ['rings'], modality: 'G', patterns: { primary: ['vertical-pull', 'vertical-push'], secondary: ['grip', 'core'] }, muscles: ['lats', 'triceps', 'chest'], fatigue: { grip: 2, shoulder: 3, lowBack: 0, legs: 0, core: 2 }, complexity: 3, unilateral: false, unit: 'reps', pace: 6.0, reps: { min: 2, max: 8 }, minLevel: 'advanced', stimuli: ['balanced', 'endurance', 'sprint'], formats: ALL_FORMATS },
+
+  { id: 'box-jump', name: 'Box jumps', equipment: ['box'], modality: 'G', patterns: { primary: ['jump'], secondary: ['squat'] }, muscles: ['quads', 'glutes', 'calves'], fatigue: { grip: 0, shoulder: 0, lowBack: 0, legs: 3, core: 0 }, complexity: 1, unilateral: false, unit: 'reps', pace: 2.6, reps: { min: 6, max: 24 }, minLevel: 'beginner', stimuli: ALL_STIMULI, formats: ALL_FORMATS },
+  { id: 'box-jump-over', name: 'Box jump-overs', equipment: ['box'], modality: 'G', patterns: { primary: ['jump'], secondary: ['squat'] }, muscles: ['quads', 'glutes', 'calves'], fatigue: { grip: 0, shoulder: 0, lowBack: 0, legs: 3, core: 0 }, complexity: 1, unilateral: false, unit: 'reps', pace: 3.4, reps: { min: 6, max: 20 }, minLevel: 'intermediate', stimuli: ALL_STIMULI, formats: ALL_FORMATS },
+  { id: 'box-step-up', name: 'Box step-ups', equipment: ['box'], modality: 'G', patterns: { primary: ['lunge'], secondary: [] }, muscles: ['quads', 'glutes'], fatigue: { grip: 0, shoulder: 0, lowBack: 0, legs: 2, core: 0 }, complexity: 1, unilateral: true, schemeFactor: 2, unit: 'reps', pace: 2.0, reps: { min: 10, max: 30 }, minLevel: 'beginner', maxLevel: 'intermediate', stimuli: ['balanced', 'engine', 'endurance'], formats: ALL_FORMATS },
+  { id: 'burpee-box-jump-over', name: 'Burpee box jump-overs', equipment: ['box'], modality: 'G', patterns: { primary: ['horizontal-push', 'jump'], secondary: ['squat'] }, muscles: ['chest', 'quads', 'glutes'], fatigue: { grip: 0, shoulder: 2, lowBack: 0, legs: 3, core: 1 }, complexity: 1, unilateral: false, unit: 'reps', pace: 5.5, reps: { min: 4, max: 15 }, minLevel: 'intermediate', stimuli: ALL_STIMULI, formats: ALL_FORMATS },
+
+  { id: 'handstand-push-up', name: 'Handstand push-ups', equipment: [], modality: 'G', patterns: { primary: ['vertical-push'], secondary: ['core'] }, muscles: ['shoulders', 'triceps'], fatigue: { grip: 0, shoulder: 3, lowBack: 0, legs: 0, core: 2 }, complexity: 2, unilateral: false, unit: 'reps', pace: 4.5, reps: { min: 3, max: 12 }, minLevel: 'intermediate', stimuli: ['balanced', 'endurance', 'sprint'], formats: ALL_FORMATS },
+  { id: 'pike-push-up', name: 'Pike push-ups', equipment: [], modality: 'G', patterns: { primary: ['vertical-push'], secondary: ['core'] }, muscles: ['shoulders', 'triceps'], fatigue: { grip: 0, shoulder: 2, lowBack: 0, legs: 0, core: 1 }, complexity: 1, unilateral: false, unit: 'reps', pace: 2.4, reps: { min: 6, max: 20 }, minLevel: 'beginner', maxLevel: 'beginner', stimuli: ALL_STIMULI, formats: ALL_FORMATS },
+  { id: 'wall-walk', name: 'Wall walks', equipment: [], modality: 'G', patterns: { primary: ['vertical-push'], secondary: ['core'] }, muscles: ['shoulders', 'core'], fatigue: { grip: 0, shoulder: 3, lowBack: 1, legs: 0, core: 3 }, complexity: 2, unilateral: false, unit: 'reps', pace: 12, reps: { min: 2, max: 6 }, minLevel: 'intermediate', stimuli: ['balanced', 'endurance'], formats: ALL_FORMATS },
+  { id: 'air-squat', name: 'Air squats', equipment: [], modality: 'G', patterns: { primary: ['squat'], secondary: [] }, muscles: ['quads', 'glutes'], fatigue: { grip: 0, shoulder: 0, lowBack: 0, legs: 2, core: 0 }, complexity: 1, unilateral: false, schemeFactor: 2, unit: 'reps', pace: 1.4, reps: { min: 15, max: 50 }, minLevel: 'beginner', stimuli: ALL_STIMULI, formats: ALL_FORMATS },
+  { id: 'push-up', name: 'Push-ups', equipment: [], modality: 'G', patterns: { primary: ['horizontal-push'], secondary: ['core'] }, muscles: ['chest', 'triceps', 'shoulders'], fatigue: { grip: 0, shoulder: 2, lowBack: 0, legs: 0, core: 1 }, complexity: 1, unilateral: false, unit: 'reps', pace: 2.0, reps: { min: 8, max: 25 }, minLevel: 'beginner', stimuli: ALL_STIMULI, formats: ALL_FORMATS },
+  { id: 'burpee', name: 'Burpees', equipment: [], modality: 'G', patterns: { primary: ['horizontal-push', 'jump'], secondary: ['squat'] }, muscles: ['chest', 'quads', 'shoulders'], fatigue: { grip: 0, shoulder: 2, lowBack: 0, legs: 2, core: 1 }, complexity: 1, unilateral: false, unit: 'reps', pace: 4.0, reps: { min: 5, max: 21 }, minLevel: 'beginner', stimuli: ALL_STIMULI, formats: ALL_FORMATS },
+  { id: 'sit-up', name: 'Sit-ups', equipment: [], modality: 'G', patterns: { primary: ['core'], secondary: [] }, muscles: ['abs', 'hip flexors'], fatigue: { grip: 0, shoulder: 0, lowBack: 1, legs: 0, core: 2 }, complexity: 1, unilateral: false, schemeFactor: 2, unit: 'reps', pace: 1.8, reps: { min: 10, max: 30 }, minLevel: 'beginner', stimuli: ALL_STIMULI, formats: ALL_FORMATS },
+  { id: 'v-up', name: 'V-ups', equipment: [], modality: 'G', patterns: { primary: ['core'], secondary: [] }, muscles: ['abs', 'hip flexors'], fatigue: { grip: 0, shoulder: 0, lowBack: 0, legs: 0, core: 3 }, complexity: 1, unilateral: false, unit: 'reps', pace: 2.0, reps: { min: 8, max: 21 }, minLevel: 'intermediate', stimuli: ALL_STIMULI, formats: ALL_FORMATS },
+  { id: 'walking-lunge', name: 'Walking lunges', equipment: [], modality: 'G', patterns: { primary: ['lunge'], secondary: ['core'] }, muscles: ['quads', 'glutes'], fatigue: { grip: 0, shoulder: 0, lowBack: 0, legs: 2, core: 1 }, complexity: 1, unilateral: true, schemeFactor: 2, unit: 'reps', pace: 1.8, reps: { min: 10, max: 30 }, minLevel: 'beginner', stimuli: ALL_STIMULI, formats: ALL_FORMATS },
+  { id: 'pistol', name: 'Alternating pistols', equipment: [], modality: 'G', patterns: { primary: ['squat'], secondary: ['core'] }, muscles: ['quads', 'glutes'], fatigue: { grip: 0, shoulder: 0, lowBack: 0, legs: 3, core: 2 }, complexity: 3, unilateral: true, schemeFactor: 2, unit: 'reps', pace: 3.0, reps: { min: 6, max: 20 }, minLevel: 'advanced', stimuli: ['balanced', 'endurance', 'sprint'], formats: ALL_FORMATS },
+
+  { id: 'wall-ball', name: 'Wall-ball shots', equipment: ['medball'], modality: 'W', patterns: { primary: ['squat', 'vertical-push'], secondary: [] }, muscles: ['quads', 'glutes', 'shoulders'], fatigue: { grip: 0, shoulder: 2, lowBack: 1, legs: 3, core: 1 }, complexity: 1, unilateral: false, unit: 'reps', pace: 2.6, reps: { min: 10, max: 30 }, minLevel: 'beginner', stimuli: ALL_STIMULI, formats: ALL_FORMATS },
+
+  { id: 'double-under', name: 'Double-unders', equipment: ['jump-rope'], modality: 'M', patterns: { primary: ['jump'], secondary: [] }, muscles: ['calves', 'shoulders'], fatigue: { grip: 0, shoulder: 1, lowBack: 0, legs: 2, core: 0 }, complexity: 2, unilateral: false, schemeFactor: 2, unit: 'reps', pace: 0.6, reps: { min: 20, max: 100 }, minLevel: 'intermediate', stimuli: ALL_STIMULI, formats: ALL_FORMATS },
+  { id: 'single-under', name: 'Single-unders', equipment: ['jump-rope'], modality: 'M', patterns: { primary: ['jump'], secondary: [] }, muscles: ['calves'], fatigue: { grip: 0, shoulder: 0, lowBack: 0, legs: 1, core: 0 }, complexity: 1, unilateral: false, schemeFactor: 3, unit: 'reps', pace: 0.45, reps: { min: 30, max: 150 }, minLevel: 'beginner', maxLevel: 'beginner', stimuli: ALL_STIMULI, formats: ALL_FORMATS },
+  { id: 'row', name: 'Row', equipment: ['rower'], modality: 'M', patterns: { primary: ['cyclical'], secondary: ['hinge', 'horizontal-pull'] }, muscles: ['legs', 'back', 'arms'], fatigue: { grip: 1, shoulder: 0, lowBack: 1, legs: 2, core: 0 }, complexity: 1, unilateral: false, unit: 'cal', pace: 3.6, reps: { min: 8, max: 30 }, minLevel: 'beginner', stimuli: ALL_STIMULI, formats: ALL_FORMATS },
+  { id: 'ski', name: 'Ski', equipment: ['ski'], modality: 'M', patterns: { primary: ['cyclical'], secondary: ['hinge', 'vertical-pull'] }, muscles: ['lats', 'triceps', 'core'], fatigue: { grip: 1, shoulder: 1, lowBack: 1, legs: 1, core: 1 }, complexity: 1, unilateral: false, unit: 'cal', pace: 4.0, reps: { min: 8, max: 25 }, minLevel: 'beginner', stimuli: ALL_STIMULI, formats: ALL_FORMATS },
+  { id: 'echo-bike', name: 'Echo Bike', equipment: ['echo-bike'], modality: 'M', patterns: { primary: ['cyclical'], secondary: [] }, muscles: ['quads', 'glutes', 'arms'], fatigue: { grip: 0, shoulder: 1, lowBack: 0, legs: 2, core: 0 }, complexity: 1, unilateral: false, unit: 'cal', pace: 3.2, reps: { min: 6, max: 30 }, minLevel: 'beginner', stimuli: ALL_STIMULI, formats: ALL_FORMATS },
+  { id: 'assault-bike', name: 'Assault Bike', equipment: ['assault-bike'], modality: 'M', patterns: { primary: ['cyclical'], secondary: [] }, muscles: ['quads', 'glutes', 'arms'], fatigue: { grip: 0, shoulder: 1, lowBack: 0, legs: 2, core: 0 }, complexity: 1, unilateral: false, unit: 'cal', pace: 3.6, reps: { min: 6, max: 30 }, minLevel: 'beginner', stimuli: ALL_STIMULI, formats: ALL_FORMATS },
+  { id: 'run', name: 'Run', equipment: ['run'], modality: 'M', patterns: { primary: ['cyclical'], secondary: [] }, muscles: ['legs', 'calves'], fatigue: { grip: 0, shoulder: 0, lowBack: 0, legs: 2, core: 0 }, complexity: 1, unilateral: false, unit: 'm', pace: 0.33, reps: { min: 100, max: 800 }, minLevel: 'beginner', stimuli: ALL_STIMULI, formats: ALL_FORMATS },
+];
+
+// time: allowed minutes (AMRAP/EMOM length or For Time cap). moves: movement count. build: engine builder key.
+// rests: the structure has rest built in, so it may run longer than a stimulus's maxContinuous.
+const STRUCTURES = {
+  couplet: { name: 'Couplet', formats: ['amrap', 'fortime'], moves: [2, 2], time: [5, 30], build: 'rounds' },
+  triplet: { name: 'Triplet', formats: ['amrap', 'fortime'], moves: [3, 3], time: [7, 30], build: 'rounds' },
+  chipper: { name: 'Chipper', formats: ['fortime'], moves: [4, 6], time: [12, 30], build: 'chipper' },
+  '21-15-9': { name: '21-15-9', formats: ['fortime'], moves: [2, 3], time: [5, 15], build: 'ladder', rungs: [[21, 15, 9]] },
+  '15-12-9': { name: '15-12-9', formats: ['fortime'], moves: [2, 3], time: [5, 12], build: 'ladder', rungs: [[15, 12, 9]] },
+  '12-9-6': { name: '12-9-6', formats: ['fortime'], moves: [2, 3], time: [4, 10], build: 'ladder', rungs: [[12, 9, 6]] },
+  'descending-ladder': { name: 'Descending ladder', formats: ['fortime'], moves: [2, 3], time: [8, 20], build: 'ladder', rungs: [[10, 9, 8, 7, 6, 5, 4, 3, 2, 1], [20, 16, 12, 8, 4]] },
+  'ascending-ladder': { name: 'Ascending ladder', formats: ['amrap'], moves: [2, 3], time: [6, 20], build: 'ladder', open: true, steps: [1, 2, 3] },
+  intervals: { name: 'Intervals', formats: ['amrap'], moves: [2, 3], time: [8, 30], build: 'intervals', sets: [3, 8], rests: true },
+  'timed-sets': { name: 'Sets for time', formats: ['fortime'], moves: [2, 3], time: [8, 30], build: 'intervals', sets: [3, 8], rests: true },
+  emom: { name: 'EMOM', formats: ['emom'], moves: [2, 4], time: [4, 30], build: 'emom', intervals: [1], rotate: true, rests: true },
+  'emom-rounds': { name: 'Every few minutes', formats: ['emom'], moves: [2, 3], time: [8, 30], build: 'emom', intervals: [2, 3, 4], rotate: false, rests: true },
+};
+
+// roundSeconds: target length of one round. fill: target share of a For Time cap. emomWork: work share of each interval.
+// monoShare: time weight of a cardio piece versus one other movement. monoBias: chance to seed a cardio piece first.
+// maxMono: most monostructural pieces the engine adds on its own; at least one movement is always W or G.
+// repCeiling: share of a movement's per-round max that one set may use.
+// volumeCap: max total reps per movement per 15 minutes, as a multiple of its per-round max.
+// maxContinuous: longest piece in minutes without rest; longer sessions only get structures that rest.
+const STIMULI = {
+  balanced: {
+    name: 'Balanced', description: 'Mixed-modal work with complementary movements, so no single area takes all the work. Usually 10–20 min.', summary: 'spread so no single area takes all the work',
+    durations: { amrap: [10, 12, 14, 15, 18, 20], fortime: [10, 12, 15, 18, 20], emom: [10, 12, 15, 16, 20] },
+    moves: [2, 4], roundSeconds: [70, 160], fill: [0.65, 0.85], emomWork: [0.55, 0.7],
+    intervals: { work: [3, 4], rest: [1] },
+    repCeiling: 1, monoShare: 1.2, monoBias: 0.5, maxMono: 1, volumeCap: 6, cardioFloor: { cal: 10, m: 200 },
+    structures: { couplet: 3, triplet: 4, chipper: 2, '21-15-9': 2, '15-12-9': 2, '12-9-6': 1, 'descending-ladder': 2, 'ascending-ladder': 2, intervals: 2, emom: 3, 'emom-rounds': 2 },
+    weights: { redundancy: 3, fatigue: 1, complexity: 1, transitions: 0.5, modalityMix: 1.5, needMono: 0, balance: 1.5 },
+  },
+  engine: {
+    name: 'Engine', description: 'A steady, sustainable effort led by cardio, with sets light enough to keep moving. Usually 15–30 min.', summary: 'kept light enough to hold a steady pace',
+    durations: { amrap: [15, 18, 20, 24, 25, 30], fortime: [15, 20, 25, 30], emom: [16, 20, 24, 30] },
+    moves: [2, 5], roundSeconds: [100, 240], fill: [0.7, 0.85], emomWork: [0.6, 0.75],
+    intervals: { work: [4, 5], rest: [1] },
+    repCeiling: 0.7, monoShare: 2.2, monoBias: 0.9, maxMono: 2, volumeCap: 6, cardioFloor: { cal: 10, m: 200 },
+    structures: { couplet: 2, triplet: 4, chipper: 3, '21-15-9': 0, '15-12-9': 0, '12-9-6': 0, 'descending-ladder': 1, 'ascending-ladder': 1, intervals: 3, emom: 3, 'emom-rounds': 3 },
+    weights: { redundancy: 2.5, fatigue: 1.5, complexity: 2, transitions: 0.5, modalityMix: 1, needMono: 6, balance: 1 },
+  },
+  endurance: {
+    name: 'Muscular Endurance', description: 'Repeatable sets that build controlled fatigue in the working muscles. Usually 10–20 min.', summary: 'in repeatable sets with controlled local fatigue',
+    durations: { amrap: [10, 12, 15, 18, 20], fortime: [10, 12, 15, 20], emom: [10, 12, 15, 16, 20] },
+    moves: [2, 4], roundSeconds: [80, 180], fill: [0.65, 0.85], emomWork: [0.55, 0.7],
+    intervals: { work: [3, 4], rest: [1, 2] },
+    repCeiling: 1, monoShare: 0.8, monoBias: 0.2, maxMono: 1, volumeCap: 6.5, cardioFloor: { cal: 10, m: 200 },
+    structures: { couplet: 3, triplet: 3, chipper: 2, '21-15-9': 2, '15-12-9': 2, '12-9-6': 1, 'descending-ladder': 3, 'ascending-ladder': 3, intervals: 1, emom: 3, 'emom-rounds': 2 },
+    weights: { redundancy: 1, fatigue: 0.5, complexity: 1, transitions: 0.5, modalityMix: 0.5, needMono: 0, balance: 0.8 },
+  },
+  sprint: {
+    name: 'Sprint', description: 'Short, all-out efforts with few movements and transitions. Usually 5–12 min; longer sessions become sets with rest.', summary: 'with few transitions so the effort stays all-out',
+    durations: { amrap: [5, 6, 7, 8, 10], fortime: [5, 6, 8, 10], emom: [6, 8, 10, 12] },
+    moves: [2, 3], roundSeconds: [35, 80], fill: [0.65, 0.85], emomWork: [0.4, 0.55],
+    intervals: { work: [2, 3], rest: [1, 2] },
+    repCeiling: 1, monoShare: 1, monoBias: 0.4, maxMono: 1, volumeCap: 5, cardioFloor: { cal: 10, m: 100 }, maxContinuous: 12,
+    structures: { couplet: 4, triplet: 2, chipper: 0, '21-15-9': 3, '15-12-9': 3, '12-9-6': 3, 'descending-ladder': 1, 'ascending-ladder': 2, intervals: 3, 'timed-sets': 3, emom: 3, 'emom-rounds': 2 },
+    weights: { redundancy: 3, fatigue: 1, complexity: 1.5, transitions: 2, modalityMix: 0.5, needMono: 0, balance: 1 },
+  },
+};
+
+// pace multiplies every movement's seconds per rep; complexity is the average technical complexity tolerated before penalty.
+// volume multiplies the stimulus volumeCap; repCeiling multiplies the stimulus repCeiling.
+const DIFFICULTY = {
+  beginner: { name: 'Beginner', description: 'Simpler or scaled movements, such as ring rows and jumping pull-ups, in smaller sets with less total volume.', rank: 0, pace: 1.7, complexity: 1.3, volume: 0.66, repCeiling: 0.6 },
+  intermediate: { name: 'Intermediate', description: 'Standard movements, such as pull-ups, toes-to-bar and double-unders, at standard volume.', rank: 1, pace: 1, complexity: 1.8, volume: 1.05, repCeiling: 1 },
+  advanced: { name: 'Advanced', description: 'Adds high-skill movements, such as muscle-ups, pistols and squat cleans, with more volume per set.', rank: 2, pace: 0.85, complexity: 2.5, volume: 1.3, repCeiling: 1 },
+};
+
+// Prescriptions snap to these values. Calories step by 5 up to 30 and by 10 above.
+const ROUNDING = {
+  reps: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 14, 15, 16, 18, 20, 21, 24, 25, 30, 35, 40, 45, 50, 60, 70, 75, 80, 90, 100, 120, 150, 200],
+  cal: [5, 10, 15, 20, 25, 30, 40, 50, 60, 70, 80, 90, 100],
+  m: [100, 200, 400, 800],
+};
+
+const ROUND_COUNTS = [2, 3, 4, 5, 6, 7, 8, 10, 12];
+const TRANSITION_SECONDS = { same: 3, change: 10 };
+// Estimated For Time duration must land in this share of the cap.
+const CAP_FILL = [0.5, 0.92];
+const MAX_ATTEMPTS_PER_STRUCTURE = 200;
+const ENOUGH_CANDIDATES = 40;
+const TOP_CANDIDATES = 5;
+// Only candidates scoring within this margin of the best are eligible, so a small pool cannot surface a poor pairing.
+const SCORE_MARGIN = 2.5;
+const MAX_REQUIRED = 6;
+</script>
+
+<script id="wodsmith-engine">
+(() => {
+  const BY_ID = new Map(MOVEMENTS.map((m) => [m.id, m]));
+  const EQUIPMENT_NAMES = new Map(EQUIPMENT.map((e) => [e.id, e.name]));
+
+  const isMono = (m) => m.modality === 'M';
+  const eqKey = (m) => m.equipment.join('+') || 'bodyweight';
+  const factor = (m) => m.schemeFactor ?? 1;
+  const sum = (xs) => xs.reduce((t, x) => t + x, 0);
+  const pick = (rng, xs) => xs[Math.floor(rng() * xs.length)];
+  const between = (rng, [lo, hi]) => lo + rng() * (hi - lo);
+  const randInt = (rng, lo, hi) => lo + Math.floor(rng() * (hi - lo + 1));
+  const nearest = (steps, v) => steps.reduce((best, s) => (Math.abs(s - v) < Math.abs(best - v) ? s : best));
+  const fail = (reason) => ({ ok: false, reason });
+
+  function shuffle(rng, xs) {
+    const a = xs.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(rng() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function weightedPick(rng, entries) {
+    const total = sum(entries.map(([, w]) => w));
+    if (total <= 0) return pick(rng, entries)[0];
+    let r = rng() * total;
+    for (const [item, w] of entries) {
+      r -= w;
+      if (r < 0) return item;
+    }
+    return entries[entries.length - 1][0];
+  }
+
+  // Same primary patterns on the same equipment (pull-ups and chest-to-bar) is accidental redundancy, never a pairing.
+  function redundant(a, b) {
+    const pa = a.patterns.primary, pb = b.patterns.primary;
+    return eqKey(a) === eqKey(b) && pa.length === pb.length && pa.every((p) => pb.includes(p));
+  }
+
+  const secondsPer = (m, diff) => m.pace * diff.pace;
+
+  function transitions(ms, loop) {
+    let t = 0;
+    const pairs = loop ? ms.length : ms.length - 1;
+    for (let i = 0; i < pairs; i++) {
+      t += eqKey(ms[i]) === eqKey(ms[(i + 1) % ms.length]) ? TRANSITION_SECONDS.same : TRANSITION_SECONDS.change;
+    }
+    return t;
+  }
+
+  const roundTime = (ms, amounts, diff, loop) =>
+    sum(ms.map((m, i) => amounts[i] * secondsPer(m, diff))) + transitions(ms, loop);
+
+  function fit(m, raw, ctx, scale) {
+    const floor = ctx.stim.cardioFloor[m.unit] ?? 1;
+    const steps = ROUNDING[m.unit].filter((s) => s >= floor && (!m.unilateral || s % 2 === 0));
+    const ceiling = m.unit === 'reps' ? ctx.stim.repCeiling * ctx.diff.repCeiling : 1;
+    const v = Math.min(Math.max(raw, m.reps.min, floor), Math.max(m.reps.min, m.reps.max * scale * ceiling));
+    return nearest(steps, v);
+  }
+
+  function allocate(ms, budget, ctx, { scale = 1, loop = true } = {}) {
+    const work = Math.max(budget - transitions(ms, loop), 10);
+    const weights = ms.map((m) => (isMono(m) ? ctx.stim.monoShare : 1));
+    const total = sum(weights);
+    return ms.map((m, i) => fit(m, (work * weights[i]) / total / secondsPer(m, ctx.diff), ctx, scale));
+  }
+
+  const amountAt = (amount, r, open) => {
+    if (!Array.isArray(amount)) return amount;
+    if (r < amount.length) return amount[r];
+    return open ? amount[0] * (r + 1) : amount[amount.length - 1];
+  };
+
+  const BUILDERS = {
+    rounds(ctx, ms) {
+      const window = ctx.duration * 60;
+      if (ctx.format === 'amrap') {
+        const target = Math.min(between(ctx.rng, ctx.stim.roundSeconds), window / 3);
+        return { scheme: { kind: 'amrap' }, amounts: allocate(ms, target, ctx), duration: ctx.duration };
+      }
+      const target = window * between(ctx.rng, ctx.stim.fill);
+      const rounds = nearest(ROUND_COUNTS, target / between(ctx.rng, ctx.stim.roundSeconds));
+      return { scheme: { kind: 'rounds', rounds }, amounts: allocate(ms, target / rounds, ctx), duration: ctx.duration };
+    },
+
+    chipper(ctx, ms) {
+      const target = ctx.duration * 60 * between(ctx.rng, ctx.stim.fill);
+      return { scheme: { kind: 'chipper' }, amounts: allocate(ms, target, ctx, { scale: 3, loop: false }), duration: ctx.duration };
+    },
+
+    ladder(ctx, ms, s) {
+      const step = s.open ? pick(ctx.rng, s.steps) : 0;
+      const rungs = s.open ? [1, 2, 3, 4].map((k) => k * step) : pick(ctx.rng, s.rungs);
+      const repMs = ms.filter((m) => m.unit === 'reps');
+      if (ms.length - repMs.length > 1) return null;
+      if (!s.open && repMs.some((m) => rungs[0] * factor(m) > m.reps.max)) return null;
+      if (s.open && repMs.some((m) => step * factor(m) * 2 < m.reps.min)) return null;
+      const avgRung = sum(rungs) / rungs.length;
+      const share = repMs.length ? sum(repMs.map((m) => avgRung * factor(m) * secondsPer(m, ctx.diff))) / repMs.length : 45;
+      // Calories and metres stay constant per rung: a scaled 21-15-9 cal would break the cardio rounding steps.
+      const amounts = ms.map((m) => (m.unit === 'reps'
+        ? rungs.map((r) => r * factor(m))
+        : fit(m, (share * ctx.stim.monoShare) / secondsPer(m, ctx.diff), ctx, 1)));
+      return { scheme: { kind: 'ladder', rungs, open: !!s.open }, amounts, duration: ctx.duration };
+    },
+
+    intervals(ctx, ms, s) {
+      const options = [];
+      for (const work of ctx.stim.intervals.work) {
+        for (const rest of ctx.stim.intervals.rest) {
+          for (let sets = s.sets[0]; sets <= s.sets[1]; sets++) {
+            const total = sets * work + (sets - 1) * rest;
+            if (Math.abs(total - ctx.duration) <= 1) options.push({ sets, work, rest, total });
+          }
+        }
+      }
+      if (!options.length) return null;
+      const o = pick(ctx.rng, options);
+      const sets = { sets: o.sets, work: o.work, rest: o.rest };
+      if (ctx.format === 'fortime') {
+        const target = o.work * 60 * between(ctx.rng, ctx.stim.fill);
+        return { scheme: { kind: 'sets', ...sets }, amounts: allocate(ms, target, ctx, { loop: false }), duration: o.total };
+      }
+      const target = Math.min(between(ctx.rng, ctx.stim.roundSeconds), (o.work * 60) / 2);
+      return { scheme: { kind: 'intervals', ...sets }, amounts: allocate(ms, target, ctx), duration: o.total };
+    },
+
+    emom(ctx, ms, s) {
+      const blockOf = (iv) => (s.rotate ? iv * ms.length : iv);
+      const exact = s.intervals.filter((iv) => ctx.duration % blockOf(iv) === 0);
+      const interval = pick(ctx.rng, exact.length && ctx.rng() < 0.75 ? exact : s.intervals);
+      const block = blockOf(interval);
+      const rounds = Math.round(ctx.duration / block);
+      const total = rounds * block;
+      if (rounds < 2 || Math.abs(total - ctx.duration) > 2) return null;
+      const work = interval * 60 * between(ctx.rng, ctx.stim.emomWork);
+      const amounts = s.rotate
+        ? ms.map((m) => fit(m, work / secondsPer(m, ctx.diff), ctx, 1))
+        : allocate(ms, work, ctx, { loop: false });
+      return { scheme: { kind: 'emom', interval, rounds, rotate: s.rotate }, amounts, duration: total };
+    },
+  };
+
+  // Per scheme kind: seconds of work for one unit of the prescription, expected rounds, and total volume per item.
+  const ESTIMATES = {
+    amrap(w, ms, at, diff) {
+      const seconds = roundTime(ms, at(0), diff, true);
+      const rounds = (w.duration * 60) / seconds;
+      return { seconds, rounds, volume: at(0).map((a) => a * rounds) };
+    },
+    rounds(w, ms, at, diff) {
+      const n = w.scheme.rounds;
+      return { seconds: roundTime(ms, at(0), diff, true) * n, rounds: n, volume: at(0).map((a) => a * n) };
+    },
+    chipper(w, ms, at, diff) {
+      return { seconds: roundTime(ms, at(0), diff, false), rounds: 1, volume: at(0) };
+    },
+    ladder(w, ms, at, diff) {
+      const volume = ms.map(() => 0);
+      if (!w.scheme.open) {
+        let seconds = 0;
+        w.scheme.rungs.forEach((_, r) => {
+          seconds += roundTime(ms, at(r), diff, true);
+          at(r).forEach((a, i) => { volume[i] += a; });
+        });
+        return { seconds, rounds: w.scheme.rungs.length, volume };
+      }
+      const window = w.duration * 60;
+      let t = 0, r = 0;
+      while (r < 50 && t + roundTime(ms, at(r), diff, true) <= window) {
+        t += roundTime(ms, at(r), diff, true);
+        at(r).forEach((a, i) => { volume[i] += a; });
+        r++;
+      }
+      return { seconds: roundTime(ms, at(0), diff, true), rounds: r + (window - t) / roundTime(ms, at(r), diff, true), volume };
+    },
+    intervals(w, ms, at, diff) {
+      const seconds = roundTime(ms, at(0), diff, true);
+      const rounds = (w.scheme.work * 60) / seconds;
+      return { seconds, rounds, volume: at(0).map((a) => a * rounds * w.scheme.sets) };
+    },
+    sets(w, ms, at, diff) {
+      const n = w.scheme.sets;
+      return { seconds: roundTime(ms, at(0), diff, false), rounds: n, volume: at(0).map((a) => a * n) };
+    },
+    emom(w, ms, at, diff) {
+      const seconds = w.scheme.rotate
+        ? Math.max(...ms.map((m, i) => at(0)[i] * secondsPer(m, diff)))
+        : roundTime(ms, at(0), diff, false);
+      return { seconds, rounds: w.scheme.rounds, volume: at(0).map((a) => a * w.scheme.rounds) };
+    },
+  };
+
+  function estimate(w) {
+    const ms = w.items.map((it) => BY_ID.get(it.id));
+    const at = (r) => w.items.map((it) => amountAt(it.amount, r, w.scheme.open));
+    return ESTIMATES[w.scheme.kind](w, ms, at, DIFFICULTY[w.difficulty]);
+  }
+
+  const fills = (seconds, minutes) => seconds / (minutes * 60) >= CAP_FILL[0] && seconds / (minutes * 60) <= CAP_FILL[1];
+  const fillsCap = (e, w) => fills(e.seconds, w.duration);
+
+  const CHECKS = {
+    amrap: (e) => e.rounds >= 2 && e.rounds <= 20,
+    rounds: fillsCap,
+    chipper: fillsCap,
+    ladder: (e, w, ms) => (w.scheme.open
+      ? e.rounds >= 3 && e.rounds <= 10 && ms.every((m, i) => m.unit !== 'reps' || w.items[i].amount[0] * Math.ceil(e.rounds) <= m.reps.max * 1.5)
+      : fillsCap(e, w)),
+    intervals: (e) => e.rounds >= 1.5 && e.rounds <= 8,
+    sets: (e, w) => fills(e.seconds, w.scheme.work),
+    emom: (e, w) => e.seconds <= w.scheme.interval * 60 * 0.85 && e.seconds >= w.scheme.interval * 60 * 0.25,
+  };
+
+  function plausible(w, ms, stim) {
+    const e = estimate(w);
+    if (!CHECKS[w.scheme.kind](e, w, ms)) return false;
+    // Local muscular tolerance grows slower than the clock, so volume past 15 minutes scales with the square root of time.
+    const cap = stim.volumeCap * Math.sqrt(Math.max(1, w.duration / 15)) * DIFFICULTY[w.difficulty].volume;
+    return ms.every((m, i) => m.unit !== 'reps' || e.volume[i] <= m.reps.max * cap);
+  }
+
+  function score(ms, ctx) {
+    const wt = ctx.stim.weights;
+    let s = 0;
+    for (let i = 0; i < ms.length; i++) {
+      for (let j = i + 1; j < ms.length; j++) {
+        const a = ms[i].patterns, b = ms[j].patterns;
+        const shared = a.primary.filter((p) => b.primary.includes(p)).length;
+        const crossed = a.primary.filter((p) => b.secondary.includes(p)).length + b.primary.filter((p) => a.secondary.includes(p)).length;
+        s -= wt.redundancy * (shared + 0.25 * crossed);
+        s -= wt.fatigue * sum(FATIGUE_KEYS.map((k) => Math.min(ms[i].fatigue[k], ms[j].fatigue[k])));
+      }
+    }
+    for (const k of FATIGUE_KEYS) s -= wt.fatigue * Math.max(0, sum(ms.map((m) => m.fatigue[k])) - 4);
+
+    const tags = ms.flatMap((m) => m.patterns.primary.map((p) => PATTERNS[p]));
+    const count = (key, value) => tags.filter((t) => t[key] === value).length;
+    const push = count('dir', 'push'), pull = count('dir', 'pull');
+    if (push && pull) s += wt.balance;
+    else if (push + pull >= 2) s -= wt.balance * 2;
+    const upper = count('region', 'upper'), lower = count('region', 'lower');
+    if (upper && lower) s += wt.balance;
+    else if (!ms.some(isMono)) s -= wt.balance;
+    const knee = count('axis', 'knee'), hip = count('axis', 'hip');
+    if (knee && hip) s += wt.balance / 2;
+    s -= wt.redundancy * 0.5 * (Math.max(0, knee - 1) + Math.max(0, hip - 1));
+    if (count('chain', 'anterior') && count('chain', 'posterior')) s += wt.balance / 2;
+
+    s += wt.modalityMix * (new Set(ms.map((m) => m.modality)).size - 1);
+    if (ctx.monoAvailable && !ms.some(isMono)) s -= wt.needMono;
+    const avgComplexity = sum(ms.map((m) => m.complexity)) / ms.length;
+    s -= wt.complexity * Math.max(0, avgComplexity - ctx.diff.complexity) * ms.length;
+    s -= wt.transitions * (new Set(ms.map(eqKey)).size - 1);
+    s -= ms.filter((m) => !m.stimuli.includes(ctx.stimulus)).length;
+    return s;
+  }
+
+  function pickMovements(rng, n, required, pool, stim) {
+    const chosen = required.slice();
+    let avail = shuffle(rng, pool);
+    if (!chosen.some(isMono) && rng() < stim.monoBias) {
+      avail = [...avail.filter(isMono), ...avail.filter((m) => !isMono(m))];
+    }
+    for (const m of avail) {
+      if (chosen.length >= n) break;
+      const monos = chosen.filter(isMono).length;
+      const lastSlot = chosen.length === n - 1;
+      if (isMono(m) && (monos >= stim.maxMono || (lastSlot && monos === chosen.length))) continue;
+      if (!chosen.some((c) => redundant(c, m))) chosen.push(m);
+    }
+    return chosen.length === n ? shuffle(rng, chosen) : null;
+  }
+
+  const role = (m) => (isMono(m) ? m.name.toLowerCase() : m.patterns.primary.map((p) => PATTERNS[p].noun).join('-to-'));
+
+  function listJoin(xs) {
+    return xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`;
+  }
+
+  function summarize(ms, stim) {
+    const text = listJoin([...new Set(ms.map(role))]);
+    return `${text[0].toUpperCase()}${text.slice(1)}, ${stim.summary}.`;
+  }
+
+  const DEFAULT_PREFS = {
+    format: 'random', duration: null, stimulus: 'balanced', difficulty: 'intermediate',
+    equipment: EQUIPMENT.map((e) => e.id), bodyweight: true, include: [], exclude: [],
+  };
+
+  function missingFor(m, have, bodyweight) {
+    if (!m.equipment.length) return bodyweight ? '' : 'bodyweight movements turned on';
+    return m.equipment.filter((e) => !have.has(e)).map((e) => EQUIPMENT_NAMES.get(e)).join(' and ');
+  }
+
+  function generate(prefs = {}, { locked = [], rng = Math.random } = {}) {
+    const p = { ...DEFAULT_PREFS };
+    for (const [k, v] of Object.entries(prefs || {})) if (v !== undefined && v !== null) p[k] = v;
+    const stim = STIMULI[p.stimulus];
+    const diff = DIFFICULTY[p.difficulty];
+    if (!stim) return fail('Unknown stimulus.');
+    if (!diff) return fail('Unknown difficulty.');
+    if (p.format !== 'random' && !FORMATS[p.format]) return fail('Unknown format.');
+    if (p.duration !== null && !(Number.isFinite(p.duration) && p.duration > 0)) return fail('Duration must be a number of minutes.');
+    if (![p.equipment, p.include, p.exclude, locked].every(Array.isArray)) return fail('Invalid preferences.');
+
+    const have = new Set(p.equipment);
+    const excluded = new Set(p.exclude);
+    const requiredIds = [...new Set([...locked, ...p.include])];
+    const unknown = requiredIds.find((id) => !BY_ID.has(id));
+    if (unknown) return fail(`Unknown movement: ${unknown}.`);
+    const required = requiredIds.map((id) => BY_ID.get(id));
+    for (const m of required) {
+      if (excluded.has(m.id)) return fail(`${m.name} is both required and excluded.`);
+      const missing = missingFor(m, have, p.bodyweight);
+      if (missing) return fail(`${m.name} needs ${missing}.`);
+    }
+    if (required.length > MAX_REQUIRED) return fail(`Pick at most ${MAX_REQUIRED} required movements.`);
+
+    const requiredSet = new Set(requiredIds);
+    const pool = MOVEMENTS.filter((m) => !requiredSet.has(m.id) && !excluded.has(m.id) && !missingFor(m, have, p.bodyweight)
+      && DIFFICULTY[m.minLevel].rank <= diff.rank && DIFFICULTY[m.maxLevel ?? 'advanced'].rank >= diff.rank
+      && m.stimuli.includes(p.stimulus));
+    if (pool.length + required.length < 2) return fail('Not enough movements for the selected equipment.');
+
+    const formats = p.format === 'random' ? Object.keys(FORMATS) : [p.format];
+    const options = [];
+    for (const format of formats) {
+      const duration = p.duration ?? pick(rng, stim.durations[format]);
+      const fpool = pool.filter((m) => m.formats.includes(format));
+      for (const [id, s] of Object.entries(STRUCTURES)) {
+        const lo = Math.max(s.moves[0], required.length);
+        const hi = Math.min(s.moves[1], Math.max(stim.moves[1], required.length));
+        if (!s.formats.includes(format) || duration < s.time[0] || duration > s.time[1] || lo > hi || fpool.length + required.length < lo) continue;
+        if (!s.rests && duration > (stim.maxContinuous ?? Infinity)) continue;
+        options.push({ id, s, format, duration, fpool, lo, hi, weight: stim.structures[id] ?? 0 });
+      }
+    }
+
+    while (options.length) {
+      const o = weightedPick(rng, options.map((x) => [x, x.weight]));
+      options.splice(options.indexOf(o), 1);
+      const ctx = {
+        rng, stim, diff, stimulus: p.stimulus, format: o.format, duration: o.duration,
+        monoAvailable: required.some(isMono) || o.fpool.some(isMono),
+      };
+      const seen = new Map();
+      for (let attempt = 0; attempt < MAX_ATTEMPTS_PER_STRUCTURE && seen.size < ENOUGH_CANDIDATES; attempt++) {
+        const ms = pickMovements(rng, randInt(rng, o.lo, o.hi), required, o.fpool, stim);
+        if (!ms) continue;
+        const key = ms.map((m) => m.id).sort().join();
+        if (seen.has(key)) continue;
+        const built = BUILDERS[o.s.build](ctx, ms, o.s);
+        if (!built) continue;
+        const workout = {
+          format: o.format, stimulus: p.stimulus, difficulty: p.difficulty, duration: built.duration,
+          structure: o.id, scheme: built.scheme,
+          items: ms.map((m, i) => ({ id: m.id, amount: built.amounts[i], unit: m.unit })),
+          summary: summarize(ms, stim),
+        };
+        if (plausible(workout, ms, stim)) seen.set(key, { workout, score: score(ms, ctx) });
+      }
+      if (seen.size) {
+        const ranked = [...seen.values()].sort((a, b) => b.score - a.score);
+        const top = ranked.filter((c) => c.score >= ranked[0].score - SCORE_MARGIN).slice(0, TOP_CANDIDATES);
+        return { ok: true, workout: pick(rng, top).workout };
+      }
+    }
+    const what = p.format === 'random' ? 'workout' : FORMATS[p.format].name;
+    return fail(p.duration ? `No ${what} fits these movements in ${p.duration} minutes.` : `No ${what} fits these settings.`);
+  }
+
+  function amountText(item, open) {
+    const n = Array.isArray(item.amount) ? item.amount.join('-') + (open ? '-…' : '') : String(item.amount);
+    return item.unit === 'reps' ? n : `${n} ${item.unit}`;
+  }
+
+  function rungLabel(rungs) {
+    return rungs.length <= 5 ? rungs.join('-') : `${rungs[0]}-${rungs[1]}-…-${rungs[rungs.length - 1]}`;
+  }
+
+  const HEADINGS = {
+    amrap: (w, s) => [`AMRAP ${w.duration}`, s.name],
+    rounds: (w, s) => [`${w.scheme.rounds} Rounds For Time`, `${s.name} · ${w.duration} min cap`],
+    chipper: (w, s) => ['For Time', `${s.name} · ${w.duration} min cap`],
+    ladder: (w, s) => (w.scheme.open
+      ? [`AMRAP ${w.duration}`, s.name]
+      : [`${rungLabel(w.scheme.rungs)} For Time`, s.name === rungLabel(w.scheme.rungs) ? `${w.duration} min cap` : `${s.name} · ${w.duration} min cap`]),
+    intervals: (w) => [`${w.scheme.sets} × ${w.scheme.work} min AMRAP`, `${w.scheme.rest} min rest between sets · ${w.duration} min`],
+    sets: (w) => [`${w.scheme.sets} Sets For Time`, `${w.scheme.work} min cap each · ${w.scheme.rest} min rest · ${w.duration} min`],
+    emom: (w) => (w.scheme.interval === 1
+      ? [`EMOM ${w.duration}`, `${w.scheme.rounds} rounds of ${w.items.length} stations`]
+      : [`Every ${w.scheme.interval} min × ${w.scheme.rounds}`, `${w.duration} min`]),
+  };
+
+  function describe(w) {
+    const [title, detail] = HEADINGS[w.scheme.kind](w, STRUCTURES[w.structure]);
+    const rotate = w.scheme.kind === 'emom' && w.scheme.rotate;
+    const lines = w.items.map((item, i) => ({
+      id: item.id,
+      label: rotate ? `Min ${i + 1}` : '',
+      amount: amountText(item, w.scheme.open),
+      name: BY_ID.get(item.id).name,
+    }));
+    return { title, detail, lines };
+  }
+
+  globalThis.WODsmith = {
+    generate, describe, estimate,
+    MOVEMENTS, EQUIPMENT, STRUCTURES, STIMULI, DIFFICULTY, FORMATS, PATTERNS, ROUNDING,
+  };
+})();
+</script>
+
+<script>
+(() => {
+  const W = globalThis.WODsmith;
+  const $ = (id) => document.getElementById(id);
+  const DURATIONS = [null, 5, 8, 10, 12, 15, 20, 25, 30];
+  const LOCK_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">'
+    + '<rect x="5" y="11" width="14" height="10" rx="2"/><path class="shackle-closed" d="M8 11V7a4 4 0 0 1 8 0v4"/>'
+    + '<path class="shackle-open" d="M8 11V7a4 4 0 0 1 7.6-1.7"/></svg>';
+
+  const prefs = {
+    format: 'random', duration: null, stimulus: 'balanced', difficulty: 'intermediate',
+    equipment: W.EQUIPMENT.map((e) => e.id), bodyweight: true,
+  };
+  const moveState = new Map();
+  const locks = new Set();
+  let dirty = false;
+
+  const idsIn = (state) => [...moveState].filter(([, s]) => s === state).map(([id]) => id);
+
+  function button(text, className, attrs = {}) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = className;
+    b.textContent = text;
+    for (const [k, v] of Object.entries(attrs)) b.setAttribute(k, v);
+    return b;
+  }
+
+  function generate() {
+    const res = W.generate({ ...prefs, include: idsIn('include'), exclude: idsIn('exclude') }, { locked: [...locks] });
+    $('reason').hidden = res.ok;
+    // The last workout stays on screen after a failure so its lock toggles remain reachable.
+    if (!res.ok) {
+      $('reason').textContent = res.reason;
+      return;
+    }
+    $('card').hidden = false;
+    const w = res.workout;
+    const d = W.describe(w);
+    $('stimulus').textContent = W.STIMULI[w.stimulus].name;
+    $('title').textContent = d.title;
+    $('detail').textContent = d.detail;
+    $('items').replaceChildren(...d.lines.map(itemRow));
+    $('summary').textContent = w.summary;
+  }
+
+  function itemRow(line) {
+    const li = document.createElement('li');
+    li.className = 'item';
+    const text = document.createElement('div');
+    text.className = 'item-text';
+    if (line.label) {
+      const label = document.createElement('span');
+      label.className = 'item-label';
+      label.textContent = line.label;
+      text.append(label);
+    }
+    const amount = document.createElement('span');
+    amount.className = 'amount';
+    amount.textContent = line.amount;
+    text.append(amount, line.name);
+    const lock = button('', 'lock', { 'aria-pressed': locks.has(line.id), 'aria-label': `Lock ${line.name}` });
+    lock.innerHTML = LOCK_ICON;
+    lock.addEventListener('click', () => {
+      if (locks.has(line.id)) locks.delete(line.id);
+      else locks.add(line.id);
+      lock.setAttribute('aria-pressed', locks.has(line.id));
+      updateGenerateLabel();
+    });
+    li.append(text, lock);
+    return li;
+  }
+
+  function updateGenerateLabel() {
+    $('generate').textContent = locks.size ? `Generate WOD · ${locks.size} locked` : 'Generate WOD';
+  }
+
+  function segmented(el, options, key) {
+    const buttons = options.map(([value, label]) => {
+      const b = button(label, el.classList.contains('chips') ? 'chip' : '', { 'aria-pressed': prefs[key] === value });
+      b.addEventListener('click', () => {
+        prefs[key] = value;
+        dirty = true;
+        buttons.forEach((x, i) => x.setAttribute('aria-pressed', options[i][0] === value));
+      });
+      return b;
+    });
+    el.replaceChildren(...buttons);
+  }
+
+  function explain(key, table) {
+    const list = $(`${key}-info`);
+    list.replaceChildren(...Object.values(table).flatMap((o) => {
+      const dt = document.createElement('dt'), dd = document.createElement('dd');
+      dt.textContent = o.name;
+      dd.textContent = o.description;
+      return [dt, dd];
+    }));
+    const toggle = list.previousElementSibling.querySelector('.info-toggle');
+    toggle.addEventListener('click', () => {
+      list.hidden = !list.hidden;
+      toggle.setAttribute('aria-expanded', !list.hidden);
+    });
+  }
+
+  function buildSettings() {
+    segmented($('format'), [['random', 'Random'], ...Object.entries(W.FORMATS).map(([id, f]) => [id, f.name])], 'format');
+    segmented($('duration'), DURATIONS.map((d) => [d, d === null ? 'Auto' : String(d)]), 'duration');
+    segmented($('stimulus-choice'), Object.entries(W.STIMULI).map(([id, s]) => [id, s.name]), 'stimulus');
+    segmented($('difficulty'), Object.entries(W.DIFFICULTY).map(([id, d]) => [id, d.name]), 'difficulty');
+    explain('stimulus', W.STIMULI);
+    explain('difficulty', W.DIFFICULTY);
+
+    $('equipment').replaceChildren(...W.EQUIPMENT.map((e) => {
+      const b = button(e.name, 'chip', { 'aria-pressed': prefs.equipment.includes(e.id) });
+      b.addEventListener('click', () => {
+        const on = !prefs.equipment.includes(e.id);
+        prefs.equipment = on ? [...prefs.equipment, e.id] : prefs.equipment.filter((x) => x !== e.id);
+        b.setAttribute('aria-pressed', on);
+        dirty = true;
+      });
+      return b;
+    }));
+
+    $('bodyweight').addEventListener('click', (ev) => {
+      prefs.bodyweight = !prefs.bodyweight;
+      ev.currentTarget.setAttribute('aria-checked', prefs.bodyweight);
+      dirty = true;
+    });
+
+    const NEXT = { neutral: 'include', include: 'exclude', exclude: 'neutral' };
+    const TAG = { neutral: '', include: 'Include', exclude: 'Exclude' };
+    const sorted = [...W.MOVEMENTS].sort((a, b) => a.name.localeCompare(b.name));
+    $('moves').replaceChildren(...sorted.map((m) => {
+      const li = document.createElement('li');
+      const b = button('', 'move', { 'data-state': 'neutral', 'aria-label': m.name });
+      const name = document.createElement('span');
+      name.className = 'name';
+      name.textContent = m.name;
+      const tag = document.createElement('span');
+      tag.className = 'tag';
+      b.append(name, tag);
+      b.addEventListener('click', () => {
+        const state = NEXT[moveState.get(m.id) ?? 'neutral'];
+        if (state === 'neutral') moveState.delete(m.id);
+        else moveState.set(m.id, state);
+        b.dataset.state = state;
+        tag.textContent = TAG[state];
+        b.setAttribute('aria-label', TAG[state] ? `${m.name}, ${TAG[state].toLowerCase()}` : m.name);
+        dirty = true;
+      });
+      li.append(b);
+      li.dataset.search = m.name.toLowerCase();
+      return li;
+    }));
+    $('move-search').addEventListener('input', (ev) => {
+      const q = ev.target.value.trim().toLowerCase();
+      for (const li of $('moves').children) li.hidden = !li.dataset.search.includes(q);
+    });
+  }
+
+  buildSettings();
+  $('generate').addEventListener('click', generate);
+  $('open-settings').addEventListener('click', () => $('settings').showModal());
+  $('close-settings').addEventListener('click', () => $('settings').close());
+  $('settings').addEventListener('close', () => {
+    if (dirty) generate();
+    dirty = false;
+  });
+  generate();
+})();
+</script>
+</body>
+</html>
