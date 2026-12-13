@@ -152,7 +152,7 @@ dialog::backdrop { background: rgba(0, 0, 0, .65); }
     <div class="group" role="group" aria-labelledby="l-stimulus"><div class="label-row"><span class="label" id="l-stimulus">Stimulus</span><button type="button" class="info-toggle" aria-expanded="false" aria-controls="stimulus-info" aria-label="What stimulus means"><span aria-hidden="true">i</span></button></div><dl class="info" id="stimulus-info" hidden></dl><div class="seg grid" id="stimulus-choice"></div></div>
     <div class="group" role="group" aria-labelledby="l-difficulty"><div class="label-row"><span class="label" id="l-difficulty">Difficulty</span><button type="button" class="info-toggle" aria-expanded="false" aria-controls="difficulty-info" aria-label="What difficulty means"><span aria-hidden="true">i</span></button></div><dl class="info" id="difficulty-info" hidden></dl><div class="seg" id="difficulty"></div></div>
     <div class="group" role="group" aria-labelledby="l-equipment"><span class="label" id="l-equipment">Equipment</span><div class="chips" id="equipment"></div></div>
-    <div class="group">
+    <div class="group" role="group" aria-labelledby="l-bodyweight"><div class="label-row"><span class="label" id="l-bodyweight">Bodyweight</span><button type="button" class="info-toggle" aria-expanded="false" aria-controls="bodyweight-info" aria-label="What bodyweight movements means"><span aria-hidden="true">i</span></button></div><dl class="info" id="bodyweight-info" hidden></dl>
       <button class="switch" id="bodyweight" type="button" role="switch" aria-checked="true">Bodyweight movements<span class="track" aria-hidden="true"></span></button>
     </div>
     <div class="group">
@@ -345,6 +345,11 @@ const DIFFICULTY = {
   beginner: { name: 'Beginner', description: 'Simpler or scaled movements, such as ring rows and jumping pull-ups, in smaller sets with less total volume.', rank: 0, pace: 1.7, complexity: 1.3, volume: 0.66, repCeiling: 0.6 },
   intermediate: { name: 'Intermediate', description: 'Standard movements, such as pull-ups, toes-to-bar and double-unders, at standard volume.', rank: 1, pace: 1, complexity: 1.8, volume: 1.05, repCeiling: 1 },
   advanced: { name: 'Advanced', description: 'Adds high-skill movements, such as muscle-ups, pistols and squat cleans, with more volume per set.', rank: 2, pace: 0.85, complexity: 2.5, volume: 1.3, repCeiling: 1 },
+};
+
+const BODYWEIGHT = {
+  on: { name: 'On', description: 'Adds movements that need no equipment, such as air squats, push-ups, burpees and handstand push-ups. A wall is assumed.' },
+  off: { name: 'Off', description: 'Only movements that use your selected equipment. Burpee variations on a bar or box stay available.' },
 };
 
 // Prescriptions snap to these values. Calories step by 5 up to 30 and by 10 above.
@@ -778,7 +783,7 @@ const MAX_REQUIRED = 6;
 
   globalThis.WODsmith = {
     generate, describe, estimate,
-    MOVEMENTS, EQUIPMENT, STRUCTURES, STIMULI, DIFFICULTY, FORMATS, PATTERNS, ROUNDING,
+    MOVEMENTS, EQUIPMENT, STRUCTURES, STIMULI, DIFFICULTY, FORMATS, PATTERNS, ROUNDING, BODYWEIGHT,
   };
 })();
 </script>
@@ -895,6 +900,7 @@ const MAX_REQUIRED = 6;
     segmented($('difficulty'), Object.entries(W.DIFFICULTY).map(([id, d]) => [id, d.name]), 'difficulty');
     explain('stimulus', W.STIMULI);
     explain('difficulty', W.DIFFICULTY);
+    explain('bodyweight', W.BODYWEIGHT);
 
     $('equipment').replaceChildren(...W.EQUIPMENT.map((e) => {
       const b = button(e.name, 'chip', { 'aria-pressed': prefs.equipment.includes(e.id) });
