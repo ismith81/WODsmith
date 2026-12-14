@@ -2,6 +2,8 @@
 
 WODsmith is a mobile-first CrossFit workout generator: one static `index.html` with no build step, no dependencies and no backend, deployable to GitHub Pages as is.
 
+`AGENTS.md` holds the full guidance; this file is the short version for Copilot code review.
+
 ## Commands
 
 - `node tests/engine.test.mjs` runs the seeded engine sweep and the distribution checks at default settings, and exits non-zero on any failure. Each failure prints the seed, prefs and locks needed to reproduce it.
