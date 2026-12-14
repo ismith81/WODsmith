@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Weekscherm</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:#1a1d23;background:#f6f7f9}
+a{color:#1f3a8a}a:hover{color:#152a66}
+.nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:8px;text-decoration:none;color:#2b313b;font-weight:500;font-size:15px}
+.nav a.on{background:#1f3a8a;color:#fff}
+.btn{min-height:44px;padding:0 14px;border-radius:8px;border:1px solid #c5cbd5;background:#fff;color:#1a1d23;font:500 14px Inter,sans-serif;cursor:pointer}
+.btn.pri{background:#1f3a8a;border-color:#1f3a8a;color:#fff}
+.btn.s{width:100%;padding:0 8px;font-size:13px}
+.day{background:#fff;border:1px solid #d9dde4;border-radius:10px;display:flex;flex-direction:column;min-width:0}
+.day.vs{border:2px dashed #6f7d93;background:#fbfcfe}
+.slot{padding:8px 10px;border-radius:8px 8px 0 0;font-weight:600;font-size:13px}
+.bd{padding:10px;display:flex;flex-direction:column;gap:8px;font-size:13px;line-height:1.45;flex-grow:1}
+.tag{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600}
+.wod{margin:0;white-space:pre-line}
+.g7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+h2{margin:6px 0 0;font-size:15px}
+</style>
+</helmet>
+<div style="display: flex; flex-direction: column">
+<header style="background: #fff; border-bottom: 1px solid #d9dde4; padding: 10px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 16px">
+<div style="font-weight: 700; font-size: 18px">WODsmith <span style="font-weight: 500; color: #5b6472">coachplanner</span></div>
+<nav class="nav" aria-label="Hoofdmenu" style="display: flex; flex-wrap: wrap; gap: 4px">
+<a class="on" href="Main.dc.html">Week</a>
+<a href="Jaar.dc.html">Jaar</a>
+<a href="Opzet.dc.html">Opzet</a>
+<a href="Wods.dc.html">Eigen WODs</a>
+<a href="Bewegingen.dc.html">Bewegingen</a>
+</nav>
+<div style="margin-left: auto; display: flex; flex-wrap: wrap; gap: 10px; align-items: center">
+<span style="font-size: 13px; color: #5b6472">Opgeslagen op dit apparaat</span>
+<button class="btn">Exporteer week als afbeelding</button>
+</div>
+</header>
+<main style="padding: 20px 24px 32px; display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+<section style="flex: 999 1 720px; min-width: 0; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center">
+<button class="btn" aria-label="Vorige week">&lsaquo;</button>
+<h1 style="margin: 0; font-size: 24px">Week 20 &middot; 11 t/m 17 mei 2026</h1>
+<button class="btn" aria-label="Volgende week">&rsaquo;</button>
+<span class="tag" style="background: #eceef2; color: #2b313b">Weektemplate 5 van 12</span>
+<div style="margin-left: auto; display: flex; flex-wrap: wrap; gap: 8px">
+<button class="btn">Kopieer week</button>
+<button class="btn">Zet hele week vast</button>
+<button class="btn pri">Vraag voorstel voor lege dagen</button>
+</div>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; font-size: 13px; color: #414a57">
+<span><span class="tag" style="background: #eceef2; color: #2b313b">Vast</span> door jou goedgekeurd of geschreven</span>
+<span><span class="tag" style="background: #dbe6ff; color: #1b3a8a">Voorstel</span> van WODsmith, nog niet vast</span>
+<span><span class="tag" style="background: #ffe2b8; color: #6b3d00">Vast moment</span> uit je jaarkalender</span>
+<strong>WODsmith wijzigt nooit iets dat vast staat.</strong>
+<span>Klik op een tekst om hem te bewerken. Wat je zelf aanpast staat meteen vast.</span>
+</div>
+<div style="overflow-x: auto">
+<div style="min-width: 1010px; display: flex; flex-direction: column; gap: 10px">
+<h2>Regulier</h2>
+<div class="g7">
+<div class="day">
+<div class="slot" style="background: #eeb4ea; color: #5c0f58">Ma 11 &middot; 15&ndash;25 OLY</div>
+<div class="bd">
+<div><span class="tag" style="background: #eceef2; color: #2b313b">Vast</span> <span class="tag" style="background: #eceef2; color: #2b313b">Eigen WOD</span></div>
+<strong>JADE</strong>
+<p class="wod">5 RFT
+20 jumping lunges
+20 alt DB C&amp;J
+20 DB squats
+20 (elevated) push ups
+cashout: 11 rounds of 250 m run
+TC 40 min</p>
+</div>
+</div>
+<div class="day vs">
+<div class="slot" style="background: #d3f5db; color: #0f4a23">Di 12 &middot; 8&ndash;15 GYM</div>
+<div class="bd">
+<div><span class="tag" style="background: #dbe6ff; color: #1b3a8a">Voorstel</span></div>
+<p class="wod"><strong>A: 10 min emom</strong>
+1. max leg raises
+2. knee tuck hold 30&ndash;40 s
+<strong>B: For time</strong>
+18-15-12-9-6-3
+power snatches 40/30
+thrusters 40/30
+15 min cap</p>
+<button class="btn pri s" style="margin-top: auto">Zet vast</button>
+<button class="btn s">Ander voorstel</button>
+</div>
+</div>
+<div class="day">
+<div class="slot" style="background: #d3f5db; color: #0f4a23">Wo 13 &middot; 3&ndash;8 LBS</div>
+<div class="bd">
+<div><span class="tag" style="background: #eceef2; color: #2b313b">Vast</span></div>
+<p class="wod"><strong>3 x 8 min amrap</strong>
+20 cal something
+15 USA KB swings 24/16
+10 burpees 2 target
+3 min rest</p>
+</div>
+</div>
+<div class="day" style="border-color: #c98a2b">
+<div class="slot" style="background: #ffe2b8; color: #6b3d00">Do 14 &middot; Hemelvaart</div>
+<div class="bd">
+<div><span class="tag" style="background: #ffe2b8; color: #6b3d00">Vast moment</span></div>
+<strong>MURPH</strong>
+<p class="wod">1600 m run
+100 pull ups
+200 push ups
+300 air squats
+1600 m run</p>
+<p style="margin: 0; color: #5b6472">Vervangt deze week het vak 0&ndash;3 INT.</p>
+</div>
+</div>
+<div class="day vs">
+<div class="slot" style="background: #d3f5db; color: #0f4a23">Vr 15 &middot; 8&ndash;15 UBS</div>
+<div class="bd">
+<div><span class="tag" style="background: #eceef2; color: #2b313b">Blok: vast</span></div>
+<p class="wod"><strong>Incline DB row</strong>
+5 x 8&ndash;12
+1 set every 2 min</p>
+<div><span class="tag" style="background: #dbe6ff; color: #1b3a8a">Voorstel</span></div>
+<p class="wod"><strong>15 min amrap</strong>
+5 deadlifts 120/85
+10 HSPU
+20 double unders</p>
+<button class="btn pri s" style="margin-top: auto">Zet vast</button>
+<button class="btn s">Ander voorstel</button>
+</div>
+</div>
+<div class="day">
+<div class="slot" style="background: #cfd4dc; color: #20252d">Za 16 &middot; 25&ndash;45</div>
+<div class="bd">
+<label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; color: #414a57">Typ hier je WOD
+<textarea rows="5" placeholder="Net als in Excel" style="box-sizing: border-box; width: 100%; border: 1px solid #c5cbd5; border-radius: 8px; padding: 8px; font: 400 13px Inter, sans-serif"></textarea></label>
+<button class="btn s">Vraag voorstel</button>
+<button class="btn s">Kies uit eigen WODs</button>
+</div>
+</div>
+<div class="day">
+<div class="slot" style="background: #cfd4dc; color: #20252d">Zo 17 &middot; Buddy</div>
+<div class="bd">
+<div><span class="tag" style="background: #eceef2; color: #2b313b">Vast</span></div>
+<p class="wod"><strong>Buddy up, 3 x 10 min amrap</strong>
+1000 m row
+40 burpee box jumps
+30 push ups
+max clean &amp; jerks 70/50</p>
+</div>
+</div>
+</div>
+<h2>Andere lessen</h2>
+<div class="g7">
+<div class="day">
+<div class="slot" style="background: #eceef2; color: #2b313b">50+</div>
+<div class="bd">
+<div><span class="tag" style="background: #dbe6ff; color: #1b3a8a">Afgeleid van JADE</span></div>
+<p class="wod">20 min amrap, buddy up
+20 lunges
+20 alt DB C&amp;J
+20 goblet squats
+20 push ups</p>
+<p style="margin: 0; color: #5b6472">3 bewegingen vervangen volgens jouw 50+ lijst.</p>
+</div>
+<div class="slot" style="background: #eceef2; color: #2b313b; border-radius: 0">Powerlift / Oly</div>
+<div class="bd">
+<div><span class="tag" style="background: #eceef2; color: #2b313b">Blok: test</span></div>
+<p class="wod">15 min to find a 1RM bench press
+incline DB bench 4 x 8&ndash;12</p>
+</div>
+</div>
+<div class="day"><div class="bd" style="color: #5b6472">Geen andere les</div></div>
+<div class="day">
+<div class="slot" style="background: #eceef2; color: #2b313b">50+</div>
+<div class="bd">
+<div><span class="tag" style="background: #eceef2; color: #2b313b">Vast</span></div>
+<p class="wod">3 x 5 min amrap
+10 cal something
+10 USA KB swings
+10 burpees 2 target
+1 min rest</p>
+</div>
+<div class="slot" style="background: #eceef2; color: #2b313b; border-radius: 0">Powerlift / Oly</div>
+<div class="bd">
+<div><span class="tag" style="background: #eceef2; color: #2b313b">Blok: test</span></div>
+<p class="wod">24 min e2mom to a 1RM snatch</p>
+</div>
+</div>
+<div class="day"><div class="bd" style="color: #5b6472">Geen andere les</div></div>
+<div class="day">
+<div class="slot" style="background: #eceef2; color: #2b313b">50+</div>
+<div class="bd">
+<div><span class="tag" style="background: #eceef2; color: #2b313b">Vast</span></div>
+<p class="wod">DB z press 4 x 8&ndash;12
+12 min amrap
+5 deadlifts
+10 sit ups
+20 plate jumps</p>
+</div>
+</div>
+<div class="day">
+<div class="slot" style="background: #fff1a8; color: #4d4100">Ouder &amp; kind</div>
+<div class="bd">
+<div><span class="tag" style="background: #eceef2; color: #2b313b">Vast</span></div>
+<p class="wod">Skill: KB swings
+12 min amrap
+20 KB swings
+20 knee raises
+10 burpees o/ buddy
+Game: kat &amp; muis</p>
+</div>
+</div>
+<div class="day"><div class="bd" style="color: #5b6472">Geen andere les</div></div>
+</div>
+</div>
+</div>
+</section>
+<aside style="flex: 1 1 280px; min-width: 0; background: #fff; border: 1px solid #d9dde4; border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 12px; font-size: 14px; line-height: 1.5">
+<div>
+<h2 style="margin: 0; font-size: 17px">Weekcheck</h2>
+<p style="margin: 4px 0 0; color: #5b6472">WODsmith kijkt mee. Het zijn hints, jij beslist.</p>
+</div>
+<div style="background: #fff1d6; color: #4f2d00; border-radius: 8px; padding: 12px; display: flex; flex-direction: column; gap: 8px">
+<strong>Push ups staan er 3 keer in</strong>
+<span>Maandag, donderdag en zondag. Jouw regel is maximaal 2 keer per week.</span>
+<button class="btn s">Toon alternatief voor zondag</button>
+<button class="btn s">Negeer deze week</button>
+</div>
+<div style="background: #fff1d6; color: #4f2d00; border-radius: 8px; padding: 12px; display: flex; flex-direction: column; gap: 8px">
+<strong>Twee lange stukken</strong>
+<span>Murph op donderdag en 25&ndash;45 op zaterdag. Je template heeft er normaal één.</span>
+<button class="btn s">Maak zaterdag 8&ndash;15</button>
+<button class="btn s">Laat zo</button>
+</div>
+<div style="background: #e8f6ec; color: #0f4a23; border-radius: 8px; padding: 12px">
+<strong>Categorieën kloppen</strong><br>LBS, UBS, GYM en OLY staan erin. INT vervalt door Murph.
+</div>
+<div style="background: #e8f6ec; color: #0f4a23; border-radius: 8px; padding: 12px">
+<strong>Voorstellen houden rekening met Murph</strong><br>Dinsdag en vrijdag bevatten geen pull ups, push ups, squats of run.
+</div>
+</aside>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1320}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

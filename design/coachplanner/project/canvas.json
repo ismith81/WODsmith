@@ -1,0 +1,192 @@
+{
+  "v": 3,
+  "attachments": {},
+  "boards": {
+    "Bewegingen.dc.html": {
+      "expand": "fill",
+      "h": 1040,
+      "is_interactive": true,
+      "title": "5 Bewegingen",
+      "w": 1440,
+      "x": 6080,
+      "y": 0
+    },
+    "Jaar.dc.html": {
+      "expand": "fill",
+      "h": 1160,
+      "is_interactive": true,
+      "title": "2 Jaar",
+      "w": 1440,
+      "x": 1520,
+      "y": 0
+    },
+    "Main.dc.html": {
+      "expand": "fill",
+      "h": 1320,
+      "is_interactive": true,
+      "title": "1 Week",
+      "w": 1440,
+      "x": 0,
+      "y": 0
+    },
+    "Opzet.dc.html": {
+      "expand": "fill",
+      "h": 2900,
+      "is_interactive": true,
+      "title": "3 Opzet",
+      "w": 1440,
+      "x": 3040,
+      "y": 0
+    },
+    "Wods.dc.html": {
+      "expand": "fill",
+      "h": 1080,
+      "is_interactive": true,
+      "title": "4 Eigen WODs",
+      "w": 1440,
+      "x": 4560,
+      "y": 0
+    },
+    "WeekNieuw.dc.html": {
+      "expand": "fill",
+      "h": 1040,
+      "is_interactive": true,
+      "title": "Week, nieuwe stijl, licht",
+      "w": 1440,
+      "x": 0,
+      "y": 3300
+    },
+    "WeekNieuwDonker.dc.html": {
+      "expand": "fill",
+      "h": 1040,
+      "is_interactive": true,
+      "title": "Week, nieuwe stijl, donker",
+      "w": 1440,
+      "x": 0,
+      "y": 5080
+    },
+    "JaarNieuw.dc.html": {
+      "expand": "fill",
+      "is_interactive": true,
+      "title": "Jaar, nieuwe stijl, licht",
+      "w": 1440,
+      "h": 820,
+      "x": 1520,
+      "y": 3300
+    },
+    "JaarNieuwDonker.dc.html": {
+      "expand": "fill",
+      "is_interactive": true,
+      "title": "Jaar, nieuwe stijl, donker",
+      "w": 1440,
+      "h": 820,
+      "x": 1520,
+      "y": 5080
+    },
+    "OpzetNieuw.dc.html": {
+      "expand": "fill",
+      "is_interactive": true,
+      "title": "Opzet, nieuwe stijl, licht",
+      "w": 1440,
+      "h": 900,
+      "x": 3040,
+      "y": 3300
+    },
+    "OpzetNieuwDonker.dc.html": {
+      "expand": "fill",
+      "is_interactive": true,
+      "title": "Opzet, nieuwe stijl, donker",
+      "w": 1440,
+      "h": 900,
+      "x": 3040,
+      "y": 5080
+    },
+    "WodsNieuw.dc.html": {
+      "expand": "fill",
+      "is_interactive": true,
+      "title": "Eigen WODs, nieuwe stijl, licht",
+      "w": 1440,
+      "h": 860,
+      "x": 4560,
+      "y": 3300
+    },
+    "WodsNieuwDonker.dc.html": {
+      "expand": "fill",
+      "is_interactive": true,
+      "title": "Eigen WODs, nieuwe stijl, donker",
+      "w": 1440,
+      "h": 860,
+      "x": 4560,
+      "y": 5080
+    },
+    "BewegingenNieuw.dc.html": {
+      "expand": "fill",
+      "is_interactive": true,
+      "title": "Bewegingen, nieuwe stijl, licht",
+      "w": 1440,
+      "h": 1180,
+      "x": 6080,
+      "y": 3300
+    },
+    "BewegingenNieuwDonker.dc.html": {
+      "expand": "fill",
+      "is_interactive": true,
+      "title": "Bewegingen, nieuwe stijl, donker",
+      "w": 1440,
+      "h": 1180,
+      "x": 6080,
+      "y": 5080
+    }
+  },
+  "createdOnFiles": {
+    "at": "2026-12-14T12:00:00Z",
+    "v": 1
+  },
+  "designSystems": [],
+  "launch": {
+    "view": "canvas"
+  },
+  "notes": {
+    "titel": {
+      "kind": "title1",
+      "maxW": 7520,
+      "text": "WODsmith coachplanner: de coach houdt de regie",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "nieuw": {
+      "kind": "title1",
+      "maxW": 7520,
+      "text": "Nieuwe stijl, licht",
+      "x": 0,
+      "y": 3000
+    },
+    "nieuwDonker": {
+      "kind": "title1",
+      "maxW": 7520,
+      "text": "Nieuwe stijl, donker",
+      "x": 0,
+      "y": 4780
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "Jaar.dc.html",
+    "Opzet.dc.html",
+    "Wods.dc.html",
+    "Bewegingen.dc.html",
+    "WeekNieuw.dc.html",
+    "JaarNieuw.dc.html",
+    "OpzetNieuw.dc.html",
+    "WodsNieuw.dc.html",
+    "BewegingenNieuw.dc.html",
+    "WeekNieuwDonker.dc.html",
+    "JaarNieuwDonker.dc.html",
+    "OpzetNieuwDonker.dc.html",
+    "WodsNieuwDonker.dc.html",
+    "BewegingenNieuwDonker.dc.html"
+  ],
+  "pages": [],
+  "title": "WODsmith coachplanner ontwerp"
+}
