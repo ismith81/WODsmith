@@ -130,15 +130,11 @@ assert.ok(!D('do').pin && D('do').label === '0–3 INT');
 assert.ok(r().warns.some((w) => w.title === 'Donderdag is nu 0–3 INT'), 'Murph no longer fits');
 D('do').reset();
 
-// Rule 2 for derived classes: changing Monday asks for a new 50+ version.
+// 50+ stands on its own: changing Monday's WOD says nothing about it.
 ID('ma.wod').edit(); ID('ma.wod').setDraft({ target: { value: '5 RFT\n20 DB squats\n20 DB C&J\n20 jumping lunges' } }); ID('ma.wod').blur();
 assert.strictEqual(ID('ma.wod').status, 'Eigen WOD JADE, aangepast');
-const w50 = r().warns.find((w) => w.title === '50+ is gemaakt van de oude WOD');
-assert.ok(w50, 'derived warning');
-w50.fix();
-assert.strictEqual(state(ID('ma.50')), 'voorstel');
-ID('ma.50').accept();
-assert.ok(!r().warns.some((w) => w.title.startsWith('50+')), 'resolved after accept');
+assert.ok(!r().warns.some((w) => w.title.startsWith('50+')), '50+ is a WOD of its own');
+assert.strictEqual(ID('ma.50').status, 'Vast'); assert.strictEqual(ID('ma.50').hasTag, false);
 
 // Rule 4: moving defaults to the whole day; part-only keeps the plan and reports a mismatch.
 fresh();
@@ -195,7 +191,7 @@ assert.ok(!r().warns.some((w) => w.title === 'Rope climb staat uit'));
 fresh();
 assert.strictEqual(ID('do.wod').status, 'Moment Hemelvaart');
 assert.strictEqual(ID('vr.kr').status, 'Blok Accessoire');
-assert.strictEqual(ID('ma.wod').tag, 'eigen WOD'); assert.strictEqual(ID('vr.kr').tag, 'blok Accessoire'); assert.strictEqual(ID('ma.50').tag, 'afgeleid van maandag');
+assert.strictEqual(ID('ma.wod').tag, 'eigen WOD'); assert.strictEqual(ID('vr.kr').tag, 'blok Accessoire');
 
 // Week menu.
 r().fillEmpty();
@@ -406,13 +402,13 @@ console.log('week checks passed');
   f.fix(); assert.strictEqual(D('di').label, '8–15 GYM'); assert.strictEqual(D('di').custom, false); assert.ok(!W(/^LBS/));
   fresh(); assert.ok(!W(/keer in$/) || !/^(LBS|UBS|GYM|OLY|INT)/.test(W(/keer in$/).title), 'Hemelvaart may cost INT');
   // Swapping whole days keeps the rhythm, so no rule fires.
-  const n0 = r().warns.map((w) => w.title).filter((x) => !/^50/.test(x)); D('wo').dragStart({}); D('vr').drop({ preventDefault() {} }); assert.deepStrictEqual(r().warns.map((w) => w.title).filter((x) => !/^50/.test(x)), n0);
+  const n0 = r().warns.map((w) => w.title); D('wo').dragStart({}); D('vr').drop({ preventDefault() {} }); assert.deepStrictEqual(r().warns.map((w) => w.title), n0);
 
   // The coach's own week of 14 September raises nothing but the 50+ follow-up.
   fresh(); const P = { ma: ['LBS', '8–15'], di: ['INT', '0–3'], wo: ['UBS', '8–15'], do: ['GYM', '3–8'], vr: ['OLY', '15–25'] };
   const T = { ma: 'Deadlift\n4x5-6at 5RM+3/5kg\n12 min amrap\n10 DB snatches L\n10 wallballs', di: 'budy up\n20 min amrap\n10 cal row\n10 burp o row', wo: 'backsquat\n4x6-7 at 5RM\nFran\n21-15-9\nthrusters 40/30\npull ups', do: 'bench press\n10 min amrap\n48 DU\n24 Air squats\n12 Push ups', vr: 'For time\n100 p cleans 60/40\n5 burp o/ bar EMOM', za: 'RACEDAY\n800m run\n80 wallballs\n80 USA KB swings\n80 burpee broad jumps', zo: '20 min amrap\n20 cal something\n20 power snatches 50/35\n20 bj over' };
   for (const k in P) { D(k).setF({ target: { value: P[k][0] } }); D(k).setT({ target: { value: P[k][1] } }); } for (const k in T) typ(k + '.wod', T[k]);
-  assert.deepStrictEqual(r().warns.map((w) => w.title), ['50+ is gemaakt van de oude WOD']);
+  assert.deepStrictEqual(r().warns.map((w) => w.title), []);
   assert.strictEqual(ID('ma.wod').naam, '', 'JADE is gone'); assert.strictEqual(ID('do.wod').status, 'Vast', 'MURPH is gone');
 
   // A named WOD keeps its name while something of it is left.
@@ -421,8 +417,8 @@ console.log('week checks passed');
   r().undo(); assert.strictEqual(ID('ma.wod').naam, 'JADE'); assert.strictEqual(text(ID('ma.wod')), '3 RFT\n20 DB C&J\n20 DB squats\n20 push ups');
   fresh(); typ('do.wod', '800 m run\n50 pull ups\n100 push ups'); D('do').setF({ target: { value: 'GYM' } }); assert.strictEqual(ID('do.wod').status, 'Moment Hemelvaart, aangepast');
 
-  // After a swap the 50+ warning says where the WOD went.
-  fresh(); D('ma').dragStart({}); D('vr').drop({ preventDefault() {} }); assert.strictEqual(W(/^50/).text, 'De WOD van maandag staat nu op vrijdag.');
+  // After a swap the long pieces are named by their new day, and 50+ raises nothing.
+  fresh(); D('ma').dragStart({}); D('vr').drop({ preventDefault() {} }); assert.ok(!W(/^50/));
   assert.strictEqual(W(/^Twee lange/).text, 'Donderdag (MURPH) en vrijdag. Jouw regel is één.'); assert.strictEqual(W(/^Twee lange/).fixLabel, 'Maak vrijdag 8–15 OLY');
   W(/^Twee lange/).fix(); assert.ok(!W(/^(Twee lange|LBS|UBS|GYM|OLY|INT|Vrijdag is)/), 'one fix, no new warning');
 

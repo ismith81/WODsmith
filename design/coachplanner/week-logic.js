@@ -30,7 +30,7 @@ PARTS.push({ id: d.k + '.wod', k: d.k, slot: 'wod', base: WODS[d.k] || EMPTY });
 // The other lessons: r is the row under Regulier (row 1). A swap changes only k, the content follows by id.
 // Powerlift and Oly change places between Monday and Wednesday every week, so they are two lessons on one row.
 var LES = [
-{ id: 'ma.50', k: 'ma', r: 2, slot: '50', les: '50+', van: 'ma.wod', base: { naam: '', text: '20 min amrap, buddy up\n20 lunges, 20 alt DB C&J\n20 goblet squats, 20 push ups', bron: 'afgeleid', vanText: EIGEN[0].text } },
+{ id: 'ma.50', k: 'ma', r: 2, slot: '50', les: '50+', base: { naam: '', text: '20 min amrap, buddy up\n20 lunges, 20 alt DB C&J\n20 goblet squats, 20 push ups', bron: 'getypt' } },
 { id: 'ma.pl', k: 'ma', r: 3, slot: 'pl', les: 'Powerlift', base: { naam: '', text: '15 min to find a 1RM bench press\nincline DB bench 4 x 8–12', bron: 'getypt' } },
 { id: 'wo.50', k: 'wo', r: 2, slot: '50', les: '50+', base: { naam: '', text: '3 x 5 min amrap\n10 cal, 10 KB swings, 10 burpees\n1 min rest', bron: 'getypt' } },
 { id: 'wo.oly', k: 'wo', r: 3, slot: 'oly', les: 'Oly', base: { naam: '', text: '24 min e2mom to a 1RM snatch', bron: 'getypt' } },
@@ -80,7 +80,7 @@ var nameOf = function (pt) { var d = dayOf(pt.k).dag; return pt.les ? pt.les + '
 var visible = function (pt) { var cu = curOf(pt); return pt.slot !== 'kracht' || editing === pt.id || (!cu.weg && (!!cu.text || !!p[pt.id] || !!pt.base.text)); };
 var KEEP = { eigen: 1, moment: 1, blok: 1 };
 var snapK = function () { return { c: s.c, p: s.p, plan: s.plan, ign: s.ign, last: s.last, ken: s.ken, les: s.les }; };
-var asProp = function (cu, text) { return { as: { naam: cu.naam, text: text, bron: cu.bron, aang: KEEP[cu.bron] ? true : cu.aang, voor: cu.voor, vanText: cu.vanText } }; };
+var asProp = function (cu, text) { return { as: { naam: cu.naam, text: text, bron: cu.bron, aang: KEEP[cu.bron] ? true : cu.aang, voor: cu.voor } }; };
 
 // Regulier = type + kracht/skill + WOD. The other lessons of the day stay; a moment stays on its date.
 var effPlan = function (k) { return plan[k] || dayOf(k).plan; };
@@ -176,16 +176,6 @@ fix: function () { return { p: put(p, q.id, { i: nextI(q) }) }; }, ign: o });
 });
 PARTS.forEach(function (q) {
 var cu = curOf(q);
-if (cu.bron !== 'afgeleid' || !q.van) return;
-var src = curOf(partOf(q.van)).text, key = 'van:' + q.id + ':' + src;
-if (src !== cu.vanText && !p[q.id] && !ign[key]) {
-var o = {}, nu = wods.filter(function (w) { return cu.vanText && curOf(w).text === cu.vanText; })[0]; o[key] = true;
-warns.push({ k: q.k, title: q.les + ' is gemaakt van de oude WOD', text: 'De WOD van ' + dayOf(partOf(q.van).k).dag + (nu ? ' staat nu op ' + dayOf(nu.k).dag + '.' : src ? ' is gewijzigd.' : ' is gewist.'), fixLabel: 'Vraag nieuwe ' + q.les + ' versie',
-fix: function () { return { p: put(p, q.id, { i: nextI(q) }) }; }, ign: o });
-}
-});
-PARTS.forEach(function (q) {
-var cu = curOf(q);
 if (!cu.text || p[q.id] || !visible(q)) return;
 OFF.forEach(function (m) {
 var key = 'off:' + q.id + ':' + m[0];
@@ -220,22 +210,20 @@ return { naam: cap(o.dag), dag: o.dag, type: planOf(o.k), cm: planCol(parsePlan(
 var partVals = function (pt, col) {
 var id = pt.id, k = pt.k, d = dayOf(k), cu = curOf(pt), q = p[id], ed = editing === id, isProp = !!q && !ed;
 var leeg = !cu.text && !q, pool = poolOf(pt), lbl = nameOf(pt), blok = cu.bron === 'blok';
-var srcDag = pt.van ? dayOf(partOf(pt.van).k).dag : '';
-var tag = { eigen: 'eigen WOD', moment: 'moment', blok: 'blok Accessoire', afgeleid: 'afgeleid van ' + srcDag }[cu.bron] || '';
+var tag = { eigen: 'eigen WOD', moment: 'moment', blok: 'blok Accessoire' }[cu.bron] || '';
 if (tag && cu.aang) tag += ', aangepast';
 var notes = [];
 if (cu.bron === 'eigen' && cu.text) notes.push(cu.naam + ' komt uit Eigen WODs. Wat je hier doet, geldt alleen voor deze dag.');
 if (cu.bron === 'moment' && cu.text) notes.push(cu.naam + ' is een moment. Wat je hier doet, geldt alleen voor deze week.');
 if (blok) notes.push('Komt uit blok Accessoire. Bewerk geldt alleen voor deze week. Sla je de week over, dan schuift het blok een week op, met de blokken erna. Het blok zelf pas je aan in Opzet.');
-if (cu.bron === 'afgeleid') notes.push('Afgeleid van de WOD van ' + srcDag + '.');
 var dayMove = !pt.les, mode = dayMove ? moveMode : 'deel';
 var partTargets = pt.les ? [] : PARTS.filter(function (o) { return o.slot === pt.slot && o.id !== id; });
 var dis = { regen: !pool, pick: pt.slot === 'kracht', move: false, wis: leeg && !ed };
 var st = isProp ? 'Voorstel' + (cu.text ? ', je eigen versie staat eronder' : '') : ed ? 'Wordt bewerkt' : leeg ? (pt.base.bron === 'blok' && !cu.weg ? 'Week overgeslagen, blok schuift op' : 'Leeg')
-: ({ getypt: 'Vast', wodsmith: 'Vast, voorstel overgenomen', eigen: 'Eigen WOD ' + cu.naam, moment: 'Moment ' + DAYS.filter(function (x) { return x.moment && WODS[x.k].naam === cu.naam; }).map(function (x) { return x.moment; }).join(''), blok: 'Blok Accessoire', afgeleid: 'Afgeleid van ' + srcDag }[cu.bron] || 'Vast') + (cu.aang ? ', aangepast' : '');
+: ({ getypt: 'Vast', wodsmith: 'Vast, voorstel overgenomen', eigen: 'Eigen WOD ' + cu.naam, moment: 'Moment ' + DAYS.filter(function (x) { return x.moment && WODS[x.k].naam === cu.naam; }).map(function (x) { return x.moment; }).join(''), blok: 'Blok Accessoire' }[cu.bron] || 'Vast') + (cu.aang ? ', aangepast' : '');
 var accept = function () {
-var nc = q.as ? Object.assign({}, q.as) : { naam: '', text: propText(pt), bron: pt.van ? 'afgeleid' : 'wodsmith' };
-nc.voor = planOf(k); if (nc.bron === 'afgeleid') nc.vanText = curOf(partOf(pt.van)).text;
+var nc = q.as ? Object.assign({}, q.as) : { naam: '', text: propText(pt), bron: 'wodsmith' };
+nc.voor = planOf(k);
 act('Voorstel overgenomen: ' + low(lbl), { c: put(c, id, nc), p: put(p, id, undefined), last: q.i != null ? put(last, id, q.i) : last }, K);
 };
 var off = function (o) { return o ? 'mi off' : 'mi'; };
@@ -349,7 +337,7 @@ var props = Object.keys(p);
 // Proposals never land in a lesson the coach has hidden.
 var alleen = !!s.alleen;
 v.fillEmpty = () => { var o = Object.assign({}, p), n = 0; PARTS.forEach(function (q) { if ((!alleen || !q.les) && poolOf(q) && !curOf(q).text && !o[q.id] && editing !== q.id) { o[q.id] = { i: nextI(q) }; n++; } }); act(n === 1 ? '1 voorstel toegevoegd' : n + ' voorstellen toegevoegd', { p: o }, K); };
-v.acceptAll = () => { var nc = Object.assign({}, c), nl = Object.assign({}, last); props.forEach(function (id) { var pt = partOf(id), q = p[id]; var x = q.as ? Object.assign({}, q.as) : { naam: '', text: propText(pt), bron: pt.van ? 'afgeleid' : 'wodsmith' }; x.voor = planOf(pt.k); if (x.bron === 'afgeleid') x.vanText = curOf(partOf(pt.van)).text; nc[id] = x; if (q.i != null) nl[id] = q.i; }); act(props.length + ' voorstellen overgenomen', { c: nc, p: {}, last: nl }, K); };
+v.acceptAll = () => { var nc = Object.assign({}, c), nl = Object.assign({}, last); props.forEach(function (id) { var pt = partOf(id), q = p[id]; var x = q.as ? Object.assign({}, q.as) : { naam: '', text: propText(pt), bron: 'wodsmith' }; x.voor = planOf(pt.k); nc[id] = x; if (q.i != null) nl[id] = q.i; }); act(props.length + ' voorstellen overgenomen', { c: nc, p: {}, last: nl }, K); };
 v.rejectAll = () => act(props.length + ' voorstellen verworpen', { p: {} }, K);
 v.propsCls = props.length ? 'mi' : 'mi off';
 v.alleLessen = !alleen; v.segAlle = alleen ? '' : 'on'; v.segReg = alleen ? 'on' : ''; v.toonAlle = () => set({ alleen: false }); v.toonReg = () => set({ alleen: true, menu: null });
