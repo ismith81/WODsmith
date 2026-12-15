@@ -106,7 +106,6 @@ h1{margin:0;font-size:20px;line-height:28px;font-weight:600}h2{margin:0;font-siz
 <label><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Naam van de WOD</span><input class="ttl" type="text" value="{{cur.naam}}" onChange="{{setNaam}}" onFocus="{{naamOn}}" onBlur="{{naamOff}}"></label>
 <div style="display: flex; flex-direction: column">
 <div class="pr"><span>Soort</span><button class="pv">{{cur.soort}}</button></div>
-<div class="pr"><span>Les</span><button class="pv">Regulier</button></div>
 <div class="pr"><span>Ingepland</span><button class="pv">{{cur.meta}}</button></div>
 </div>
 <div style="border-top: 1px solid var(--ln); padding-top: 16px; display: flex; flex-direction: column; gap: 8px">
@@ -158,7 +157,7 @@ setLicht: () => set({ theme: 'licht' }), setDonker: () => set({ theme: 'donker' 
 renderVals() {
 var b = this.base(), s = b.s, set = b.set, menu = b.menu, toggle = b.toggle, act = b.act, editOn = b.editOn, editOff = b.editOff, v = b.v;
 // The coach's movements and how the coach writes them. Case, hyphens, spaces and plurals are normalised, so only real variants need an alias.
-// Row: [naam, materiaal, lessen (r = Regulier, 5 = 50+, p = Powerlift / Oly, o = Ouder & kind), vervanger 50+, aan, keer in de 48 schema's, schrijfwijze, varianten]
+// Row: [naam, materiaal, lessen (r = Weekritme, 5 = 50+, p = Powerlift, or Oly in the OLY group, o = Ouder & kind), vervanger 50+, aan, keer in de 48 schema's, schrijfwijze, varianten]
 var MOVES = [
 ['LBS', [
 ['back squat', 'barbell, rack', 'r5p', 'box squat', 1, 57, 'backsquat', ''],

@@ -202,7 +202,7 @@ ${sqLegend('background: repeating-linear-gradient(45deg, var(--ln2) 0 2px, trans
 <div style="display: flex; align-items: center; gap: 10px"><span class="cm" style="background: var(--int)"></span>0–3 INT</div>
 <div style="display: flex; align-items: center; gap: 10px"><span class="cm" style="background: var(--wk)"></span>Weekend</div>
 <div style="height: 1px; background: var(--ln); margin: 2px 0"></div>
-<div style="color: var(--tx2)">De grijze balk is een krachtblok. Het rondje is de test of retest. Gestippeld is een overgeslagen week, door jou of door een gesloten blokdag. Het blok schuift dan op, met de blokken erna.</div>
+<div style="color: var(--tx2)">De grijze balk is een kracht/skill-blok. Het rondje is de test of retest. Gestippeld is een overgeslagen week, door jou of door een gesloten blokdag. Het blok schuift dan op, met de blokken erna.</div>
 </div>
 </sc-if>
 </div>
@@ -282,7 +282,7 @@ else if (state === 'vast') { cells.push({ bg: col, sh: 'none', ev: false }); lin
 else if (state === 'voorstel') { cells.push({ bg: 'color-mix(in srgb, ' + col + ' 28%, transparent)', sh: 'none', ev: false }); lines.push({ d: DG[i], t: labels[i] + ', voorstel' }); }
 else { cells.push({ bg: 'transparent', sh: 'inset 0 0 0 1.5px ' + col, ev: false }); lines.push({ d: DG[i], t: labels[i] + ', leeg' }); }
 }
-var o = occ[n], bar = 'display: none', mark = false, blok = '', blokCol = 'var(--tx2)', blokLine = 'Geen krachtblok';
+var o = occ[n], bar = 'display: none', mark = false, blok = '', blokCol = 'var(--tx2)', blokLine = 'Geen blok';
 if (o && o.gap) { bar = 'top: 0; bottom: 0; background: repeating-linear-gradient(var(--tx3) 0 3px, transparent 3px 6px)'; blok = 'overgeslagen' + (o.why ? ', ' + o.why.name : ''); blokCol = 'var(--tx3)'; blokLine = o.x.n + ', week overgeslagen' + (o.why ? ' (' + o.why.name + ')' : ''); }
 else if (o) {
 var first = o.i === 1, lastW = o.i === o.need, shift = endOf(L, o.x) - o.x.z;
@@ -303,7 +303,7 @@ canSkip: inBlock, skipped: !!o && !!o.gap, noBlock: !o,
 skip: (function (k, txt) { return () => act(txt, { skip: skip.concat([k]) }, ['skip', 'force']); })(n, skipText),
 unskipLabel: o && o.why ? 'Tel toch als blokweek' : 'Zet blokweek terug',
 unskip: (function (k, auto) { return () => act('Week ' + k + ' is weer een blokweek', auto ? { force: force.concat([k]) } : { skip: skip.filter(function (x) { return x !== k; }) }, ['skip', 'force']); })(n, !!(o && o.why)),
-menuNote: inBlock ? 'Het blok schuift een week op, inclusief ' + (o.x.t ? 'retest' : 'einde') + '. Blokken erna schuiven mee als ze anders overlappen.' : o && o.why ? o.why.name + ' valt op de ' + o.why.f + '-dag (' + o.why.dag + ') van dit blok. Daarom schuift het blok op.' : o ? 'Zet je de week terug, dan loopt het blok weer zoals gepland.' : 'In deze week loopt geen krachtblok.',
+menuNote: inBlock ? 'Het blok schuift een week op, inclusief ' + (o.x.t ? 'retest' : 'einde') + '. Blokken erna schuiven mee als ze anders overlappen.' : o && o.why ? o.why.name + ' valt op de ' + o.why.f + '-dag (' + o.why.dag + ') van dit blok. Daarom schuift het blok op.' : o ? 'Zet je de week terug, dan loopt het blok weer zoals gepland.' : 'In deze week loopt geen blok.',
 title: 'Week ' + n + ' \\u00b7 ' + d.getDate() + ' ' + M[d.getMonth()] + ' \\u2013 ' + e.getDate() + ' ' + M[e.getMonth()],
 lines: lines,
 enter: (function (k) { return () => set({ hov: k }); })(n), leave: () => set({ hov: null })
@@ -334,13 +334,13 @@ ${sectionHead('Momenten', 'Gaan voor op het weekritme', 'Nieuw moment')}
 <table class="t" style="min-width: 680px">
 <thead><tr><th scope="col" style="width: 26%">Wanneer</th><th scope="col" style="width: 20%">Soort</th><th scope="col" style="width: 32%">WOD</th><th scope="col" style="width: 22%">Herhaalt</th></tr></thead>
 <tbody>
-${[['Hemelvaart', 'Eigen WOD', 'MURPH', 'Elk jaar'], ['24 december', 'Eigen WOD', 'Kerst WOD', 'Elk jaar'], ['5 december', 'Eigen WOD', 'Pietenwod', 'Elk jaar'], ['1 september', 'Eigen WOD', 'Jubileum WOD', 'Elk jaar'], ['Open, drie vrijdagen', 'Vak openhouden', 'Volgt na bekendmaking', 'Elk jaar'], ['Feestdagen', 'Dicht', '', 'Elk jaar'], ['Week 30 t/m 33', 'Vakantierooster', 'Geen Powerlift / Oly', 'Alleen 2026']].map(tr).join('\n')}
+${[['Hemelvaart', 'Eigen WOD', 'MURPH', 'Elk jaar'], ['24 december', 'Eigen WOD', 'Kerst WOD', 'Elk jaar'], ['5 december', 'Eigen WOD', 'Pietenwod', 'Elk jaar'], ['1 september', 'Eigen WOD', 'Jubileum WOD', 'Elk jaar'], ['Open, drie vrijdagen', 'Vak openhouden', 'Volgt na bekendmaking', 'Elk jaar'], ['Feestdagen', 'Dicht', '', 'Elk jaar'], ['Week 30 t/m 33', 'Vakantierooster', 'Geen Powerlift en Oly', 'Alleen 2026']].map(tr).join('\n')}
 </tbody>
 </table>
 </div>
 </sc-if>
 <sc-if value="{{secBlokken}}" hint-placeholder-val="{{ false }}">
-${sectionHead('Krachtblokken', '', 'Nieuw blok')}
+${sectionHead('Kracht/Skill-blokken', '', 'Nieuw blok')}
 <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start">
 <div style="flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 2px">
 <sc-for list="{{blocks}}" as="k" hint-placeholder-count="4"><button class="{{k.cls}}" onClick="{{k.pick}}"><span class="nm">{{k.naam}}</span><span class="sub">{{k.weken}}</span></button></sc-for>
@@ -348,7 +348,6 @@ ${sectionHead('Krachtblokken', '', 'Nieuw blok')}
 <div style="flex: 1.6 1 420px; min-width: 0; background: var(--sf); border: 1px solid var(--ln); border-radius: 8px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
 <h2>{{blk.naam}}</h2>
 <div style="display: flex; flex-direction: column">
-<div class="pr"><span>Les</span><button class="pv">{{blk.les}}</button></div>
 <div class="pr"><span>Dagen</span><button class="pv">{{blk.dagen}}</button></div>
 <div class="pr"><span>Weken</span><button class="pv">{{blk.weken}}</button></div>
 <sc-if value="{{blk.later}}" hint-placeholder-val="{{ false }}"><div class="pr"><span>Gepland</span><span style="padding-left: 0; color: var(--tx2)">{{blk.gepland}}</span></div></sc-if>
@@ -406,11 +405,11 @@ ${sectionHead('Regels', 'Geven hints in de weekcheck en blokkeren niets', '')}
 <div class="mxw" style="background: var(--sf); border: 1px solid var(--ln); border-radius: 8px; padding: 12px">
 <div class="mx" style="row-gap: 6px; align-items: center">
 <span></span>${['Ma', 'Di', 'Wo', 'Do', 'Vr', 'Za', 'Zo'].map((d) => `<span style="font-size: 12px; font-weight: 500; color: var(--tx3); padding: 0 8px">${d}</span>`).join('')}
-<span style="font-size: 12px; color: var(--tx3)">1</span>${'<span style="font-size: 13px; padding: 0 8px; line-height: 32px">Regulier</span>'.repeat(7)}
+<span style="font-size: 12px; color: var(--tx3)">1</span>${'<span style="font-size: 13px; padding: 0 8px; line-height: 32px; color: var(--tx2)">Weekritme</span>'.repeat(7)}
 <sc-for list="{{lesRijen}}" as="r" hint-placeholder-count="3"><span style="font-size: 12px; color: var(--tx3)">{{r.nr}}</span><sc-for list="{{r.cellen}}" as="c" hint-placeholder-count="7"><select class="fld" style="{{c.st}}" aria-label="{{c.label}}" value="{{c.val}}" onChange="{{c.zet}}"><sc-for list="{{lesOpts}}" as="o" hint-placeholder-count="6"><option value="{{o.v}}">{{o.t}}</option></sc-for></select></sc-for></sc-for>
 </div>
 </div>
-<div class="hint">Regel 1 is altijd Regulier en volgt het weekritme. Een les wissel je in de week met een les op dezelfde regel. “Powerlift / Oly” wisselt per week: in weektemplate 1, 3, 5 enzovoort is het Powerlift, in 2, 4, 6 enzovoort Oly. “Oly / Powerlift” begint andersom.</div>
+<div class="hint">Regel 1 komt uit het weekritme: LBS, UBS, GYM, OLY, INT of Buddy. Een les wissel je in de week met een les op dezelfde regel. “Powerlift / Oly” wisselt per week: in weektemplate 1, 3, 5 enzovoort is het Powerlift, in 2, 4, 6 enzovoort Oly. “Oly / Powerlift” begint andersom.</div>
 <div style="background: var(--sf); border: 1px solid var(--ln); border-radius: 8px; overflow-x: auto">
 <table class="t" style="min-width: 680px">
 <thead><tr><th scope="col" style="width: 18%">Les</th><th scope="col" style="width: 18%">Dagen</th><th scope="col" style="width: 36%">Hoe de les gevuld wordt</th><th scope="col" style="width: 28%">Bewegingen</th></tr></thead>
@@ -423,13 +422,13 @@ ${sectionHead('Regels', 'Geven hints in de weekcheck en blokkeren niets', '')}
   `${PLAN}
 ${BLOK}
 var sec = s.sec || 'momenten';
-var SECS = [['momenten', 'Momenten'], ['blokken', 'Krachtblokken'], ['ritme', 'Weekritme'], ['regels', 'Regels'], ['lessen', 'Lessen']];
+var SECS = [['momenten', 'Momenten'], ['blokken', 'Kracht/Skill-blokken'], ['ritme', 'Weekritme'], ['regels', 'Regels'], ['lessen', 'Lessen']];
 v.secs = SECS.map(function (x) { return { label: x[1], cls: sec === x[0] ? 'sn on' : 'sn', cur: sec === x[0] ? 'page' : 'false', go: () => set({ sec: x[0], cell: null }) }; });
 v.secMomenten = sec === 'momenten'; v.secBlokken = sec === 'blokken'; v.secRitme = sec === 'ritme'; v.secRegels = sec === 'regels'; v.secLessen = sec === 'lessen';
-var lay = layout([], []), bk = s.blk == null ? 0 : s.blk, dagenVan = function (x) { return x.f.map(function (f) { return f + '-dag'; }).join(' en '); };
+var lay = layout([], []), bk = s.blk == null ? 0 : s.blk, dagenVan = function (x) { return x.f.map(function (f) { return f + '-dag' + (x.uit && x.uit[f] ? ' (' + x.uit[f] + '-dag als ' + f + ' lang is)' : ''); }).join(' en '); };
 v.blocks = lay.blocks.map(function (b, i) { return { naam: b.x.n, weken: 'Week ' + wekenTekst(b.weken) + ', ' + dagenVan(b.x), cls: bk === i ? 'li on' : 'li', pick: () => set({ blk: i }) }; });
 var cur = lay.blocks[bk], dicht = Object.keys(lay.occ).filter(function (w) { return lay.occ[w].gap && +w <= cur.nz; }).map(function (w) { return lay.occ[w].why.name + ' in week ' + w; });
-v.blk = { naam: cur.x.n, les: 'Regulier', dagen: dagenVan(cur.x), weken: 'Week ' + wekenTekst(cur.weken), later: cur.nz !== cur.x.z, gepland: 'Week ' + cur.x.a + ' t/m ' + cur.x.z + '. Opgeschoven door ' + dicht.join(' en ') + '.',
+v.blk = { naam: cur.x.n, dagen: dagenVan(cur.x), weken: 'Week ' + wekenTekst(cur.weken), later: cur.nz !== cur.x.z, gepland: 'Week ' + cur.x.a + ' t/m ' + cur.x.z + '. Opgeschoven door ' + dicht.join(' en ') + '.',
 rows: cur.x.rows.map(function (r) { return { wk: wekenTekst(cur.weken.slice(r[0] - cur.x.a, r[1] - cur.x.a + 1)), schema: r[2], last: r[3] }; }) };
 var cell = s.cell || null;
 var DN = ['Maandag', 'Dinsdag', 'Woensdag', 'Donderdag', 'Vrijdag', 'Zaterdag', 'Zondag'];
@@ -456,21 +455,21 @@ pick: () => set({ cell: open ? null : [r, c] }) };
 v.closeCell = () => set({ cell: null });
 // Fixed lessons: a value per row and weekday. One empty row is always left, so a next lesson always fits.
 var rooster = s.rooster || { '2,0': '50+', '2,2': '50+', '2,4': '50+', '2,5': 'Ouder & kind', '3,0': 'Powerlift / Oly', '3,2': 'Oly / Powerlift' }, eigenLes = s.eigenLes || [], LK = ['rooster', 'eigenLes'];
-var LI = [['50+', 'WOD, soms met kracht', 'Eigen selectie met vervangers'], ['Powerlift', 'Eigen krachtblokken met percentages', 'Lifts en accessoires'], ['Oly', 'Eigen krachtblokken met percentages', 'Lifts en accessoires'], ['Ouder & kind', 'Warming-up, skill, WOD en game', 'Eigen selectie en spellen']].concat(eigenLes.map(function (n) { return [n, 'Je vult hem zelf', 'Alle actieve']; }));
+var LI = [['50+', 'WOD, soms met kracht', 'Eigen selectie met vervangers'], ['Powerlift', 'Eigen blokken met percentages', 'Lifts en accessoires'], ['Oly', 'Eigen blokken met percentages', 'Lifts en accessoires'], ['Ouder & kind', 'Warming-up, skill, WOD en game', 'Eigen selectie en spellen']].concat(eigenLes.map(function (n) { return [n, 'Je vult hem zelf', 'Alle actieve']; }));
 v.lesOpts = [{ v: '', t: 'Geen' }].concat(LI.map(function (x) { return x[0]; }).concat(['Powerlift / Oly', 'Oly / Powerlift']).map(function (n) { return { v: n, t: n }; }));
 var rMax = Object.keys(rooster).reduce(function (m, k) { return Math.max(m, +k.split(',')[0]); }, 1) + 1; v.lesRijen = [];
 for (var q = 2; q <= rMax; q++) (function (q) { v.lesRijen.push({ nr: q, cellen: DN.map(function (d, c) { var key = q + ',' + c, val = rooster[key] || ''; return { val: val, st: val ? 'min-width: 0' : 'min-width: 0; color: var(--tx3)', label: 'Les ' + q + ' op ' + d.toLowerCase(), zet: (e) => { var n = Object.assign({}, rooster), nu = e.target.value; if (nu) n[key] = nu; else delete n[key]; act(nu ? nu + ' staat nu elke ' + d.toLowerCase() : val + ' staat niet meer op ' + d.toLowerCase(), { rooster: n }, LK); } }; }) }); })(q);
-v.lesLijst = [{ naam: 'Regulier', dagen: 'ma t/m zo', hoe: 'Weekritme, krachtblokken en vaste momenten', bew: 'Alle actieve' }].concat(LI.map(function (x) {
+v.lesLijst = [{ naam: 'LBS, UBS, GYM, OLY, INT, Buddy', dagen: 'ma t/m zo', hoe: 'Weekritme, kracht/skill-blokken en momenten', bew: 'Alle actieve' }].concat(LI.map(function (x) {
 var om = false, ds = DN.filter(function (d, c) { return Object.keys(rooster).some(function (k) { var ok = +k.split(',')[1] === c && rooster[k].split(' / ').indexOf(x[0]) >= 0; if (ok && rooster[k] !== x[0]) om = true; return ok; }); }).map(function (d) { return d.slice(0, 2).toLowerCase(); });
 return { naam: x[0], dagen: ds.length ? ds.join(om ? ' of ' : ', ') : 'Nog geen dag', hoe: x[1], bew: x[2] };
 }));
 v.nlOpen = menu === 'nl'; v.nlToggle = toggle('nl'); v.nlNaam = s.nlNaam || ''; v.nlSet = (e) => set({ nlNaam: e.target.value });
-var nlN = (s.nlNaam || '').trim(), nlDub = nlN.toLowerCase() === 'regulier' || LI.some(function (x) { return x[0].toLowerCase() === nlN.toLowerCase(); });
+var nlN = (s.nlNaam || '').trim(), nlDub = FOCUS_ALL.some(function (x) { return x.toLowerCase() === nlN.toLowerCase(); }) || LI.some(function (x) { return x[0].toLowerCase() === nlN.toLowerCase(); });
 v.nlHint = nlDub ? nlN + ' bestaat al. Kies de les in het rooster.' : 'Daarna kies je in het rooster op welke dag.';
 v.nlVoeg = () => { var n = nlN; if (!n || nlDub) return; act(n + ' toegevoegd. Kies nu een dag in het rooster.', { eigenLes: eigenLes.concat([n]), nlNaam: '' }, LK); };
 v.nlKey = (e) => { if (e.key === 'Enter') v.nlVoeg(); };
 var ru = s.rules || {}, num = s.num == null ? '' + MAX_KEER : s.num;
-var RULES = [['max', 'Dezelfde beweging hoogstens', ' keer per week', true, true], ['cat', 'LBS, UBS, GYM, OLY en INT elk één keer van maandag tot en met vrijdag', '', false, true], ['lang', 'Eén lang stuk doordeweeks en één in het weekend', '', false, true], ['zwaar', 'Niet twee dagen achter elkaar dezelfde zware beweging', '', false, false]];
+var RULES = [['max', 'Dezelfde beweging hoogstens', ' keer per week, blokken tellen niet mee', true, true], ['cat', 'LBS, UBS, GYM, OLY en INT elk één keer van maandag tot en met vrijdag', '', false, true], ['lang', 'Eén lang stuk doordeweeks en één in het weekend', '', false, true], ['zwaar', 'Niet twee dagen achter elkaar dezelfde zware beweging', '', false, false]];
 v.rules = RULES.map(function (x) {
 var on = ru[x[0]] == null ? x[4] : ru[x[0]];
 return { a: x[1], b: x[2], hasNum: x[3], num: num, on: on, swc: on ? 'sw on' : 'sw', col: on ? 'var(--tx)' : 'var(--tx3)', label: x[1] + x[2],
@@ -524,7 +523,6 @@ page('WodsNieuw', 'Eigen WODs, nieuwe stijl', 860,
 <label><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Naam van de WOD</span><input class="ttl" type="text" value="{{cur.naam}}" onChange="{{setNaam}}" onFocus="{{naamOn}}" onBlur="{{naamOff}}"></label>
 <div style="display: flex; flex-direction: column">
 <div class="pr"><span>Soort</span><button class="pv">{{cur.soort}}</button></div>
-<div class="pr"><span>Les</span><button class="pv">Regulier</button></div>
 <div class="pr"><span>Ingepland</span><button class="pv">{{cur.meta}}</button></div>
 </div>
 <div style="border-top: 1px solid var(--ln); padding-top: 16px; display: flex; flex-direction: column; gap: 8px">
@@ -640,13 +638,14 @@ page('BewegingenNieuw', 'Bewegingen, nieuwe stijl', 1300,
 <legend style="font-size: 13px; color: var(--tx3); padding: 0; margin-bottom: 4px">Lessen</legend>
 <sc-for list="{{p.lessen}}" as="l" hint-placeholder-count="4"><label class="ck"><input type="checkbox" checked="{{l.on}}" onChange="{{l.flip}}">{{l.naam}}</label></sc-for>
 </fieldset>
+<div class="hint">Een nieuwe les maak je in Opzet, bij Lessen. Daarna kies je hem hier.</div>
 </aside>
 </sc-if>
 </div>`,
   `${MOVES}
-var R = 'Regulier', F = '50+', PO = 'Powerlift / Oly', OK = 'Ouder & kind';
-var LES = { r: R, '5': F, p: PO, o: OK };
-var D = MOVES.map(function (g) { return [g[0], g[1].map(function (r) { return [r[0], r[1], r[2].split('').map(function (x) { return LES[x]; }), r[3], r[4]]; })]; });
+var R = 'Weekritme', F = '50+', PL = 'Powerlift', OL = 'Oly', OK = 'Ouder & kind';
+var LES = { r: R, '5': F, o: OK };
+var D = MOVES.map(function (g) { return [g[0], g[1].map(function (r) { return [r[0], r[1], r[2].split('').map(function (x) { return x === 'p' ? (g[0] === 'OLY' ? OL : PL) : LES[x]; }), r[3], r[4]]; })]; });
 var USES = { row: 'woensdag en zondag', run: 'maandag en donderdag', 'pull ups': 'donderdag', 'burpee box jumps': 'zondag', 'clean & jerk': 'zondag', 'DB clean & jerk': 'maandag' };
 var off = s.off || {}, q = (s.q || '').toLowerCase(), ed = s.ed || {}, m = s.m == null ? null : s.m;
 var isOn = function (r) { return off[r[0]] == null ? !!r[4] : !off[r[0]]; };
@@ -690,7 +689,7 @@ ook: mine.map(function (x) { return { t: x, wegLabel: 'Verwijder ' + x, weg: () 
 nv: nv, setNv: (e) => set({ nv: e.target.value, nvFout: '' }), nvKey: (e) => { if (e.key === 'Enter') { e.preventDefault(); addOok(); } }, addOok: addOok, fout: s.nvFout || '', hasFout: !!s.nvFout, naam: val('naam'), cat: val('cat'), mat: val('mat'), lijkt: val('lijkt'), verv: val('verv'),
 on: editOn('veld', ['ed']), off: editOff((val('naam') || 'Beweging') + ' aangepast', ['ed']),
 setNaam: setF('naam'), setCat: setF('cat'), setMat: setF('mat'), setLijkt: setF('lijkt'), setVerv: setF('verv'),
-lessen: [R, F, PO, OK].map(function (n) { var on = les.indexOf(n) >= 0; return { naam: n, on: on, flip: () => { var o = Object.assign({}, ed); o[m] = Object.assign({}, e, { les: on ? les.filter(function (x) { return x !== n; }) : les.concat([n]) }); act((val('naam') || 'Beweging') + (on ? ' niet meer in ' : ' nu ook in ') + n, { ed: o }, ['ed']); } }; }) };`);
+lessen: [R, F, PL, OL, OK].map(function (n) { var on = les.indexOf(n) >= 0; return { naam: n, on: on, flip: () => { var o = Object.assign({}, ed); o[m] = Object.assign({}, e, { les: on ? les.filter(function (x) { return x !== n; }) : les.concat([n]) }); act((val('naam') || 'Beweging') + (on ? ' niet meer in ' : ' nu ook in ') + n, { ed: o }, ['ed']); } }; }) };`);
 
 console.log('built');
 module.exports = { page, I, P, askBox, sugList };

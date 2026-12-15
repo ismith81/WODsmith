@@ -112,6 +112,7 @@ h1{margin:0;font-size:20px;line-height:28px;font-weight:600}h2{margin:0;font-siz
 <legend style="font-size: 13px; color: var(--tx3); padding: 0; margin-bottom: 4px">Lessen</legend>
 <sc-for list="{{p.lessen}}" as="l" hint-placeholder-count="4"><label class="ck"><input type="checkbox" checked="{{l.on}}" onChange="{{l.flip}}">{{l.naam}}</label></sc-for>
 </fieldset>
+<div class="hint">Een nieuwe les maak je in Opzet, bij Lessen. Daarna kies je hem hier.</div>
 </aside>
 </sc-if>
 </div>
@@ -143,7 +144,7 @@ setLicht: () => set({ theme: 'licht' }), setDonker: () => set({ theme: 'donker' 
 renderVals() {
 var b = this.base(), s = b.s, set = b.set, menu = b.menu, toggle = b.toggle, act = b.act, editOn = b.editOn, editOff = b.editOff, v = b.v;
 // The coach's movements and how the coach writes them. Case, hyphens, spaces and plurals are normalised, so only real variants need an alias.
-// Row: [naam, materiaal, lessen (r = Regulier, 5 = 50+, p = Powerlift / Oly, o = Ouder & kind), vervanger 50+, aan, keer in de 48 schema's, schrijfwijze, varianten]
+// Row: [naam, materiaal, lessen (r = Weekritme, 5 = 50+, p = Powerlift, or Oly in the OLY group, o = Ouder & kind), vervanger 50+, aan, keer in de 48 schema's, schrijfwijze, varianten]
 var MOVES = [
 ['LBS', [
 ['back squat', 'barbell, rack', 'r5p', 'box squat', 1, 57, 'backsquat', ''],
@@ -376,9 +377,9 @@ same: function (e) { if (e.target.value) leer(e.target.value, q + ' telt voortaa
 nieuw: function () { leer(x.vraag, q + ' staat nu bij je bewegingen'); }, plat: function () { leer(false, q + ' is voortaan gewoon tekst'); } };
 };
 
-var R = 'Regulier', F = '50+', PO = 'Powerlift / Oly', OK = 'Ouder & kind';
-var LES = { r: R, '5': F, p: PO, o: OK };
-var D = MOVES.map(function (g) { return [g[0], g[1].map(function (r) { return [r[0], r[1], r[2].split('').map(function (x) { return LES[x]; }), r[3], r[4]]; })]; });
+var R = 'Weekritme', F = '50+', PL = 'Powerlift', OL = 'Oly', OK = 'Ouder & kind';
+var LES = { r: R, '5': F, o: OK };
+var D = MOVES.map(function (g) { return [g[0], g[1].map(function (r) { return [r[0], r[1], r[2].split('').map(function (x) { return x === 'p' ? (g[0] === 'OLY' ? OL : PL) : LES[x]; }), r[3], r[4]]; })]; });
 var USES = { row: 'woensdag en zondag', run: 'maandag en donderdag', 'pull ups': 'donderdag', 'burpee box jumps': 'zondag', 'clean & jerk': 'zondag', 'DB clean & jerk': 'maandag' };
 var off = s.off || {}, q = (s.q || '').toLowerCase(), ed = s.ed || {}, m = s.m == null ? null : s.m;
 var isOn = function (r) { return off[r[0]] == null ? !!r[4] : !off[r[0]]; };
@@ -422,7 +423,7 @@ ook: mine.map(function (x) { return { t: x, wegLabel: 'Verwijder ' + x, weg: () 
 nv: nv, setNv: (e) => set({ nv: e.target.value, nvFout: '' }), nvKey: (e) => { if (e.key === 'Enter') { e.preventDefault(); addOok(); } }, addOok: addOok, fout: s.nvFout || '', hasFout: !!s.nvFout, naam: val('naam'), cat: val('cat'), mat: val('mat'), lijkt: val('lijkt'), verv: val('verv'),
 on: editOn('veld', ['ed']), off: editOff((val('naam') || 'Beweging') + ' aangepast', ['ed']),
 setNaam: setF('naam'), setCat: setF('cat'), setMat: setF('mat'), setLijkt: setF('lijkt'), setVerv: setF('verv'),
-lessen: [R, F, PO, OK].map(function (n) { var on = les.indexOf(n) >= 0; return { naam: n, on: on, flip: () => { var o = Object.assign({}, ed); o[m] = Object.assign({}, e, { les: on ? les.filter(function (x) { return x !== n; }) : les.concat([n]) }); act((val('naam') || 'Beweging') + (on ? ' niet meer in ' : ' nu ook in ') + n, { ed: o }, ['ed']); } }; }) };
+lessen: [R, F, PL, OL, OK].map(function (n) { var on = les.indexOf(n) >= 0; return { naam: n, on: on, flip: () => { var o = Object.assign({}, ed); o[m] = Object.assign({}, e, { les: on ? les.filter(function (x) { return x !== n; }) : les.concat([n]) }); act((val('naam') || 'Beweging') + (on ? ' niet meer in ' : ' nu ook in ') + n, { ed: o }, ['ed']); } }; }) };
 return v;
 }
 }

@@ -141,7 +141,7 @@ fresh();
 ID('wo.wod').toggleMove();
 assert.deepStrictEqual(ID('wo.wod').targets.map((t) => t.naam + ' ' + t.sub), ['Maandag wisselen', 'Dinsdag wisselen', 'Donderdag moment', 'Vrijdag wisselen', 'Zaterdag leeg', 'Zondag wisselen']);
 ID('wo.wod').targets[4].go();
-assert.strictEqual(r().undoText, 'Regulier van woensdag verplaatst naar zaterdag');
+assert.strictEqual(r().undoText, '3–8 LBS op woensdag verplaatst naar zaterdag');
 assert.strictEqual(D('za').label, '3–8 LBS'); assert.strictEqual(D('wo').label, '25–45');
 assert.ok(text(ID('za.wod')).startsWith('3 x 8 min amrap') && state(ID('wo.wod')) === 'leeg');
 assert.ok(!r().warns.some((w) => / is nu /.test(w.title)), 'whole day: no mismatch');
@@ -160,7 +160,7 @@ let prevented = 0; const ev = { preventDefault: () => prevented++, dataTransfer:
 D('vr').dragStart(ev); D('wo').dragOver(ev);
 assert.ok(D('wo').cls.includes('drop') && D('vr').cls.includes('drag') && prevented === 1);
 D('wo').drop(ev);
-assert.strictEqual(r().undoText, 'Regulier van vrijdag en woensdag gewisseld');
+assert.strictEqual(r().undoText, '8–15 UBS op vrijdag gewisseld met 3–8 LBS op woensdag');
 assert.strictEqual(D('wo').label, '8–15 UBS'); assert.strictEqual(D('vr').label, '3–8 LBS');
 assert.strictEqual(ID('wo.kr').naam, 'Incline DB row'); assert.ok(!D('vr').parts.some((q) => q.id === 'vr.kr'), 'kracht left Friday');
 assert.strictEqual(D('wo').blok, 'Accessoire, week 5 van 7'); assert.strictEqual(D('vr').blok, 'Geen');
@@ -214,11 +214,11 @@ D('di').toggleType(); D('di').doelen[0].go(); assert.deepStrictEqual([D('ma').la
 fresh(); D('ma').toggleType(); D('ma').setF({ target: { value: 'LBS' } }); assert.ok(D('ma').typeOpen, 'stays open for the time domain'); assert.ok(/LBS/.test(D('ma').label)); r().rootClick({ target: { closest: () => ({}) } }); assert.ok(D('ma').typeOpen); r().rootClick({ target: { closest: () => null } }); assert.ok(!D('ma').typeOpen, 'a click next to it closes the menu'); D('ma').reset(); assert.strictEqual(D('ma').label, wasMa);
 // A skill is typed in the same part as a lift and is recognised.
 D('wo').addKr(); ID('wo.kr').setDraft({ target: { value: 'Toes to bar skill\n5 x 5' } }); ID('wo.kr').blur(); assert.strictEqual(ID('wo.kr').label, 'Kracht/Skill'); assert.ok(!D('wo').asks.some((a) => /toes|skill/i.test(a.kop)), 'no question about a skill'); assert.ok(/toes 2 bar|toes to bar/i.test(JSON.stringify(D('wo').bew)));
-// Lessons: rows under Regulier, swap on the same row only, no limit on the number.
+// Lessons: swap on the same row only, no limit on the number.
 const LESSEN = () => DAG.map((k) => D(k).lessen.map((q) => q.kop).join('+')), DAG = ['ma', 'di', 'wo', 'do', 'vr', 'za', 'zo'];
 const cel = (n, k) => r().rijen[n - 2].cellen[DAG.indexOf(k)], plusRij = (k) => r().rijen.findIndex((x) => x.cellen[DAG.indexOf(k)].plus) + 2;
 fresh(); assert.deepStrictEqual(LESSEN(), ['50++Powerlift', '', '50++Oly', '', '50+', 'Ouder & kind', '']); assert.deepStrictEqual(DAG.map(plusRij), [4, 2, 4, 2, 3, 3, 2]);
-// Eelco's weekly change: Powerlift and Oly swap days, Regulier and 50+ stay.
+// Eelco's weekly change: Powerlift and Oly swap days, the first lesson and 50+ stay.
 ID('ma.pl').toggleMove(); assert.deepStrictEqual(ID('ma.pl').targets.map((t) => t.naam), ['Oly', 'Vrije plek', 'Vrije plek', 'Vrije plek', 'Vrije plek', 'Vrije plek']); ID('ma.pl').targets[0].go();
 assert.deepStrictEqual([LESSEN()[0], LESSEN()[2], D('ma').label], ['50++Oly', '50++Powerlift', '15–25 OLY']); assert.ok(text(D('ma').lessen[1]).startsWith('24 min e2mom')); assert.strictEqual(r().undoText, 'Powerlift op maandag gewisseld met Oly op woensdag');
 r().undo(); assert.strictEqual(LESSEN()[0], '50++Powerlift');
@@ -228,7 +228,7 @@ D('wo').lessen[0].dragStart({}); D('do').drop({}); assert.deepStrictEqual([LESSE
 // A proposal keeps its text when its day changes, and a new one follows the type.
 fresh(); const pDi = ID('di.wod').propText, pVr = ID('vr.wod').propText; D('di').dragStart({}); D('vr').drop({}); assert.deepStrictEqual([ID('di.wod').propText, ID('vr.wod').propText], [pVr, pDi]); ID('di.wod').regen(); assert.ok(/HSPU/.test(ID('di.wod').propText) && ID('di.wod').propText !== pVr, 'a new UBS proposal on the new UBS day');
 fresh(); r().toonAlle();
-// Regulier still swaps on its own after a lesson was dragged.
+// The first lesson still swaps on its own after a lesson was dragged.
 D('di').dragStart({}); D('vr').drop({}); assert.strictEqual(D('vr').label, '8–15 GYM'); assert.strictEqual(LESSEN()[4], '50+');
 // Add: a known lesson, a new name, a third and a fourth.
 fresh(); cel(2, 'di').togglePlus(); assert.ok(cel(2, 'di').plusOpen); cel(2, 'di').soorten.find((e) => e.naam === 'Oly').go(); assert.strictEqual(LESSEN()[1], 'Oly'); const nw = D('di').lessen[0]; assert.ok(nw.extra && state(nw) === 'bewerken'); nw.setDraft({ target: { value: 'power clean 5 x 3' } }); D('di').lessen[0].blur(); assert.strictEqual(text(D('di').lessen[0]), 'power clean 5 x 3');
@@ -238,6 +238,21 @@ assert.ok(cel(2, 'do').soorten.some((e) => e.naam === 'Teens'), 'a new name is o
 cel(5, 'ma').setNaam({ target: { value: '  ' } }); cel(5, 'ma').voeg(); assert.strictEqual(D('ma').lessen.length, 3, 'no empty name'); D('ma').lessen[2].haalWeg(); assert.strictEqual(LESSEN()[0], '50++Powerlift'); r().undo(); assert.strictEqual(LESSEN()[0], '50++Powerlift+Teens');
 // Hidden lessons get no proposals.
 fresh(); cel(2, 'di').soorten.find((e) => e.naam === '50+').go(); D('di').lessen[0].blur(); r().toonReg(); assert.ok(!r().alleLessen); r().fillEmpty(); assert.ok(!D('di').lessen[0].isProp); r().toonAlle(); r().fillEmpty(); assert.ok(D('di').lessen[0].isProp);
+// A typed WOD has no separate name, so no old name can stay above a new WOD.
+fresh(); assert.strictEqual(ID('zo.wod').hasNaam, false); assert.ok(text(ID('zo.wod')).startsWith('Buddy up\n'));
+// Another movement over the block: own part, block skips the week. Other sets of the same movement: still the block.
+const overBlok = (t) => { fresh(); ID('vr.kr').edit(); ID('vr.kr').setDraft({ target: { value: t } }); ID('vr.kr').blur(); return ID('vr.kr'); };
+assert.deepStrictEqual([overBlok('kipping pull ups\n5 sets').hasNaam, ID('vr.kr').status, D('vr').blok, /incline/.test(D('vr').bew)], [false, 'Vast', 'Accessoire, week overgeslagen', false]);
+assert.ok(/schuift een week op/.test(r().undoText)); r().undo(); assert.strictEqual(D('vr').blok, 'Accessoire, week 5 van 7'); assert.strictEqual(ID('vr.kr').naam, 'Incline DB row');
+for (const t of ['4 x 6–8, 1 set every 3 min', 'incline DB row 4 x 6']) assert.deepStrictEqual([overBlok(t).naam, D('vr').blok], ['Incline DB row', 'Accessoire, week 5 van 7'], t);
+// The same when the field is emptied first.
+const leegDan = (t) => { fresh(); ID('vr.kr').edit(); for (const y of ['', t]) ID('vr.kr').setDraft({ target: { value: y } }); ID('vr.kr').blur(); return [ID('vr.kr').naam, D('vr').blok, /Accessoire/.test(r().undoText)]; };
+assert.deepStrictEqual([leegDan('kipping pull ups'), leegDan('4 x 6–8'), leegDan('')], [['', 'Accessoire, week overgeslagen', true], ['Incline DB row', 'Accessoire, week 5 van 7', false], ['', 'Accessoire, week overgeslagen', true]]);
+// What comes from a block does not count for the weekly maximum, what the coach types there does.
+const rows = (kr) => { if (kr) overBlok(kr); else fresh(); for (const k of ['di', 'wo']) { ID(k + '.wod').edit(); ID(k + '.wod').setDraft({ target: { value: '10 incline DB row' } }); ID(k + '.wod').blur(); } return r().warns.some((w) => /^Incline DB row/.test(w.title)); };
+assert.strictEqual(rows(), false); ID('zo.wod').edit(); ID('zo.wod').setDraft({ target: { value: '10 incline DB row' } }); ID('zo.wod').blur(); assert.ok(r().warns.some((w) => /^Incline DB row staat er 3 keer/.test(w.title)), 'three WODs do count');
+// INT offers a skill too.
+fresh(); D('do').setF({ target: { value: 'INT' } }); assert.ok(D('do').krShow);
 console.log('week checks passed');
 
 // Other screens: the same undo and the plan rule.
@@ -254,7 +269,7 @@ console.log('week checks passed');
   // Fixed lessons per weekday, with a free row for a next one.
   const lesDag = (n) => R().lesLijst.find((x) => x.naam === n).dagen;
   assert.deepStrictEqual([lesDag('50+'), lesDag('Powerlift'), lesDag('Oly'), lesDag('Ouder & kind')], ['ma, wo, vr', 'ma of wo', 'ma of wo', 'za']); assert.strictEqual(R().lesRijen.length, 3);
-  R().nlSet({ target: { value: 'oly' } }); R().nlVoeg(); assert.ok(/bestaat al/.test(R().nlHint)); R().nlSet({ target: { value: 'Teens' } }); R().nlVoeg(); assert.strictEqual(lesDag('Teens'), 'Nog geen dag');
+  R().nlSet({ target: { value: 'oly' } }); R().nlVoeg(); assert.ok(/bestaat al/.test(R().nlHint)); R().nlSet({ target: { value: 'Teens' } }); R().nlVoeg(); assert.strictEqual(lesDag('Teens'), 'Nog geen dag'); R().nlSet({ target: { value: 'lbs' } }); assert.ok(/bestaat al/.test(R().nlHint), 'a type is not a new lesson');
   R().lesRijen[2].cellen[0].zet({ target: { value: 'Teens' } }); assert.strictEqual(lesDag('Teens'), 'ma'); assert.strictEqual(R().lesRijen.length, 4); R().undo(); assert.strictEqual(lesDag('Teens'), 'Nog geen dag');
   R().secs[3].go(); R().rules[1].flip(); assert.ok(R().undoShow); R().undo(); assert.strictEqual(R().rules[1].on, true);
   console.log('opzet checks passed');
@@ -304,7 +319,12 @@ console.log('week checks passed');
   assert.strictEqual(W(53).noBlock, true, 'no block in week 53');
   for (const n of [20, 21, 25, 30]) { W(n).skip(); }
   assert.strictEqual(R().over, true); assert.ok(R().overText.startsWith('Pull-up blok loopt nu tot week 55'));
-  console.log('jaar checks passed');
+  {
+  // The second pull-up day moves to INT when GYM is a long WOD.
+  const B = new Function(fs.readFileSync(__dirname + '/blok-logic.js', 'utf8') + ';return { BL, blokDagen };')(), pu = B.BL.find((x) => x.n === 'Pull-up blok');
+  assert.deepStrictEqual([46, 47, 48, 49, 50, 51].map((w) => B.blokDagen(pu, w).join('+')), ['UBS+GYM', 'UBS+INT', 'UBS+GYM', 'UBS+INT', 'UBS+GYM', 'UBS+INT']);
+}
+console.log('jaar checks passed');
 }
 
 // Recognition: the same table and rules in Week, Eigen WODs and Bewegingen.

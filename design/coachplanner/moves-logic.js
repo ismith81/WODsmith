@@ -1,5 +1,5 @@
 // The coach's movements and how the coach writes them. Case, hyphens, spaces and plurals are normalised, so only real variants need an alias.
-// Row: [naam, materiaal, lessen (r = Regulier, 5 = 50+, p = Powerlift / Oly, o = Ouder & kind), vervanger 50+, aan, keer in de 48 schema's, schrijfwijze, varianten]
+// Row: [naam, materiaal, lessen (r = Weekritme, 5 = 50+, p = Powerlift, or Oly in the OLY group, o = Ouder & kind), vervanger 50+, aan, keer in de 48 schema's, schrijfwijze, varianten]
 var MOVES = [
 ['LBS', [
 ['back squat', 'barbell, rack', 'r5p', 'box squat', 1, 57, 'backsquat', ''],
