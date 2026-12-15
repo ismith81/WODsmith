@@ -34,7 +34,7 @@ const CSS = `body{margin:0}
 .pop{position:absolute;top:calc(100% + 4px);right:0;z-index:20;background:var(--sf);border-radius:8px;box-shadow:var(--sh);padding:6px;display:flex;flex-direction:column;gap:2px}
 .mi{display:flex;align-items:center;gap:8px;width:100%;height:32px;padding:0 10px;border:0;border-radius:6px;background:transparent;color:var(--tx);font:400 13px Inter,sans-serif;text-align:left;cursor:pointer}.mi:hover{background:var(--hv)}
 .seg{display:flex;padding:2px;border-radius:6px;background:var(--hv)}.seg button{flex:1 1 0;height:28px;display:inline-flex;align-items:center;justify-content:center;gap:4px;border:0;border-radius:4px;background:transparent;color:var(--tx2);font:500 12px Inter,sans-serif;cursor:pointer;white-space:nowrap}.seg button.on{background:var(--sf);color:var(--tx);box-shadow:0 0 0 1px var(--ln)}
-.cm{width:8px;height:8px;border-radius:2px;display:inline-block;flex-shrink:0}.u{text-decoration:underline dotted var(--tx3) 1.5px;text-underline-offset:3px}
+.cm{width:8px;height:8px;border-radius:2px;display:inline-block;flex-shrink:0}.q{text-decoration:underline dotted var(--tx3) 1.5px;text-underline-offset:3px;cursor:pointer}.q:hover{color:var(--tx2)}.wb{padding:10px 10px 8px;display:flex;flex-direction:column;gap:8px}.wb+.wb{border-top:1px solid var(--ln)}
 .pr{display:grid;grid-template-columns:112px minmax(0,1fr);gap:8px;align-items:center;font-size:13px;line-height:20px;min-height:32px}.pr>span:first-child,.pr>label{color:var(--tx3)}
 .pv{justify-self:start;max-width:100%;height:28px;padding:0 6px;margin-left:-6px;border:0;border-radius:6px;background:transparent;color:var(--tx);font:400 13px Inter,sans-serif;cursor:pointer;text-align:left}.pv:hover{background:var(--hv)}
 .fld{height:32px;width:100%;box-sizing:border-box;border:1px solid var(--ln2);border-radius:6px;background:var(--sf);color:var(--tx);font:400 13px Inter,sans-serif;padding:0 8px}
@@ -96,6 +96,15 @@ segLicht: theme === 'licht' ? 'on' : '', segDonker: theme === 'donker' ? 'on' : 
 setLicht: () => set({ theme: 'licht' }), setDonker: () => set({ theme: 'donker' }), setSys: () => set({ theme: 'systeem' })
 } };
 }`;
+
+// One question about one unknown movement, and the suggestions while typing. Same in Week and Eigen WODs.
+const askBox = (o) => `<div class="wb">
+<div><div style="font-weight: 500">{{${o}.kop}}</div><div style="color: var(--tx2); font-size: 13px">{{${o}.text}}</div></div>
+<sc-if value="{{${o}.near}}" hint-placeholder-val="{{ false }}"><div><button class="b" onClick="{{${o}.fix}}">{{${o}.fixLabel}}</button></div></sc-if>
+<select class="fld" aria-label="Hetzelfde als" value="" onChange="{{${o}.same}}"><option value="">Hetzelfde als…</option><sc-for list="{{${o}.opts}}" as="n" hint-placeholder-count="4"><option value="{{n.v}}">{{n.v}}</option></sc-for></select>
+<div style="display: flex; flex-wrap: wrap; gap: 2px; margin-left: -10px"><button class="b g" onClick="{{${o}.nieuw}}">Nieuwe beweging</button><button class="b g" onClick="{{${o}.plat}}">Gewoon tekst</button></div>
+</div>`;
+const sugList = (o) => { const p = o ? o + '.' : ''; return `<sc-if value="{{${p}hasSug}}" hint-placeholder-val="{{ false }}"><div role="group" aria-label="Bewegingen uit je lijst" style="display: flex; flex-direction: column"><sc-for list="{{${p}sugs}}" as="n" hint-placeholder-count="2"><button class="mi" style="height: 28px; padding: 0 8px" onMouseDown="{{n.hold}}" onClick="{{n.go}}"><span style="flex: 1 1 auto">{{n.naam}}</span><sc-if value="{{n.eerste}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: var(--tx3)">Tab</span></sc-if></button></sc-for></div></sc-if>`; };
 
 const page = (file, title, minH, extraCss, body, logic) => {
   const html = `<!doctype html>
@@ -162,6 +171,7 @@ return {};
 
 // Shared template rotation, as in the coach's 2026 schedule.
 const PLAN = fs.readFileSync(path.join(__dirname, 'plan-logic.js'), 'utf8');
+const MOVES = fs.readFileSync(path.join(__dirname, 'moves-logic.js'), 'utf8');
 const TPL = `var A = '25\\u201345|Buddy', B = 'Buddy|15\\u201325';
 var T = [
 ['ggmgc', '3\\u20138 LBS|8\\u201315 UBS|15\\u201325 OLY|8\\u201315 GYM|0\\u20133 INT|' + A],
@@ -532,20 +542,22 @@ page('WodsNieuw', 'Eigen WODs, nieuwe stijl', 860,
 </div>
 <div style="border-top: 1px solid var(--ln); padding-top: 16px; display: flex; flex-direction: column; gap: 8px">
 <sc-if value="{{editing}}" hint-placeholder-val="{{ false }}">
-<label><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">WOD-tekst</span><textarea class="ed" rows="14" autofocus value="{{cur.text}}" onChange="{{setText}}" onFocus="{{textOn}}" onBlur="{{textOff}}"></textarea></label>
+<label><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">WOD-tekst</span><textarea class="ed" rows="14" autofocus value="{{cur.text}}" onChange="{{setText}}" onKeyDown="{{key}}" onFocus="{{textOn}}" onBlur="{{textOff}}"></textarea></label>
+${sugList('')}
 </sc-if>
 <sc-if value="{{viewing}}" hint-placeholder-val="{{ true }}">
 <button class="txt" onClick="{{startEdit}}" aria-label="Bewerk WOD-tekst">
 <sc-if value="{{hasText}}" hint-placeholder-val="{{ true }}"><sc-for list="{{cur.lines}}" as="l" hint-placeholder-count="10"><span class="ln" style="display: block"><sc-for list="{{l.segs}}" as="g" hint-placeholder-count="2"><span class="{{g.cls}}">{{g.t}}</span></sc-for></span></sc-for></sc-if>
 <sc-if value="{{noText}}" hint-placeholder-val="{{ false }}"><span style="color: var(--tx3)">Nog niet geschreven. Klik om te beginnen.</span></sc-if>
 </button>
-<sc-if value="{{hasText}}" hint-placeholder-val="{{ true }}"><div style="font-size: 12px; color: var(--tx3)">Onderstreept telt mee in de weekcheck</div></sc-if>
+<sc-if value="{{hasAsks}}" hint-placeholder-val="{{ false }}"><div style="max-width: 360px; border: 1px solid var(--ln); border-radius: 8px"><sc-for list="{{asks}}" as="a" hint-placeholder-count="1">${askBox('a')}</sc-for></div></sc-if>
 </sc-if>
 <div class="hint">{{cur.inNote}}</div>
 </div>
 </main>
 </div>`,
-  `var W = [
+  `${MOVES}
+var W = [
 { naam: 'MURPH', soort: 'Hero', meta: 'Elk jaar op Hemelvaart', text: 'For time\\n1600 m run\\n100 pull ups\\n200 push ups\\n300 air squats\\n1600 m run' },
 { naam: 'The Suus', soort: 'Hero', meta: 'vr 17 apr 2026', text: 'For time\\n400 m run\\n80 double unders\\n70 KB swings\\n60 wallballs\\n50 sit ups\\n40 burpees\\n30 clean & jerks\\n20 snatches\\n10 oh squats\\n400 m run' },
 { naam: 'JADE', soort: 'Hero', meta: 'ma 11 mei 2026', text: '5 RFT\\n20 jumping lunges\\n20 alt DB C&J\\n20 DB squats\\n20 (elevated) push ups\\ncashout: 11 x 250 m run\\nTC 40 min' },
@@ -557,7 +569,6 @@ page('WodsNieuw', 'Eigen WODs, nieuwe stijl', 860,
 { naam: 'Kerst WOD', soort: 'Feestdag', meta: 'Elk jaar op 24 december', text: '' },
 { naam: 'Pietenwod', soort: 'Feestdag', meta: 'Elk jaar op 5 december', text: '' }
 ];
-var MV = ['hang power cleans', 'hang clean & jerks', 'chest 2 bar pull ups', 'clean & jerks', 'double unders', 'jumping lunges', 'plate OH lunges', 'front squats', 'power cleans', 'air squats', 'rope climb', 'push jerks', 'plate G2OH', 'box jumps', 'KB swings', 'wallballs', 'deadlifts', 'thrusters', 'oh squats', 'snatches', 'pull ups', 'push ups', 'DB squats', 'DB C&J', 'sit ups', 'burpees', 'run'];
 var names = s.names || {}, texts = s.texts || {};
 var f = s.f || 'Alle';
 var sel = s.w == null ? 1 : s.w;
@@ -568,43 +579,39 @@ v.items = W.map(function (w, i) { return { i: i, w: w }; }).filter(function (o) 
 return { naam: names[o.i] != null ? names[o.i] : o.w.naam, sub: o.w.soort + ' \\u00b7 ' + o.w.meta, cls: sel === o.i ? 'li on' : 'li', pick: () => set({ w: o.i, edit: false, menu: null }) };
 });
 var w = W[sel], text = texts[sel] != null ? texts[sel] : w.text;
-var seg = function (line) {
-var out = [], rest = line;
-while (rest.length) {
-var best = -1, hit = '';
-MV.forEach(function (m) { var k = rest.toLowerCase().indexOf(m.toLowerCase()); if (k >= 0 && (best < 0 || k < best || (k === best && m.length > hit.length))) { best = k; hit = m; } });
-if (best < 0) { out.push({ t: rest, cls: '' }); break; }
-if (best > 0) out.push({ t: rest.slice(0, best), cls: '' });
-out.push({ t: rest.slice(best, best + hit.length), cls: 'u' });
-rest = rest.slice(best + hit.length);
-}
-return { segs: out.length ? out : [{ t: ' ', cls: '' }] };
-};
+var ken = s.ken || {}, TK = ['texts', 'ken'];
+var write = function (t, pos) { var o = Object.assign({}, texts); o[sel] = t; set({ texts: o, tpos: pos }); };
+var seg = function (line) { return segsOf(line, ken, function (x) { return x.vraag ? 'q' : ''; }, function () { return function () {}; }); };
+var help = typeHelp(text, s.edit ? s.tpos : null, ken, function (t) { write(t, null); }, function () { set({ tpos: null }); });
+v.hasSug = help.hasSug; v.sugs = help.sugs; v.key = help.key;
+v.asks = s.edit ? [] : asksIn(text, ken).map(function (x) { return askOf(x, ken, act, TK, function (to) { var o = Object.assign({}, texts); o[sel] = swapIn(text, ken, function (y) { return y.key === x.key; }, to); act('“' + x.vraag + '” is nu ' + to, { texts: o }, TK); }); });
+v.hasAsks = v.asks.length > 0;
 var nm = names[sel] != null ? names[sel] : w.naam;
 v.cur = { naam: nm, soort: w.soort, meta: w.meta, text: text, lines: text ? text.split('\\n').map(seg) : [],
 inNote: /^Elk jaar/.test(w.meta) ? 'Komt elk jaar terug. Pas je de tekst aan, dan krijgt de eerstvolgende keer een voorstel. Wat daar al staat, blijft staan.' : 'Ingepland op ' + w.meta + '. Pas je de tekst aan, dan krijgt die dag een voorstel. Wat daar al staat, blijft staan.' };
-v.textOn = editOn('text', ['texts']); v.textOff = editOff('Tekst van ' + nm + ' aangepast', ['texts'], { edit: false });
+v.textOn = editOn('text', TK); v.textOff = editOff('Tekst van ' + nm + ' aangepast', TK, { edit: false, tpos: null });
 v.naamOn = editOn('naam', ['names']); v.naamOff = editOff('Naam aangepast naar ' + nm, ['names']);
 v.del = () => { var o = Object.assign({}, gone); o[sel] = true; act(nm + ' verwijderd', { del: o, edit: false }, ['del', 'w']); };
 v.place = () => act(nm + ' ingepland op ' + (s.date || '2027-04-16').split('-').reverse().join('-'), { placed: (s.placed || 0) + 1 }, ['placed']);
 v.editing = !!s.edit; v.viewing = !s.edit; v.hasText = !!text; v.noText = !text;
 v.startEdit = () => set({ edit: true });
-v.setText = (e) => { var o = Object.assign({}, texts); o[sel] = e.target.value; set({ texts: o }); };
+v.setText = (e) => write(e.target.value, e.target.selectionStart);
 v.setNaam = (e) => { var o = Object.assign({}, names); o[sel] = e.target.value; set({ names: o }); };
 v.date = s.date || '2027-04-16'; v.setDate = (e) => set({ date: e.target.value });
 v.placeOpen = menu === 'place'; v.togglePlace = toggle('place');
 v.wodOpen = menu === 'wod'; v.toggleWod = toggle('wod');`);
 
 // ---------- Bewegingen ----------
-page('BewegingenNieuw', 'Bewegingen, nieuwe stijl', 1180,
+page('BewegingenNieuw', 'Bewegingen, nieuwe stijl', 1300,
   `.nmb{border:0;background:transparent;color:var(--tx);font:500 13px Inter,sans-serif;padding:0;cursor:pointer;text-align:left}.nmb:hover{text-decoration:underline}
 .t tr.off th,.t tr.off td,.t tr.off .nmb{color:var(--tx3)}.t tr.on th,.t tr.on td{background:var(--hv)}
-.ck{display:flex;align-items:center;gap:8px;min-height:28px;font-size:13px;color:var(--tx)}.ck input{width:16px;height:16px;margin:0}`,
+.al{display:inline-flex;align-items:center;height:26px;padding-left:8px;border-radius:6px;background:var(--hv);font-size:13px}.ck{display:flex;align-items:center;gap:8px;min-height:28px;font-size:13px;color:var(--tx)}.ck input{width:16px;height:16px;margin:0}`,
   `<div style="display: flex; flex-wrap: wrap; align-items: stretch">
 <main style="flex: 999 1 640px; min-width: 0; padding: 16px 24px 40px; display: flex; flex-direction: column; gap: 12px">
 <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px">
 <h1>Bewegingen</h1>
 <span style="color: var(--tx3); font-size: 14px">{{count}}</span>
+<div class="seg" role="group" aria-label="Filter op categorie" style="flex: 0 1 460px"><sc-for list="{{cats}}" as="f" hint-placeholder-count="6"><button class="{{f.cls}}" onClick="{{f.go}}">{{f.label}}</button></sc-for></div>
 <div style="margin-left: auto; display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
 <label style="position: relative; display: block; width: 220px"><span style="position: absolute; left: 8px; top: 8px; color: var(--tx3); display: flex">${I('search')}</span><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Zoek een beweging</span><input class="fld" type="search" placeholder="Zoek" value="{{q}}" onChange="{{setQ}}" style="padding-left: 30px"></label>
 <button class="b p" onClick="{{newMove}}">${I('plus', 14)}Nieuwe beweging</button>
@@ -635,6 +642,13 @@ page('BewegingenNieuw', 'Bewegingen, nieuwe stijl', 1180,
 <div class="pr"><label for="f-verv">Vervanger 50+</label><input id="f-verv" class="fld" type="text" value="{{p.verv}}" onChange="{{p.setVerv}}" onFocus="{{p.on}}" onBlur="{{p.off}}"></div>
 </div>
 <div style="font-size: 12px; color: var(--tx3)">Tempo en belasting komen van de beweging waar hij op lijkt.</div>
+<div role="group" aria-label="Ook geschreven als" style="display: flex; flex-direction: column; gap: 6px">
+<div style="font-size: 13px; color: var(--tx3)">Ook geschreven als</div>
+<div style="display: flex; flex-wrap: wrap; gap: 4px"><sc-for list="{{p.ook}}" as="o" hint-placeholder-count="2"><span class="al">{{o.t}}<button class="ib" style="width: 24px; height: 24px" aria-label="{{o.wegLabel}}" onClick="{{o.weg}}">${I('x', 12)}</button></span></sc-for></div>
+<div style="display: flex; gap: 6px"><input class="fld" type="text" aria-label="Nieuwe schrijfwijze" placeholder="Bijvoorbeeld T2B" value="{{p.nv}}" onChange="{{p.setNv}}" onKeyDown="{{p.nvKey}}"><button class="b" onClick="{{p.addOok}}">Voeg toe</button></div>
+<sc-if value="{{p.hasFout}}" hint-placeholder-val="{{ false }}"><div role="alert" style="font-size: 12px; color: var(--at)">{{p.fout}}</div></sc-if>
+<div style="font-size: 12px; color: var(--tx3)">Hoofdletters, streepjes, spaties en meervoud tellen vanzelf mee.</div>
+</div>
 <fieldset style="border: 0; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 2px">
 <legend style="font-size: 13px; color: var(--tx3); padding: 0; margin-bottom: 4px">Lessen</legend>
 <sc-for list="{{p.lessen}}" as="l" hint-placeholder-count="4"><label class="ck"><input type="checkbox" checked="{{l.on}}" onChange="{{l.flip}}">{{l.naam}}</label></sc-for>
@@ -642,26 +656,25 @@ page('BewegingenNieuw', 'Bewegingen, nieuwe stijl', 1180,
 </aside>
 </sc-if>
 </div>`,
-  `var R = 'Regulier', F = '50+', PO = 'Powerlift / Oly', OK = 'Ouder & kind';
-var D = [
-['LBS', [['back squat', 'barbell, rack', [R, PO], 'box squat', 1], ['front squat', 'barbell, rack', [R, PO], 'goblet squat', 1], ['deadlift', 'barbell', [R, F, PO], 'KB deadlift', 1], ['wallballs', 'medball', [R, F, OK], 'medball squat', 1], ['lunges', 'geen', [R, F], 'step ups', 1]]],
-['UBS', [['bench press', 'barbell, bank', [R, F, PO], 'DB bench press', 1], ['strict press', 'barbell, rack', [R, PO], 'DB press', 1], ['push press', 'barbell', [R], 'DB push press', 1], ['incline DB row', 'dumbbells, bank', [R, F], '', 1]]],
-['OLY', [['clean & jerk', 'barbell', [R, PO], 'DB clean & jerk', 1], ['snatch', 'barbell', [R, PO], 'DB snatch', 1], ['power clean', 'barbell', [R, PO], 'DB clean', 1], ['snatch balance', 'barbell', [PO], '', 1]]],
-['GYM', [['pull ups', 'rig', [R], 'jumping pull ups', 1], ['toes 2 bar', 'rig', [R], 'knee raises', 1], ['HSPU', 'muur', [R], 'DB push press', 1], ['box jumps', 'box', [R, OK], 'step ups', 1], ['burpees', 'geen', [R, F, OK], '', 1], ['rope climb', 'touw', [R], 'ring rows', 0], ['bar muscle ups', 'rig', [R], 'pull ups', 0]]],
-['Conditioning', [['run', 'geen', [R, F], 'row', 1], ['row', 'roeier', [R, F], '', 1], ['ski', 'skierg', [R, F], '', 1], ['assault bike', 'bike', [R, F], '', 1], ['double unders', 'springtouw', [R], 'singles', 1]]]
-];
-var USES = { row: 'woensdag en zondag', run: 'maandag en donderdag', 'pull ups': 'donderdag', burpees: 'woensdag en zondag', 'box jumps': 'zondag', 'clean & jerk': 'maandag en zondag' };
+  `${MOVES}
+var R = 'Regulier', F = '50+', PO = 'Powerlift / Oly', OK = 'Ouder & kind';
+var LES = { r: R, '5': F, p: PO, o: OK };
+var D = MOVES.map(function (g) { return [g[0], g[1].map(function (r) { return [r[0], r[1], r[2].split('').map(function (x) { return LES[x]; }), r[3], r[4]]; })]; });
+var USES = { row: 'woensdag en zondag', run: 'maandag en donderdag', 'pull ups': 'donderdag', 'burpee box jumps': 'zondag', 'clean & jerk': 'zondag', 'DB clean & jerk': 'maandag' };
 var off = s.off || {}, q = (s.q || '').toLowerCase(), ed = s.ed || {}, m = s.m == null ? null : s.m;
 var isOn = function (r) { return off[r[0]] == null ? !!r[4] : !off[r[0]]; };
 var total = 0, active = 0, all = [];
 D.forEach(function (g) { g[1].forEach(function (r) { total++; if (isOn(r)) active++; all.push(r[0]); }); });
 v.count = active + ' van ' + total + ' aan';
+var f = s.f || 'LBS';
+v.cats = ['Alle'].concat(D.map(function (g) { return g[0]; })).map(function (x) { return { label: x, cls: !q && f === x ? 'on' : '', go: () => set({ f: x, q: '' }) }; });
 v.q = s.q || ''; v.setQ = (e) => set({ q: e.target.value });
-v.groups = D.map(function (g) {
-var rows = g[1].filter(function (r) { return !q || r[0].toLowerCase().indexOf(q) >= 0; }).map(function (r) {
+var ook = function (n) { var e = ed[n]; return e && e.ook ? e.ook : ROW[n] ? variants(ROW[n]) : []; };
+v.groups = D.filter(function (g) { return q || f === 'Alle' || f === g[0]; }).map(function (g) {
+var rows = g[1].filter(function (r) { return !q || [r[0]].concat(ook(r[0])).some(function (x) { return x.toLowerCase().indexOf(q) >= 0 || (keyOf(q) && keyOf(x).indexOf(keyOf(q)) === 0); }); }).map(function (r) {
 var on = isOn(r);
 return { naam: r[0], mat: r[1], les: r[2].join(', '), verv: r[3] || '\\u2013', on: on, swc: on ? 'sw on' : 'sw', swl: r[0] + ' gebruiken in voorstellen',
-cls: (m === r[0] ? 'on' : '') + (on ? '' : ' off'), pick: () => set({ m: r[0] }),
+cls: (m === r[0] ? 'on' : '') + (on ? '' : ' off'), pick: () => set({ m: r[0], nv: '', nvFout: '' }),
 flip: () => { var o = Object.assign({}, off); o[r[0]] = on; var u = USES[r[0]]; act(r[0].charAt(0).toUpperCase() + r[0].slice(1) + (on ? ' staat uit' + (u ? '. In week 20 staat het op ' + u + ', daar krijg je een melding.' : '.') : ' staat weer aan.'), { off: o }, ['off']); } };
 });
 return { cat: g[0], n: rows.length, rows: rows };
@@ -674,12 +687,23 @@ var e = ed[m] || {};
 var val = function (k) { return e[k] != null ? e[k] : base[k]; };
 var setF = function (k) { return (ev) => { var o = Object.assign({}, ed); o[m] = Object.assign({}, e); o[m][k] = ev.target.value; set({ ed: o }); }; };
 var les = val('les');
+var mine = m === 'nieuw' ? ((ed.nieuw || {}).ook || []) : ook(m), nv = s.nv || '', naamNu = val('naam') || 'Deze beweging';
+var eigenaar = function (k) { var hit = ''; all.concat(['nieuw']).forEach(function (n) { if (!hit && (n === 'nieuw' ? ((ed.nieuw || {}).ook || []) : [n, ROW[n][6]].concat(ook(n))).some(function (x) { return keyOf(x) === k; })) hit = n; }); return hit; };
+var setOok = function (list, text) { var o = Object.assign({}, ed); o[m] = Object.assign({}, e, { ook: list }); act(text, { ed: o, nv: '', nvFout: '' }, ['ed']); };
+var addOok = function () {
+var x = nv.trim(), k = keyOf(x), wie = k ? eigenaar(k) : '';
+if (!k) return set({ nv: '', nvFout: '' });
+if (wie) return set({ nvFout: wie === m ? '“' + x + '” telt al mee als ' + naamNu + '.' : '“' + x + '” hoort al bij ' + (wie === 'nieuw' ? 'de nieuwe beweging' : wie) + '.' });
+setOok(mine.concat([x]), '“' + x + '” telt voortaan als ' + naamNu);
+};
 v.panelOpen = m !== null; v.closePanel = () => set({ m: null });
-v.newMove = () => set({ m: 'nieuw' });
-v.p = { title: found ? base.naam : 'Nieuwe beweging', naam: val('naam'), cat: val('cat'), mat: val('mat'), lijkt: val('lijkt'), verv: val('verv'),
+v.newMove = () => set({ m: 'nieuw', nv: '', nvFout: '' });
+v.p = { title: found ? base.naam : 'Nieuwe beweging',
+ook: mine.map(function (x) { return { t: x, wegLabel: 'Verwijder ' + x, weg: () => setOok(mine.filter(function (y) { return y !== x; }), '“' + x + '” telt niet meer als ' + naamNu) }; }),
+nv: nv, setNv: (e) => set({ nv: e.target.value, nvFout: '' }), nvKey: (e) => { if (e.key === 'Enter') { e.preventDefault(); addOok(); } }, addOok: addOok, fout: s.nvFout || '', hasFout: !!s.nvFout, naam: val('naam'), cat: val('cat'), mat: val('mat'), lijkt: val('lijkt'), verv: val('verv'),
 on: editOn('veld', ['ed']), off: editOff((val('naam') || 'Beweging') + ' aangepast', ['ed']),
 setNaam: setF('naam'), setCat: setF('cat'), setMat: setF('mat'), setLijkt: setF('lijkt'), setVerv: setF('verv'),
 lessen: [R, F, PO, OK].map(function (n) { var on = les.indexOf(n) >= 0; return { naam: n, on: on, flip: () => { var o = Object.assign({}, ed); o[m] = Object.assign({}, e, { les: on ? les.filter(function (x) { return x !== n; }) : les.concat([n]) }); act((val('naam') || 'Beweging') + (on ? ' niet meer in ' : ' nu ook in ') + n, { ed: o }, ['ed']); } }; }) };`);
 
 console.log('built');
-module.exports = { page, I, P };
+module.exports = { page, I, P, askBox, sugList };

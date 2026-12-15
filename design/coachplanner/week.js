@@ -1,7 +1,7 @@
 // Builds WeekNieuw from one model: a day has a plan (header) and parts (kracht, WOD, other classes) that all share one set of actions.
 const fs = require('fs');
 const path = require('path');
-const { page, I, P } = require('./build.js');
+const { page, I, P, askBox, sugList } = require('./build.js');
 
 Object.assign(P, {
   pencil: '<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/>',
@@ -31,7 +31,7 @@ const part = `<div class="{{q.partCls}}">
 <sc-if value="{{q.hasKop}}" hint-placeholder-val="{{ false }}"><div class="ol">{{q.kop}}</div></sc-if>
 <sc-if value="{{q.isVast}}" hint-placeholder-val="{{ true }}"><div>
 <sc-if value="{{q.hasNaam}}" hint-placeholder-val="{{ false }}"><div class="nm">{{q.naam}}</div></sc-if>
-<button class="wt" aria-label="{{q.editLabel}}" onClick="{{q.edit}}"><sc-for list="{{q.lines}}" as="l" hint-placeholder-count="4"><span style="display: block"><sc-for list="{{l.segs}}" as="g" hint-placeholder-count="1"><span class="{{g.cls}}">{{g.t}}</span></sc-for></span></sc-for></button>
+<button class="wt" aria-label="{{q.editLabel}}" onClick="{{q.edit}}"><sc-for list="{{q.lines}}" as="l" hint-placeholder-count="4"><span style="display: block"><sc-for list="{{l.segs}}" as="g" hint-placeholder-count="1"><span class="{{g.cls}}" onClick="{{g.go}}">{{g.t}}</span></sc-for></span></sc-for></button>
 <sc-if value="{{q.hasTag}}" hint-placeholder-val="{{ false }}"><div class="src">{{q.tag}}</div></sc-if>
 </div></sc-if>
 <sc-if value="{{q.isProp}}" hint-placeholder-val="{{ false }}"><div class="pb">
@@ -48,7 +48,8 @@ const part = `<div class="{{q.partCls}}">
 <sc-if value="{{q.ownOpen}}" hint-placeholder-val="{{ false }}"><p class="wod own">{{q.ownText}}</p><div class="src" style="margin-top: 4px">Verwerpen zet deze terug.</div></sc-if></sc-if>
 </div></sc-if>
 <sc-if value="{{q.isEd}}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-direction: column; gap: 4px">
-<label><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">{{q.edLabel}}</span><textarea class="ed" rows="{{q.rows}}" placeholder="{{q.placeholder}}" value="{{q.draft}}" onChange="{{q.setDraft}}" onFocus="{{q.focus}}" onBlur="{{q.blur}}"></textarea></label>
+<label><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">{{q.edLabel}}</span><textarea class="ed" rows="{{q.rows}}" placeholder="{{q.placeholder}}" value="{{q.draft}}" onChange="{{q.setDraft}}" onKeyDown="{{q.key}}" onFocus="{{q.focus}}" onBlur="{{q.blur}}"></textarea></label>
+${sugList('q')}
 <sc-if value="{{q.hasEdNote}}" hint-placeholder-val="{{ false }}"><div class="src">{{q.edNote}}</div></sc-if>
 <sc-if value="{{q.isLeeg}}" hint-placeholder-val="{{ true }}"><span style="display: flex; gap: 2px; margin-left: -6px">
 <button class="{{q.regenIb}}" aria-label="Nieuw voorstel" title="Nieuw voorstel" aria-disabled="{{q.regenDis}}" onClick="{{q.regen}}">${I('sparkle')}</button>
@@ -66,6 +67,7 @@ const part = `<div class="{{q.partCls}}">
 ${sep}<button class="{{q.wisCls}}" role="menuitem" aria-disabled="{{q.wisDis}}" onClick="{{q.wis}}">${I('trash', 14)}{{q.wisLabel}}</button>
 <sc-if value="{{q.hasNote}}" hint-placeholder-val="{{ false }}">${sep}<div class="mnote">{{q.note}}</div></sc-if>
 </div></sc-if>
+<sc-for list="{{q.askOpen}}" as="a" hint-placeholder-count="0"><div class="{{q.popCls}}" style="top: calc(100% + 4px); width: 260px; padding: 4px">${askBox('a')}</div></sc-for>
 <sc-if value="{{q.pickOpen}}" hint-placeholder-val="{{ false }}"><div class="{{q.popCls}}" style="top: 26px; width: 240px">
 <div class="mh">Eigen WODs</div>
 <sc-for list="{{q.eigen}}" as="e" hint-placeholder-count="4"><button class="mi" onClick="{{e.go}}"><span style="flex: 1 1 auto">{{e.naam}}</span><span style="font-size: 12px; color: var(--tx3)">{{e.sub}}</span></button></sc-for>
@@ -96,7 +98,7 @@ const css = `.col{position:relative;min-width:0;display:flex;flex-direction:colu
 .u{text-decoration:underline dotted var(--atd) 2px;text-underline-offset:3px}.dot{width:6px;height:6px;border-radius:50%;background:var(--atd);display:inline-block}
 .pl{left:6px;right:auto}.ib.off{color:var(--tx3);opacity:.5;cursor:default}.ib.off:hover{background:transparent}
 .mnote{padding:6px 10px 4px;font-size:12px;line-height:16px;color:var(--tx3)}.mh{padding:4px 10px 2px;font-size:12px;font-weight:500;color:var(--tx3)}
-.wb{padding:10px 10px 8px;display:flex;flex-direction:column;gap:8px}.wb+.wb{border-top:1px solid var(--ln)}
+@media (max-width:1399px){.wks{overflow-x:auto}}
 .ol{font-size:12px;font-weight:500;color:var(--tx3)}.chev{transition:transform .12s;display:inline-flex}.rot{transform:rotate(-90deg)}
 .lst{display:flex;flex-direction:column;gap:12px;padding:0 12px 14px}`;
 
@@ -162,8 +164,8 @@ ${sep}
 </div>
 </div>
 </div>
-<div style="background: var(--sf); border: 1px solid var(--ln); border-radius: 8px; overflow-x: auto">
-<div style="min-width: 1120px">
+<div style="background: var(--sf); border: 1px solid var(--ln); border-radius: 8px" class="wks">
+<div style="min-width: 1040px">
 <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr))">
 ${day}
 </div>
@@ -188,7 +190,9 @@ ${others}
 <sc-for list="{{d.all}}" as="q" hint-placeholder-count="2"><div class="pr"><span>{{q.label}}</span><span>{{q.status}}</span></div></sc-for>
 <div class="pr"><span>Blok</span><span>{{d.blok}}</span></div>
 <div class="pr"><span>Bewegingen</span><span>{{d.bew}}</span></div>
+<sc-if value="{{d.hasAsks}}" hint-placeholder-val="{{ false }}"><div class="pr"><span>Telt niet mee</span><span>{{d.askText}}</span></div></sc-if>
 </div>
+<sc-if value="{{d.hasAsks}}" hint-placeholder-val="{{ false }}"><div style="border: 1px solid var(--ln); border-radius: 8px"><sc-for list="{{d.asks}}" as="a" hint-placeholder-count="1">${askBox('a')}</sc-for></div></sc-if>
 <div class="hint">Elk onderdeel heeft zijn eigen ⋯ menu. Sleep de kop van een dag om de hele dag te verplaatsen.</div>
 </aside>
 </sc-if>
@@ -196,5 +200,6 @@ ${others}
 <sc-if value="{{noteShow}}" hint-placeholder-val="{{ false }}"><div class="note" role="status">{{noteText}}<button class="ib" style="width: 28px; height: 28px" aria-label="Sluit melding" onClick="{{closeNote}}">${I('x', 14)}</button></div></sc-if>`;
 
 const PLAN = fs.readFileSync(path.join(__dirname, 'plan-logic.js'), 'utf8');
-page('WeekNieuw', 'Weekplanner, nieuwe stijl', 1040, css, body, PLAN + '\n' + fs.readFileSync(path.join(__dirname, 'week-logic.js'), 'utf8'));
+const MOVES = fs.readFileSync(path.join(__dirname, 'moves-logic.js'), 'utf8');
+page('WeekNieuw', 'Weekplanner, nieuwe stijl', 1040, css, body, PLAN + '\n' + MOVES + '\n' + fs.readFileSync(path.join(__dirname, 'week-logic.js'), 'utf8'));
 console.log('week built');

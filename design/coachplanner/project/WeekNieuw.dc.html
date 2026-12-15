@@ -22,7 +22,7 @@ body{margin:0}
 .pop{position:absolute;top:calc(100% + 4px);right:0;z-index:20;background:var(--sf);border-radius:8px;box-shadow:var(--sh);padding:6px;display:flex;flex-direction:column;gap:2px}
 .mi{display:flex;align-items:center;gap:8px;width:100%;height:32px;padding:0 10px;border:0;border-radius:6px;background:transparent;color:var(--tx);font:400 13px Inter,sans-serif;text-align:left;cursor:pointer}.mi:hover{background:var(--hv)}
 .seg{display:flex;padding:2px;border-radius:6px;background:var(--hv)}.seg button{flex:1 1 0;height:28px;display:inline-flex;align-items:center;justify-content:center;gap:4px;border:0;border-radius:4px;background:transparent;color:var(--tx2);font:500 12px Inter,sans-serif;cursor:pointer;white-space:nowrap}.seg button.on{background:var(--sf);color:var(--tx);box-shadow:0 0 0 1px var(--ln)}
-.cm{width:8px;height:8px;border-radius:2px;display:inline-block;flex-shrink:0}.u{text-decoration:underline dotted var(--tx3) 1.5px;text-underline-offset:3px}
+.cm{width:8px;height:8px;border-radius:2px;display:inline-block;flex-shrink:0}.q{text-decoration:underline dotted var(--tx3) 1.5px;text-underline-offset:3px;cursor:pointer}.q:hover{color:var(--tx2)}.wb{padding:10px 10px 8px;display:flex;flex-direction:column;gap:8px}.wb+.wb{border-top:1px solid var(--ln)}
 .pr{display:grid;grid-template-columns:112px minmax(0,1fr);gap:8px;align-items:center;font-size:13px;line-height:20px;min-height:32px}.pr>span:first-child,.pr>label{color:var(--tx3)}
 .pv{justify-self:start;max-width:100%;height:28px;padding:0 6px;margin-left:-6px;border:0;border-radius:6px;background:transparent;color:var(--tx);font:400 13px Inter,sans-serif;cursor:pointer;text-align:left}.pv:hover{background:var(--hv)}
 .fld{height:32px;width:100%;box-sizing:border-box;border:1px solid var(--ln2);border-radius:6px;background:var(--sf);color:var(--tx);font:400 13px Inter,sans-serif;padding:0 8px}
@@ -50,7 +50,7 @@ h1{margin:0;font-size:20px;line-height:28px;font-weight:600}h2{margin:0;font-siz
 .u{text-decoration:underline dotted var(--atd) 2px;text-underline-offset:3px}.dot{width:6px;height:6px;border-radius:50%;background:var(--atd);display:inline-block}
 .pl{left:6px;right:auto}.ib.off{color:var(--tx3);opacity:.5;cursor:default}.ib.off:hover{background:transparent}
 .mnote{padding:6px 10px 4px;font-size:12px;line-height:16px;color:var(--tx3)}.mh{padding:4px 10px 2px;font-size:12px;font-weight:500;color:var(--tx3)}
-.wb{padding:10px 10px 8px;display:flex;flex-direction:column;gap:8px}.wb+.wb{border-top:1px solid var(--ln)}
+@media (max-width:1399px){.wks{overflow-x:auto}}
 .ol{font-size:12px;font-weight:500;color:var(--tx3)}.chev{transition:transform .12s;display:inline-flex}.rot{transform:rotate(-90deg)}
 .lst{display:flex;flex-direction:column;gap:12px;padding:0 12px 14px}
 </style>
@@ -121,8 +121,8 @@ h1{margin:0;font-size:20px;line-height:28px;font-weight:600}h2{margin:0;font-siz
 </div>
 </div>
 </div>
-<div style="background: var(--sf); border: 1px solid var(--ln); border-radius: 8px; overflow-x: auto">
-<div style="min-width: 1120px">
+<div style="background: var(--sf); border: 1px solid var(--ln); border-radius: 8px" class="wks">
+<div style="min-width: 1040px">
 <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr))">
 <sc-for list="{{days}}" as="c" hint-placeholder-count="7">
 <div class="{{c.cls}}" onDragOver="{{c.dragOver}}" onDrop="{{c.drop}}">
@@ -142,7 +142,7 @@ h1{margin:0;font-size:20px;line-height:28px;font-weight:600}h2{margin:0;font-siz
 <sc-if value="{{q.hasKop}}" hint-placeholder-val="{{ false }}"><div class="ol">{{q.kop}}</div></sc-if>
 <sc-if value="{{q.isVast}}" hint-placeholder-val="{{ true }}"><div>
 <sc-if value="{{q.hasNaam}}" hint-placeholder-val="{{ false }}"><div class="nm">{{q.naam}}</div></sc-if>
-<button class="wt" aria-label="{{q.editLabel}}" onClick="{{q.edit}}"><sc-for list="{{q.lines}}" as="l" hint-placeholder-count="4"><span style="display: block"><sc-for list="{{l.segs}}" as="g" hint-placeholder-count="1"><span class="{{g.cls}}">{{g.t}}</span></sc-for></span></sc-for></button>
+<button class="wt" aria-label="{{q.editLabel}}" onClick="{{q.edit}}"><sc-for list="{{q.lines}}" as="l" hint-placeholder-count="4"><span style="display: block"><sc-for list="{{l.segs}}" as="g" hint-placeholder-count="1"><span class="{{g.cls}}" onClick="{{g.go}}">{{g.t}}</span></sc-for></span></sc-for></button>
 <sc-if value="{{q.hasTag}}" hint-placeholder-val="{{ false }}"><div class="src">{{q.tag}}</div></sc-if>
 </div></sc-if>
 <sc-if value="{{q.isProp}}" hint-placeholder-val="{{ false }}"><div class="pb">
@@ -159,7 +159,8 @@ h1{margin:0;font-size:20px;line-height:28px;font-weight:600}h2{margin:0;font-siz
 <sc-if value="{{q.ownOpen}}" hint-placeholder-val="{{ false }}"><p class="wod own">{{q.ownText}}</p><div class="src" style="margin-top: 4px">Verwerpen zet deze terug.</div></sc-if></sc-if>
 </div></sc-if>
 <sc-if value="{{q.isEd}}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-direction: column; gap: 4px">
-<label><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">{{q.edLabel}}</span><textarea class="ed" rows="{{q.rows}}" placeholder="{{q.placeholder}}" value="{{q.draft}}" onChange="{{q.setDraft}}" onFocus="{{q.focus}}" onBlur="{{q.blur}}"></textarea></label>
+<label><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">{{q.edLabel}}</span><textarea class="ed" rows="{{q.rows}}" placeholder="{{q.placeholder}}" value="{{q.draft}}" onChange="{{q.setDraft}}" onKeyDown="{{q.key}}" onFocus="{{q.focus}}" onBlur="{{q.blur}}"></textarea></label>
+<sc-if value="{{q.hasSug}}" hint-placeholder-val="{{ false }}"><div role="group" aria-label="Bewegingen uit je lijst" style="display: flex; flex-direction: column"><sc-for list="{{q.sugs}}" as="n" hint-placeholder-count="2"><button class="mi" style="height: 28px; padding: 0 8px" onMouseDown="{{n.hold}}" onClick="{{n.go}}"><span style="flex: 1 1 auto">{{n.naam}}</span><sc-if value="{{n.eerste}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: var(--tx3)">Tab</span></sc-if></button></sc-for></div></sc-if>
 <sc-if value="{{q.hasEdNote}}" hint-placeholder-val="{{ false }}"><div class="src">{{q.edNote}}</div></sc-if>
 <sc-if value="{{q.isLeeg}}" hint-placeholder-val="{{ true }}"><span style="display: flex; gap: 2px; margin-left: -6px">
 <button class="{{q.regenIb}}" aria-label="Nieuw voorstel" title="Nieuw voorstel" aria-disabled="{{q.regenDis}}" onClick="{{q.regen}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg></button>
@@ -177,6 +178,12 @@ h1{margin:0;font-size:20px;line-height:28px;font-weight:600}h2{margin:0;font-siz
 <div style="height: 1px; background: var(--ln); margin: 4px 0"></div><button class="{{q.wisCls}}" role="menuitem" aria-disabled="{{q.wisDis}}" onClick="{{q.wis}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>{{q.wisLabel}}</button>
 <sc-if value="{{q.hasNote}}" hint-placeholder-val="{{ false }}"><div style="height: 1px; background: var(--ln); margin: 4px 0"></div><div class="mnote">{{q.note}}</div></sc-if>
 </div></sc-if>
+<sc-for list="{{q.askOpen}}" as="a" hint-placeholder-count="0"><div class="{{q.popCls}}" style="top: calc(100% + 4px); width: 260px; padding: 4px"><div class="wb">
+<div><div style="font-weight: 500">{{a.kop}}</div><div style="color: var(--tx2); font-size: 13px">{{a.text}}</div></div>
+<sc-if value="{{a.near}}" hint-placeholder-val="{{ false }}"><div><button class="b" onClick="{{a.fix}}">{{a.fixLabel}}</button></div></sc-if>
+<select class="fld" aria-label="Hetzelfde als" value="" onChange="{{a.same}}"><option value="">Hetzelfde als…</option><sc-for list="{{a.opts}}" as="n" hint-placeholder-count="4"><option value="{{n.v}}">{{n.v}}</option></sc-for></select>
+<div style="display: flex; flex-wrap: wrap; gap: 2px; margin-left: -10px"><button class="b g" onClick="{{a.nieuw}}">Nieuwe beweging</button><button class="b g" onClick="{{a.plat}}">Gewoon tekst</button></div>
+</div></div></sc-for>
 <sc-if value="{{q.pickOpen}}" hint-placeholder-val="{{ false }}"><div class="{{q.popCls}}" style="top: 26px; width: 240px">
 <div class="mh">Eigen WODs</div>
 <sc-for list="{{q.eigen}}" as="e" hint-placeholder-count="4"><button class="mi" onClick="{{e.go}}"><span style="flex: 1 1 auto">{{e.naam}}</span><span style="font-size: 12px; color: var(--tx3)">{{e.sub}}</span></button></sc-for>
@@ -204,7 +211,7 @@ h1{margin:0;font-size:20px;line-height:28px;font-weight:600}h2{margin:0;font-siz
 <sc-if value="{{q.hasKop}}" hint-placeholder-val="{{ false }}"><div class="ol">{{q.kop}}</div></sc-if>
 <sc-if value="{{q.isVast}}" hint-placeholder-val="{{ true }}"><div>
 <sc-if value="{{q.hasNaam}}" hint-placeholder-val="{{ false }}"><div class="nm">{{q.naam}}</div></sc-if>
-<button class="wt" aria-label="{{q.editLabel}}" onClick="{{q.edit}}"><sc-for list="{{q.lines}}" as="l" hint-placeholder-count="4"><span style="display: block"><sc-for list="{{l.segs}}" as="g" hint-placeholder-count="1"><span class="{{g.cls}}">{{g.t}}</span></sc-for></span></sc-for></button>
+<button class="wt" aria-label="{{q.editLabel}}" onClick="{{q.edit}}"><sc-for list="{{q.lines}}" as="l" hint-placeholder-count="4"><span style="display: block"><sc-for list="{{l.segs}}" as="g" hint-placeholder-count="1"><span class="{{g.cls}}" onClick="{{g.go}}">{{g.t}}</span></sc-for></span></sc-for></button>
 <sc-if value="{{q.hasTag}}" hint-placeholder-val="{{ false }}"><div class="src">{{q.tag}}</div></sc-if>
 </div></sc-if>
 <sc-if value="{{q.isProp}}" hint-placeholder-val="{{ false }}"><div class="pb">
@@ -221,7 +228,8 @@ h1{margin:0;font-size:20px;line-height:28px;font-weight:600}h2{margin:0;font-siz
 <sc-if value="{{q.ownOpen}}" hint-placeholder-val="{{ false }}"><p class="wod own">{{q.ownText}}</p><div class="src" style="margin-top: 4px">Verwerpen zet deze terug.</div></sc-if></sc-if>
 </div></sc-if>
 <sc-if value="{{q.isEd}}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-direction: column; gap: 4px">
-<label><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">{{q.edLabel}}</span><textarea class="ed" rows="{{q.rows}}" placeholder="{{q.placeholder}}" value="{{q.draft}}" onChange="{{q.setDraft}}" onFocus="{{q.focus}}" onBlur="{{q.blur}}"></textarea></label>
+<label><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">{{q.edLabel}}</span><textarea class="ed" rows="{{q.rows}}" placeholder="{{q.placeholder}}" value="{{q.draft}}" onChange="{{q.setDraft}}" onKeyDown="{{q.key}}" onFocus="{{q.focus}}" onBlur="{{q.blur}}"></textarea></label>
+<sc-if value="{{q.hasSug}}" hint-placeholder-val="{{ false }}"><div role="group" aria-label="Bewegingen uit je lijst" style="display: flex; flex-direction: column"><sc-for list="{{q.sugs}}" as="n" hint-placeholder-count="2"><button class="mi" style="height: 28px; padding: 0 8px" onMouseDown="{{n.hold}}" onClick="{{n.go}}"><span style="flex: 1 1 auto">{{n.naam}}</span><sc-if value="{{n.eerste}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: var(--tx3)">Tab</span></sc-if></button></sc-for></div></sc-if>
 <sc-if value="{{q.hasEdNote}}" hint-placeholder-val="{{ false }}"><div class="src">{{q.edNote}}</div></sc-if>
 <sc-if value="{{q.isLeeg}}" hint-placeholder-val="{{ true }}"><span style="display: flex; gap: 2px; margin-left: -6px">
 <button class="{{q.regenIb}}" aria-label="Nieuw voorstel" title="Nieuw voorstel" aria-disabled="{{q.regenDis}}" onClick="{{q.regen}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg></button>
@@ -239,6 +247,12 @@ h1{margin:0;font-size:20px;line-height:28px;font-weight:600}h2{margin:0;font-siz
 <div style="height: 1px; background: var(--ln); margin: 4px 0"></div><button class="{{q.wisCls}}" role="menuitem" aria-disabled="{{q.wisDis}}" onClick="{{q.wis}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>{{q.wisLabel}}</button>
 <sc-if value="{{q.hasNote}}" hint-placeholder-val="{{ false }}"><div style="height: 1px; background: var(--ln); margin: 4px 0"></div><div class="mnote">{{q.note}}</div></sc-if>
 </div></sc-if>
+<sc-for list="{{q.askOpen}}" as="a" hint-placeholder-count="0"><div class="{{q.popCls}}" style="top: calc(100% + 4px); width: 260px; padding: 4px"><div class="wb">
+<div><div style="font-weight: 500">{{a.kop}}</div><div style="color: var(--tx2); font-size: 13px">{{a.text}}</div></div>
+<sc-if value="{{a.near}}" hint-placeholder-val="{{ false }}"><div><button class="b" onClick="{{a.fix}}">{{a.fixLabel}}</button></div></sc-if>
+<select class="fld" aria-label="Hetzelfde als" value="" onChange="{{a.same}}"><option value="">Hetzelfde als…</option><sc-for list="{{a.opts}}" as="n" hint-placeholder-count="4"><option value="{{n.v}}">{{n.v}}</option></sc-for></select>
+<div style="display: flex; flex-wrap: wrap; gap: 2px; margin-left: -10px"><button class="b g" onClick="{{a.nieuw}}">Nieuwe beweging</button><button class="b g" onClick="{{a.plat}}">Gewoon tekst</button></div>
+</div></div></sc-for>
 <sc-if value="{{q.pickOpen}}" hint-placeholder-val="{{ false }}"><div class="{{q.popCls}}" style="top: 26px; width: 240px">
 <div class="mh">Eigen WODs</div>
 <sc-for list="{{q.eigen}}" as="e" hint-placeholder-count="4"><button class="mi" onClick="{{e.go}}"><span style="flex: 1 1 auto">{{e.naam}}</span><span style="font-size: 12px; color: var(--tx3)">{{e.sub}}</span></button></sc-for>
@@ -274,7 +288,14 @@ h1{margin:0;font-size:20px;line-height:28px;font-weight:600}h2{margin:0;font-siz
 <sc-for list="{{d.all}}" as="q" hint-placeholder-count="2"><div class="pr"><span>{{q.label}}</span><span>{{q.status}}</span></div></sc-for>
 <div class="pr"><span>Blok</span><span>{{d.blok}}</span></div>
 <div class="pr"><span>Bewegingen</span><span>{{d.bew}}</span></div>
+<sc-if value="{{d.hasAsks}}" hint-placeholder-val="{{ false }}"><div class="pr"><span>Telt niet mee</span><span>{{d.askText}}</span></div></sc-if>
 </div>
+<sc-if value="{{d.hasAsks}}" hint-placeholder-val="{{ false }}"><div style="border: 1px solid var(--ln); border-radius: 8px"><sc-for list="{{d.asks}}" as="a" hint-placeholder-count="1"><div class="wb">
+<div><div style="font-weight: 500">{{a.kop}}</div><div style="color: var(--tx2); font-size: 13px">{{a.text}}</div></div>
+<sc-if value="{{a.near}}" hint-placeholder-val="{{ false }}"><div><button class="b" onClick="{{a.fix}}">{{a.fixLabel}}</button></div></sc-if>
+<select class="fld" aria-label="Hetzelfde als" value="" onChange="{{a.same}}"><option value="">Hetzelfde als…</option><sc-for list="{{a.opts}}" as="n" hint-placeholder-count="4"><option value="{{n.v}}">{{n.v}}</option></sc-for></select>
+<div style="display: flex; flex-wrap: wrap; gap: 2px; margin-left: -10px"><button class="b g" onClick="{{a.nieuw}}">Nieuwe beweging</button><button class="b g" onClick="{{a.plat}}">Gewoon tekst</button></div>
+</div></sc-for></div></sc-if>
 <div class="hint">Elk onderdeel heeft zijn eigen ⋯ menu. Sleep de kop van een dag om de hele dag te verplaatsen.</div>
 </aside>
 </sc-if>
@@ -316,14 +337,245 @@ var planCol = function (t, weekend) { return weekend ? 'var(--wk)' : t === '0–
 var planHint = function (f) { return f === 'INT' ? 'INT is altijd 0–3.' : f === 'Buddy' ? 'Buddy heeft geen vast tijdsdomein.' : '0–3 hoort bij INT.'; };
 var optsOf = function (list) { return list.map(function (x) { return { v: x }; }); };
 
+// The coach's movements and how the coach writes them. Case, hyphens, spaces and plurals are normalised, so only real variants need an alias.
+// Row: [naam, materiaal, lessen (r = Regulier, 5 = 50+, p = Powerlift / Oly, o = Ouder & kind), vervanger 50+, aan, keer in de 48 schema's, schrijfwijze, varianten]
+var MOVES = [
+['LBS', [
+['back squat', 'barbell, rack', 'r5p', 'box squat', 1, 57, 'backsquat', ''],
+['front squat', 'barbell, rack', 'rp', 'goblet squat', 1, 41, 'front squats', ''],
+['deadlift', 'barbell', 'r5p', 'KB deadlift', 1, 103, 'deadlifts', 'DL'],
+['sumo deadlift', 'barbell', 'r5', 'KB deadlift', 1, 14, 'sumo deadlift', ''],
+['romanian deadlift', 'barbell', 'p', 'KB deadlift', 1, 5, 'romanian deadlifts', 'RDL|stiffleg deadlift|split stance rom DL|split stance rom deadlift'],
+['KB deadlift', 'kettlebell', 'r5o', '', 1, 12, 'KB deadlifts', 'DB deadlift|DB/KB deadlift'],
+['box squat', 'barbell, box', '5', '', 1, 8, 'box squats', ''],
+['goblet squat', 'kettlebell', 'r5', '', 1, 19, 'goblet squats', 'DB goblet squat|KB goblet squat'],
+['cyclist squat', 'barbell', 'r5p', 'goblet squat', 1, 16, 'cyclist squats', 'goblet cyclist squat|barbell cyclist squat|KB cyclist squat'],
+['DB squat', 'dumbbells', 'r5', 'goblet squat', 1, 3, 'DB squats', 'DB FR squat'],
+['air squats', 'geen', 'r5o', '', 1, 45, 'air squats', 'bw squat|bodyweight squat'],
+['jumping squats', 'geen', 'o', 'air squats', 1, 6, 'jumping squats', ''],
+['split squats', 'dumbbells', 'rpo', 'lunges', 1, 13, 'split squats', 'bulgarian split squat|bulg split squat|elevated split squat'],
+['wallballs', 'medball', 'r5', 'medball squat', 1, 100, 'wallballs', 'WB|wall ball shot'],
+['lunges', 'geen', 'r5po', 'step ups', 1, 23, 'lunges', 'bw lunge|walking lunge|samson lunge|static lunge'],
+['jumping lunges', 'geen', 'ro', 'lunges', 1, 3, 'jumping lunges', ''],
+['DB lunges', 'dumbbells', 'r', 'lunges', 1, 18, 'DB lunges', 'OH DB lunge|walking OH DB lunge|goblet lunge|DB FR lunge|OH KB lunge'],
+['plate OH lunges', 'schijf', 'r5o', 'lunges', 1, 9, 'plate OH lunges', 'OH plate lunge|medball lunge'],
+['barbell lunges', 'barbell', 'r', 'lunges', 1, 4, 'barbell lunges', 'back rack lunge|FR lunge|front rack lunge|reverse barbell lunge'],
+['box step ups', 'box', 'r5', '', 1, 15, 'box step ups', 'step up|DB step up|DB box step up'],
+['hip thrusters', 'bank', 'rp', '', 1, 6, 'hip thrusters', 'single leg hip thruster']
+]],
+['UBS', [
+['bench press', 'barbell, bank', 'r5p', 'DB bench press', 1, 64, 'bench press', 'bench'],
+['DB bench press', 'dumbbells, bank', 'rp', '', 1, 23, 'DB bench press', 'DB bench|incline DB bench|incline DB bench press|DB incline bench press|close grip DB bench|close grip incline DB bench|DB floor press|incline alt bench press|incline single arm bench press'],
+['strict press', 'barbell, rack', 'r5p', 'DB press', 1, 24, 'strict press', 'shoulder press'],
+['DB press', 'dumbbells', 'p', '', 1, 5, 'DB press', 'arnold press|DB arnold press|DB z press|z press'],
+['push press', 'barbell', 'r5p', 'DB push press', 1, 20, 'push press', 'BTN push press|BTN snatch grip push press'],
+['DB push press', 'dumbbells', 'r5', '', 1, 18, 'DB push press', 'KB push press'],
+['incline DB row', 'dumbbells, bank', 'r5p', '', 1, 20, 'incline DB row', 'DB row|3 point row|bent over row|gorilla row|landmine row'],
+['push ups', 'geen', 'r5', 'box push ups', 1, 89, 'push ups', 'HRPU|hand release push up|HR push up|box push up|kiddy bar push up|yoga push up|DB push up|knee push up'],
+['ring dips', 'ringen', 'p', '', 1, 4, 'ring dips', ''],
+['DB fly', 'dumbbells, bank', 'p', '', 1, 6, 'DB fly', 'reverse fly|incline reverse fly'],
+['DB side raises', 'dumbbells', 'p', '', 1, 6, 'DB side raises', 'side raise|seated side raise'],
+['french press', 'dumbbells', 'p', '', 1, 8, 'french press', 'DB french press|skullcrusher|DB skullcrusher'],
+['curls', 'barbell', 'p', '', 1, 2, 'curls', 'barbell curl']
+]],
+['OLY', [
+['clean & jerk', 'barbell', 'rp', 'DB clean & jerk', 1, 72, 'clean & jerks', 'C&J|hang clean & jerk|hang C&J|squat clean & jerk|power clean & jerk|hang power clean & jerk'],
+['DB clean & jerk', 'dumbbells', 'r5o', '', 1, 36, 'DB C&J', 'DB C&J|DB hang C&J|DB hang clean & jerk'],
+['snatch', 'barbell', 'rp', 'DB snatch', 1, 76, 'snatches', 'squat snatch|hang snatch|hang squat snatch|hang sq snatch'],
+['power snatch', 'barbell', 'rp', 'DB snatch', 1, 47, 'power snatches', 'p snatch|hang power snatch|low hang power snatch|muscle snatch'],
+['DB snatch', 'dumbbell', 'r5', '', 1, 66, 'DB snatches', 'hang DB snatch|DB hang snatch|KB snatch'],
+['power clean', 'barbell', 'rp', 'DB clean', 1, 38, 'power cleans', 'p clean|hang power clean|H.P clean|muscle clean'],
+['squat clean', 'barbell', 'rp', 'DB clean', 1, 34, 'squat cleans', 'clean|SQ clean|SQ CL|hang clean|hang squat clean|tall clean'],
+['DB clean', 'dumbbells', 'r5', '', 1, 12, 'DB cleans', 'DB hang clean|H DB clean|DB squat clean|DB sq clean|DB hang power clean|KB clean|KB squat clean|medball clean'],
+['push jerk', 'barbell', 'rp', 'DB push press', 1, 31, 'push jerks', 'jerk|split jerk|DB push jerk'],
+['thrusters', 'barbell', 'r', 'DB thrusters', 1, 39, 'thrusters', ''],
+['DB thrusters', 'dumbbells', 'r5o', '', 1, 12, 'DB thrusters', 'thruster DB|PVC thruster'],
+['oh squat', 'barbell', 'rp', 'goblet squat', 1, 19, 'oh squats', 'overhead squat|OHS|OH SQ'],
+['snatch balance', 'barbell', 'p', '', 1, 6, 'snatch balance', ''],
+['snatch pull', 'barbell', 'rp', '', 1, 23, 'snatch pull', 'snatch grip deadlift|snatch deadlift|high pull'],
+['clean pull', 'barbell', 'p', '', 1, 14, 'clean pull', 'clean deadlift'],
+['SDHP', 'barbell', 'r', 'KB swings', 1, 9, 'SDHP', 'sumo deadlift high pull'],
+['KB swings', 'kettlebell', 'r5', '', 1, 84, 'KB swings', 'USA KB swing|KB swing USA|russian KB swing|american KB swing|kettlebell swing'],
+['devil press', 'dumbbells', 'r', 'DB push press', 1, 15, 'devil presses', 'DB devil press'],
+['plate G2OH', 'schijf', 'r5o', '', 1, 11, 'plate G2OH', 'G2OH|plate GR2OH|plate g20h|plate ground 2 overhead']
+]],
+['GYM', [
+['pull ups', 'rig', 'r5', 'jumping pull ups', 1, 88, 'pull ups', 'PU|chin up|negative pull up'],
+['jumping pull ups', 'rig', '5', '', 1, 16, 'jumping pull ups', ''],
+['chest 2 bar pull ups', 'rig', 'r', 'ring rows', 1, 13, 'chest 2 bar pull ups', 'C2B|Ch2B|chest 2 bar|C2B pull up|Ch2B pull up'],
+['bar muscle ups', 'rig', 'r', 'pull ups', 0, 3, 'bar muscle ups', 'BMU|muscle up'],
+['kipping swings', 'rig', 'r', '', 1, 9, 'kipping swings', 'swing|kip swing'],
+['ring rows', 'ringen', '5o', '', 1, 20, 'ring rows', 'kiddy bar row|bodyweight kiddy bar row'],
+['toes 2 bar', 'rig', 'ro', 'knee raises', 1, 61, 'toes 2 bar', 'T2B|TTB'],
+['knee raises', 'rig', 'r5o', '', 1, 33, 'knee raises', 'knees 2 elbow|K2E|leg raise|knee tuck|knee tuck hold'],
+['HSPU', 'muur', 'r', 'DB push press', 1, 57, 'HSPU', 'handstand push up|deficit HSPU'],
+['handstand hold', 'muur', 'o', '', 1, 3, 'handstand hold', 'headstand hold|HS hold'],
+['handstand walk', 'muur', 'r', '', 1, 1, 'handstand walk', 'HS walk'],
+['wallclimbs', 'muur', 'ro', 'ring rows', 1, 40, 'wallclimbs', 'wall walk'],
+['rope climb', 'touw', 'r', 'ring rows', 0, 16, 'rope climbs', ''],
+['box jumps', 'box', 'r5o', 'step ups', 1, 52, 'box jumps', ''],
+['box jump overs', 'box', 'r', 'step ups', 1, 11, 'box jump overs', 'BJ over'],
+['plate jumps', 'schijf', '5o', '', 1, 9, 'plate jumps', ''],
+['burpees', 'geen', 'r5o', '', 1, 89, 'burpees', 'burp|reverse burpee|rev burpee|sh supp burpee|sh sup burpee|sh supp burp'],
+['burpees over bar', 'barbell', 'r5o', 'burpees', 1, 43, 'burpees o bar', 'burpee bar|bar facing burpee|burp over bar|burpee over DB|burpee over row|burp over row|burpee over buddy'],
+['burpees 2 target', 'rig', 'r5o', 'burpees', 1, 16, 'burpees 2 target', 'burpee 2 plate'],
+['burpee box jumps', 'box', 'r', 'burpees', 1, 8, 'burpee box jumps', 'burpee box jump over'],
+['burpee broad jumps', 'geen', 'r', 'burpees', 1, 5, 'burpee broad jumps', ''],
+['burpee pull ups', 'rig', 'r', 'burpees', 1, 3, 'burpee pull ups', ''],
+['sit ups', 'geen', 'r5o', '', 1, 47, 'sit ups', 'DB sit up|DB weighted sit up|medball sit up|high five sit up|zombie sit up'],
+['v ups', 'geen', 'r', 'sit ups', 1, 5, 'v ups', 'v tuck|v rock|v hold'],
+['plank', 'geen', 'o', '', 1, 3, 'plank', 'plank tuck|plank hold|hollow hold'],
+['shoulder taps', 'geen', 'o', '', 1, 5, 'shoulder taps', ''],
+['calf raises', 'geen', 'o', '', 1, 14, 'calf raises', 'toe touch'],
+['leg throws', 'geen', 'o', '', 1, 6, 'leg throws', ''],
+['dead hang', 'rig', 'o', '', 1, 5, 'deadhang', '']
+]],
+['Conditioning', [
+['run', 'geen', 'r5', 'row', 1, 61, 'run', 'sprint|hardlopen'],
+['shuttle sprints', 'geen', 'r5', 'row', 1, 18, 'shuttle sprints', 'shuttle run'],
+['row', 'roeier', 'r5', '', 1, 116, 'row', 'rower|roeien'],
+['ski', 'skierg', 'r5o', '', 1, 33, 'ski', 'ski erg|skiing'],
+['assault bike', 'bike', 'r5', '', 1, 45, 'assault bike', 'bike|assbike|echo bike|echo'],
+['double unders', 'springtouw', 'r', 'singles', 1, 71, 'double unders', 'DU'],
+['singles', 'springtouw', '5', '', 1, 11, 'singles', 'single under'],
+['jumping jacks', 'geen', 'o', '', 1, 5, 'jumping jacks', 'star jump']
+]]
+];
+// Words around a movement that are not part of its name.
+var FILL = {};
+('amrap emom e mom rft round ronde for time cap tc rest rust min sec second s set every each side kant buddy up warming warmup skill game wod buy in cash out cashout cashin then rx rep m km k kg cal calorie something max maximal alt alternating alternate heavy light single double dbl triple strict banded band kipping kip elevated seated def unbroken synch sync weighted l r left right links rechts a b c d p of en of the or and & with met per keer x to 2 find build work rm top at total score samen together distance meter after before na voor switch team in on off aan uit between part afap minute minuten seconden remaining new no more any within go you i u complete full do exercise start end chipper tabata ladder effort more other od even first last rope touw time inch knee touw inc weight week little bit below etc xmax complex point w retest block test parallel as posible possible high make if needed this that')
+  .split(' ').forEach(function (w) { FILL[w] = 1; });
+delete FILL.rope; delete FILL.knee; delete FILL.up;
+
+var FOLD = { over: 'o', to: '2', and: '&', en: '&' };
+var one = function (w) {
+w = w.toLowerCase().replace(/'s$/, '');
+if (/(ch|sh|ss)es$/.test(w)) w = w.slice(0, -2); else if (w.length > 2 && /[^s]s$/.test(w)) w = w.slice(0, -1);
+return FOLD[w] || w;
+};
+var toks = function (line) {
+var out = [], re = /\d+(?:[.,]\d+)?|[a-zà-ÿ]+(?:'s)?|&/gi, m;
+while ((m = re.exec(line))) out.push({ w: one(m[0]), s: m.index, e: m.index + m[0].length });
+return out;
+};
+var keyOf = function (x) { return toks(x).map(function (t) { return t.w; }).join(''); };
+var variants = function (r) { return r[7] ? r[7].split('|') : []; };
+var ROW = {}, KEYS = {};
+MOVES.forEach(function (g) { g[1].forEach(function (r) { ROW[r[0]] = r; [r[0], r[6]].concat(variants(r)).forEach(function (x) { KEYS[keyOf(x)] = r[0]; }); }); });
+
+// Edit distance where two swapped letters count as one mistake.
+var dist = function (a, b) {
+var d = [], i, j;
+for (i = 0; i <= a.length; i++) { d[i] = [i]; for (j = 1; j <= b.length; j++) d[i][j] = i ? Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1), i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1] ? d[i - 2][j - 2] + 1 : 99) : j; }
+return d[a.length][b.length];
+};
+// Names under five letters (row, run, ski, T2B) are never guessed.
+var nearOf = function (key) {
+var best = '', bd = 9, lim = key.length < 5 ? 0 : key.length < 9 ? 1 : 2;
+if (lim) Object.keys(KEYS).forEach(function (k) { if (k.length < 5 || Math.abs(k.length - key.length) > lim + 1) return; var x = Math.min(dist(key, k), dist(key, k + 's')); if (x <= lim && x < bd) { bd = x; best = KEYS[k]; } });
+return best;
+};
+var fillish = function (w) { return /^\d/.test(w) || !!FILL[w] || (w.length > 4 && Object.keys(FILL).some(function (f) { return f.length > 4 && dist(w, f) < 2; })); };
+
+// ken = what the coach already answered: key -> movement name, or false for plain text.
+// Returns the pieces worth knowing about: { s, e, naam } counts, { s, e, vraag, key, near, has } does not.
+var recog = function (line, ken) {
+var out = [], off = 0;
+line.split(/[,+:;]/).forEach(function (part) {
+var T = toks(part), hits = [], i = 0, j, k;
+while (i < T.length) {
+for (j = Math.min(T.length, i + 9), k = ''; j > i; j--) {
+k = T.slice(i, j).map(function (t) { return t.w; }).join('');
+if (ken && ken[k] === false) { hits.push({ i: i, j: j, stil: true }); break; }
+if ((ken && ken[k]) || (KEYS[k] && !(k === 'single' && !/s$/i.test(part.slice(T[i].s, T[i].e))))) { hits.push({ i: i, j: j, naam: (ken && ken[k]) || KEYS[k] }); break; }
+}
+if (j > i) i = j; else { if (!fillish(T[i].w)) hits.push({ i: i, j: i + 1, los: true }); i++; }
+}
+var amount = /^\s*(\d+\s*[.)]+\s*)?(max\b|\d)/i.test(part), run = [];
+var flush = function () {
+if (!run.length) return;
+var los = run.some(function (h) { return h.los; }), has = run.filter(function (h) { return h.naam; });
+if (!los) has.forEach(function (h) { out.push({ s: off + T[h.i].s, e: off + T[h.j - 1].e, naam: h.naam }); });
+else if (amount || has.length) {
+var a = run[0].i, b = run[run.length - 1].j, key = T.slice(a, b).map(function (t) { return t.w; }).join('');
+if (key.length > 2) out.push({ s: off + T[a].s, e: off + T[b - 1].e, vraag: part.slice(T[a].s, T[b - 1].e), key: key, near: nearOf(key), has: has.length ? has[has.length - 1].naam : '' });
+}
+run = [];
+};
+hits.forEach(function (h) {
+var prev = run[run.length - 1];
+if (prev && !(h.i === prev.j || (h.i === prev.j + 1 && T[prev.j].w === '2'))) flush();
+if (h.stil) { flush(); return; }
+run.push(h);
+});
+flush();
+off += part.length + 1;
+});
+return out;
+};
+var recogText = function (text, ken) { var out = []; (text || '').split('\n').forEach(function (l) { out = out.concat(recog(l, ken)); }); return out; };
+var movesIn = function (text, ken) { var out = []; recogText(text, ken).forEach(function (x) { if (x.naam && out.indexOf(x.naam) < 0) out.push(x.naam); }); return out; };
+var asksIn = function (text, ken) { var out = []; recogText(text, ken).forEach(function (x) { if (x.vraag && !out.some(function (o) { return o.key === x.key; })) out.push(x); }); return out; };
+
+var schrijf = function (naam) { return ROW[naam] ? ROW[naam][6] : naam; };
+// Replaces every piece the test accepts, last one first so the positions stay right.
+var swapIn = function (text, ken, test, to) {
+return text.split('\n').map(function (l) { recog(l, ken).filter(test).reverse().forEach(function (x) { l = l.slice(0, x.s) + to + l.slice(x.e); }); return l; }).join('\n');
+};
+var segsOf = function (line, ken, cls, ask) {
+var out = [], at = 0, stil = function () {};
+recog(line, ken).forEach(function (x) {
+var c = cls(x); if (!c) return;
+if (x.s > at) out.push({ t: line.slice(at, x.s), cls: '', go: stil });
+out.push({ t: line.slice(x.s, x.e), cls: c, go: x.vraag ? ask(x) : stil }); at = x.e;
+});
+if (at < line.length || !out.length) out.push({ t: line.slice(at) || ' ', cls: '', go: stil });
+return { segs: out };
+};
+// Completes the words before the caret, only at the end of a line and only from the coach's own list.
+var sugsOf = function (text, pos, ken) {
+if (pos == null || /^[^\n]*\S/.test(text.slice(pos))) return [];
+var start = Math.max.apply(null, ['\n', ',', '+', ':'].map(function (c) { return text.lastIndexOf(c, pos - 1); })) + 1, T = toks(text.slice(start, pos)), i, key, got;
+if (!T.length || start + T[T.length - 1].e !== pos) return [];
+var all = [], vol = function (k) { return !!KEYS[k] || ken[k] != null; };
+Object.keys(ROW).forEach(function (n) { all.push([keyOf(n), n], [keyOf(schrijf(n)), n]); });
+Object.keys(ken).forEach(function (k) { if (ken[k]) all.push([keyOf(ken[k]), ken[k]]); });
+for (i = 0; i < T.length; i++) {
+key = T.slice(i).map(function (t) { return t.w; }).join('');
+if (vol(key)) return [];
+if (key.length < 3 || /^\d/.test(key)) continue;
+got = [];
+all.forEach(function (a) { if (a[0].indexOf(key) === 0 && got.indexOf(a[1]) < 0) got.push(a[1]); });
+if (got.length) return got.sort(function (a, b) { return (ROW[b] ? ROW[b][5] : 0) - (ROW[a] ? ROW[a][5] : 0); }).slice(0, 4).map(function (n) { return { naam: schrijf(n), text: text.slice(0, start + T[i].s) + schrijf(n) + text.slice(pos), pos: start + T[i].s + schrijf(n).length }; });
+}
+return [];
+};
+// Typing help for one textarea. write(text) stores it; the caret goes back behind the inserted name.
+var typeHelp = function (text, pos, ken, write, stop) {
+var sugs = sugsOf(text, pos, ken);
+var take = function (g) { var el = typeof document !== 'undefined' ? document.activeElement : null; write(g.text); if (el && el.setSelectionRange) setTimeout(function () { el.setSelectionRange(g.pos, g.pos); }, 0); };
+return { hasSug: sugs.length > 0, sugs: sugs.map(function (g, i) { return { naam: g.naam, eerste: i === 0, hold: function (e) { if (e && e.preventDefault) e.preventDefault(); }, go: function () { take(g); } }; }),
+key: function (e) { if (!sugs.length) return; if (e.key === 'Tab' && !e.shiftKey) { e.preventDefault(); take(sugs[0]); } else if (e.key === 'Escape') stop(); } };
+};
+// The question about one unknown piece. Every answer is stored in ken and then holds everywhere.
+var askOf = function (x, ken, act, keys, fix) {
+var leer = function (val, text) { var o = Object.assign({}, ken); o[x.key] = val; act(text, { ken: o }, keys); };
+var q = '“' + x.vraag + '”', eerst = [x.near, x.has].filter(function (n, i, l) { return n && l.indexOf(n) === i; });
+return { key: x.key, kop: q, text: x.near ? 'Bedoel je ' + schrijf(x.near) + '? Zo telt het niet mee.' : 'Staat niet in je bewegingen en telt niet mee.',
+near: !!x.near, fixLabel: 'Verbeter naar ' + (x.near ? schrijf(x.near) : ''), fix: function () { fix(schrijf(x.near)); },
+opts: eerst.concat(Object.keys(ROW).sort().filter(function (n) { return eerst.indexOf(n) < 0; })).map(function (n) { return { v: n }; }),
+same: function (e) { if (e.target.value) leer(e.target.value, q + ' telt voortaan als ' + e.target.value); },
+nieuw: function () { leer(x.vraag, q + ' staat nu bij je bewegingen'); }, plat: function () { leer(false, q + ' is voortaan gewoon tekst'); } };
+};
+
 var EIGEN = [
 { naam: 'JADE', sub: 'Hero', text: '5 RFT\n20 jumping lunges\n20 alt DB C&J\n20 DB squats\n20 (elevated) push ups\ncashout: 11 x 250 m run\nTC 40 min' },
 { naam: 'The Suus', sub: 'Hero', text: 'For time\n400 m run\n80 double unders\n70 KB swings\n60 wallballs\n50 sit ups\n40 burpees\n30 clean & jerks\n20 snatches\n10 oh squats\n400 m run' },
 { naam: 'The Nova', sub: 'Hero', text: '20 min amrap\n12 power cleans\n9 pull ups\n6 front squats\n1 rope climb' },
 { naam: 'Woodline 9 jaarswod', sub: 'Jubileum', text: '9 rounds\n3 min amrap\n9 hang clean & jerks 70/55\n9 chest 2 bar pull ups\nmax wallballs\n3 min rest' }
 ];
-// Mirrors the movements switched off by default on the Bewegingen screen, with their replacement.
-var OFF = [['rope climb', 'ring rows'], ['bar muscle ups', 'pull ups']];
+// Movements switched off on the Bewegingen screen, with their replacement.
+var OFF = Object.keys(ROW).filter(function (n) { return !ROW[n][4]; }).map(function (n) { return [n, ROW[n][3]]; });
 var EMPTY = { naam: '', text: '', bron: '' };
 var DAYS = [
 { k: 'ma', kort: 'Ma 11', dag: 'maandag', titel: 'Maandag 11 mei', plan: '15–25 OLY' },
@@ -336,7 +588,7 @@ var DAYS = [
 ];
 var WODS = {
 ma: { naam: 'JADE', text: EIGEN[0].text, bron: 'eigen', voor: '15–25 OLY' },
-wo: { naam: '', text: '3 x 8 min amrap\n20 cal row of bike\n15 USA KB swings 24/16\n10 burpees 2 target\n3 min rest', bron: 'getypt', voor: '3–8 LBS' },
+wo: { naam: '', text: '3 x 8 min amrap\n20 cal row of bike\n15 USA KB swings 24/16\n10 burpess 2 target\n3 min rest', bron: 'getypt', voor: '3–8 LBS' },
 do: { naam: 'MURPH', text: '1600 m run\n100 pull ups\n200 push ups\n300 air squats\n1600 m run', bron: 'moment', voor: 'Hemelvaart' },
 zo: { naam: 'Buddy up', text: '3 x 10 min amrap\n1000 m row\n40 burpee box jumps\n30 push ups\nmax clean & jerks 70/50', bron: 'getypt', voor: 'Buddy' }
 };
@@ -350,10 +602,10 @@ PARTS.push(
 { id: 'ma.oly', k: 'ma', slot: 'oly', les: 'Powerlift / Oly', base: { naam: '', text: '15 min to find a 1RM bench press\nincline DB bench 4 x 8–12', bron: 'getypt' } },
 { id: 'wo.50', k: 'wo', slot: '50', les: '50+', base: { naam: '', text: '3 x 5 min amrap\n10 cal, 10 KB swings, 10 burpees\n1 min rest', bron: 'getypt' } },
 { id: 'wo.oly', k: 'wo', slot: 'oly', les: 'Powerlift / Oly', base: { naam: '', text: '24 min e2mom to a 1RM snatch', bron: 'getypt' } },
-{ id: 'vr.50', k: 'vr', slot: '50', les: '50+', base: { naam: '', text: 'DB z press 4 x 8–12\n12 min amrap: 5 deadlifts,\n10 sit ups, 20 plate jumps', bron: 'getypt' } },
+{ id: 'vr.50', k: 'vr', slot: '50', les: '50+', base: { naam: '', text: 'DB z press 4 x 8–12\n12 min amrap: 5 deadlifts,\n10 sit ups, 20 m sandbag carry', bron: 'getypt' } },
 { id: 'za.ok', k: 'za', slot: 'ok', les: 'Ouder & kind', base: { naam: '', text: 'Skill: KB swings\n12 min amrap: 20 KB swings,\n20 knee raises, 10 burpees\nGame: kat & muis', bron: 'getypt' } }
 );
-var K = ['c', 'p', 'plan', 'ign', 'last'];
+var K = ['c', 'p', 'plan', 'ign', 'last', 'ken'], ken = s.ken || {};
 var c = s.c || {}, p = s.p || { 'di.wod': { i: 0 }, 'vr.wod': { i: 0 } }, plan = s.plan || {}, ign = s.ign || {}, last = s.last || {}, open = s.own || {};
 var editing = s.editing || null, sel = s.sel == null ? null : s.sel, drag = s.drag || null, over = s.over || null, moveMode = s.moveMode || 'dag';
 var put = function (o, k, val) { var n = Object.assign({}, o); if (val === undefined) delete n[k]; else n[k] = val; return n; };
@@ -384,7 +636,7 @@ var nextI = function (pt) { var q = p[pt.id]; return ((q && q.i != null ? q.i : 
 var nameOf = function (pt) { var d = dayOf(pt.k).dag; return pt.les ? pt.les + ' op ' + d : pt.slot === 'kracht' ? 'Kracht op ' + d : 'WOD van ' + d; };
 var visible = function (pt) { var cu = curOf(pt); return pt.slot !== 'kracht' || (!cu.weg && (!!cu.text || !!p[pt.id] || !!pt.base.text || editing === pt.id)); };
 var KEEP = { eigen: 1, moment: 1, blok: 1 };
-var snapK = function () { return { c: s.c, p: s.p, plan: s.plan, ign: s.ign, last: s.last }; };
+var snapK = function () { return { c: s.c, p: s.p, plan: s.plan, ign: s.ign, last: s.last, ken: s.ken }; };
 var asProp = function (cu, text) { return { as: { naam: cu.naam, text: text, bron: cu.bron, aang: KEEP[cu.bron] ? true : cu.aang, voor: cu.voor, vanText: cu.vanText } }; };
 
 // Whole day = dagtype + kracht + WOD. Other classes keep their weekday; a moment stays on its date.
@@ -406,12 +658,12 @@ var momentNote = function (k) { var d = dayOf(k); return d.moment + ' hoort bij 
 var PU = 'push ups', wods = PARTS.filter(function (q) { return q.slot === 'wod'; });
 var after = function (n) { return menu === 'att' && n > 1 ? 'att' : null; };
 var warns = [];
-var puParts = wods.filter(function (q) { return shown(q).indexOf(PU) >= 0; });
+var puParts = wods.filter(function (q) { return movesIn(shown(q), ken).indexOf(PU) >= 0; });
 var puOn = puParts.length > 2 && puParts.length > (ign.pu || 0);
 if (puOn) {
 var fp = puParts[puParts.length - 1], fc = curOf(fp);
 warns.push({ k: fp.k, title: 'Push ups staan er ' + puParts.length + ' keer in', text: puParts.map(function (q) { return dayOf(q.k).dag; }).join(', ') + '. Jouw regel is hoogstens 2.',
-fixLabel: 'Stel ring rows voor op ' + dayOf(fp.k).dag, fix: function () { return { p: put(p, fp.id, asProp(fc, shown(fp).split(PU).join('ring rows'))) }; }, ign: { pu: puParts.length } });
+fixLabel: 'Stel ring rows voor op ' + dayOf(fp.k).dag, fix: function () { return { p: put(p, fp.id, asProp(fc, swapIn(shown(fp), ken, function (x) { return x.naam === PU; }, 'ring rows'))) }; }, ign: { pu: puParts.length } });
 }
 var murph = curOf(partOf('do.wod')).bron === 'moment' && !p['do.wod'] && momentOn('do');
 if (!ign.long && murph && parsePlan(planOf('za')).t === '25–45') {
@@ -440,11 +692,11 @@ PARTS.forEach(function (q) {
 var cu = curOf(q);
 if (!cu.text || p[q.id] || !visible(q)) return;
 OFF.forEach(function (m) {
-var re = new RegExp(m[0] + 's?', 'gi'), key = 'off:' + q.id + ':' + m[0];
-if (!re.test(cu.text) || ign[key]) return;
+var key = 'off:' + q.id + ':' + m[0];
+if (movesIn(cu.text, ken).indexOf(m[0]) < 0 || ign[key]) return;
 var o = {}; o[key] = true;
 warns.push({ k: q.k, title: cap(m[0]) + ' staat uit', text: 'Je hebt ' + m[0] + ' uitgezet bij Bewegingen. Vervanger: ' + m[1] + '.', fixLabel: 'Stel ' + m[1] + ' voor',
-fix: function () { return { p: put(p, q.id, asProp(cu, cu.text.replace(new RegExp(m[0] + 's?', 'gi'), m[1]))) }; }, ign: o });
+fix: function () { return { p: put(p, q.id, asProp(cu, swapIn(cu.text, ken, function (x) { return x.naam === m[0]; }, schrijf(m[1])))) }; }, ign: o });
 });
 });
 var nW = warns.length;
@@ -452,23 +704,20 @@ warns = warns.map(function (w) { return { k: w.k, title: w.title, text: w.text, 
 fix: () => set(Object.assign(w.fix(), { menu: after(nW) })),
 ign: () => set({ ign: Object.assign({}, ign, w.ign), menu: after(nW) }) }; });
 
-var seg = function (line, on) {
-var out = [], rest = line, i;
-while (on && (i = rest.indexOf(PU)) >= 0) { if (i) out.push({ t: rest.slice(0, i), cls: '' }); out.push({ t: PU, cls: 'u' }); rest = rest.slice(i + PU.length); }
-if (rest) out.push({ t: rest, cls: '' });
-return { segs: out };
+// Amber marks a rule of the coach, grey marks a piece that does not count.
+var seg = function (line, on, id) {
+return segsOf(line, ken, function (x) { return x.vraag ? 'q' : on && x.naam === PU ? 'u' : ''; }, function (x) { return (e) => { if (e && e.stopPropagation) e.stopPropagation(); set({ menu: menu === 'ask:' + id + ':' + x.key ? null : 'ask:' + id + ':' + x.key }); }; });
 };
-var SKIP = /\b(amrap|rft|for time|emom|cap|rest|rounds|tabata|chipper|teams of|buddy|min on|tc)\b/i;
+var asksOf = function (pt) {
+var cu = curOf(pt);
+return p[pt.id] || !visible(pt) ? [] : asksIn(cu.text, ken).map(function (x) { return askOf(x, ken, act, K, function (to) {
+act('“' + x.vraag + '” is nu ' + to, { c: put(c, pt.id, Object.assign({}, cu, { text: swapIn(cu.text, ken, function (y) { return y.key === x.key; }, to), aang: KEEP[cu.bron] ? true : cu.aang })) }, K);
+}); });
+};
 var moves = function (k) {
 var out = [];
 PARTS.filter(function (q) { return q.k === k && !q.les && visible(q); }).forEach(function (q) {
-if (q.slot === 'kracht') { var cn = curOf(q); if (cn.text && cn.naam) out.push(low(cn.naam)); return; }
-shown(q).split('\n').forEach(function (l) {
-l = l.replace(/^[A-Z]:\s*/, '').replace(/^cashout:\s*/i, '').replace(/^\d+\.\s*/, '');
-if (!l || SKIP.test(l)) return;
-l = l.replace(/^[\d\s\-x–.]+(m|cal|s)?\s+/, '').replace(/\([^)]*\)\s*/g, '').replace(/\s+\d+\/\d+$/, '').replace(/\s+\d+(–\d+)?\s*s$/, '').replace(/,.*$/, '').replace(/^(max|alt)\s+/, '').trim();
-if (l && out.indexOf(l) < 0) out.push(l);
-});
+movesIn((q.slot === 'kracht' ? curOf(q).naam + '\n' : '') + shown(q), ken).forEach(function (n) { if (out.indexOf(n) < 0) out.push(n); });
 });
 return out.length ? out.join(', ') : 'Nog niets';
 };
@@ -496,6 +745,8 @@ nc.voor = planOf(k); if (nc.bron === 'afgeleid') nc.vanText = curOf(partOf(pt.va
 act('Voorstel overgenomen: ' + low(lbl), { c: put(c, id, nc), p: put(p, id, undefined), last: q.i != null ? put(last, id, q.i) : last }, K);
 };
 var off = function (o) { return o ? 'mi off' : 'mi'; };
+var write = function (t, pos) { set({ tpos: pos, c: put(c, id, t ? Object.assign({}, cu, { text: t, weg: false, voor: planOf(k), bron: KEEP[cu.bron] ? cu.bron : 'getypt', aang: KEEP[cu.bron] ? true : cu.aang }) : Object.assign({}, EMPTY, { voor: '' })) }); };
+var help = typeHelp(cu.text, ed ? s.tpos : null, ken, function (t) { write(t, null); }, function () { set({ tpos: null }); });
 var targets = mode === 'dag' ? dayTargets.map(function (o) {
 var okk = canDay(k) && canDay(o.k), full = PARTS.some(function (x) { return x.k === o.k && !x.les && (curOf(x).text || p[x.id]); });
 return { naam: cap(o.dag), sub: !okk ? 'moment' : full ? 'wisselen' : 'leeg', cls: okk ? 'mi' : 'mi off', go: okk ? () => swapDays(k, o.k) : () => set({ note: { text: momentNote(dayOf(k).moment && momentOn(k) ? k : o.k) }, undo: null, menu: null }) };
@@ -517,7 +768,7 @@ moveNote: mode === 'dag' ? 'Dagtype, kracht en WOD gaan samen. Andere lessen bli
 eigen: EIGEN.map(function (e) { return { naam: e.naam, sub: e.sub, go: () => act(e.naam + ' staat nu op ' + d.dag, { c: put(c, id, { naam: e.naam, text: e.text, bron: 'eigen', voor: planOf(k) }), p: put(p, id, undefined) }, K) }; }),
 targets: targets,
 isVast: !!cu.text && !isProp && !ed, hasNaam: !!cu.naam, naam: cu.naam, hasTag: !!tag && !!cu.text && !isProp && !ed, tag: tag,
-lines: cu.text.split('\n').map(function (l) { return seg(l, puOn && pt.slot === 'wod'); }), editLabel: 'Bewerk ' + low(lbl),
+lines: cu.text.split('\n').map(function (l) { return seg(l, puOn && pt.slot === 'wod', id); }), editLabel: 'Bewerk ' + low(lbl),
 isProp: isProp, propText: propText(pt), hasUnder: isProp && !!cu.text, ownText: cu.text, ownOpen: !!open[id],
 toggleOwn: () => set({ own: put(open, id, open[id] ? undefined : true) }), ownCls: open[id] ? 'chev' : 'chev rot',
 accept: q ? accept : () => {},
@@ -526,7 +777,8 @@ reject: () => set({ p: put(p, id, undefined), last: q && q.i != null ? put(last,
 isEd: ed || leeg, isLeeg: leeg && !ed, draft: cu.text, rows: Math.max(3, cu.text.split('\n').length + (ed ? 1 : 0)), edLabel: lbl,
 placeholder: pt.slot === 'kracht' ? 'Typ kracht of skill…' : 'Typ een WOD…',
 hasEdNote: ed && !!KEEP[cu.bron], edNote: 'Alleen ' + (cu.bron === 'eigen' ? 'deze dag. ' + cu.naam + ' in Eigen WODs blijft gelijk.' : cu.bron === 'moment' ? 'deze week. ' + cu.naam + ' blijft een moment.' : 'deze week. Het blok blijft gelijk.'),
-setDraft: (e) => { var t = e.target.value; set({ c: put(c, id, t ? Object.assign({}, cu, { text: t, weg: false, voor: planOf(k), bron: KEEP[cu.bron] ? cu.bron : 'getypt', aang: KEEP[cu.bron] ? true : cu.aang }) : Object.assign({}, EMPTY, { voor: '' })) }); },
+setDraft: (e) => write(e.target.value, e.target.selectionStart), hasSug: help.hasSug, sugs: help.sugs, key: help.key,
+askOpen: asksOf(pt).filter(function (x) { return menu === 'ask:' + id + ':' + x.key; }),
 focus: editOn(id, K), blur: editOff(lbl + ' aangepast', K),
 edit: () => set({ editing: id, esnap: snapK(), c: q ? put(c, id, { naam: '', text: propText(pt), bron: 'getypt', voor: planOf(k) }) : c, p: put(p, id, undefined), menu: null }),
 wisLabel: blok ? 'Sla week over' : 'Wis', wisDis: dis.wis ? 'true' : 'false', wisCls: off(dis.wis),
@@ -542,6 +794,7 @@ var k = d.k, now = planOf(k), mo = momentOn(k), pl = parsePlan(plan[k] || d.plan
 var setPlan = function (f, t) { var l = planLabel(f, fitIn(tijdFor(f), t)); act(cap(d.dag) + ' is nu ' + l, { plan: put(plan, k, l) }, K); };
 var mine = PARTS.filter(function (q) { return q.k === k && !q.les; }).map(function (q) { return partVals(q, i); });
 var kr = curOf(partOf(k + '.kr'));
+var asks = []; PARTS.filter(function (q) { return q.k === k; }).forEach(function (q) { asks = asks.concat(asksOf(q)); });
 var okDrop = drag && drag !== k && canDay(drag) && canDay(k);
 return {
 k: k, kort: d.kort, titel: d.titel, label: now, cm: planCol(pl.t, !!d.weekend), pin: mo, noPin: !mo,
@@ -559,7 +812,7 @@ custom: !!plan[k], reset: () => act(cap(d.dag) + ' terug naar template', { plan:
 parts: mine.filter(function (q) { return q.show; }),
 lessen: PARTS.filter(function (q) { return q.k === k && q.les; }).map(function (q) { return partVals(q, i); }),
 dagtype: mo ? 'Moment ' + d.moment + ' (template: ' + d.plan + ')' : now + (plan[k] ? ', aangepast deze week' : ''),
-blok: kr.bron === 'blok' && kr.text ? 'Accessoire, week 5 van 7' : kr.bron === 'blok' ? 'Accessoire, week overgeslagen' : 'Geen', bew: moves(k)
+blok: kr.bron === 'blok' && kr.text ? 'Accessoire, week 5 van 7' : kr.bron === 'blok' ? 'Accessoire, week overgeslagen' : 'Geen', bew: moves(k), asks: asks, hasAsks: asks.length > 0, askText: asks.length === 1 ? '1 beweging' : asks.length + ' bewegingen'
 };
 });
 v.days.forEach(function (d) { d.all = d.parts.concat(d.lessen); });

@@ -21,7 +21,7 @@ const text = (q) => q.lines.map((l) => l.segs.map((g) => g.t).join('')).join('\n
 
 const v0 = r();
 const names = (re) => [...new Set((body.match(re) || []).map((h) => h.replace(/[{}\s]/g, '').split('.')[1]))];
-const top = [...new Set((body.match(/\{\{\s*([\w.$]+)\s*\}\}/g) || []).map((h) => h.replace(/[{}\s]/g, '').split('.')[0]))].filter((h) => !['c', 'd', 'q', 'l', 'g', 'e', 'w', 'o', 'true', 'false'].includes(h));
+const top = [...new Set((body.match(/\{\{\s*([\w.$]+)\s*\}\}/g) || []).map((h) => h.replace(/[{}\s]/g, '').split('.')[0]))].filter((h) => !['c', 'd', 'q', 'l', 'g', 'e', 'w', 'o', 'a', 'n', 'true', 'false'].includes(h));
 assert.deepStrictEqual(top.filter((h) => !(h in v0)), [], 'top-level holes');
 for (const k of names(/\{\{\s*q\.\w+\s*\}\}/g)) assert.ok(k in v0.days[0].parts[0], 'part hole ' + k);
 for (const k of names(/\{\{\s*[cd]\.\w+\s*\}\}/g)) assert.ok(k in v0.days[0], 'day hole ' + k);
@@ -228,6 +228,8 @@ console.log('week checks passed');
 }
 {
   const o = new (load('BewegingenNieuw.dc.html').C)(); const R = () => o.renderVals();
+  assert.deepStrictEqual(R().groups.map((g) => g.cat), ['LBS'], 'opens on one category');
+  R().cats.find((c) => c.label === 'Conditioning').go();
   const row = () => R().groups.find((g) => g.cat === 'Conditioning').rows.find((x) => x.naam === 'row');
   row().flip();
   assert.strictEqual(row().on, false);
@@ -260,4 +262,85 @@ console.log('week checks passed');
   for (const n of [20, 21, 25, 30]) { W(n).skip(); }
   assert.strictEqual(R().over, true); assert.ok(R().overText.startsWith('Pull-up blok loopt nu tot week 55'));
   console.log('jaar checks passed');
+}
+
+// Recognition: the same table and rules in Week, Eigen WODs and Bewegingen.
+{
+  const L = new Function(fs.readFileSync(__dirname + '/moves-logic.js', 'utf8') + ';return { recog, movesIn, asksIn, sugsOf, MOVES, KEYS, keyOf, ROW, variants };')();
+  const telt = (line, ken) => L.movesIn(line, ken || {}), vraagt = (line, ken) => L.asksIn(line, ken || {}).map((x) => x.vraag + (x.near ? ' > ' + x.near : ''));
+  for (const [line, want] of [
+    ['20 Push-ups', ['push ups']], ['20 pushups', ['push ups']], ['10 (elevated) push ups', ['push ups']], ['5 HRPU', ['push ups']],
+    ['15 T2B', ['toes 2 bar']], ['15 toes-to-bar', ['toes 2 bar']], ['21 wall balls 9/6', ['wallballs']], ['30sit ups', ['sit ups']],
+    ['10 ring rows', ['ring rows']], ['500m row', ['row']], ['600m row/ski', ['row', 'ski']], ['20 cal row of bike', ['row', 'assault bike']],
+    ['10 burpees o/ bar', ['burpees over bar']], ['10 burpees over bar', ['burpees over bar']], ['4x1 SQ CL + 2 Push jerks', ['squat clean', 'push jerk']],
+    ['15 hang c&J 40/30', ['clean & jerk']], ['max alt DB C&J 22.5/15', ['DB clean & jerk']], ['2 heavy single snatches', ['snatch']], ['50 singles', ['singles']],
+    ['3 point row', ['incline DB row']], ['backsquat', ['back squat']]]) {
+    assert.deepStrictEqual(telt(line), want, line); assert.deepStrictEqual(vraagt(line), [], line);
+  }
+  // Text that is not a movement stays quiet.
+  for (const line of ['20 cal something', '12 min amrap', 'Woodline 9 jaarswod', 'steen papier schaar', '21-15-9', 'Amrap @ 75%', '15 min amraap', '1 set every 2 .5 min', 'TC 40 min', 'Game: kat & muis', 'Buddy up']) {
+    assert.deepStrictEqual(telt(line), [], line); assert.deepStrictEqual(vraagt(line), [], line);
+  }
+  // A mistake or an unknown name is asked about and never counted.
+  for (const [line, want] of [['21 trusters 40/30', 'trusters > thrusters'], ['8 sh supp burpess', 'sh supp burpess > burpees'], ['18 lungess', 'lungess > lunges'], ['20 m sandbag carry', 'sandbag carry'], ['12 pendlay row', 'pendlay row'], ['10 rwo', 'rwo']]) {
+    assert.deepStrictEqual(vraagt(line), [want], line); assert.deepStrictEqual(telt(line), [], line);
+  }
+  // One spelling never belongs to two movements.
+  const seen = {};
+  L.MOVES.forEach((g) => g[1].forEach((m) => [m[0], m[6]].concat(L.variants(m)).forEach((x) => { const k = L.keyOf(x); assert.ok(!seen[k] || seen[k] === m[0], x + ': ' + seen[k] + ' and ' + m[0]); seen[k] = m[0]; })));
+  L.MOVES.forEach((g) => g[1].forEach((m) => assert.deepStrictEqual(telt('10 ' + m[6]), [m[0]], 'own spelling ' + m[0])));
+
+  // Typing help.
+  const sug = (t, pos) => L.sugsOf(t, pos == null ? t.length : pos, {}).map((x) => x.naam);
+  assert.strictEqual(sug('21 thr')[0], 'thrusters'); assert.deepStrictEqual(sug('21 t'), []); assert.deepStrictEqual(sug('21 thrusters'), [], 'nothing when it is complete');
+  assert.deepStrictEqual(sug('20 cal something'), []); assert.deepStrictEqual(sug('500 m row'), []); assert.deepStrictEqual(sug('thr 10', 3), [], 'only at the end of a line');
+  assert.strictEqual(L.sugsOf('For time\n21 thr\n9 rest', 15, {})[0].text, 'For time\n21 thrusters\n9 rest');
+
+  // Week: the question, the four answers, and undo.
+  fresh();
+  const box = (id, key) => { const q = ID(id); for (const l of q.lines) for (const g of l.segs) if (g.cls === 'q' && g.t === key) { g.go({ stopPropagation() {} }); return ID(id).askOpen[0]; } };
+  assert.deepStrictEqual(D('wo').asks.map((a) => a.kop), ['“burpess 2 target”']); assert.strictEqual(D('wo').askText, '1 beweging');
+  assert.ok(!D('wo').bew.includes('burp')); assert.strictEqual(D('ma').hasAsks, false);
+  assert.ok(!r().warns.some((w) => /burpess|sandbag/.test(w.title + w.text)), 'unknown pieces are not warnings');
+  let a = box('wo.wod', 'burpess 2 target'); assert.strictEqual(a.fixLabel, 'Verbeter naar burpees 2 target');
+  for (const k of [...new Set((body.match(/\{\{\s*a\.\w+\s*\}\}/g) || []).map((h) => h.replace(/[{}\s]/g, '').split('.')[1]))]) assert.ok(k in a, 'ask hole ' + k);
+  a.fix(); assert.ok(text(ID('wo.wod')).includes('10 burpees 2 target')); assert.ok(D('wo').bew.includes('burpees 2 target')); assert.strictEqual(D('wo').hasAsks, false);
+  r().undo(); assert.ok(text(ID('wo.wod')).includes('burpess')); assert.strictEqual(D('wo').hasAsks, true);
+  box('vr.50', 'sandbag carry').same({ target: { value: 'lunges' } });
+  assert.strictEqual(r().undoText, '“sandbag carry” telt voortaan als lunges'); assert.ok(text(ID('vr.50')).includes('sandbag carry'), 'text stays as typed'); assert.strictEqual(D('vr').hasAsks, false);
+  const typ = (id, t) => { ID(id).edit(); ID(id).focus(); ID(id).setDraft({ target: { value: t, selectionStart: t.length } }); };
+  typ('za.wod', '20 Sandbag carries\n20 sandbag carry'); ID('za.wod').blur(); assert.ok(D('za').bew.includes('lunges'), 'an answer holds on every day');
+  fresh(); box('vr.50', 'sandbag carry').nieuw(); typ('za.wod', '20 sandbag carry'); ID('za.wod').blur(); assert.strictEqual(D('za').bew, 'sandbag carry');
+  fresh(); box('vr.50', 'sandbag carry').plat(); assert.strictEqual(D('vr').hasAsks, false); typ('za.wod', '20 sandbag carry'); assert.strictEqual(D('za').bew, 'Nog niets');
+  r().undo(); assert.strictEqual(D('vr').hasAsks, true);
+
+  // The weekly limit now sees every spelling.
+  fresh(); typ('za.wod', '3 rounds\n15 Pushups'); ID('za.wod').blur();
+  const pu = r().warns.find((w) => w.title.startsWith('Push ups')); assert.strictEqual(pu.title, 'Push ups staan er 4 keer in');
+
+  // Tab takes the first suggestion, typing on ignores it.
+  fresh(); typ('za.wod', '21 thr'); assert.strictEqual(ID('za.wod').hasSug, true);
+  let stopped = 0; ID('za.wod').key({ key: 'Tab', preventDefault() { stopped++; } }); assert.strictEqual(stopped, 1); assert.strictEqual(ID('za.wod').draft, '21 thrusters'); assert.strictEqual(ID('za.wod').hasSug, false);
+  ID('za.wod').key({ key: 'Tab', preventDefault() { stopped++; } }); assert.strictEqual(stopped, 1, 'Tab leaves the field when there is nothing to accept');
+  typ('za.wod', '21 thrxyz'); assert.strictEqual(ID('za.wod').draft, '21 thrxyz');
+
+  // WODsmith only proposes movements it knows.
+  const src = fs.readFileSync(__dirname + '/week-logic.js', 'utf8'), pool = src.slice(src.indexOf('var POOL = {'), src.indexOf('var poolOf'));
+  for (const lit of pool.match(/'(?:[^'\\]|\\.)*'/g)) assert.deepStrictEqual(vraagt(lit.slice(1, -1).replace(/\\n/g, '\n')), [], lit);
+
+  // Eigen WODs asks the same question.
+  const w = new (load('WodsNieuw.dc.html').C)(), V = () => w.renderVals();
+  V().items.forEach((it, i) => { V().items[i].pick(); assert.strictEqual(V().hasAsks, false, V().cur.naam); });
+  V().items[1].pick(); V().startEdit(); V().textOn(); V().setText({ target: { value: '21 trusters\n10 pull ups', selectionStart: 3 } }); V().textOff();
+  assert.strictEqual(V().asks[0].fixLabel, 'Verbeter naar thrusters'); V().asks[0].fix(); assert.strictEqual(V().cur.text, '21 thrusters\n10 pull ups'); assert.strictEqual(V().hasAsks, false);
+
+  // Bewegingen: spellings per movement, each with one owner.
+  const b = new (load('BewegingenNieuw.dc.html').C)(), B = () => b.renderVals(), rij = (n) => { B().cats[0].go(); for (const g of B().groups) for (const x of g.rows) if (x.naam === n) return x; };
+  rij('toes 2 bar').pick(); assert.deepStrictEqual(B().p.ook.map((x) => x.t), ['T2B', 'TTB']);
+  const voeg = (t) => { B().p.setNv({ target: { value: t } }); B().p.addOok(); };
+  voeg('toes to rig'); assert.ok(B().p.ook.some((x) => x.t === 'toes to rig')); assert.strictEqual(B().p.nv, '');
+  voeg('HRPU'); assert.strictEqual(B().p.fout, '“HRPU” hoort al bij push ups.'); voeg('Toes-2-bar'); assert.strictEqual(B().p.fout, '“Toes-2-bar” telt al mee als toes 2 bar.');
+  B().p.ook[0].weg(); assert.ok(!B().p.ook.some((x) => x.t === 'T2B')); B().undo(); assert.ok(B().p.ook.some((x) => x.t === 'T2B'));
+  B().setQ({ target: { value: 'hrpu' } }); assert.deepStrictEqual(B().groups.map((g) => g.rows.map((x) => x.naam)), [['push ups']]);
+  console.log('recognition checks passed');
 }

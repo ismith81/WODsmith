@@ -4,8 +4,8 @@ var EIGEN = [
 { naam: 'The Nova', sub: 'Hero', text: '20 min amrap\n12 power cleans\n9 pull ups\n6 front squats\n1 rope climb' },
 { naam: 'Woodline 9 jaarswod', sub: 'Jubileum', text: '9 rounds\n3 min amrap\n9 hang clean & jerks 70/55\n9 chest 2 bar pull ups\nmax wallballs\n3 min rest' }
 ];
-// Mirrors the movements switched off by default on the Bewegingen screen, with their replacement.
-var OFF = [['rope climb', 'ring rows'], ['bar muscle ups', 'pull ups']];
+// Movements switched off on the Bewegingen screen, with their replacement.
+var OFF = Object.keys(ROW).filter(function (n) { return !ROW[n][4]; }).map(function (n) { return [n, ROW[n][3]]; });
 var EMPTY = { naam: '', text: '', bron: '' };
 var DAYS = [
 { k: 'ma', kort: 'Ma 11', dag: 'maandag', titel: 'Maandag 11 mei', plan: '15–25 OLY' },
@@ -18,7 +18,7 @@ var DAYS = [
 ];
 var WODS = {
 ma: { naam: 'JADE', text: EIGEN[0].text, bron: 'eigen', voor: '15–25 OLY' },
-wo: { naam: '', text: '3 x 8 min amrap\n20 cal row of bike\n15 USA KB swings 24/16\n10 burpees 2 target\n3 min rest', bron: 'getypt', voor: '3–8 LBS' },
+wo: { naam: '', text: '3 x 8 min amrap\n20 cal row of bike\n15 USA KB swings 24/16\n10 burpess 2 target\n3 min rest', bron: 'getypt', voor: '3–8 LBS' },
 do: { naam: 'MURPH', text: '1600 m run\n100 pull ups\n200 push ups\n300 air squats\n1600 m run', bron: 'moment', voor: 'Hemelvaart' },
 zo: { naam: 'Buddy up', text: '3 x 10 min amrap\n1000 m row\n40 burpee box jumps\n30 push ups\nmax clean & jerks 70/50', bron: 'getypt', voor: 'Buddy' }
 };
@@ -32,10 +32,10 @@ PARTS.push(
 { id: 'ma.oly', k: 'ma', slot: 'oly', les: 'Powerlift / Oly', base: { naam: '', text: '15 min to find a 1RM bench press\nincline DB bench 4 x 8–12', bron: 'getypt' } },
 { id: 'wo.50', k: 'wo', slot: '50', les: '50+', base: { naam: '', text: '3 x 5 min amrap\n10 cal, 10 KB swings, 10 burpees\n1 min rest', bron: 'getypt' } },
 { id: 'wo.oly', k: 'wo', slot: 'oly', les: 'Powerlift / Oly', base: { naam: '', text: '24 min e2mom to a 1RM snatch', bron: 'getypt' } },
-{ id: 'vr.50', k: 'vr', slot: '50', les: '50+', base: { naam: '', text: 'DB z press 4 x 8–12\n12 min amrap: 5 deadlifts,\n10 sit ups, 20 plate jumps', bron: 'getypt' } },
+{ id: 'vr.50', k: 'vr', slot: '50', les: '50+', base: { naam: '', text: 'DB z press 4 x 8–12\n12 min amrap: 5 deadlifts,\n10 sit ups, 20 m sandbag carry', bron: 'getypt' } },
 { id: 'za.ok', k: 'za', slot: 'ok', les: 'Ouder & kind', base: { naam: '', text: 'Skill: KB swings\n12 min amrap: 20 KB swings,\n20 knee raises, 10 burpees\nGame: kat & muis', bron: 'getypt' } }
 );
-var K = ['c', 'p', 'plan', 'ign', 'last'];
+var K = ['c', 'p', 'plan', 'ign', 'last', 'ken'], ken = s.ken || {};
 var c = s.c || {}, p = s.p || { 'di.wod': { i: 0 }, 'vr.wod': { i: 0 } }, plan = s.plan || {}, ign = s.ign || {}, last = s.last || {}, open = s.own || {};
 var editing = s.editing || null, sel = s.sel == null ? null : s.sel, drag = s.drag || null, over = s.over || null, moveMode = s.moveMode || 'dag';
 var put = function (o, k, val) { var n = Object.assign({}, o); if (val === undefined) delete n[k]; else n[k] = val; return n; };
@@ -66,7 +66,7 @@ var nextI = function (pt) { var q = p[pt.id]; return ((q && q.i != null ? q.i : 
 var nameOf = function (pt) { var d = dayOf(pt.k).dag; return pt.les ? pt.les + ' op ' + d : pt.slot === 'kracht' ? 'Kracht op ' + d : 'WOD van ' + d; };
 var visible = function (pt) { var cu = curOf(pt); return pt.slot !== 'kracht' || (!cu.weg && (!!cu.text || !!p[pt.id] || !!pt.base.text || editing === pt.id)); };
 var KEEP = { eigen: 1, moment: 1, blok: 1 };
-var snapK = function () { return { c: s.c, p: s.p, plan: s.plan, ign: s.ign, last: s.last }; };
+var snapK = function () { return { c: s.c, p: s.p, plan: s.plan, ign: s.ign, last: s.last, ken: s.ken }; };
 var asProp = function (cu, text) { return { as: { naam: cu.naam, text: text, bron: cu.bron, aang: KEEP[cu.bron] ? true : cu.aang, voor: cu.voor, vanText: cu.vanText } }; };
 
 // Whole day = dagtype + kracht + WOD. Other classes keep their weekday; a moment stays on its date.
@@ -88,12 +88,12 @@ var momentNote = function (k) { var d = dayOf(k); return d.moment + ' hoort bij 
 var PU = 'push ups', wods = PARTS.filter(function (q) { return q.slot === 'wod'; });
 var after = function (n) { return menu === 'att' && n > 1 ? 'att' : null; };
 var warns = [];
-var puParts = wods.filter(function (q) { return shown(q).indexOf(PU) >= 0; });
+var puParts = wods.filter(function (q) { return movesIn(shown(q), ken).indexOf(PU) >= 0; });
 var puOn = puParts.length > 2 && puParts.length > (ign.pu || 0);
 if (puOn) {
 var fp = puParts[puParts.length - 1], fc = curOf(fp);
 warns.push({ k: fp.k, title: 'Push ups staan er ' + puParts.length + ' keer in', text: puParts.map(function (q) { return dayOf(q.k).dag; }).join(', ') + '. Jouw regel is hoogstens 2.',
-fixLabel: 'Stel ring rows voor op ' + dayOf(fp.k).dag, fix: function () { return { p: put(p, fp.id, asProp(fc, shown(fp).split(PU).join('ring rows'))) }; }, ign: { pu: puParts.length } });
+fixLabel: 'Stel ring rows voor op ' + dayOf(fp.k).dag, fix: function () { return { p: put(p, fp.id, asProp(fc, swapIn(shown(fp), ken, function (x) { return x.naam === PU; }, 'ring rows'))) }; }, ign: { pu: puParts.length } });
 }
 var murph = curOf(partOf('do.wod')).bron === 'moment' && !p['do.wod'] && momentOn('do');
 if (!ign.long && murph && parsePlan(planOf('za')).t === '25–45') {
@@ -122,11 +122,11 @@ PARTS.forEach(function (q) {
 var cu = curOf(q);
 if (!cu.text || p[q.id] || !visible(q)) return;
 OFF.forEach(function (m) {
-var re = new RegExp(m[0] + 's?', 'gi'), key = 'off:' + q.id + ':' + m[0];
-if (!re.test(cu.text) || ign[key]) return;
+var key = 'off:' + q.id + ':' + m[0];
+if (movesIn(cu.text, ken).indexOf(m[0]) < 0 || ign[key]) return;
 var o = {}; o[key] = true;
 warns.push({ k: q.k, title: cap(m[0]) + ' staat uit', text: 'Je hebt ' + m[0] + ' uitgezet bij Bewegingen. Vervanger: ' + m[1] + '.', fixLabel: 'Stel ' + m[1] + ' voor',
-fix: function () { return { p: put(p, q.id, asProp(cu, cu.text.replace(new RegExp(m[0] + 's?', 'gi'), m[1]))) }; }, ign: o });
+fix: function () { return { p: put(p, q.id, asProp(cu, swapIn(cu.text, ken, function (x) { return x.naam === m[0]; }, schrijf(m[1])))) }; }, ign: o });
 });
 });
 var nW = warns.length;
@@ -134,23 +134,20 @@ warns = warns.map(function (w) { return { k: w.k, title: w.title, text: w.text, 
 fix: () => set(Object.assign(w.fix(), { menu: after(nW) })),
 ign: () => set({ ign: Object.assign({}, ign, w.ign), menu: after(nW) }) }; });
 
-var seg = function (line, on) {
-var out = [], rest = line, i;
-while (on && (i = rest.indexOf(PU)) >= 0) { if (i) out.push({ t: rest.slice(0, i), cls: '' }); out.push({ t: PU, cls: 'u' }); rest = rest.slice(i + PU.length); }
-if (rest) out.push({ t: rest, cls: '' });
-return { segs: out };
+// Amber marks a rule of the coach, grey marks a piece that does not count.
+var seg = function (line, on, id) {
+return segsOf(line, ken, function (x) { return x.vraag ? 'q' : on && x.naam === PU ? 'u' : ''; }, function (x) { return (e) => { if (e && e.stopPropagation) e.stopPropagation(); set({ menu: menu === 'ask:' + id + ':' + x.key ? null : 'ask:' + id + ':' + x.key }); }; });
 };
-var SKIP = /\b(amrap|rft|for time|emom|cap|rest|rounds|tabata|chipper|teams of|buddy|min on|tc)\b/i;
+var asksOf = function (pt) {
+var cu = curOf(pt);
+return p[pt.id] || !visible(pt) ? [] : asksIn(cu.text, ken).map(function (x) { return askOf(x, ken, act, K, function (to) {
+act('“' + x.vraag + '” is nu ' + to, { c: put(c, pt.id, Object.assign({}, cu, { text: swapIn(cu.text, ken, function (y) { return y.key === x.key; }, to), aang: KEEP[cu.bron] ? true : cu.aang })) }, K);
+}); });
+};
 var moves = function (k) {
 var out = [];
 PARTS.filter(function (q) { return q.k === k && !q.les && visible(q); }).forEach(function (q) {
-if (q.slot === 'kracht') { var cn = curOf(q); if (cn.text && cn.naam) out.push(low(cn.naam)); return; }
-shown(q).split('\n').forEach(function (l) {
-l = l.replace(/^[A-Z]:\s*/, '').replace(/^cashout:\s*/i, '').replace(/^\d+\.\s*/, '');
-if (!l || SKIP.test(l)) return;
-l = l.replace(/^[\d\s\-x–.]+(m|cal|s)?\s+/, '').replace(/\([^)]*\)\s*/g, '').replace(/\s+\d+\/\d+$/, '').replace(/\s+\d+(–\d+)?\s*s$/, '').replace(/,.*$/, '').replace(/^(max|alt)\s+/, '').trim();
-if (l && out.indexOf(l) < 0) out.push(l);
-});
+movesIn((q.slot === 'kracht' ? curOf(q).naam + '\n' : '') + shown(q), ken).forEach(function (n) { if (out.indexOf(n) < 0) out.push(n); });
 });
 return out.length ? out.join(', ') : 'Nog niets';
 };
@@ -178,6 +175,8 @@ nc.voor = planOf(k); if (nc.bron === 'afgeleid') nc.vanText = curOf(partOf(pt.va
 act('Voorstel overgenomen: ' + low(lbl), { c: put(c, id, nc), p: put(p, id, undefined), last: q.i != null ? put(last, id, q.i) : last }, K);
 };
 var off = function (o) { return o ? 'mi off' : 'mi'; };
+var write = function (t, pos) { set({ tpos: pos, c: put(c, id, t ? Object.assign({}, cu, { text: t, weg: false, voor: planOf(k), bron: KEEP[cu.bron] ? cu.bron : 'getypt', aang: KEEP[cu.bron] ? true : cu.aang }) : Object.assign({}, EMPTY, { voor: '' })) }); };
+var help = typeHelp(cu.text, ed ? s.tpos : null, ken, function (t) { write(t, null); }, function () { set({ tpos: null }); });
 var targets = mode === 'dag' ? dayTargets.map(function (o) {
 var okk = canDay(k) && canDay(o.k), full = PARTS.some(function (x) { return x.k === o.k && !x.les && (curOf(x).text || p[x.id]); });
 return { naam: cap(o.dag), sub: !okk ? 'moment' : full ? 'wisselen' : 'leeg', cls: okk ? 'mi' : 'mi off', go: okk ? () => swapDays(k, o.k) : () => set({ note: { text: momentNote(dayOf(k).moment && momentOn(k) ? k : o.k) }, undo: null, menu: null }) };
@@ -199,7 +198,7 @@ moveNote: mode === 'dag' ? 'Dagtype, kracht en WOD gaan samen. Andere lessen bli
 eigen: EIGEN.map(function (e) { return { naam: e.naam, sub: e.sub, go: () => act(e.naam + ' staat nu op ' + d.dag, { c: put(c, id, { naam: e.naam, text: e.text, bron: 'eigen', voor: planOf(k) }), p: put(p, id, undefined) }, K) }; }),
 targets: targets,
 isVast: !!cu.text && !isProp && !ed, hasNaam: !!cu.naam, naam: cu.naam, hasTag: !!tag && !!cu.text && !isProp && !ed, tag: tag,
-lines: cu.text.split('\n').map(function (l) { return seg(l, puOn && pt.slot === 'wod'); }), editLabel: 'Bewerk ' + low(lbl),
+lines: cu.text.split('\n').map(function (l) { return seg(l, puOn && pt.slot === 'wod', id); }), editLabel: 'Bewerk ' + low(lbl),
 isProp: isProp, propText: propText(pt), hasUnder: isProp && !!cu.text, ownText: cu.text, ownOpen: !!open[id],
 toggleOwn: () => set({ own: put(open, id, open[id] ? undefined : true) }), ownCls: open[id] ? 'chev' : 'chev rot',
 accept: q ? accept : () => {},
@@ -208,7 +207,8 @@ reject: () => set({ p: put(p, id, undefined), last: q && q.i != null ? put(last,
 isEd: ed || leeg, isLeeg: leeg && !ed, draft: cu.text, rows: Math.max(3, cu.text.split('\n').length + (ed ? 1 : 0)), edLabel: lbl,
 placeholder: pt.slot === 'kracht' ? 'Typ kracht of skill…' : 'Typ een WOD…',
 hasEdNote: ed && !!KEEP[cu.bron], edNote: 'Alleen ' + (cu.bron === 'eigen' ? 'deze dag. ' + cu.naam + ' in Eigen WODs blijft gelijk.' : cu.bron === 'moment' ? 'deze week. ' + cu.naam + ' blijft een moment.' : 'deze week. Het blok blijft gelijk.'),
-setDraft: (e) => { var t = e.target.value; set({ c: put(c, id, t ? Object.assign({}, cu, { text: t, weg: false, voor: planOf(k), bron: KEEP[cu.bron] ? cu.bron : 'getypt', aang: KEEP[cu.bron] ? true : cu.aang }) : Object.assign({}, EMPTY, { voor: '' })) }); },
+setDraft: (e) => write(e.target.value, e.target.selectionStart), hasSug: help.hasSug, sugs: help.sugs, key: help.key,
+askOpen: asksOf(pt).filter(function (x) { return menu === 'ask:' + id + ':' + x.key; }),
 focus: editOn(id, K), blur: editOff(lbl + ' aangepast', K),
 edit: () => set({ editing: id, esnap: snapK(), c: q ? put(c, id, { naam: '', text: propText(pt), bron: 'getypt', voor: planOf(k) }) : c, p: put(p, id, undefined), menu: null }),
 wisLabel: blok ? 'Sla week over' : 'Wis', wisDis: dis.wis ? 'true' : 'false', wisCls: off(dis.wis),
@@ -224,6 +224,7 @@ var k = d.k, now = planOf(k), mo = momentOn(k), pl = parsePlan(plan[k] || d.plan
 var setPlan = function (f, t) { var l = planLabel(f, fitIn(tijdFor(f), t)); act(cap(d.dag) + ' is nu ' + l, { plan: put(plan, k, l) }, K); };
 var mine = PARTS.filter(function (q) { return q.k === k && !q.les; }).map(function (q) { return partVals(q, i); });
 var kr = curOf(partOf(k + '.kr'));
+var asks = []; PARTS.filter(function (q) { return q.k === k; }).forEach(function (q) { asks = asks.concat(asksOf(q)); });
 var okDrop = drag && drag !== k && canDay(drag) && canDay(k);
 return {
 k: k, kort: d.kort, titel: d.titel, label: now, cm: planCol(pl.t, !!d.weekend), pin: mo, noPin: !mo,
@@ -241,7 +242,7 @@ custom: !!plan[k], reset: () => act(cap(d.dag) + ' terug naar template', { plan:
 parts: mine.filter(function (q) { return q.show; }),
 lessen: PARTS.filter(function (q) { return q.k === k && q.les; }).map(function (q) { return partVals(q, i); }),
 dagtype: mo ? 'Moment ' + d.moment + ' (template: ' + d.plan + ')' : now + (plan[k] ? ', aangepast deze week' : ''),
-blok: kr.bron === 'blok' && kr.text ? 'Accessoire, week 5 van 7' : kr.bron === 'blok' ? 'Accessoire, week overgeslagen' : 'Geen', bew: moves(k)
+blok: kr.bron === 'blok' && kr.text ? 'Accessoire, week 5 van 7' : kr.bron === 'blok' ? 'Accessoire, week overgeslagen' : 'Geen', bew: moves(k), asks: asks, hasAsks: asks.length > 0, askText: asks.length === 1 ? '1 beweging' : asks.length + ' bewegingen'
 };
 });
 v.days.forEach(function (d) { d.all = d.parts.concat(d.lessen); });
