@@ -1,4 +1,4 @@
-// Builds WeekNieuw from one model: a day has a plan (header) and parts (kracht, WOD, other classes) that all share one set of actions.
+// Builds WeekNieuw from one model: a day has a plan (header) and parts (kracht, WOD, other lessons) that all share one set of actions. Row 1 is Regulier, the rows below hold the other lessons.
 const fs = require('fs');
 const path = require('path');
 const { page, I, P, askBox, sugList } = require('./build.js');
@@ -28,7 +28,7 @@ const warnBox = (o) => `<div class="wb">
 // One part: the same markup and the same actions for kracht, WOD and every other class.
 const part = `<div class="{{q.partCls}}">
 <div style="min-width: 0; display: flex; flex-direction: column; gap: 2px">
-<sc-if value="{{q.hasKop}}" hint-placeholder-val="{{ false }}"><div class="ol">{{q.kop}}</div></sc-if>
+<sc-if value="{{q.hasKop}}" hint-placeholder-val="{{ false }}"><div class="lk" draggable="true" title="Sleep om de les te verplaatsen" onDragStart="{{q.dragStart}}" onDragEnd="{{dragEnd}}"><button class="lb" aria-label="{{q.kopLabel}}" aria-expanded="{{q.moveOpen}}" onClick="{{q.toggleMove}}">{{q.kop}}<span class="dc">${I('down', 12)}</span></button><sc-if value="{{q.extra}}" hint-placeholder-val="{{ false }}"><span class="src">deze week</span></sc-if></div></sc-if>
 <sc-if value="{{q.isVast}}" hint-placeholder-val="{{ true }}"><div>
 <sc-if value="{{q.hasNaam}}" hint-placeholder-val="{{ false }}"><div class="nm">{{q.naam}}</div></sc-if>
 <button class="wt" aria-label="{{q.editLabel}}" onClick="{{q.edit}}"><sc-for list="{{q.lines}}" as="l" hint-placeholder-count="4"><span style="display: block"><sc-for list="{{l.segs}}" as="g" hint-placeholder-count="1"><span class="{{g.cls}}" onClick="{{g.go}}">{{g.t}}</span></sc-for></span></sc-for></button>
@@ -48,7 +48,7 @@ const part = `<div class="{{q.partCls}}">
 <sc-if value="{{q.ownOpen}}" hint-placeholder-val="{{ false }}"><p class="wod own">{{q.ownText}}</p><div class="src" style="margin-top: 4px">Verwerpen zet deze terug.</div></sc-if></sc-if>
 </div></sc-if>
 <sc-if value="{{q.isEd}}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-direction: column; gap: 4px">
-<label><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">{{q.edLabel}}</span><textarea class="ed" rows="{{q.rows}}" placeholder="{{q.placeholder}}" value="{{q.draft}}" onChange="{{q.setDraft}}" onKeyDown="{{q.key}}" onFocus="{{q.focus}}" onBlur="{{q.blur}}"></textarea></label>
+<label><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">{{q.edLabel}}</span><textarea class="ed" ref="{{q.af}}" rows="{{q.rows}}" placeholder="{{q.placeholder}}" value="{{q.draft}}" onChange="{{q.setDraft}}" onKeyDown="{{q.key}}" onFocus="{{q.focus}}" onBlur="{{q.blur}}"></textarea></label>
 ${sugList('q')}
 <sc-if value="{{q.hasEdNote}}" hint-placeholder-val="{{ false }}"><div class="src">{{q.edNote}}</div></sc-if>
 <sc-if value="{{q.isLeeg}}" hint-placeholder-val="{{ true }}"><span style="display: flex; gap: 2px; margin-left: -6px">
@@ -63,8 +63,11 @@ ${sugList('q')}
 <button class="mi" role="menuitem" onClick="{{q.edit}}">${I('pencil', 14)}Bewerk</button>
 <button class="{{q.regenCls}}" role="menuitem" aria-disabled="{{q.regenDis}}" onClick="{{q.regen}}">${I('sparkle', 14)}Nieuw voorstel</button>
 <button class="{{q.pickCls}}" role="menuitem" aria-disabled="{{q.pickDis}}" onClick="{{q.togglePick}}">${I('lib', 14)}Kies eigen WOD</button>
+<sc-if value="{{q.canKr}}" hint-placeholder-val="{{ false }}"><button class="mi" role="menuitem" onClick="{{q.addKr}}">${I('plus', 14)}Voeg kracht/skill toe</button></sc-if>
 <button class="{{q.moveCls}}" role="menuitem" aria-disabled="{{q.moveDis}}" onClick="{{q.toggleMove}}">${I('move', 14)}Verplaats of wissel</button>
+<sc-if value="{{q.extra}}" hint-placeholder-val="{{ false }}"><button class="mi" role="menuitem" onClick="{{q.zetVast}}">${I('pin', 14)}{{q.vastLabel}}</button></sc-if>
 ${sep}<button class="{{q.wisCls}}" role="menuitem" aria-disabled="{{q.wisDis}}" onClick="{{q.wis}}">${I('trash', 14)}{{q.wisLabel}}</button>
+<sc-if value="{{q.hasKop}}" hint-placeholder-val="{{ false }}"><button class="mi" role="menuitem" onClick="{{q.haalWeg}}">${I('x', 14)}{{q.wegLabel}}</button></sc-if>
 <sc-if value="{{q.hasNote}}" hint-placeholder-val="{{ false }}">${sep}<div class="mnote">{{q.note}}</div></sc-if>
 </div></sc-if>
 <sc-for list="{{q.askOpen}}" as="a" hint-placeholder-count="0"><div class="{{q.popCls}}" style="top: calc(100% + 4px); width: 260px; padding: 4px">${askBox('a')}</div></sc-for>
@@ -74,20 +77,20 @@ ${sep}<button class="{{q.wisCls}}" role="menuitem" aria-disabled="{{q.wisDis}}" 
 ${sep}<a class="mi" href="WodsNieuw.dc.html">Alle eigen WODs</a>
 </div></sc-if>
 <sc-if value="{{q.moveOpen}}" hint-placeholder-val="{{ false }}"><div class="{{q.popCls}}" style="top: 26px; width: 240px">
-<div class="mh">Verplaats naar</div>
-<sc-if value="{{q.hasModes}}" hint-placeholder-val="{{ true }}"><div class="seg" role="group" aria-label="Wat verplaats je" style="margin: 2px 4px 4px"><button class="{{q.segDag}}" onClick="{{q.setDag}}">Hele dag</button><button class="{{q.segDeel}}" onClick="{{q.setDeel}}">{{q.deelLabel}}</button></div></sc-if>
+<div class="mh">{{q.moveKop}}</div>
+<sc-if value="{{q.hasModes}}" hint-placeholder-val="{{ true }}"><div class="seg" role="group" aria-label="Wat verplaats je" style="margin: 2px 4px 4px"><button class="{{q.segDag}}" onClick="{{q.setDag}}">Hele les</button><button class="{{q.segDeel}}" onClick="{{q.setDeel}}">{{q.deelLabel}}</button></div></sc-if>
 <sc-for list="{{q.targets}}" as="e" hint-placeholder-count="6"><button class="{{e.cls}}" onClick="{{e.go}}"><span style="flex: 1 1 auto">{{e.naam}}</span><span style="font-size: 12px; color: var(--tx3)">{{e.sub}}</span></button></sc-for>
-${sep}<div class="mnote">{{q.moveNote}}</div><div class="mnote" style="padding-top: 0">Of sleep de kop van de dag naar een andere dag.</div>
+${sep}<div class="mnote">{{q.moveNote}}</div><div class="mnote" style="padding-top: 0">{{q.dragHint}}</div>
 </div></sc-if>
 </div>`;
 
 const css = `.col{position:relative;min-width:0;display:flex;flex-direction:column;border-left:1px solid var(--ln)}.col:first-child{border-left:0}.col.sel{box-shadow:inset 0 0 0 2px var(--fc)}
-.dh{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px;padding:10px 4px 8px 12px;border:0;background:transparent;color:var(--tx);text-align:left;cursor:pointer;font:inherit}.dh:hover{background:var(--hv)}
+.dh{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px;padding:10px 4px 8px 12px;border:0;background:transparent;color:var(--tx);text-align:left;cursor:pointer;font:inherit}.dh:hover{background:var(--hv)}.dw{flex:1 1 auto;min-width:0}.dw .dh{width:100%;padding:10px 4px 2px 12px}.dw .dh.dl{flex-direction:row;padding:3px 4px 5px 12px}.dc{display:inline-flex;color:var(--tx3)}
 .dd{font-size:12px;font-weight:500;color:var(--tx3)}.dl{display:flex;align-items:center;gap:6px;font-weight:500;white-space:nowrap}
 .part{position:relative}.pm{position:absolute;top:-2px;right:-8px;background:var(--sf);box-shadow:0 0 0 2px var(--sf)}.part.prop .acts{margin-right:20px}.part.prop .pm{background:var(--prbg);box-shadow:none;top:2px;right:-4px}
 .yv{display:inline-flex;align-items:center;gap:4px;margin-top:6px;padding:0;border:0;background:transparent;color:var(--tx2);font:500 12px Inter,sans-serif;cursor:pointer}.yv:hover{color:var(--tx)}.own{color:var(--tx2);border-left:2px solid var(--ln2);padding-left:8px;margin-top:4px}
 .col.drag{opacity:.45}.col.drop{box-shadow:inset 0 0 0 2px var(--fc);background:color-mix(in srgb,var(--fc) 6%,transparent)}.col.nodrop{box-shadow:inset 0 0 0 2px var(--ln2)}
-.grip{display:inline-flex;margin-left:-10px;width:12px;opacity:0;color:var(--tx3)}.col:hover .grip{opacity:1}.dh[draggable="true"]{cursor:grab}
+.grip{display:inline-flex;margin-left:-10px;width:12px;opacity:0;color:var(--tx3)}.col:hover .grip{opacity:1}.dw[draggable="true"] .dh:first-child{cursor:grab}
 .note{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:30;display:flex;align-items:center;gap:8px;max-width:calc(100% - 48px);padding:6px 4px 6px 14px;border-radius:8px;background:var(--sf);color:var(--tx);font-size:13px;box-shadow:var(--sh)}
 .pm{opacity:0}.part:hover .pm,.part:focus-within .pm,.pm[aria-expanded="true"]{opacity:1}
 .wod{margin:0;white-space:pre-line;font-size:13px;line-height:20px}.nm{font-weight:600;font-size:13px}.src{font-size:12px;line-height:16px;color:var(--tx3)}
@@ -99,34 +102,55 @@ const css = `.col{position:relative;min-width:0;display:flex;flex-direction:colu
 .pl{left:6px;right:auto}.ib.off{color:var(--tx3);opacity:.5;cursor:default}.ib.off:hover{background:transparent}
 .mnote{padding:6px 10px 4px;font-size:12px;line-height:16px;color:var(--tx3)}.mh{padding:4px 10px 2px;font-size:12px;font-weight:500;color:var(--tx3)}
 @media (max-width:1399px){.wks{overflow-x:auto}}
-.ol{font-size:12px;font-weight:500;color:var(--tx3)}.chev{transition:transform .12s;display:inline-flex}.rot{transform:rotate(-90deg)}
+.ol{font-size:12px;font-weight:500;color:var(--tx3)}.lk{display:flex;align-items:center;gap:6px;padding-right:20px;cursor:grab}.lb{display:inline-flex;align-items:center;gap:4px;margin:0 -6px;padding:2px 6px;border:0;border-radius:6px;background:transparent;color:var(--tx2);font:500 12px/18px Inter,sans-serif;cursor:pointer}.lb:hover{background:var(--hv);color:var(--tx)}.plus{margin:0;color:var(--tx3)}.chev{transition:transform .12s;display:inline-flex}.rot{transform:rotate(-90deg)}
 .lst{display:flex;flex-direction:column;gap:12px;padding:0 12px 14px}`;
 
 const day = `<sc-for list="{{days}}" as="c" hint-placeholder-count="7">
 <div class="{{c.cls}}" onDragOver="{{c.dragOver}}" onDrop="{{c.drop}}">
 <div style="display: flex; align-items: flex-start">
-<button class="dh" draggable="{{c.dragAttr}}" title="{{c.dragTitle}}" onClick="{{c.pick}}" onDragStart="{{c.dragStart}}" onDragEnd="{{dragEnd}}"><span class="dd"><span class="grip">${I('grip', 12)}</span>{{c.kort}}</span><span class="dl"><sc-if value="{{c.pin}}" hint-placeholder-val="{{ false }}"><span title="Moment" style="display: inline-flex">${I('pin', 13)}</span></sc-if><sc-if value="{{c.noPin}}" hint-placeholder-val="{{ true }}"><span class="cm" style="background: {{c.cm}}"></span></sc-if>{{c.label}}</span></button>
+<div class="dw" draggable="{{c.dragAttr}}" title="{{c.dragTitle}}" onDragStart="{{c.dragStart}}" onDragEnd="{{dragEnd}}">
+<button class="dh" aria-label="{{c.titel}}, details" onClick="{{c.pick}}"><span class="dd"><span class="grip">${I('grip', 12)}</span>{{c.kort}}</span></button>
+<div class="ol" style="padding: 4px 12px 0">Regulier</div>
+<button class="dh dl" aria-label="{{c.typeLabel}}" aria-expanded="{{c.typeOpen}}" onClick="{{c.toggleType}}"><sc-if value="{{c.pin}}" hint-placeholder-val="{{ false }}"><span title="Moment" style="display: inline-flex">${I('pin', 13)}</span></sc-if><sc-if value="{{c.noPin}}" hint-placeholder-val="{{ true }}"><span class="cm" style="background: {{c.cm}}"></span></sc-if>{{c.label}}<span class="dc">${I('down', 12)}</span></button>
+</div>
 <div style="display: flex; padding: 6px 4px 0 0">
 <sc-if value="{{c.warn}}" hint-placeholder-val="{{ false }}"><button class="ib" ${sm} aria-label="Bekijk aandachtspunt" title="Bekijk aandachtspunt" aria-expanded="{{c.warnOpen}}" onClick="{{c.toggleWarn}}"><span class="dot"></span></button></sc-if>
 </div>
 </div>
+<sc-if value="{{c.typeOpen}}" hint-placeholder-val="{{ false }}"><div class="{{c.popCls}}" style="top: 82px; width: 272px">
+<div class="mh">Wissel met</div>
+<sc-for list="{{c.doelen}}" as="e" hint-placeholder-count="6"><button class="{{e.cls}}" onClick="{{e.go}}"><span class="cm" style="background: {{e.cm}}"></span><span style="flex: 1 1 auto">{{e.type}}</span><span style="font-size: 12px; color: var(--tx3)">{{e.dag}}</span></button></sc-for>
+<div class="mnote">De reguliere les wisselt: type, kracht/skill en WOD. De andere lessen van de dag blijven staan.</div>
+${sep}<div class="mh">Of kies een ander type</div>
+<div style="display: flex; gap: 8px; padding: 4px 10px">${fld('<span>Focus</span>', '<select class="fld" value="{{c.f}}" onChange="{{c.setF}}"><sc-for list="{{fOpts}}" as="o" hint-placeholder-count="7"><option>{{o.v}}</option></sc-for></select>')}${fld('<span>Tijdsdomein</span>', '<select class="fld" value="{{c.t}}" onChange="{{c.setT}}"><sc-for list="{{c.tOpts}}" as="o" hint-placeholder-count="4"><option>{{o.v}}</option></sc-for></select>')}</div>
+<div class="mnote">{{c.hint}} {{c.planNote}}</div>
+<sc-if value="{{c.custom}}" hint-placeholder-val="{{ false }}"><button class="mi" onClick="{{c.reset}}">Terug naar template</button></sc-if>
+</div></sc-if>
 <sc-if value="{{c.warnOpen}}" hint-placeholder-val="{{ false }}"><div class="{{c.popCls}}" style="top: 40px; width: 280px; padding: 4px"><sc-for list="{{c.warns}}" as="w" hint-placeholder-count="1">${warnBox('w')}</sc-for></div></sc-if>
 <div class="lst">
+<sc-if value="{{c.krShow}}" hint-placeholder-val="{{ false }}"><button class="yv" style="margin: 0; align-self: flex-start" aria-label="{{c.krLabel}}" onClick="{{c.addKr}}">${I('plus', 12)}Kracht/Skill</button></sc-if>
 <sc-for list="{{c.parts}}" as="q" hint-placeholder-count="1">${part}</sc-for>
 </div>
 </div>
 </sc-for>`;
 
-const others = `<button onClick="{{toggleOther}}" aria-expanded="{{otherOpen}}" style="width: 100%; display: flex; align-items: center; gap: 8px; padding: 10px 12px; border: 0; border-top: 1px solid var(--ln); background: transparent; color: var(--tx); font: 500 13px Inter, sans-serif; cursor: pointer; text-align: left">
-<span class="{{chevCls}}">${I('down')}</span>Andere lessen<span style="color: var(--tx3); font-weight: 400">50+, Powerlift / Oly, Ouder &amp; kind</span>
-</button>
-<sc-if value="{{otherOpen}}" hint-placeholder-val="{{ true }}">
+// Row 2 and further: one lesson per day, or the place to add one.
+const others = `<sc-if value="{{alleLessen}}" hint-placeholder-val="{{ true }}"><sc-for list="{{rijen}}" as="r" hint-placeholder-count="3">
 <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border-top: 1px solid var(--ln)">
-<sc-for list="{{days}}" as="c" hint-placeholder-count="7"><div class="col" style="padding-top: 10px"><div class="lst">
-<sc-for list="{{c.lessen}}" as="q" hint-placeholder-count="1">${part}</sc-for>
+<sc-for list="{{r.cellen}}" as="x" hint-placeholder-count="7"><div class="{{x.cls}}" onDragOver="{{x.dragOver}}" onDrop="{{x.drop}}"><div class="lst" style="padding-top: 8px; padding-bottom: 12px">
+<sc-for list="{{x.lessen}}" as="q" hint-placeholder-count="1">${part}</sc-for>
+<sc-if value="{{x.plus}}" hint-placeholder-val="{{ false }}"><div style="position: relative">
+<button class="yv plus" aria-label="{{x.plusLabel}}" aria-expanded="{{x.plusOpen}}" onClick="{{x.togglePlus}}">${I('plus', 12)}Les</button>
+<sc-if value="{{x.plusOpen}}" hint-placeholder-val="{{ false }}"><div class="{{x.popCls}}" style="top: 26px; width: 240px">
+<div class="mh">Les toevoegen</div>
+<sc-for list="{{x.soorten}}" as="e" hint-placeholder-count="4"><button class="mi" onClick="{{e.go}}">{{e.naam}}</button></sc-for>
+${sep}<div style="display: flex; gap: 6px; padding: 4px 10px"><input class="fld" aria-label="Naam van een nieuwe les" placeholder="Nieuwe les, typ een naam" value="{{x.naam}}" onChange="{{x.setNaam}}" onKeyDown="{{x.naamKey}}"><button class="b" aria-label="Voeg nieuwe les toe" onClick="{{x.voeg}}">${I('plus', 14)}</button></div>
+<div class="mnote">Geldt alleen deze week. Elke week kan daarna via het ⋯ menu van de les.</div>
+</div></sc-if>
+</div></sc-if>
 </div></div></sc-for>
 </div>
-</sc-if>`;
+</sc-for></sc-if>`;
 
 const body = `<div style="display: flex; flex-wrap: wrap; align-items: flex-start">
 <main style="flex: 999 1 760px; min-width: 0; padding: 16px 24px 32px; display: flex; flex-direction: column; gap: 12px">
@@ -138,6 +162,7 @@ const body = `<div style="display: flex; flex-wrap: wrap; align-items: flex-star
 <h1>Week 20</h1>
 <span style="color: var(--tx3); font-size: 14px">11 – 17 mei 2026</span>
 <div style="margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
+<div class="seg" role="group" aria-label="Welke lessen zie je"><button style="padding: 0 10px" class="{{segAlle}}" onClick="{{toonAlle}}">Alle lessen</button><button style="padding: 0 10px" class="{{segReg}}" onClick="{{toonReg}}">Alleen Regulier</button></div>
 <sc-if value="{{attShow}}" hint-placeholder-val="{{ true }}">
 <div style="position: relative">
 <button class="b g" aria-expanded="{{attOpen}}" onClick="{{toggleAtt}}"><span class="dot"></span>{{attLabel}}</button>
@@ -148,7 +173,7 @@ const body = `<div style="display: flex; flex-wrap: wrap; align-items: flex-star
 </sc-if>
 </div>
 </sc-if>
-<button class="b p" onClick="{{fillEmpty}}">${I('sparkle', 14)}Vul lege dagen</button>
+<button class="b p" onClick="{{fillEmpty}}">${I('sparkle', 14)}Vul lege lessen</button>
 <div style="position: relative">
 <button class="ib" aria-label="Weekmenu" aria-expanded="{{weekOpen}}" onClick="{{toggleWeek}}">${I('more')}</button>
 <sc-if value="{{weekOpen}}" hint-placeholder-val="{{ false }}">
@@ -179,21 +204,15 @@ ${others}
 <h2>{{d.titel}}</h2>
 <button class="ib" style="margin-left: auto" aria-label="Sluit details" onClick="{{closePanel}}">${I('x')}</button>
 </div>
-<div style="display: flex; flex-direction: column; gap: 8px; padding-bottom: 14px; border-bottom: 1px solid var(--ln)">
-<div style="font-size: 13px; font-weight: 500">Dagtype</div>
-<div style="display: flex; gap: 8px">${fld('<span>Focus</span>', '<select class="fld" value="{{d.f}}" onChange="{{d.setF}}"><sc-for list="{{fOpts}}" as="o" hint-placeholder-count="7"><option>{{o.v}}</option></sc-for></select>')}${fld('<span>Tijdsdomein</span>', '<select class="fld" value="{{d.t}}" onChange="{{d.setT}}"><sc-for list="{{d.tOpts}}" as="o" hint-placeholder-count="4"><option>{{o.v}}</option></sc-for></select>')}</div>
-<div class="hint">{{d.hint}} {{d.planNote}}</div>
-<sc-if value="{{d.custom}}" hint-placeholder-val="{{ false }}"><div><button class="b g" style="margin-left: -10px" onClick="{{d.reset}}">Terug naar template</button></div></sc-if>
-</div>
 <div style="display: flex; flex-direction: column">
-<div class="pr"><span>Nu</span><span>{{d.dagtype}}</span></div>
+<div class="pr"><span>Type Regulier</span><span>{{d.dagtype}}</span></div>
 <sc-for list="{{d.all}}" as="q" hint-placeholder-count="2"><div class="pr"><span>{{q.label}}</span><span>{{q.status}}</span></div></sc-for>
 <div class="pr"><span>Blok</span><span>{{d.blok}}</span></div>
 <div class="pr"><span>Bewegingen</span><span>{{d.bew}}</span></div>
 <sc-if value="{{d.hasAsks}}" hint-placeholder-val="{{ false }}"><div class="pr"><span>Telt niet mee</span><span>{{d.askText}}</span></div></sc-if>
 </div>
 <sc-if value="{{d.hasAsks}}" hint-placeholder-val="{{ false }}"><div style="border: 1px solid var(--ln); border-radius: 8px"><sc-for list="{{d.asks}}" as="a" hint-placeholder-count="1">${askBox('a')}</sc-for></div></sc-if>
-<div class="hint">Elk onderdeel heeft zijn eigen ⋯ menu. Sleep de kop van een dag om de hele dag te verplaatsen.</div>
+<div class="hint">Elke les heeft zijn eigen ⋯ menu. Klik op het type of de naam van een les om te wisselen, of sleep de les.</div>
 </aside>
 </sc-if>
 </div>

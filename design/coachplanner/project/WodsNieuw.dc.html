@@ -38,7 +38,7 @@ h1{margin:0;font-size:20px;line-height:28px;font-weight:600}h2{margin:0;font-siz
 .ed{display:block;width:100%;box-sizing:border-box;border:1px solid var(--ln2);border-radius:6px;background:var(--sf);color:var(--tx);resize:vertical;padding:8px;font:400 14px/22px Inter,sans-serif}
 </style>
 </helmet>
-<div class="{{rootCls}}">
+<div class="{{rootCls}}" tabindex="-1" style="outline: none" onClick="{{rootClick}}" onKeyDown="{{rootKey}}">
 <header style="height: 48px; padding: 0 16px; display: flex; align-items: center; gap: 24px; background: var(--sf); border-bottom: 1px solid var(--ln)">
 <strong style="font-size: 15px; font-weight: 600; letter-spacing: -0.01em">WODsmith</strong>
 <nav aria-label="Hoofdmenu" style="display: flex; gap: 2px; min-width: 0; overflow-x: auto">
@@ -111,7 +111,7 @@ h1{margin:0;font-size:20px;line-height:28px;font-weight:600}h2{margin:0;font-siz
 </div>
 <div style="border-top: 1px solid var(--ln); padding-top: 16px; display: flex; flex-direction: column; gap: 8px">
 <sc-if value="{{editing}}" hint-placeholder-val="{{ false }}">
-<label><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">WOD-tekst</span><textarea class="ed" rows="14" autofocus value="{{cur.text}}" onChange="{{setText}}" onKeyDown="{{key}}" onFocus="{{textOn}}" onBlur="{{textOff}}"></textarea></label>
+<label><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">WOD-tekst</span><textarea class="ed" rows="14" ref="{{textRef}}" value="{{cur.text}}" onChange="{{setText}}" onKeyDown="{{key}}" onFocus="{{textOn}}" onBlur="{{textOff}}"></textarea></label>
 <sc-if value="{{hasSug}}" hint-placeholder-val="{{ false }}"><div role="group" aria-label="Bewegingen uit je lijst" style="display: flex; flex-direction: column"><sc-for list="{{sugs}}" as="n" hint-placeholder-count="2"><button class="mi" style="height: 28px; padding: 0 8px" onMouseDown="{{n.hold}}" onClick="{{n.go}}"><span style="flex: 1 1 auto">{{n.naam}}</span><sc-if value="{{n.eerste}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: var(--tx3)">Tab</span></sc-if></button></sc-for></div></sc-if>
 </sc-if>
 <sc-if value="{{viewing}}" hint-placeholder-val="{{ true }}">
@@ -148,6 +148,8 @@ var editOn = function (id, keys) { return function () { if (s.editing !== id) se
 var editOff = function (text, keys, extra) { return function () { var e = s.esnap || {}; var ch = keys.some(function (k) { return JSON.stringify(s[k]) !== JSON.stringify(e[k]); }); set(Object.assign(ch ? { editing: null, esnap: null, undo: { text: text, snap: e } } : { editing: null, esnap: null }, extra || {})); }; };
 return { s: s, set: set, menu: menu, toggle: toggle, act: act, editOn: editOn, editOff: editOff, v: {
 undoShow: !!s.undo, undoText: s.undo ? s.undo.text : '', undo: () => set(Object.assign({ undo: null }, s.undo ? s.undo.snap : {})), closeUndo: () => set({ undo: null }),
+// A menu closes with a click next to it or with Escape, on every screen.
+rootClick: (e) => { if (menu && !e.target.closest('button, a, select, .pop, .q, [role="button"]')) set({ menu: null }); }, rootKey: (e) => { if (menu && e.key === 'Escape') set({ menu: null }); },
 rootCls: 'app ' + (dark ? 'dk' : 'lt'), appOpen: menu === 'app', toggleApp: toggle('app'),
 segLicht: theme === 'licht' ? 'on' : '', segDonker: theme === 'donker' ? 'on' : '', segSys: theme === 'systeem' ? 'on' : '',
 setLicht: () => set({ theme: 'licht' }), setDonker: () => set({ theme: 'donker' }), setSys: () => set({ theme: 'systeem' })
@@ -368,6 +370,9 @@ if (got.length) return got.sort(function (a, b) { return (ROW[b] ? ROW[b][5] : 0
 }
 return [];
 };
+// ref for a field that the coach just opened: the caret goes to the end, once. The canvas runtime ignores autofocus.
+var focusOnce = function (el) { if (!el || el.getAttribute('data-open')) return; el.setAttribute('data-open', '1'); el.focus(); el.setSelectionRange(el.value.length, el.value.length); };
+var noFocus = function (el) { if (el) el.removeAttribute('data-open'); };
 // Typing help for one textarea. write(text) stores it; the caret goes back behind the inserted name.
 var typeHelp = function (text, pos, ken, write, stop) {
 var sugs = sugsOf(text, pos, ken);
@@ -412,7 +417,7 @@ var ken = s.ken || {}, TK = ['texts', 'ken'];
 var write = function (t, pos) { var o = Object.assign({}, texts); o[sel] = t; set({ texts: o, tpos: pos }); };
 var seg = function (line) { return segsOf(line, ken, function (x) { return x.vraag ? 'q' : ''; }, function () { return function () {}; }); };
 var help = typeHelp(text, s.edit ? s.tpos : null, ken, function (t) { write(t, null); }, function () { set({ tpos: null }); });
-v.hasSug = help.hasSug; v.sugs = help.sugs; v.key = help.key;
+v.textRef = focusOnce; v.hasSug = help.hasSug; v.sugs = help.sugs; v.key = help.key;
 v.asks = s.edit ? [] : asksIn(text, ken).map(function (x) { return askOf(x, ken, act, TK, function (to) { var o = Object.assign({}, texts); o[sel] = swapIn(text, ken, function (y) { return y.key === x.key; }, to); act('“' + x.vraag + '” is nu ' + to, { texts: o }, TK); }); });
 v.hasAsks = v.asks.length > 0;
 var nm = names[sel] != null ? names[sel] : w.naam;

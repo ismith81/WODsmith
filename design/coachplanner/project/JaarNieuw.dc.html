@@ -39,7 +39,7 @@ h1{margin:0;font-size:20px;line-height:28px;font-weight:600}h2{margin:0;font-siz
 .rm{opacity:0}.app div:hover>.rm,.rm:focus-visible,.rm[aria-expanded="true"]{opacity:1}@media (pointer:coarse){.rm{opacity:1}}.dot{width:6px;height:6px;border-radius:50%;background:var(--atd);display:inline-block}
 </style>
 </helmet>
-<div class="{{rootCls}}">
+<div class="{{rootCls}}" tabindex="-1" style="outline: none" onClick="{{rootClick}}" onKeyDown="{{rootKey}}">
 <header style="height: 48px; padding: 0 16px; display: flex; align-items: center; gap: 24px; background: var(--sf); border-bottom: 1px solid var(--ln)">
 <strong style="font-size: 15px; font-weight: 600; letter-spacing: -0.01em">WODsmith</strong>
 <nav aria-label="Hoofdmenu" style="display: flex; gap: 2px; min-width: 0; overflow-x: auto">
@@ -69,7 +69,7 @@ h1{margin:0;font-size:20px;line-height:28px;font-weight:600}h2{margin:0;font-siz
 <main style="padding: 16px 24px 32px; display: flex; flex-direction: column; gap: 12px">
 <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
 <h1>2026</h1>
-<span style="color: var(--tx3); font-size: 14px">22 van 53 weken vast</span>
+<span style="color: var(--tx3); font-size: 14px">{{vastText}}</span>
 <div style="margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
 <div style="position: relative">
 <button class="ib" aria-label="Uitleg kleuren" aria-expanded="{{infoOpen}}" onClick="{{toggleInfo}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></button>
@@ -160,6 +160,8 @@ var editOn = function (id, keys) { return function () { if (s.editing !== id) se
 var editOff = function (text, keys, extra) { return function () { var e = s.esnap || {}; var ch = keys.some(function (k) { return JSON.stringify(s[k]) !== JSON.stringify(e[k]); }); set(Object.assign(ch ? { editing: null, esnap: null, undo: { text: text, snap: e } } : { editing: null, esnap: null }, extra || {})); }; };
 return { s: s, set: set, menu: menu, toggle: toggle, act: act, editOn: editOn, editOff: editOff, v: {
 undoShow: !!s.undo, undoText: s.undo ? s.undo.text : '', undo: () => set(Object.assign({ undo: null }, s.undo ? s.undo.snap : {})), closeUndo: () => set({ undo: null }),
+// A menu closes with a click next to it or with Escape, on every screen.
+rootClick: (e) => { if (menu && !e.target.closest('button, a, select, .pop, .q, [role="button"]')) set({ menu: null }); }, rootKey: (e) => { if (menu && e.key === 'Escape') set({ menu: null }); },
 rootCls: 'app ' + (dark ? 'dk' : 'lt'), appOpen: menu === 'app', toggleApp: toggle('app'),
 segLicht: theme === 'licht' ? 'on' : '', segDonker: theme === 'donker' ? 'on' : '', segSys: theme === 'systeem' ? 'on' : '',
 setLicht: () => set({ theme: 'licht' }), setDonker: () => set({ theme: 'donker' }), setSys: () => set({ theme: 'systeem' })
@@ -167,56 +169,84 @@ setLicht: () => set({ theme: 'licht' }), setDonker: () => set({ theme: 'donker' 
 }
 renderVals() {
 var b = this.base(), s = b.s, set = b.set, menu = b.menu, toggle = b.toggle, act = b.act, editOn = b.editOn, editOff = b.editOff, v = b.v;
-var A = '25\u201345|Buddy', B = 'Buddy|15\u201325';
+var FOCUS_WEEK = ['LBS', 'UBS', 'GYM', 'OLY', 'INT'];
+var FOCUS_ALL = FOCUS_WEEK.concat(['Buddy', 'Geen focus']);
+var tijdFor = function (f) { return f === 'INT' ? ['0–3'] : f === 'Buddy' ? ['Geen'] : ['3–8', '8–15', '15–25', '25–45']; };
+var opbouwFor = function (f) { return f === 'INT' ? ['Intervallen'] : f === 'Buddy' ? ['Partner-WOD'] : ['Kracht/Skill + WOD', 'Alleen WOD']; };
+var fitIn = function (list, x) { return list.indexOf(x) >= 0 ? x : list[0]; };
+var parsePlan = function (label) { if (label === 'Buddy') return { f: 'Buddy', t: 'Geen' }; var p = label.split(' '); return { f: p[1] || 'Geen focus', t: p[0] }; };
+var planLabel = function (f, t) { return f === 'Buddy' ? 'Buddy' : f === 'Geen focus' ? t : t + ' ' + f; };
+var planCol = function (t, weekend) { return weekend ? 'var(--wk)' : t === '0–3' ? 'var(--int)' : (t === '15–25' || t === '25–45') ? 'var(--lang)' : 'var(--kort)'; };
+var planHint = function (f) { return f === 'INT' ? 'INT is altijd 0–3.' : f === 'Buddy' ? 'Buddy heeft geen vast tijdsdomein.' : '0–3 hoort bij INT.'; };
+var optsOf = function (list) { return list.map(function (x) { return { v: x }; }); };
+// The coach's limit from Opzet, Regels.
+var MAX_KEER = 2;
+
+// The year plan: template rotation, closed days and strength blocks. Jaar, Opzet and Week read the same data.
 var T = [
-['ggmgc', '3\u20138 LBS|8\u201315 UBS|15\u201325 OLY|8\u201315 GYM|0\u20133 INT|' + A],
-['gmgmg', '8\u201315 UBS|0\u20133 INT|8\u201315 LBS|25\u201345 GYM|3\u20138 OLY|' + B],
-['mgcgg', '15\u201325 GYM|8\u201315 LBS|0\u20133 INT|3\u20138 UBS|8\u201315 OLY|' + A],
-['gmggm', '3\u20138 OLY|0\u20133 INT|8\u201315 UBS|8\u201315 LBS|25\u201345 GYM|' + B],
-['mggmg', '15\u201325 OLY|8\u201315 GYM|3\u20138 LBS|0\u20133 INT|8\u201315 UBS|' + A],
-['gmggc', '8\u201315 LBS|25\u201345 GYM|8\u201315 UBS|3\u20138 OLY|0\u20133 INT|' + B],
-['gmmgg', '3\u20138 UBS|15\u201325 OLY|0\u20133 INT|8\u201315 LBS|8\u201315 GYM|' + A],
-['cggmg', '0\u20133 INT|8\u201315 LBS|8\u201315 UBS|25\u201345 GYM|3\u20138 OLY|' + B],
-['gmgcg', '8\u201315 GYM|15\u201325 OLY|3\u20138 LBS|0\u20133 INT|8\u201315 UBS|' + A],
-['mgmgg', '0\u20133 INT|8\u201315 LBS|25\u201345 GYM|8\u201315 UBS|3\u20138 OLY|' + B],
-['gcggm', '8\u201315 LBS|0\u20133 INT|8\u201315 UBS|3\u20138 GYM|15\u201325 OLY|' + A],
-['mggmg', '25\u201345 GYM|8\u201315 UBS|3\u20138 OLY|0\u20133 INT|8\u201315 LBS|' + B]
-];
-var COL = { g: 'var(--kort)', m: 'var(--lang)', c: 'var(--int)', x: 'var(--wk)' };
-var M = ['jan', 'feb', 'mrt', 'apr', 'mei', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'];
+'3–8 LBS|8–15 UBS|15–25 OLY|8–15 GYM|0–3 INT|25–45|Buddy',
+'8–15 UBS|0–3 INT|8–15 LBS|25–45 GYM|3–8 OLY|Buddy|15–25',
+'15–25 GYM|8–15 LBS|0–3 INT|3–8 UBS|8–15 OLY|25–45|Buddy',
+'3–8 OLY|0–3 INT|8–15 UBS|8–15 LBS|25–45 GYM|Buddy|15–25',
+'15–25 OLY|8–15 GYM|3–8 LBS|0–3 INT|8–15 UBS|25–45|Buddy',
+'8–15 LBS|25–45 GYM|8–15 UBS|3–8 OLY|0–3 INT|Buddy|15–25',
+'3–8 UBS|15–25 OLY|0–3 INT|8–15 LBS|8–15 GYM|25–45|Buddy',
+'0–3 INT|8–15 LBS|8–15 UBS|25–45 GYM|3–8 OLY|Buddy|15–25',
+'8–15 GYM|15–25 OLY|3–8 LBS|0–3 INT|8–15 UBS|25–45|Buddy',
+'0–3 INT|8–15 LBS|25–45 GYM|8–15 UBS|3–8 OLY|Buddy|15–25',
+'8–15 LBS|0–3 INT|8–15 UBS|3–8 GYM|15–25 OLY|25–45|Buddy',
+'25–45 GYM|8–15 UBS|3–8 OLY|0–3 INT|8–15 LBS|Buddy|15–25'
+].map(function (x) { return x.split('|'); });
+var tplOf = function (n) { return T[(((n - 16) % 12) + 12) % 12]; };
+// How week 20 stands on the Week screen, per day. wcheck.js compares it with that screen.
+var WEEK20 = ['vast', 'voorstel', 'vast', 'vast', 'voorstel', 'leeg', 'vast'];
 var DG = ['Ma', 'Di', 'Wo', 'Do', 'Vr', 'Za', 'Zo'];
-var EV = { '9-4': 'Open 26.1', '10-4': 'Open 26.2', '11-4': 'Open 26.3', '20-3': 'MURPH', '22-5': 'Box Throwdown', '36-1': 'Woodline 9 jaarswod', '49-5': 'Pietenwod', '52-3': 'Kerst WOD' };
 var DI = { '1-3': 'Nieuwjaar', '15-0': 'Paasmaandag', '18-0': 'Koningsdag', '22-0': 'Pinkstermaandag', '52-4': 'Eerste kerstdag', '52-5': 'Tweede kerstdag' };
-var BL = [{ a: 6, z: 15, n: '5x5 naar 5x2', t: 1, f: ['LBS', 'UBS'] }, { a: 16, z: 22, n: 'Accessoire', t: 0, f: ['UBS'] }, { a: 23, z: 33, n: '8-8-8-8-8 naar 2-2-2-2-2', t: 1, f: ['LBS', 'UBS'] }, { a: 34, z: 43, n: 'Powerblock 5RM', t: 1, f: ['LBS', 'UBS'] }, { a: 44, z: 50, n: 'Pull-up blok', t: 1, f: ['UBS', 'GYM'] }];
-var skip = s.skip || [], force = s.force || [];
+// a and z are the planned weeks, t = has a test and retest, f = training days. Rows: planned weeks, schema, load.
+var BL = [
+{ a: 6, z: 15, n: '5x5 naar 5x2', t: 1, f: ['LBS', 'UBS'], rows: [[6, 6, '45 min to find a 1RM', 'Test: front squat, bench press, sumo deadlift'], [7, 7, '5 x 5', '60 / 65 / 70 / 70 / 70+ %'], [8, 8, '5 x 5', '65 / 70 / 75 / 75 / 75+ %'], [9, 9, '5 x 5', '70 / 75 / 80 / 80 / 80+ %'], [10, 11, '5 x 4', '75 / 80 / 85 / 85 / 85+ %'], [12, 13, '5 x 3', '80 / 85 / 90 / 90 / 90+ %'], [14, 14, '5 x 2', '85 / 90 / 95 / 95 / 95+ %'], [15, 15, '45 min to find a 1RM', 'Retest']] },
+{ a: 16, z: 22, n: 'Accessoire', t: 0, f: ['UBS'], rows: [[16, 22, 'incline DB row 5 x 8–12', '1 set every 2 min']] },
+{ a: 23, z: 33, n: '8-8-8-8-8 naar 2-2-2-2-2', t: 1, f: ['LBS', 'UBS'], rows: [[23, 23, '1k row for time', 'Test'], [24, 26, '8-8-8-8-8', 'Every 2 min'], [27, 28, '6-6-6-6-6', 'Every 2 min'], [29, 30, '4-4-4-4-4', 'Every 2 min'], [31, 32, '2-2-2-2-2', 'Every 2 min'], [33, 33, '1k row for time', 'Retest']] },
+{ a: 34, z: 43, n: 'Powerblock 5RM', t: 1, f: ['LBS', 'UBS'], rows: [[34, 34, '45 min to find a 5RM', 'Test: backsquat, bench press, deadlift'], [35, 36, '4 x 5–6', 'Op of net onder 5RM'], [37, 38, '4 x 6–7', '5RM + 3 / 5 kg'], [39, 40, '4 x 7–8', '5RM + 3 / 5 kg'], [41, 42, '4 x 5–6', '5RM + 5 / 8 kg'], [43, 43, '5RM', 'Retest']] },
+{ a: 44, z: 50, n: 'Pull-up blok', t: 1, f: ['UBS', 'GYM'], rows: [[44, 44, '5 sets max (banded) strict pull ups', 'Test, score is totaal'], [45, 46, '5 x 3–5 (banded) negatives', '1 set every 2 min'], [47, 48, '5 x 5–15 kipping pull ups of swings', '1 set every 2 min'], [49, 50, '10 min emom, 1–5 strict pull ups', 'Laatste week is de retest']] }
+];
 // A closed day that falls on one of the block's training days skips that week, unless the coach counts it anyway.
 var closedFor = function (x, w) {
-var lab = T[(((w - 16) % 12) + 12) % 12][1].split('|');
-for (var i = 0; i < 5; i++) { var f = (lab[i] || '').split(' ')[1]; if (DI[w + '-' + i] && x.f.indexOf(f) >= 0) return { name: DI[w + '-' + i], f: f, dag: DG[i].toLowerCase() }; }
+for (var i = 0; i < 5; i++) { var f = tplOf(w)[i].split(' ')[1]; if (DI[w + '-' + i] && x.f.indexOf(f) >= 0) return { name: DI[w + '-' + i], f: f, dag: DG[i].toLowerCase() }; }
 return null;
 };
 // Blocks share the strength slot, so a skipped week pushes the block and every block after it that would overlap.
-var layout = function (sk) {
+var layout = function (skip, force) {
 var occ = {}, end = 0, out = BL.map(function (x) {
-var need = x.z - x.a + 1, w = Math.max(x.a, end + 1), got = 0, na = null;
-while (got < need) { var why = force.indexOf(w) < 0 ? closedFor(x, w) : null; if (sk.indexOf(w) >= 0 || why) occ[w] = { x: x, gap: true, why: why }; else { if (na === null) na = w; got++; occ[w] = { x: x, i: got, need: need }; } w++; }
-end = w - 1; return { x: x, na: na, nz: end };
+var need = x.z - x.a + 1, w = Math.max(x.a, end + 1), weken = [];
+while (weken.length < need) { var why = force.indexOf(w) < 0 ? closedFor(x, w) : null; if (skip.indexOf(w) >= 0 || why) occ[w] = { x: x, gap: true, why: why }; else { weken.push(w); occ[w] = { x: x, i: weken.length, need: need }; } w++; }
+end = w - 1; return { x: x, weken: weken, nz: end };
 });
 return { occ: occ, blocks: out };
 };
-var L = layout(skip), occ = L.occ;
+// [16, 17, 18, 20] reads as "16 t/m 20, zonder 19".
+var wekenTekst = function (l) {
+var a = l[0], z = l[l.length - 1], mis = [];
+for (var w = a; w <= z; w++) if (l.indexOf(w) < 0) mis.push(w);
+return a === z ? '' + a : a + (z === a + 1 ? ' en ' : ' t/m ') + z + (mis.length ? ', zonder ' + mis.join(' en ') : '');
+};
+
+var M = ['jan', 'feb', 'mrt', 'apr', 'mei', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'];
+var EV = { '9-4': 'Open 26.1', '10-4': 'Open 26.2', '11-4': 'Open 26.3', '20-3': 'MURPH', '22-5': 'Box Throwdown', '36-1': 'Woodline 9 jaarswod', '49-5': 'Pietenwod', '52-3': 'Kerst WOD' };
+var skip = s.skip || [], force = s.force || [];
+var L = layout(skip, force), occ = L.occ;
 var endOf = function (lay, x) { return lay.blocks.filter(function (b) { return b.x === x; })[0].nz; };
 var late = L.blocks.filter(function (b) { return b.nz > 53; });
 v.over = late.length > 0; v.overText = late.map(function (b) { return b.x.n + ' loopt nu tot week ' + b.nz; }).join(', ') + ', na het einde van het jaar. Zet een overgeslagen week terug of kort een blok in bij Opzet.';
 var hov = s.hov == null ? null : s.hov;
-var weeks = [];
+var weeks = [], vast = 0;
 for (var n = 1; n <= 53; n++) {
 var d = new Date(2025, 11, 29 + (n - 1) * 7), e = new Date(2025, 11, 29 + (n - 1) * 7 + 6);
-var t = T[(((n - 16) % 12) + 12) % 12], pat = t[0] + 'xx', labels = t[1].split('|');
-var state = n <= 22 ? 'vast' : n <= 28 ? 'voorstel' : 'leeg';
+var labels = tplOf(n), dagen = n === 20 ? WEEK20 : labels.map(function () { return n <= 22 ? 'vast' : n <= 28 ? 'voorstel' : 'leeg'; });
+if (dagen.every(function (x) { return x === 'vast'; })) vast++;
 var cells = [], lines = [];
 for (var i = 0; i < 7; i++) {
-var col = COL[pat[i]], key = n + '-' + i;
+var col = planCol(parsePlan(labels[i]).t, i >= 5), state = dagen[i], key = n + '-' + i;
 if (DI[key]) { cells.push({ bg: 'repeating-linear-gradient(45deg, var(--ln2) 0 2px, transparent 2px 5px)', sh: 'inset 0 0 0 1px var(--ln2)', ev: false }); lines.push({ d: DG[i], t: 'Dicht, ' + DI[key] }); }
 else if (EV[key]) { cells.push({ bg: col, sh: 'none', ev: true }); lines.push({ d: DG[i], t: EV[key] }); }
 else if (state === 'vast') { cells.push({ bg: col, sh: 'none', ev: false }); lines.push({ d: DG[i], t: labels[i] }); }
@@ -233,7 +263,7 @@ blok = first ? o.x.n : lastW && shift ? (o.x.t ? 'retest, ' : 'einde, ') + shift
 blokCol = first ? 'var(--tx2)' : 'var(--tx3)';
 blokLine = o.x.n + ', week ' + o.i + ' van ' + o.need + (o.x.t && first ? ', test' : o.x.t && lastW ? ', retest' : '');
 }
-var inBlock = !!o && !o.gap, after = inBlock ? layout(skip.concat([n])) : null;
+var inBlock = !!o && !o.gap, after = inBlock ? layout(skip.concat([n]), force) : null;
 var skipText = inBlock ? 'Week ' + n + ' overgeslagen. ' + o.x.n + ' loopt nu tot week ' + endOf(after, o.x) + (after.blocks.some(function (b, j) { return b.x !== o.x && b.nz !== L.blocks[j].nz; }) ? ', de blokken erna schuiven mee.' : '.') : '';
 weeks.push({
 nr: n, date: d.getDate() + ' ' + M[d.getMonth()], cls: n === 20 ? 'wk nu' : 'wk',
@@ -250,6 +280,7 @@ lines: lines,
 enter: (function (k) { return () => set({ hov: k }); })(n), leave: () => set({ hov: null })
 });
 }
+v.vastText = vast + ' van 53 weken vast';
 v.cols = [{ weeks: weeks.slice(0, 18) }, { weeks: weeks.slice(18, 36) }, { weeks: weeks.slice(36) }];
 v.infoOpen = menu === 'info'; v.toggleInfo = toggle('info');
 v.yearOpen = menu === 'year'; v.toggleYear = toggle('year');

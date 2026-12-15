@@ -211,6 +211,9 @@ if (got.length) return got.sort(function (a, b) { return (ROW[b] ? ROW[b][5] : 0
 }
 return [];
 };
+// ref for a field that the coach just opened: the caret goes to the end, once. The canvas runtime ignores autofocus.
+var focusOnce = function (el) { if (!el || el.getAttribute('data-open')) return; el.setAttribute('data-open', '1'); el.focus(); el.setSelectionRange(el.value.length, el.value.length); };
+var noFocus = function (el) { if (el) el.removeAttribute('data-open'); };
 // Typing help for one textarea. write(text) stores it; the caret goes back behind the inserted name.
 var typeHelp = function (text, pos, ken, write, stop) {
 var sugs = sugsOf(text, pos, ken);
