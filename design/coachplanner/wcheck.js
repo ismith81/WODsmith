@@ -21,7 +21,7 @@ const text = (q) => q.lines.map((l) => l.segs.map((g) => g.t).join('')).join('\n
 
 const v0 = r();
 const names = (re) => [...new Set((body.match(re) || []).map((h) => h.replace(/[{}\s]/g, '').split('.')[1]))];
-const top = [...new Set((body.match(/\{\{\s*([\w.$]+)\s*\}\}/g) || []).map((h) => h.replace(/[{}\s]/g, '').split('.')[0]))].filter((h) => !['c', 'd', 'q', 'l', 'g', 'e', 'w', 'o', 'a', 'n', 'x', 'r', 'true', 'false'].includes(h));
+const top = [...new Set((body.match(/\{\{\s*([\w.$]+)\s*\}\}/g) || []).map((h) => h.replace(/[{}\s]/g, '').split('.')[0]))].filter((h) => !['c', 'd', 'q', 'l', 'g', 'e', 'w', 'o', 'a', 'n', 'x', 'r', 'y', 'true', 'false'].includes(h));
 assert.deepStrictEqual(top.filter((h) => !(h in v0)), [], 'top-level holes');
 for (const k of names(/\{\{\s*q\.\w+\s*\}\}/g)) assert.ok(k in v0.days[0].parts[0], 'part hole ' + k);
 for (const k of names(/\{\{\s*[cd]\.\w+\s*\}\}/g)) assert.ok(k in v0.days[0], 'day hole ' + k);
@@ -101,7 +101,7 @@ const lang0 = r().warns.find((w) => w.title === 'Twee lange stukken doordeweeks'
 assert.strictEqual(lang0.text, 'Maandag en donderdag (MURPH). Jouw regel is één.'); assert.strictEqual(lang0.fixLabel, 'Maak maandag 8–15 OLY');
 lang0.fix();
 assert.strictEqual(D('ma').label, '8–15 OLY'); assert.ok(ID('ma.wod').isProp && ID('ma.wod').hasUnder, 'a proposal on top, own WOD kept');
-assert.ok(!r().warns.some((w) => /lange stuk|Maandag is nu/.test(w.title)), 'solving one warning does not raise another');
+assert.ok(!r().warns.some((w) => /lange stuk|Maandag is /.test(w.title)), 'solving one warning does not raise another');
 r().undo(); assert.strictEqual(D('ma').label, '15–25 OLY'); assert.strictEqual(state(ID('ma.wod')), 'vast');
 D('za').setT({ target: { value: '8–15' } });
 assert.strictEqual(r().undoText, 'Zaterdag is nu 8–15');
@@ -109,9 +109,9 @@ assert.strictEqual(r().warns.find((w) => w.title === 'Geen lang stuk in het week
 ID('za.wod').regen(); ID('za.wod').accept();
 D('za').pick(); D('za').setT({ target: { value: '25–45' } });
 assert.ok(r().panelOpen && r().d.label === '25–45', 'dagtype set from the panel'); D('za').pick();
-assert.ok(r().warns.some((w) => w.title === 'Zaterdag is nu 25–45' && w.text === 'De WOD is gemaakt voor 8–15.'), 'mismatch warning');
+assert.ok(r().warns.some((w) => w.title === 'Zaterdag is 25–45' && w.text === 'De WOD is gemaakt voor 8–15.'), 'mismatch warning');
 r().undo();
-assert.ok(!r().warns.some((w) => w.title.startsWith('Zaterdag is nu')));
+assert.ok(!r().warns.some((w) => w.title.startsWith('Zaterdag is')));
 // Focus and time domain cannot clash.
 D('ma').setF({ target: { value: 'INT' } });
 assert.strictEqual(D('ma').label, '0–3 INT', 'INT forces 0–3');
@@ -127,7 +127,7 @@ assert.strictEqual(D('do').label, 'Hemelvaart'); assert.ok(D('do').pin);
 r().undo();
 D('do').setF({ target: { value: 'INT' } });
 assert.ok(!D('do').pin && D('do').label === '0–3 INT');
-assert.ok(r().warns.some((w) => w.title === 'Donderdag is nu 0–3 INT'), 'Murph no longer fits');
+assert.ok(r().warns.some((w) => w.title === 'Donderdag is 0–3 INT'), 'Murph no longer fits');
 D('do').reset();
 
 // 50+ stands on its own: changing Monday's WOD says nothing about it.
@@ -144,13 +144,13 @@ ID('wo.wod').targets[4].go();
 assert.strictEqual(r().undoText, '3–8 LBS op woensdag verplaatst naar zaterdag');
 assert.strictEqual(D('za').label, '3–8 LBS'); assert.strictEqual(D('wo').label, '25–45');
 assert.ok(text(ID('za.wod')).startsWith('3 x 8 min amrap') && state(ID('wo.wod')) === 'leeg');
-assert.ok(!r().warns.some((w) => / is nu /.test(w.title)), 'whole day: no mismatch');
+assert.ok(!r().warns.some((w) => /dag is /.test(w.title)), 'whole day: no mismatch');
 assert.strictEqual(D('wo.wod' && 'wo').lessen[0].kop, '50+', 'other classes stay on their weekday');
 r().undo();
 ID('wo.wod').toggleMove(); ID('wo.wod').setDeel();
 ID('wo.wod').targets[4].go();
 assert.strictEqual(D('za').label, '25–45');
-assert.ok(r().warns.some((w) => w.title === 'Zaterdag is nu 25–45' && w.text === 'De WOD is gemaakt voor 3–8 LBS.'), 'part only: mismatch');
+assert.ok(r().warns.some((w) => w.title === 'Zaterdag is 25–45' && w.text === 'De WOD is gemaakt voor 3–8 LBS.'), 'part only: mismatch');
 r().undo();
 ID('wo.wod').toggleMove(); ID('wo.wod').setDag();
 ID('wo.wod').targets[2].go();
@@ -164,7 +164,7 @@ assert.strictEqual(r().undoText, '8–15 UBS op vrijdag gewisseld met 3–8 LBS 
 assert.strictEqual(D('wo').label, '8–15 UBS'); assert.strictEqual(D('vr').label, '3–8 LBS');
 assert.strictEqual(ID('wo.kr').naam, 'Incline DB row'); assert.ok(!D('vr').parts.some((q) => q.id === 'vr.kr'), 'kracht left Friday');
 assert.strictEqual(D('wo').blok, 'Accessoire, week 5 van 7'); assert.strictEqual(D('vr').blok, 'Geen');
-assert.ok(!r().warns.some((w) => / is nu /.test(w.title)));
+assert.ok(!r().warns.some((w) => /dag is /.test(w.title)));
 r().undo(); assert.strictEqual(D('vr').label, '8–15 UBS'); assert.ok(D('vr').parts.some((q) => q.id === 'vr.kr'));
 assert.strictEqual(D('do').dragAttr, 'false');
 D('ma').dragStart(ev); D('do').dragOver(ev); assert.ok(D('do').cls.includes('nodrop')); D('do').drop(ev);
@@ -253,6 +253,38 @@ const rows = (kr) => { if (kr) overBlok(kr); else fresh(); for (const k of ['di'
 assert.strictEqual(rows(), false); ID('zo.wod').edit(); ID('zo.wod').setDraft({ target: { value: '10 incline DB row' } }); ID('zo.wod').blur(); assert.ok(r().warns.some((w) => /^Incline DB row staat er 3 keer/.test(w.title)), 'three WODs do count');
 // INT offers a skill too.
 fresh(); D('do').setF({ target: { value: 'INT' } }); assert.ok(D('do').krShow);
+// Previous and next week: every week keeps its own changes, the undo belongs to the week it was made in.
+fresh(); ID('wo.wod').wis(); r().verder(); assert.deepStrictEqual([r().wk, r().datum, r().undoShow, r().nietNu], [21, '18 – 24 mei 2026', false, true]); assert.strictEqual(state(ID('wo.wod')), 'vast');
+r().terug(); assert.strictEqual(state(ID('wo.wod')), 'leeg'); r().terug(); assert.strictEqual(r().wk, 19); assert.strictEqual(r().terugDis, 'true'); r().terug(); assert.strictEqual(r().wk, 19, 'no week before the first');
+r().naarNu(); assert.ok(r().wk === 20 && !r().nietNu && state(ID('wo.wod')) === 'leeg');
+const naarWeek = (n) => { while (r().wk < n) r().verder(); while (r().wk > n) r().terug(); };
+naarWeek(53); assert.deepStrictEqual([r().datum, r().verderDis], ['28 december 2026 – 3 januari 2027', 'true']);
+// Opening a week raises nothing that comes from WODsmith itself.
+for (let n = 23; n <= 53; n++) { naarWeek(n); assert.deepStrictEqual([r().warns.map((w) => w.title), r().days.flatMap((d) => d.asks.map((a) => a.kop))], [[], []], 'week ' + n); }
+// Powerlift and Oly change places every week.
+fresh(); assert.deepStrictEqual([19, 20, 21, 23, 24].map((n) => { naarWeek(n); return D('ma').lessen[1].kop; }), ['Oly', 'Powerlift', 'Oly', 'Oly', 'Powerlift']);
+// A skipped block week moves the weeks after it, and undo moves them back.
+const blokIn = (n) => { naarWeek(n); return r().days.map((d) => d.blok).filter((x) => x !== 'Geen')[0] || ''; };
+fresh(); assert.deepStrictEqual([blokIn(21), blokIn(23), blokIn(24)], ['Accessoire, week 6 van 7', 'Accessoire, week 7 van 7', '8-8-8-8-8 naar 2-2-2-2-2, week 1 van 11']);
+naarWeek(20); ID('vr.kr').wis(); assert.deepStrictEqual([blokIn(21), blokIn(23), blokIn(24)], ['Accessoire, week 5 van 7', 'Accessoire, week 6 van 7', 'Accessoire, week 7 van 7']);
+// A closed day has no lessons until the coach opens it.
+fresh(); naarWeek(22); assert.deepStrictEqual([D('ma').dicht, D('ma').parts.length, D('ma').lessen.length], [true, 0, 0]); D('ma').open(); assert.strictEqual(D('ma').dicht, false); assert.ok(D('ma').parts.length > 0); r().undo(); assert.strictEqual(D('ma').dicht, true);
+// Copy: one lesson finds its own day in the other week, a filled place stays.
+fresh(); ID('ma.pl').kopie(); assert.ok(r().kopOpen); assert.deepStrictEqual([r().naar, r().rijenKop.filter((x) => x.aan).length], ['23', 1], 'weeks 21 and 22 have no room for Powerlift');
+r().setNaar({ target: { value: '29' } }); assert.deepStrictEqual(r().rijenKop.filter((x) => x.aan).map((x) => [x.label, x.dag, x.tekst]), [['Powerlift', 'maandag', 'woensdag']]); assert.strictEqual(r().kopLabel, 'Kopieer 1 les');
+const plTekst = text(ID('ma.pl')); r().kopieer(); assert.deepStrictEqual([r().wk, r().undoText, r().kopOpen], [29, '1 les gekopieerd uit week 20', false]); assert.strictEqual(text(D('wo').lessen[1]), plTekst); assert.strictEqual(state(D('wo').lessen[1]), 'vast');
+r().undo(); assert.strictEqual(state(D('wo').lessen[1]), 'leeg'); assert.strictEqual(r().wk, 29);
+// All lessons: types find a day with the same focus, proposals and blocks stay behind.
+naarWeek(20); r().openKopie(); r().setNaar({ target: { value: '29' } });
+assert.deepStrictEqual(r().rijenKop.map((x) => [x.label, x.dag, x.tekst, x.aan]), [['15–25 OLY', 'maandag', 'vrijdag, daar 3–8 OLY', false], ['50+', 'maandag', 'maandag', true], ['Powerlift', 'maandag', 'woensdag', true], ['3–8 LBS', 'woensdag', 'woensdag, daar 8–15 LBS', false], ['50+', 'woensdag', 'woensdag', true], ['Oly', 'woensdag', 'maandag', true], ['50+', 'vrijdag', 'vrijdag', true], ['Ouder & kind', 'zaterdag', 'zaterdag', true], ['Buddy', 'zondag', 'zaterdag', true]]);
+r().kopieer(); assert.strictEqual(r().undoText, '7 lessen gekopieerd uit week 20'); assert.ok(!r().warns.some((w) => /dag is /.test(w.title)), 'copying all raises no mismatch');
+// A second time everything is filled, so nothing is overwritten.
+naarWeek(20); r().openKopie(); r().setNaar({ target: { value: '29' } }); assert.ok(r().rijenKop.filter((x) => x.dis).length === 7 && r().rijenKop.find((x) => x.label === 'Buddy').tekst === 'zaterdag, al gevuld'); assert.strictEqual(r().kopCls, 'b off');
+r().rijenKop[0].zet(); r().kopieer(); assert.ok(r().warns.some((w) => w.title === 'Vrijdag is 3–8 OLY' && w.text === 'De WOD is gemaakt voor 15–25 OLY.'));
+// Export: fixed content only, with what is missing named.
+fresh(); r().openExp(); assert.ok(r().exBeeld); assert.ok(!r().exText.includes(ID('di.wod').propText.split('\n')[1])); 
+assert.deepStrictEqual([r().exPropText, r().exLeegText], ['8–15 GYM op dinsdag en 8–15 UBS op vrijdag zijn nog voorstellen en gaan niet mee.', 'Nog leeg: 25–45 op zaterdag.']); r().naarTekst(); assert.ok(r().exText.startsWith('Week 20, 11 – 17 mei\n\nMaandag, 15–25 OLY\nJADE\n5 RFT') && r().exText.includes('\n\nPowerlift\n15 min to find') && r().exText.includes('Donderdag, Hemelvaart\nMURPH') && !/Dinsdag/.test(r().exText));
+r().acceptAll(); assert.ok(r().expOpen && !r().exProps); r().exEen(); assert.ok(!/50\+|Powerlift/.test(r().exText));
 console.log('week checks passed');
 
 // Other screens: the same undo and the plan rule.

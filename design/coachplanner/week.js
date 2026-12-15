@@ -12,6 +12,7 @@ Object.assign(P, {
   right: '<path d="m9 18 6-6-6-6"/>',
   down: '<path d="m6 9 6 6 6-6"/>',
   pin: '<path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/>',
+  copy: '<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
   grip: '<circle cx="9" cy="12" r="1"/><circle cx="9" cy="5" r="1"/><circle cx="9" cy="19" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="15" cy="5" r="1"/><circle cx="15" cy="19" r="1"/>',
   download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>'
 });
@@ -65,6 +66,7 @@ ${sugList('q')}
 <button class="{{q.pickCls}}" role="menuitem" aria-disabled="{{q.pickDis}}" onClick="{{q.togglePick}}">${I('lib', 14)}Kies eigen WOD</button>
 <sc-if value="{{q.canKr}}" hint-placeholder-val="{{ false }}"><button class="mi" role="menuitem" onClick="{{q.addKr}}">${I('plus', 14)}Voeg kracht/skill toe</button></sc-if>
 <button class="{{q.moveCls}}" role="menuitem" aria-disabled="{{q.moveDis}}" onClick="{{q.toggleMove}}">${I('move', 14)}Verplaats of wissel</button>
+<button class="{{q.kopCls}}" role="menuitem" aria-disabled="{{q.kopDis}}" onClick="{{q.kopie}}">${I('copy', 14)}Kopieer naar andere week</button>
 <sc-if value="{{q.extra}}" hint-placeholder-val="{{ false }}"><button class="mi" role="menuitem" onClick="{{q.zetVast}}">${I('pin', 14)}{{q.vastLabel}}</button></sc-if>
 ${sep}<button class="{{q.wisCls}}" role="menuitem" aria-disabled="{{q.wisDis}}" onClick="{{q.wis}}">${I('trash', 14)}{{q.wisLabel}}</button>
 <sc-if value="{{q.hasKop}}" hint-placeholder-val="{{ false }}"><button class="mi" role="menuitem" onClick="{{q.haalWeg}}">${I('x', 14)}{{q.wegLabel}}</button></sc-if>
@@ -102,7 +104,7 @@ const css = `.col{position:relative;min-width:0;display:flex;flex-direction:colu
 .pl{left:6px;right:auto}.ib.off{color:var(--tx3);opacity:.5;cursor:default}.ib.off:hover{background:transparent}
 .mnote{padding:6px 10px 4px;font-size:12px;line-height:16px;color:var(--tx3)}.mh{padding:4px 10px 2px;font-size:12px;font-weight:500;color:var(--tx3)}
 .app{min-width:988px}
-.ol{font-size:12px;font-weight:500;color:var(--tx3)}.lk{display:flex;align-items:center;gap:6px;padding-right:20px;cursor:grab}.lb{display:inline-flex;align-items:center;gap:4px;margin:0 -6px;padding:2px 6px;border:0;border-radius:6px;background:transparent;color:var(--tx2);font:500 12px/18px Inter,sans-serif;cursor:pointer}.lb:hover{background:var(--hv);color:var(--tx)}.plus{margin:0;color:var(--tx3)}.chev{transition:transform .12s;display:inline-flex}.rot{transform:rotate(-90deg)}
+.ol{font-size:12px;font-weight:500;color:var(--tx3)}.dlgw{position:fixed;inset:0;z-index:25;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(0,0,0,.4)}.dlg.pop{position:static;box-sizing:border-box;max-height:100%;overflow:auto;padding:16px 20px;gap:12px;outline:none}.dh2{display:flex;align-items:center;gap:8px}.kr4{display:grid;grid-template-columns:20px minmax(0,1.1fr) minmax(0,.8fr) minmax(0,1.6fr);gap:8px;align-items:center;min-height:30px;font-size:13px;cursor:pointer}.kr4+.kr4{border-top:1px solid var(--ln)}.kr4 input{margin:0;width:16px;height:16px;accent-color:var(--fc)}.msg{font-size:13px;color:var(--tx2)}.lk{display:flex;align-items:center;gap:6px;padding-right:20px;cursor:grab}.lb{display:inline-flex;align-items:center;gap:4px;margin:0 -6px;padding:2px 6px;border:0;border-radius:6px;background:transparent;color:var(--tx2);font:500 12px/18px Inter,sans-serif;cursor:pointer}.lb:hover{background:var(--hv);color:var(--tx)}.plus{margin:0;color:var(--tx3)}.chev{transition:transform .12s;display:inline-flex}.rot{transform:rotate(-90deg)}
 .lst{display:flex;flex-direction:column;gap:12px;padding:0 12px 14px}`;
 
 const day = `<sc-for list="{{days}}" as="c" hint-placeholder-count="7">
@@ -127,6 +129,7 @@ ${sep}<div class="mh">Of kies een ander type</div>
 </div></sc-if>
 <sc-if value="{{c.warnOpen}}" hint-placeholder-val="{{ false }}"><div class="{{c.popCls}}" style="top: 40px; width: 280px; padding: 4px"><sc-for list="{{c.warns}}" as="w" hint-placeholder-count="1">${warnBox('w')}</sc-for></div></sc-if>
 <div class="lst">
+<sc-if value="{{c.dicht}}" hint-placeholder-val="{{ false }}"><div style="font-size: 13px; color: var(--tx2)">{{c.dichtNaam}}<div><button class="yv" onClick="{{c.open}}">Toch open</button></div></div></sc-if>
 <sc-if value="{{c.krShow}}" hint-placeholder-val="{{ false }}"><button class="yv" style="margin: 0; align-self: flex-start" aria-label="{{c.krLabel}}" onClick="{{c.addKr}}">${I('plus', 12)}Kracht/Skill</button></sc-if>
 <sc-for list="{{c.parts}}" as="q" hint-placeholder-count="1">${part}</sc-for>
 </div>
@@ -151,15 +154,34 @@ ${sep}<div style="display: flex; gap: 6px; padding: 4px 10px"><input class="fld"
 </div>
 </sc-for></sc-if>`;
 
+const dialogs = `<sc-if value="{{kopOpen}}" hint-placeholder-val="{{ false }}"><div class="dlgw"><div class="dlg pop" role="dialog" aria-modal="true" aria-label="Kopieer lessen" tabindex="-1" ref="{{dlgRef}}" style="width: 620px; max-width: 100%">
+<div class="dh2"><h2>Kopieer lessen uit week {{wk}}</h2><button class="ib" style="margin-left: auto" aria-label="Sluit" onClick="{{sluit}}">${I('x')}</button></div>
+<label style="display: flex; align-items: center; gap: 8px; font-size: 13px">Naar<select class="fld" style="width: 260px" value="{{naar}}" onChange="{{setNaar}}"><sc-for list="{{weekOpts}}" as="o" hint-placeholder-count="3"><option value="{{o.v}}">{{o.t}}</option></sc-for></select></label>
+<div><sc-for list="{{rijenKop}}" as="y" hint-placeholder-count="8"><label class="kr4" style="{{y.st}}"><input type="checkbox" checked="{{y.aan}}" disabled="{{y.dis}}" onChange="{{y.zet}}"><span>{{y.label}}</span><span style="color: var(--tx3)">{{y.dag}}</span><span>${I('right', 12)} {{y.tekst}}</span></label></sc-for></div>
+<sc-if value="{{kopLeeg}}" hint-placeholder-val="{{ false }}"><div class="msg">In deze week staat nog niets vast om te kopiëren.</div></sc-if>
+<div class="hint">Elke les gaat naar de dag waar die les in de andere week staat. Wat daar al vaststaat, blijft staan. Momenten, blokken en voorstellen gaan niet mee.</div>
+<div style="display: flex; justify-content: flex-end; gap: 8px"><button class="b" onClick="{{sluit}}">Annuleer</button><button class="{{kopCls}}" onClick="{{kopieer}}">{{kopLabel}}</button></div>
+</div></div></sc-if>
+<sc-if value="{{expOpen}}" hint-placeholder-val="{{ false }}"><div class="dlgw"><div class="dlg pop" role="dialog" aria-modal="true" aria-label="Exporteer week" tabindex="-1" ref="{{dlgRef}}" style="width: 1000px; max-width: 100%">
+<div class="dh2"><h2>Exporteer week {{wk}}</h2><button class="ib" style="margin-left: auto" aria-label="Sluit" onClick="{{sluit}}">${I('x')}</button></div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px"><div class="seg" role="group" aria-label="Vorm"><button style="padding: 0 12px" class="{{segBeeld}}" onClick="{{naarBeeld}}">Afbeelding</button><button style="padding: 0 12px" class="{{segTekst}}" onClick="{{naarTekst}}">Tekst</button></div><div class="seg" role="group" aria-label="Welke lessen"><button style="padding: 0 12px" class="{{segExAlle}}" onClick="{{exAlles}}">Alle lessen</button><button style="padding: 0 12px" class="{{segExEen}}" onClick="{{exEen}}">Eerste les</button></div></div>
+<sc-if value="{{exProps}}" hint-placeholder-val="{{ false }}"><div class="msg" style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px"><span class="dot"></span>{{exPropText}}<button class="b" onClick="{{acceptAll}}">Zet vast</button></div></sc-if>
+<sc-if value="{{exLeeg}}" hint-placeholder-val="{{ false }}"><div class="msg" style="display: flex; align-items: center; gap: 8px"><span class="dot"></span>{{exLeegText}}</div></sc-if>
+<sc-if value="{{exBeeld}}" hint-placeholder-val="{{ true }}"><canvas class="exc" ref="{{exRef}}" role="img" aria-label="Voorbeeld van de week als afbeelding" style="display: block; width: 100%; border: 1px solid var(--ln); border-radius: 6px; box-sizing: border-box"></canvas></sc-if>
+<sc-if value="{{exTekst}}" hint-placeholder-val="{{ false }}"><textarea class="ed" aria-label="De week als tekst" rows="18" readOnly="{{exTekst}}" value="{{exText}}"></textarea></sc-if>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px"><span class="msg" role="status" style="flex: 1 1 200px">{{exMsg}}</span><sc-if value="{{exBeeld}}" hint-placeholder-val="{{ true }}"><button class="b" onClick="{{exDown}}">${I('download', 14)}Download</button></sc-if><button class="b p" onClick="{{exKopie}}">${I('copy', 14)}{{exKnop}}</button></div>
+</div></div></sc-if>`;
+
 const body = `<div style="display: flex; flex-wrap: wrap; align-items: flex-start">
 <main style="flex: 999 1 988px; min-width: 988px; box-sizing: border-box; padding: 16px 24px 32px; display: flex; flex-direction: column; gap: 12px">
 <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
 <div style="display: flex; align-items: center; gap: 4px">
-<button class="ib" aria-label="Vorige week">${I('left')}</button>
-<button class="ib" aria-label="Volgende week">${I('right')}</button>
+<button class="{{terugCls}}" aria-label="Vorige week" title="Vorige week" aria-disabled="{{terugDis}}" onClick="{{terug}}">${I('left')}</button>
+<button class="{{verderCls}}" aria-label="Volgende week" title="Volgende week" aria-disabled="{{verderDis}}" onClick="{{verder}}">${I('right')}</button>
 </div>
-<h1>Week 20</h1>
-<span style="color: var(--tx3); font-size: 14px">11 – 17 mei 2026</span>
+<h1>Week {{wk}}</h1>
+<span style="color: var(--tx3); font-size: 14px">{{datum}}</span>
+<sc-if value="{{nietNu}}" hint-placeholder-val="{{ false }}"><button class="b g" onClick="{{naarNu}}">Deze week</button></sc-if>
 <div style="margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
 <div class="seg" role="group" aria-label="Welke lessen zie je"><button style="padding: 0 10px" class="{{segAlle}}" onClick="{{toonAlle}}">Alle lessen</button><button style="padding: 0 10px" class="{{segReg}}" onClick="{{toonReg}}">Eerste les</button></div>
 <sc-if value="{{attShow}}" hint-placeholder-val="{{ true }}">
@@ -173,16 +195,16 @@ const body = `<div style="display: flex; flex-wrap: wrap; align-items: flex-star
 </div>
 </sc-if>
 <button class="b p" onClick="{{fillEmpty}}">${I('sparkle', 14)}Vul lege lessen</button>
+<button class="ib" aria-label="Exporteer week" title="Exporteer week" onClick="{{openExp}}">${I('download')}</button>
 <div style="position: relative">
 <button class="ib" aria-label="Weekmenu" aria-expanded="{{weekOpen}}" onClick="{{toggleWeek}}">${I('more')}</button>
 <sc-if value="{{weekOpen}}" hint-placeholder-val="{{ false }}">
 <div class="pop" style="width: 248px">
-<button class="mi">${I('download', 14)}Exporteer week als afbeelding</button>
-<button class="mi"><span style="width: 14px"></span>Kopieer week</button>
+<button class="mi" onClick="{{openKopie}}">${I('copy', 14)}Kopieer lessen naar andere week</button>
 <button class="{{propsCls}}" onClick="{{acceptAll}}">${I('check', 14)}Zet alle voorstellen vast</button>
 <button class="{{propsCls}}" onClick="{{rejectAll}}">${I('x', 14)}Verwerp alle voorstellen</button>
 ${sep}
-<div style="padding: 4px 10px; font-size: 12px; color: var(--tx3)">Weektemplate 5 van 12</div>
+<div style="padding: 4px 10px; font-size: 12px; color: var(--tx3)">{{tplText}}</div>
 </div>
 </sc-if>
 </div>
@@ -215,9 +237,8 @@ ${others}
 </aside>
 </sc-if>
 </div>
-<sc-if value="{{noteShow}}" hint-placeholder-val="{{ false }}"><div class="note" role="status">{{noteText}}<button class="ib" style="width: 28px; height: 28px" aria-label="Sluit melding" onClick="{{closeNote}}">${I('x', 14)}</button></div></sc-if>`;
+<sc-if value="{{noteShow}}" hint-placeholder-val="{{ false }}"><div class="note" role="status">{{noteText}}<button class="ib" style="width: 28px; height: 28px" aria-label="Sluit melding" onClick="{{closeNote}}">${I('x', 14)}</button></div></sc-if>
+${dialogs}`;
 
-const PLAN = fs.readFileSync(path.join(__dirname, 'plan-logic.js'), 'utf8');
-const MOVES = fs.readFileSync(path.join(__dirname, 'moves-logic.js'), 'utf8');
-page('WeekNieuw', 'Weekplanner, nieuwe stijl', 1040, css, body, PLAN + '\n' + MOVES + '\n' + fs.readFileSync(path.join(__dirname, 'week-logic.js'), 'utf8'));
+page('WeekNieuw', 'Weekplanner, nieuwe stijl', 1040, css, body, ['plan-logic', 'moves-logic', 'blok-logic', 'week-data', 'teken', 'week-logic', 'week-acties'].map((f) => fs.readFileSync(path.join(__dirname, f + '.js'), 'utf8')).join('\n'));
 console.log('week built');
