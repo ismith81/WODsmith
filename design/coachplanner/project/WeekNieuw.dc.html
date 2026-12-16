@@ -11,8 +11,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 body{margin:0}
-.lt{--bg:#F7F7F8;--sf:#FFFFFF;--ln:#E7E7EA;--ln2:#D4D4D8;--tx:#18181B;--tx2:#52525B;--tx3:#71717A;--hv:#F2F2F4;--fc:#2563EB;--pr:#4F46E5;--prbg:#F5F5FF;--at:#B45309;--atd:#F59E0B;--kort:#22A55A;--lang:#C026D3;--int:#0891B2;--wk:#71717A;--btn:#18181B;--btx:#FFFFFF;--sh:0 8px 24px rgba(0,0,0,.08),0 0 0 1px #E7E7EA}
-.dk{color-scheme: dark; --bg:#0F0F11;--sf:#17171A;--ln:#2A2A30;--ln2:#3A3A42;--tx:#EDEDEF;--tx2:#A1A1AA;--tx3:#8B8B94;--hv:#1F1F23;--fc:#60A5FA;--pr:#A5B4FC;--prbg:#1E1B3A;--at:#FBBF24;--atd:#FBBF24;--kort:#4ADE80;--lang:#E879F9;--int:#22D3EE;--wk:#A1A1AA;--btn:#EDEDEF;--btx:#17171A;--sh:0 8px 24px rgba(0,0,0,.5),0 0 0 1px #2A2A30}
+.lt{--bg:#F7F7F8;--sf:#FFFFFF;--ln:#E7E7EA;--ln2:#D4D4D8;--tx:#18181B;--tx2:#52525B;--tx3:#71717A;--hv:#F2F2F4;--fc:#2563EB;--pr:#4F46E5;--prbg:#F5F5FF;--at:#B45309;--atd:#F59E0B;--kort:#22A55A;--lang:#C026D3;--int:#0891B2;--wk:#71717A;--k5:#2563EB;--k6:#DC2626;--k7:#854D0E;--k8:#EC4899;--k9:#14532D;--k10:#18181B;--btn:#18181B;--btx:#FFFFFF;--sh:0 8px 24px rgba(0,0,0,.08),0 0 0 1px #E7E7EA}
+.dk{color-scheme: dark; --bg:#0F0F11;--sf:#17171A;--ln:#2A2A30;--ln2:#3A3A42;--tx:#EDEDEF;--tx2:#A1A1AA;--tx3:#8B8B94;--hv:#1F1F23;--fc:#60A5FA;--pr:#A5B4FC;--prbg:#1E1B3A;--at:#FBBF24;--atd:#FBBF24;--kort:#4ADE80;--lang:#E879F9;--int:#22D3EE;--wk:#A1A1AA;--k5:#60A5FA;--k6:#F87171;--k7:#B4762F;--k8:#FBCFE8;--k9:#15803D;--k10:#FFFFFF;--btn:#EDEDEF;--btx:#17171A;--sh:0 8px 24px rgba(0,0,0,.5),0 0 0 1px #2A2A30}
 .app{background:var(--bg);color:var(--tx);font:400 14px/20px Inter,system-ui,sans-serif;min-height:1040px;font-variant-numeric:tabular-nums}.app a{color:var(--tx2);text-decoration:none}.app a:hover{color:var(--tx)}
 .tab{display:inline-flex;align-items:center;gap:6px;height:48px;padding:0 10px;font-weight:500;font-size:14px}.app a.tab.on{color:var(--tx);box-shadow:inset 0 -2px 0 var(--tx)}
 .ib{width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:6px;background:transparent;color:var(--tx2);cursor:pointer;flex-shrink:0}.ib:hover{background:var(--hv);color:var(--tx)}
@@ -131,7 +131,7 @@ h1{margin:0;font-size:20px;line-height:28px;font-weight:600}h2{margin:0;font-siz
 <div style="display: flex; align-items: flex-start">
 <div class="dw" draggable="{{c.dragAttr}}" title="{{c.dragTitle}}" onDragStart="{{c.dragStart}}" onDragEnd="{{dragEnd}}">
 <button class="dh" aria-label="{{c.titel}}, details" onClick="{{c.pick}}"><span class="dd"><span class="grip"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="1"/><circle cx="9" cy="5" r="1"/><circle cx="9" cy="19" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="15" cy="5" r="1"/><circle cx="15" cy="19" r="1"/></svg></span>{{c.kort}}</span></button>
-<button class="dh dl" aria-label="{{c.typeLabel}}" aria-expanded="{{c.typeOpen}}" onClick="{{c.toggleType}}"><sc-if value="{{c.pin}}" hint-placeholder-val="{{ false }}"><span title="Moment" style="display: inline-flex"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg></span></sc-if><sc-if value="{{c.noPin}}" hint-placeholder-val="{{ true }}"><span class="cm" style="background: {{c.cm}}"></span></sc-if>{{c.label}}<span class="dc"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></button>
+<button class="dh dl" title="{{c.typeUitleg}}" aria-label="{{c.typeLabel}}" aria-expanded="{{c.typeOpen}}" onClick="{{c.toggleType}}"><sc-if value="{{c.pin}}" hint-placeholder-val="{{ false }}"><span title="Moment" style="display: inline-flex"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg></span></sc-if><sc-if value="{{c.noPin}}" hint-placeholder-val="{{ true }}"><span class="cm" style="background: {{c.cm}}"></span></sc-if>{{c.label}}<span class="dc"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></button>
 </div>
 <div style="display: flex; padding: 6px 4px 0 0">
 <sc-if value="{{c.warn}}" hint-placeholder-val="{{ false }}"><button class="ib" style="width: 28px; height: 28px" aria-label="Bekijk aandachtspunt" title="Bekijk aandachtspunt" aria-expanded="{{c.warnOpen}}" onClick="{{c.toggleWarn}}"><span class="dot"></span></button></sc-if>
@@ -141,10 +141,10 @@ h1{margin:0;font-size:20px;line-height:28px;font-weight:600}h2{margin:0;font-siz
 <div class="mh">Wissel met</div>
 <sc-for list="{{c.doelen}}" as="e" hint-placeholder-count="6"><button class="{{e.cls}}" onClick="{{e.go}}"><span class="cm" style="background: {{e.cm}}"></span><span style="flex: 1 1 auto">{{e.type}}</span><span style="font-size: 12px; color: var(--tx3)">{{e.dag}}</span></button></sc-for>
 <div class="mnote">Type, kracht/skill en WOD gaan samen. De andere lessen van de dag blijven staan.</div>
-<div style="height: 1px; background: var(--ln); margin: 4px 0"></div><div class="mh">Of kies een ander type</div>
-<div style="display: flex; gap: 8px; padding: 4px 10px"><label style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--tx3)"><span>Focus</span><select class="fld" value="{{c.f}}" onChange="{{c.setF}}"><sc-for list="{{fOpts}}" as="o" hint-placeholder-count="7"><option>{{o.v}}</option></sc-for></select></label><label style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--tx3)"><span>Tijdsdomein</span><select class="fld" value="{{c.t}}" onChange="{{c.setT}}"><sc-for list="{{c.tOpts}}" as="o" hint-placeholder-count="4"><option>{{o.v}}</option></sc-for></select></label></div>
-<div class="mnote">{{c.hint}} {{c.planNote}}</div>
-<sc-if value="{{c.custom}}" hint-placeholder-val="{{ false }}"><button class="mi" onClick="{{c.reset}}">Terug naar template</button></sc-if>
+<div style="height: 1px; background: var(--ln); margin: 4px 0"></div><div class="mh">Of kies een ander lestype</div>
+<div style="display: flex; gap: 8px; padding: 4px 10px"><select class="fld" aria-label="Ander lestype" value="{{c.type}}" onChange="{{c.setType}}"><sc-for list="{{typeOpts}}" as="o" hint-placeholder-count="16"><option>{{o.v}}</option></sc-for></select></div>
+<div class="mnote">{{c.planNote}}</div>
+<sc-if value="{{c.custom}}" hint-placeholder-val="{{ false }}"><button class="mi" onClick="{{c.reset}}">Terug naar het weekritme</button></sc-if>
 </div></sc-if>
 <sc-if value="{{c.warnOpen}}" hint-placeholder-val="{{ false }}"><div class="{{c.popCls}}" style="top: 40px; width: 280px; padding: 4px"><sc-for list="{{c.warns}}" as="w" hint-placeholder-count="1"><div class="wb">
 <div><div style="font-weight: 500">{{w.title}}</div><div style="color: var(--tx2); font-size: 13px">{{w.text}}</div></div>
@@ -369,16 +369,37 @@ setLicht: () => set({ theme: 'licht' }), setDonker: () => set({ theme: 'donker' 
 }
 renderVals() {
 var b = this.base(), s = b.s, set = b.set, menu = b.menu, toggle = b.toggle, act = b.act, editOn = b.editOn, editOff = b.editOff, v = b.v;
-var FOCUS_WEEK = ['LBS', 'UBS', 'GYM', 'OLY', 'INT'];
-var FOCUS_ALL = FOCUS_WEEK.concat(['Buddy', 'Geen focus']);
-var tijdFor = function (f) { return f === 'INT' ? ['0–3'] : f === 'Buddy' ? ['Geen'] : ['3–8', '8–15', '15–25', '25–45']; };
-var opbouwFor = function (f) { return f === 'INT' ? ['Intervallen', 'Kracht/Skill + intervallen'] : f === 'Buddy' ? ['Partner-WOD'] : ['Kracht/Skill + WOD', 'Alleen WOD']; };
+// Lesson types are the coach's own building blocks: name, format, time domain, category, and one colour for the whole. Every property but the name may be empty.
+var KRACHT = 'Kracht/Skill + WOD', FOCUS_WEEK = ['LBS', 'UBS', 'GYM', 'OLY', 'INT'];
+var TYPEN = [['0–3 INT', 'Intervallen', '0–3', 'INT']].concat(['3–8', '8–15'].reduce(function (l, t) { return l.concat(['LBS', 'UBS', 'GYM', 'OLY'].map(function (f) { return [t + ' ' + f, KRACHT, t, f]; })); }, []), ['15–25', '25–45'].reduce(function (l, t) { return l.concat(['GYM', 'OLY'].map(function (f) { return [t + ' ' + f, 'Alleen WOD', t, f]; })); }, []), [['15–25', 'Weekend-WOD', '15–25', ''], ['25–45', 'Weekend-WOD', '25–45', ''], ['Buddy', 'Weekend-WOD', '', '']]).map(function (x) { return { naam: x[0], vorm: x[1], tijd: x[2], cat: x[3], kl: { 'Kracht/Skill + WOD': 'kort', 'Alleen WOD': 'lang', Intervallen: 'int', 'Weekend-WOD': 'wk' }[x[1]] }; });
+var typeVan = function (naam, lijst) { return (lijst || TYPEN).filter(function (x) { return x.naam === naam; })[0] || { naam: naam, vorm: '', tijd: '', cat: '', kl: 'wk' }; };
+// What a property can hold: the coach's own values, each with a name, an abbreviation and a description. A type points at the id, so a rename breaks nothing.
+// kr: lessons with this format have a strength or skill part, so blocks land there.
+var WAARDEN = {
+vorm: [{ id: KRACHT, naam: KRACHT, kort: '', uit: 'Een kracht- of skilldeel, daarna een korte WOD.', kr: true }, { id: 'Alleen WOD', naam: 'Alleen WOD', kort: '', uit: 'Eén langere WOD, zonder kracht of skill.' }, { id: 'Intervallen', naam: 'Intervallen', kort: '', uit: 'Korte stukken op hoog tempo, met rust ertussen.' }, { id: 'Weekend-WOD', naam: 'Weekend-WOD', kort: '', uit: 'Een langere WOD of een buddy workout.' }],
+tijd: ['0–3', '3–8', '8–15', '15–25', '25–45'].map(function (x) { return { id: x, naam: x + ' minuten', kort: x, uit: '' }; }),
+cat: [['LBS', 'Lower Body Strength', 'Squatten en tillen, kracht uit de benen.'], ['UBS', 'Upper Body Strength', 'Duwen en trekken met het bovenlijf.'], ['GYM', 'Gymnastics', 'Oefeningen met het eigen lichaamsgewicht.'], ['OLY', 'Olympic Weightlifting', 'Clean, jerk en snatch.'], ['INT', 'Interval Training', 'Hoog tempo met rust ertussen.']].map(function (x) { return { id: x[0], naam: x[1], kort: x[0], uit: x[2] }; })
+};
+// Ten colours that stay apart in light and dark. Orange is for signals and purple for what WODsmith proposes, so they are not here.
+var PALET = [['kort', 'groen'], ['k9', 'donkergroen'], ['int', 'lichtblauw'], ['k5', 'blauw'], ['lang', 'magenta'], ['k8', 'roze'], ['k6', 'rood'], ['k7', 'bruin'], ['k10', 'zwart'], ['wk', 'grijs']];
+var waarden = function (prop, ws) { return (ws || WAARDEN)[prop].map(function (x) { return x.id; }); };
+var waarde = function (prop, id, ws) { return (ws || WAARDEN)[prop].filter(function (x) { return x.id === id; })[0] || { id: id, naam: id, kort: '', uit: '' }; };
+var toonW = function (prop, id, ws) { var x = waarde(prop, id, ws); return x.kort || x.naam; };
+// What a colour stands for: the format when it covers exactly that format, otherwise the types that have it.
+var kleurUitleg = function (lijst, ws) {
+return PALET.map(function (k) { return lijst.filter(function (t) { return t.kl === k[0]; }); }).filter(function (l) { return l.length; }).map(function (l) {
+var f = l[0].vorm, x = waarde('vorm', f, ws), heel = f && l.every(function (t) { return t.vorm === f; }) && lijst.every(function (t) { return t.vorm !== f || t.kl === l[0].kl; });
+return { kl: l[0].kl, naam: heel ? x.naam : l.map(function (t) { return t.naam; }).join(', '), uit: heel ? x.uit : '' };
+});
+};
+var uitlegVan = function (t, ws) { return ['vorm', 'cat'].filter(function (p) { return t[p]; }).map(function (p) { var x = waarde(p, t[p], ws); return x.naam + (x.uit ? ': ' + x.uit : ''); }).join('\n'); };
+var typeCol = function (naam) { return 'var(--' + typeVan(naam).kl + ')'; };
+var metKracht = function (naam) { return !!waarde('vorm', typeVan(naam).vorm).kr; };
 var fitIn = function (list, x) { return list.indexOf(x) >= 0 ? x : list[0]; };
 var parsePlan = function (label) { if (label === 'Buddy') return { f: 'Buddy', t: 'Geen' }; var p = label.split(' '); return { f: p[1] || 'Geen focus', t: p[0] }; };
 var planLabel = function (f, t) { return f === 'Buddy' ? 'Buddy' : f === 'Geen focus' ? t : t + ' ' + f; };
-var planCol = function (t, weekend) { return weekend ? 'var(--wk)' : t === '0–3' ? 'var(--int)' : (t === '15–25' || t === '25–45') ? 'var(--lang)' : 'var(--kort)'; };
-var planHint = function (f) { return f === 'INT' ? 'INT is altijd 0–3.' : f === 'Buddy' ? 'Buddy heeft geen vast tijdsdomein.' : '0–3 hoort bij INT.'; };
-var optsOf = function (list) { return list.map(function (x) { return { v: x }; }); };
+// The time domains the coach has a type for in this category.
+var tijdFor = function (f) { return TYPEN.filter(function (x) { return parsePlan(x.naam).f === f; }).map(function (x) { return x.tijd; }); };
 // The coach's limit from Opzet, Regels.
 var MAX_KEER = 2;
 
@@ -634,41 +655,65 @@ var T = [
 var tplOf = function (n) { return T[(((n - 16) % 12) + 12) % 12]; };
 // How week 20 stands on the Week screen, per day. wcheck.js compares it with that screen.
 var WEEK20 = ['vast', 'voorstel', 'vast', 'vast', 'voorstel', 'leeg', 'vast'];
+// The week it is now in the sample.
+var NU = 20;
+var MND = ['jan', 'feb', 'mrt', 'apr', 'mei', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'];
 var DG = ['Ma', 'Di', 'Wo', 'Do', 'Vr', 'Za', 'Zo'];
 var DI = { '1-3': 'Nieuwjaar', '15-0': 'Paasmaandag', '18-0': 'Koningsdag', '22-0': 'Pinkstermaandag', '52-4': 'Eerste kerstdag', '52-5': 'Tweede kerstdag' };
 // Moments: name on the year screen, label on the day.
 var EV = { '9-4': ['Open 26.1', 'Open 26.1'], '10-4': ['Open 26.2', 'Open 26.2'], '11-4': ['Open 26.3', 'Open 26.3'], '20-3': ['MURPH', 'Hemelvaart'], '22-5': ['Box Throwdown', 'Box Throwdown'], '36-1': ['Woodline 9 jaarswod', 'Jubileum'], '49-5': ['Pietenwod', 'Pietenwod'], '52-3': ['Kerst WOD', 'Kerst WOD'] };
-// a and z are the planned weeks, t = has a test and retest, f = training days, lift = the lifts that take turns on such a day, uit = the day that takes over when that type is a long WOD without room for a skill. Rows: planned weeks, schema, load.
+// a and z are the planned weeks, t = has a test and retest, op = the categories it runs on (empty: every lesson with a strength or skill part), lift = the lifts that take turns, over those lessons or per category, uit = the category that takes over when that lesson has no strength or skill part. Rows: planned weeks, schema, load.
 var LIFT = { LBS: ['Back squat', 'Deadlift'], UBS: ['Bench press', 'Strict press'] };
 var BL = [
-{ a: 6, z: 15, n: '5x5 naar 5x2', t: 1, f: ['LBS', 'UBS'], lift: LIFT, rows: [[6, 6, '45 min to find a 1RM', 'Test: front squat, bench press, sumo deadlift'], [7, 7, '5 x 5', '60 / 65 / 70 / 70 / 70+ %'], [8, 8, '5 x 5', '65 / 70 / 75 / 75 / 75+ %'], [9, 9, '5 x 5', '70 / 75 / 80 / 80 / 80+ %'], [10, 11, '5 x 4', '75 / 80 / 85 / 85 / 85+ %'], [12, 13, '5 x 3', '80 / 85 / 90 / 90 / 90+ %'], [14, 14, '5 x 2', '85 / 90 / 95 / 95 / 95+ %'], [15, 15, '45 min to find a 1RM', 'Retest']] },
-{ a: 16, z: 22, n: 'Accessoire', t: 0, f: ['UBS'], lift: { UBS: ['Incline DB row'] }, rows: [[16, 22, 'incline DB row 5 x 8–12', '1 set every 2 min']] },
-{ a: 23, z: 33, n: '8-8-8-8-8 naar 2-2-2-2-2', t: 1, f: ['LBS', 'UBS'], lift: LIFT, rows: [[23, 23, '1k row for time', 'Test'], [24, 26, '8-8-8-8-8', 'Every 2 min'], [27, 28, '6-6-6-6-6', 'Every 2 min'], [29, 30, '4-4-4-4-4', 'Every 2 min'], [31, 32, '2-2-2-2-2', 'Every 2 min'], [33, 33, '1k row for time', 'Retest']] },
-{ a: 34, z: 43, n: 'Powerblock 5RM', t: 1, f: ['LBS', 'UBS'], lift: LIFT, rows: [[34, 34, '45 min to find a 5RM', 'Test: backsquat, bench press, deadlift'], [35, 36, '4 x 5–6', 'Op of net onder 5RM'], [37, 38, '4 x 6–7', '5RM + 3 / 5 kg'], [39, 40, '4 x 7–8', '5RM + 3 / 5 kg'], [41, 42, '4 x 5–6', '5RM + 5 / 8 kg'], [43, 43, '5RM', 'Retest']] },
-{ a: 44, z: 50, n: 'Pull-up blok', t: 1, f: ['UBS', 'GYM'], uit: { GYM: 'INT' }, rows: [[44, 44, '5 sets max (banded) strict pull ups', 'Test, score is totaal'], [45, 46, '5 x 3–5 (banded) negatives', '1 set every 2 min'], [47, 48, '5 x 5–15 kipping pull ups of swings', '1 set every 2 min'], [49, 50, '10 min emom, 1–5 strict pull ups', 'Laatste week is de retest']] }
+{ a: 6, z: 15, n: '5x5 naar 5x2', t: 1, op: [], lift: ['Sumo deadlift', 'Front squat', 'Bench press'], rows: [[6, 6, '45 min to find a 1RM', 'Test: front squat, bench press, sumo deadlift'], [7, 7, '5 x 5', '60 / 65 / 70 / 70 / 70+ %'], [8, 8, '5 x 5', '65 / 70 / 75 / 75 / 75+ %'], [9, 9, '5 x 5', '70 / 75 / 80 / 80 / 80+ %'], [10, 11, '5 x 4', '75 / 80 / 85 / 85 / 85+ %'], [12, 13, '5 x 3', '80 / 85 / 90 / 90 / 90+ %'], [14, 14, '5 x 2', '85 / 90 / 95 / 95 / 95+ %'], [15, 15, '45 min to find a 1RM', 'Retest']] },
+{ a: 16, z: 22, n: 'Accessoire', t: 0, op: ['UBS'], lift: { UBS: ['Incline DB row'] }, rows: [[16, 22, 'incline DB row 5 x 8–12', '1 set every 2 min']] },
+{ a: 23, z: 33, n: '8-8-8-8-8 naar 2-2-2-2-2', t: 1, op: ['LBS', 'UBS'], lift: LIFT, rows: [[23, 23, '1k row for time', 'Test'], [24, 26, '8-8-8-8-8', 'Every 2 min'], [27, 28, '6-6-6-6-6', 'Every 2 min'], [29, 30, '4-4-4-4-4', 'Every 2 min'], [31, 32, '2-2-2-2-2', 'Every 2 min'], [33, 33, '1k row for time', 'Retest']] },
+{ a: 34, z: 43, n: 'Powerblock 5RM', t: 1, op: [], lift: ['Bench press', 'Deadlift', 'Back squat'], rows: [[34, 34, '45 min to find a 5RM', 'Test: backsquat, bench press, deadlift'], [35, 36, '4 x 5–6', 'Op of net onder 5RM'], [37, 38, '4 x 6–7', '5RM + 3 / 5 kg'], [39, 40, '4 x 7–8', '5RM + 3 / 5 kg'], [41, 42, '4 x 5–6', '5RM + 5 / 8 kg'], [43, 43, '5RM', 'Retest']] },
+{ a: 44, z: 50, n: 'Pull-up blok', t: 1, op: ['UBS', 'GYM'], uit: { GYM: 'INT' }, rows: [[44, 44, '5 sets max (banded) strict pull ups', 'Test, score is totaal'], [45, 46, '5 x 3–5 (banded) negatives', '1 set every 2 min'], [47, 48, '5 x 5–15 kipping pull ups of swings', '1 set every 2 min'], [49, 50, '10 min emom, 1–5 strict pull ups', 'Laatste week is de retest']] }
 ];
+BL.forEach(function (x, i) { x.id = i + 1; });
 // A closed day that falls on one of the block's training days skips that week, unless the coach counts it anyway.
 var blokDagen = function (x, w) {
-return x.f.map(function (f) { var lang = tplOf(w).some(function (d) { return d.split(' ')[1] === f && /^(15|25)/.test(d); }); return lang && x.uit && x.uit[f] ? x.uit[f] : f; });
+var t = tplOf(w).slice(0, 5), op = function (f) { for (var i = 0; i < 5; i++) if (typeVan(t[i]).cat === f) return i; return -1; };
+if (!x.op.length) return [0, 1, 2, 3, 4].filter(function (i) { return metKracht(t[i]); });
+return x.op.map(function (f) { var i = op(f); return i >= 0 && !metKracht(t[i]) ? (x.uit && x.uit[f] ? op(x.uit[f]) : f === 'INT' ? i : -1) : i; }).filter(function (i) { return i >= 0; }).sort();
 };
 var closedFor = function (x, w) {
-for (var i = 0; i < 5; i++) { var f = tplOf(w)[i].split(' ')[1]; if (DI[w + '-' + i] && blokDagen(x, w).indexOf(f) >= 0) return { name: DI[w + '-' + i], f: f, dag: DG[i].toLowerCase() }; }
+for (var i = 0; i < 5; i++) if (DI[w + '-' + i] && blokDagen(x, w).indexOf(i) >= 0) return { name: DI[w + '-' + i], dag: DG[i].toLowerCase() };
 return null;
 };
-// Blocks share the strength slot, so a skipped week pushes the block and every block after it that would overlap.
-var layout = function (skip, force) {
-var occ = {}, end = 0, out = BL.map(function (x) {
+// Blocks run in the order of the list. They share the strength slot, so a skipped week pushes the block and every block after it that would overlap.
+var layout = function (skip, force, lijst) {
+var occ = {}, end = 0, out = (lijst || BL).map(function (x) {
 var need = x.z - x.a + 1, w = Math.max(x.a, end + 1), weken = [];
 while (weken.length < need) { var why = force.indexOf(w) < 0 ? closedFor(x, w) : null; if (skip.indexOf(w) >= 0 || why) occ[w] = { x: x, gap: true, why: why }; else { weken.push(w); occ[w] = { x: x, i: weken.length, need: need }; } w++; }
 end = w - 1; return { x: x, weken: weken, nz: end };
 });
 return { occ: occ, blocks: out };
 };
+// The same block from week a, with these rows. Rows hold planned weeks, so a new start or another length changes all of them.
+var metRijen = function (x, a, rows) {
+var w = a, r = rows.map(function (y) { var o = [w, w + y[1] - y[0], y[2], y[3]]; w = o[1] + 1; return o; });
+return Object.assign({}, x, { a: a, z: w - 1, rows: r });
+};
+// Where a block can start: a free week, or the first week of another block, which then moves along. The week after the last block is always in it.
+var startWeken = function (lijst, vanaf) {
+var lay = layout([], [], lijst), na = lay.blocks.reduce(function (m, b) { return Math.max(m, b.nz); }, vanaf - 1) + 1, l = [];
+for (var w = vanaf; w <= Math.max(53, na); w++) { var o = lay.occ[w]; if (!o) l.push({ w: w }); else if (o.i === 1) l.push({ w: w, voor: o.x }); }
+return { l: l, na: na };
+};
+var plaatsBlok = function (lijst, x) {
+var i = layout([], [], lijst).blocks.filter(function (b) { return b.weken[0] < x.a; }).length;
+return lijst.slice(0, i).concat([x], lijst.slice(i));
+};
+// Week 54 is week 1 of the next year.
+var wkNr = function (w) { return w > 53 ? w - 53 + ' van 2027' : '' + w; };
+var wkDatum = function (w) { var d = new Date(2025, 11, 29 + (w - 1) * 7); return d.getDate() + ' ' + MND[d.getMonth()]; };
 // [16, 17, 18, 20] reads as "16 t/m 20, zonder 19".
 var wekenTekst = function (l) {
 var a = l[0], z = l[l.length - 1], mis = [];
 for (var w = a; w <= z; w++) if (l.indexOf(w) < 0) mis.push(w);
-return a === z ? '' + a : a + (z === a + 1 ? ' en ' : ' t/m ') + z + (mis.length ? ', zonder ' + mis.join(' en ') : '');
+return a === z ? wkNr(a) : (a > 53 ? a - 53 : a) + (z === a + 1 ? ' en ' : ' t/m ' + (a < 54 && z > 53 ? 'week ' : '')) + wkNr(z) + (mis.length ? ', zonder ' + mis.join(' en ') : '');
 };
 
 // Builds any week of the year: types from the template, closed days and moments, the running block, the fixed lessons, and sample content for the weeks that are already done.
@@ -682,7 +727,7 @@ var EMPTY = { naam: '', text: '', bron: '' };
 var KS = ['ma', 'di', 'wo', 'do', 'vr', 'za', 'zo'], DAGEN = ['maandag', 'dinsdag', 'woensdag', 'donderdag', 'vrijdag', 'zaterdag', 'zondag'];
 var MAAND = ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december'];
 // shortcut: the sample starts at week 19, the real planner has every week of the year.
-var EERSTE = 19, LAATSTE = 53, NU = 20;
+var EERSTE = 19, LAATSTE = 53;
 // Content of weeks that are done. A key is a day, or a day with .kr, .50, .pl, .oly or .ok.
 var VAST = {
 19: {
@@ -747,10 +792,12 @@ var datumVan = function (n) { var a = maandagVan(n), z = new Date(a.getFullYear(
 // With the year, also when the week runs into the next one.
 var datumJaar = function (n) { var a = maandagVan(n).getFullYear(), m = maandagVan(n), z = new Date(a, m.getMonth(), m.getDate() + 6).getFullYear(), t = datumVan(n); return (a === z ? t : t.replace(' –', ' ' + a + ' –')) + ' ' + z; };
 var tplNr = function (n) { return ((n - 16) % 12 + 12) % 12 + 1; };
-// The part a block puts on one of its days.
-var blokDeel = function (o, f) {
-var w = o.x.a + o.i - 1, r = o.x.rows.filter(function (x) { return w >= x[0] && w <= x[1]; })[0], lift = o.x.lift && o.x.lift[f];
-return { naam: /for time/.test(r[2]) || !lift ? '' : lift[(o.i - 1) % lift.length], text: r[2].replace(/^incline DB row /, '') + (/^(Test|Retest|Laatste)/.test(r[3]) ? '' : ', ' + r[3]), bron: 'blok' };
+// The part a block puts on its j-th lesson of the week. A test stands on the first lesson only.
+var blokDeel = function (o, j, f) {
+var w = o.x.a + o.i - 1, r = o.x.rows.filter(function (x) { return w >= x[0] && w <= x[1]; })[0], L = o.x.lift || [], test = /^(Test|Retest)/.test(r[3]);
+var rij = L.length == null ? L[f] || Object.keys(L).reduce(function (l, k) { return l.concat(L[k]); }, []) : L, lift = rij.length ? rij[(o.i - 1 + (L.length ? j : 0)) % rij.length] : '';
+if (test) return j ? EMPTY : { naam: '', text: r[2] + (L.length ? '\n' + L.join('\n').toLowerCase() : ''), bron: 'blok' };
+return { naam: lift, text: r[2].replace(/^incline DB row /, '') + (/^Laatste/.test(r[3]) ? '' : ', ' + r[3]), bron: 'blok' };
 };
 // occ is the block layout for the year, so a week skipped earlier changes this week too.
 var weekVan = function (n, occ) {
@@ -762,8 +809,8 @@ return { k: k, kort: cap(k) + ' ' + d.getDate(), dag: DAGEN[i], titel: cap(DAGEN
 var maak = function (x, voor) { return !x ? EMPTY : x.naam ? { naam: x.naam, text: x.text, bron: 'eigen', voor: voor } : { naam: '', text: x, bron: 'getypt', voor: voor }; };
 var parts = [];
 days.forEach(function (d, i) {
-var m = MOMENTWOD[n + '-' + i], f = d.plan.split(' ')[1];
-parts.push({ id: d.k + '.kr', k: d.k, slot: 'kracht', base: i < 5 && bd.indexOf(f) >= 0 && !EV[n + '-' + i] ? blokDeel(blok, f) : maak(inh[d.k + '.kr']) });
+var m = MOMENTWOD[n + '-' + i], j = bd.indexOf(i);
+parts.push({ id: d.k + '.kr', k: d.k, slot: 'kracht', base: j >= 0 && !EV[n + '-' + i] ? blokDeel(blok, j, typeVan(d.plan).cat) : maak(inh[d.k + '.kr']) });
 parts.push({ id: d.k + '.wod', k: d.k, slot: 'wod', base: m ? { naam: m.naam, text: m.text, bron: 'moment', voor: d.moment } : maak(inh[d.k], d.plan) });
 });
 // Powerlift and Oly change days every week. No Powerlift and Oly in the holiday weeks.
@@ -786,7 +833,7 @@ return { skips: skips, force: force };
 
 // Draws the week for export, always in light colours: one column per day, one row per lesson, like the coach's own sheet.
 var focusDlg = function (el) { if (el && !el.getAttribute('data-open')) { el.setAttribute('data-open', '1'); el.focus(); } };
-var TEKENKL = { kort: '#15803D', lang: '#A21CAF', int: '#0E7490', wk: '#52525B' };
+var TEKENKL = { kort: '#15803D', lang: '#A21CAF', int: '#0E7490', wk: '#52525B', k5: '#1D4ED8', k6: '#B91C1C', k7: '#854D0E', k8: '#BE185D', k9: '#14532D', k10: '#18181B' };
 var tekenWeek = function (el, titel, datum, dagen) {
 var g = el.getContext && el.getContext('2d'); if (!g) return;
 var B = 1600, M = 32, KOL = (B - 2 * M) / 7, PAD = 10, RH = 20, F = 'px Inter, Arial, sans-serif';
@@ -843,7 +890,7 @@ var momentOn = function (k) { return !plan[k] && !!dayOf(k).moment; };
 var planOf = function (k) { return plan[k] || dayOf(k).moment || dayOf(k).plan; };
 var curOf = function (pt) { return c[pt.id] || pt.base; };
 var isDicht = function (k) { return !!dayOf(k).dicht && momentOn(k); };
-var isShort = function (k) { var t = parsePlan(planOf(k)).t; return t === '3–8' || t === '8–15'; };
+var kanKracht = function (k) { return metKracht(planOf(k)) || typeVan(planOf(k)).vorm === 'Intervallen'; };
 var POOL = {
 'OLY': ['10 min amrap\n5 power cleans 60/40\n10 DB snatches\n15 air squats', '5 rounds for time, 12 min cap\n10 hang power cleans 50/35\n10 burpees over bar'],
 'OLY lang': ['20 min amrap\n5 power cleans 60/40\n10 front squats 60/40\n15 cal row', 'For time, 20 min cap\n21-15-9\nhang power snatches 40/30\noverhead squats 40/30\nbar facing burpees'],
@@ -1007,7 +1054,7 @@ act('“' + x.vraag + '” is nu ' + to, { c: put(c, pt.id, Object.assign({}, cu
 var dagDoelen = function (k) {
 return DAYS.filter(function (o) { return o.k !== k; }).map(function (o) {
 var okk = canDay(k) && canDay(o.k), full = PARTS.some(function (x) { return x.k === o.k && !x.les && (curOf(x).text || p[x.id]); });
-return { naam: cap(o.dag), dag: o.dag, type: planOf(o.k), cm: planCol(parsePlan(planOf(o.k)).t, !!o.weekend), sub: !okk ? (isDicht(o.k) ? 'dicht' : 'moment') : full ? 'wisselen' : 'leeg', cls: okk ? 'mi' : 'mi off', go: okk ? () => swapDays(k, o.k) : () => set({ note: { text: momentNote(momentOn(k) ? k : o.k) }, undo: null, menu: null }) };
+return { naam: cap(o.dag), dag: o.dag, type: planOf(o.k), cm: typeCol(planOf(o.k)), sub: !okk ? (isDicht(o.k) ? 'dicht' : 'moment') : full ? 'wisselen' : 'leeg', cls: okk ? 'mi' : 'mi off', go: okk ? () => swapDays(k, o.k) : () => set({ note: { text: momentNote(momentOn(k) ? k : o.k) }, undo: null, menu: null }) };
 });
 };
 // Another part of the same block in this week.
@@ -1044,7 +1091,7 @@ act(full ? lbl + ' gewisseld met ' + od.dag : lbl + ' verplaatst naar ' + od.dag
 return {
 id: id, kop: pt.les || '', hasKop: !!pt.les, kopLabel: 'Wissel ' + lbl, extra: !!pt.extra, moveKop: pt.les ? 'Wissel met' : 'Verplaats naar', dragHint: pt.les ? 'Of sleep de naam van de les naar een andere dag.' : 'Of sleep de kop van de dag naar een andere dag.',
 dragStart: (e) => { if (e && e.dataTransfer) { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', id); } set({ drag: k, dragLes: id, menu: null }); },
-vastLabel: 'Zet op elke ' + d.dag, zetVast: () => act(pt.les + ' staat nu elke ' + d.dag + '. Aanpassen kan in Opzet, bij Lessen.', { les: les.map(function (y) { return y === pt ? Object.assign({}, y, { extra: false }) : y; }) }, K),
+vastLabel: 'Zet op elke ' + d.dag, zetVast: () => act(pt.les + ' staat nu elke ' + d.dag + '. Aanpassen kan in Opzet, bij Lesrooster.', { les: les.map(function (y) { return y === pt ? Object.assign({}, y, { extra: false }) : y; }) }, K),
 wegLabel: pt.extra ? 'Haal les weg' : 'Haal les weg, alleen deze week', haalWeg: () => act(lbl + ' weggehaald', { les: les.filter(function (y) { return y !== pt; }) }, K), show: visible(pt), partCls: isProp ? 'part prop' : 'part', menuLabel: 'Acties voor ' + low(lbl),
 menuOpen: menu === 'menu:' + id, toggleMenu: toggle('menu:' + id), popCls: col < 4 ? 'pop pl' : 'pop',
 pickOpen: menu === 'pick:' + id, togglePick: dis.pick ? () => {} : toggle('pick:' + id),
@@ -1090,8 +1137,8 @@ status: st, label: pt.les || (pt.slot === 'kracht' ? 'Kracht/Skill' : 'WOD')
 };
 
 v.days = DAYS.map(function (d, i) {
-var k = d.k, now = planOf(k), mo = momentOn(k), pl = parsePlan(plan[k] || d.plan), dw = warns.filter(function (w) { return w.k === k; });
-var setPlan = function (f, t) { var l = planLabel(f, fitIn(tijdFor(f), t)); act(cap(d.dag) + ' is nu ' + l, { plan: put(plan, k, l), menu: menu }, K); };
+var k = d.k, now = planOf(k), mo = momentOn(k), dw = warns.filter(function (w) { return w.k === k; });
+var setPlan = function (l) { act(cap(d.dag) + ' is nu ' + l, { plan: put(plan, k, l) }, K); };
 var mine = PARTS.filter(function (q) { return q.k === k && !q.les; }).map(function (q) { return partVals(q, i); });
 var kr = curOf(partOf(k + '.kr'));
 var asks = []; PARTS.filter(function (q) { return q.k === k; }).forEach(function (q) { asks = asks.concat(asksOf(q)); });
@@ -1099,24 +1146,23 @@ var sleept = dragLes ? partOf(dragLes) : null, okDrop = drag && drag !== k && ((
 // A dragged lesson lands on its own row, wherever in the column the mouse is.
 var celCls = function (r) { return 'col' + (r === 1 && sel === i ? ' sel' : '') + (r !== (sleept ? sleept.r : 1) ? '' : (drag === k ? ' drag' : '') + (over === k && drag && drag !== k ? (okDrop ? ' drop' : ' nodrop') : '')); };
 return {
-k: k, kort: d.kort, titel: d.titel, label: now, cm: planCol(pl.t, !!d.weekend), pin: mo, noPin: !mo,
+k: k, kort: d.kort, titel: d.titel, label: now, cm: typeCol(plan[k] || d.plan), pin: mo, noPin: !mo,
 cls: celCls(1), celCls: celCls,
-typeOpen: menu === 'type:' + k, toggleType: toggle('type:' + k), typeLabel: 'Wissel type van ' + d.dag + ', nu ' + now, doelen: dagDoelen(k),
+typeOpen: menu === 'type:' + k, toggleType: toggle('type:' + k), typeUitleg: mo ? '' : uitlegVan(typeVan(now)), typeLabel: 'Wissel type van ' + d.dag + ', nu ' + now, doelen: dagDoelen(k),
 pick: () => set({ sel: sel === i ? null : i, menu: null }),
 dragAttr: canDay(k) ? 'true' : 'false', dragTitle: canDay(k) ? 'Sleep om de les te verplaatsen' : momentNote(k),
 dragStart: (e) => { if (e && e.dataTransfer) { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', k); } set({ drag: k, dragLes: null, menu: null }); },
 dragOver: (e) => { if (e && e.preventDefault) e.preventDefault(); if (drag && over !== k) set({ over: k }); },
 drop: (e) => { if (e && e.preventDefault) e.preventDefault(); if (!drag || drag === k) return set({ drag: null, over: null }); if (sleept && okDrop) return swapLes(sleept, k); if (!okDrop) return set({ drag: null, over: null, undo: null, note: { text: momentNote(canDay(drag) ? k : drag) } }); swapDays(drag, k); },
 warn: dw.length > 0, warns: dw, warnOpen: dw.length > 0 && menu === 'warn:' + k, toggleWarn: toggle('warn:' + k), popCls: i < 4 ? 'pop pl' : 'pop',
-f: pl.f, t: pl.t, tOpts: optsOf(tijdFor(pl.f)), hint: planHint(pl.f),
-setF: (e) => setPlan(e.target.value, pl.t), setT: (e) => setPlan(pl.f, e.target.value),
-planNote: (isDicht(k) ? 'Dicht, ' + d.dicht + '. Kies je een type, dan is de dag toch open. ' : d.moment && mo ? d.moment + ' is een moment. Kies je een dagtype, dan vervangt dat ' + d.moment + ' alleen deze week. ' : '') + 'Geldt alleen deze week. Template ' + tplNr(wk) + ' heeft ' + d.plan + '.',
-custom: !!plan[k], reset: () => act(cap(d.dag) + ' terug naar template', { plan: put(plan, k, undefined) }, K),
+type: plan[k] || d.plan, setType: (e) => setPlan(e.target.value),
+planNote: (isDicht(k) ? 'Dicht, ' + d.dicht + '. Kies je een type, dan is de dag toch open. ' : d.moment && mo ? d.moment + ' is een moment. Kies je een lestype, dan vervangt dat ' + d.moment + ' alleen deze week. ' : '') + 'Geldt alleen deze week. In je weekritme staat ' + d.plan + '.',
+custom: !!plan[k], reset: () => act(cap(d.dag) + ' terug naar het weekritme', { plan: put(plan, k, undefined) }, K),
 dicht: isDicht(k), dichtNaam: d.dicht, open: () => act(cap(d.dag) + ' is toch open', { plan: put(plan, k, d.plan) }, K),
 parts: isDicht(k) ? [] : mine.filter(function (q) { return q.show; }),
 lessen: les.filter(function (q) { return q.k === k && !isDicht(k); }).sort(function (a, b) { return a.r - b.r; }).map(function (q) { return partVals(q, i); }),
-dagtype: mo ? (d.dicht ? 'Dicht, ' + d.dicht : 'Moment ' + d.moment) + ' (template: ' + d.plan + ')' : now + (plan[k] ? ', aangepast deze week' : ''),
-blok: kr.bron === 'blok' && kr.text ? blokNaam + ', week ' + blk.i + ' van ' + blk.need : partOf(k + '.kr').base.bron === 'blok' && !PARTS.some(function (q) { return curOf(q).bron === 'blok' && curOf(q).text; }) ? blokNaam + ', week overgeslagen' : 'Geen', bew: moves(k), asks: asks, hasAsks: asks.length > 0, krShow: !mo && i < 5 && (isShort(k) || pl.f === 'INT') && !visible(partOf(k + '.kr')), addKr: () => set({ editing: k + '.kr', af: k + '.kr', esnap: snapK(), menu: null }), krLabel: 'Voeg kracht/skill toe op ' + d.dag, askText: asks.length === 1 ? '1 beweging' : asks.length + ' bewegingen'
+dagtype: mo ? (d.dicht ? 'Dicht, ' + d.dicht : 'Moment ' + d.moment) + ' (weekritme: ' + d.plan + ')' : now + (plan[k] ? ', aangepast deze week' : ''),
+blok: kr.bron === 'blok' && kr.text ? blokNaam + ', week ' + blk.i + ' van ' + blk.need : partOf(k + '.kr').base.bron === 'blok' && !PARTS.some(function (q) { return curOf(q).bron === 'blok' && curOf(q).text; }) ? blokNaam + ', week overgeslagen' : 'Geen', bew: moves(k), asks: asks, hasAsks: asks.length > 0, krShow: !mo && i < 5 && kanKracht(k) && !visible(partOf(k + '.kr')), addKr: () => set({ editing: k + '.kr', af: k + '.kr', esnap: snapK(), menu: null }), krLabel: 'Voeg kracht/skill toe op ' + d.dag, askText: asks.length === 1 ? '1 beweging' : asks.length + ' bewegingen'
 };
 });
 v.days.forEach(function (d) { d.all = d.parts.concat(d.lessen); });
@@ -1154,14 +1200,14 @@ v.rejectAll = () => act(props.length + ' voorstellen verworpen', { p: {} }, K);
 v.propsCls = props.length ? 'mi' : 'mi off';
 v.alleLessen = !alleen; v.segAlle = alleen ? '' : 'on'; v.segReg = alleen ? 'on' : ''; v.toonAlle = () => set({ alleen: false }); v.toonReg = () => set({ alleen: true, menu: null });
 v.panelOpen = sel !== null; v.d = v.days[sel !== null ? sel : 0]; v.closePanel = () => set({ sel: null });
-v.fOpts = optsOf(FOCUS_ALL);
+v.typeOpts = TYPEN.map(function (x) { return { v: x.naam }; });
 
 // Previous and next week, copy to another week, export. Runs after week-logic.js.
 var ga = function (n, extra) {
 var o = {}, doel = weken[n] || {}; WK.forEach(function (x) { o[x] = doel[x]; });
 set(Object.assign({ weken: put0(s.weken || {}, wk, slice()) }, o, { wk: n, undo: null, note: null, menu: null, editing: null, esnap: null, drag: null, dragLes: null, over: null }, extra));
 };
-v.wk = wk; v.datum = datumJaar(wk); v.tplText = 'Weektemplate ' + tplNr(wk) + ' van 12';
+v.wk = wk; v.datum = datumJaar(wk); v.tplText = 'Week ' + tplNr(wk) + ' van 12 in je weekritme';
 v.kanTerug = wk > EERSTE; v.kanVerder = wk < LAATSTE; v.terugDis = v.kanTerug ? 'false' : 'true'; v.verderDis = v.kanVerder ? 'false' : 'true'; v.terugCls = v.kanTerug ? 'ib' : 'ib off'; v.verderCls = v.kanVerder ? 'ib' : 'ib off';
 v.terug = () => { if (v.kanTerug) ga(wk - 1); }; v.verder = () => { if (v.kanVerder) ga(wk + 1); };
 v.nietNu = wk !== NU; v.naarNu = () => ga(NU);
@@ -1238,7 +1284,7 @@ var regels = function (q) { var cu = curOf(q); return p[q.id] || !cu.text || !vi
 var exDagen = DAYS.map(function (d) {
 var dicht = isDicht(d.k), a = regels(partOf(d.k + '.kr')), b = regels(partOf(d.k + '.wod')), rij = {};
 les.forEach(function (x) { if (x.k === d.k && !dicht && regels(x).length) rij[x.r] = { kop: x.les, l: regels(x) }; });
-return { kort: d.kort, titel: d.titel, kop: planOf(d.k), kl: dicht || momentOn(d.k) ? 'wk' : /--(\w+)/.exec(planCol(parsePlan(plan[d.k] || d.plan).t, !!d.weekend))[1], l: dicht ? [{ t: d.dicht }] : a.concat(a.length && b.length ? [{ t: '' }] : [], b), rij: exAlle ? rij : {} };
+return { kort: d.kort, titel: d.titel, kop: planOf(d.k), kl: dicht || momentOn(d.k) ? 'wk' : /--(\w+)/.exec(typeCol(plan[d.k] || d.plan))[1], l: dicht ? [{ t: d.dicht }] : a.concat(a.length && b.length ? [{ t: '' }] : [], b), rij: exAlle ? rij : {} };
 });
 var inEx = PARTS.filter(function (q) { return !isDicht(q.k) && (exAlle || !q.les) && visible(q); }), naamEx = function (q) { return (q.les || (q.slot === 'kracht' ? 'kracht/skill' : planOf(q.k))) + ' op ' + dayOf(q.k).dag; }, rijtje = function (l) { return l.length > 3 ? l.length + ' lessen' : l.map(naamEx).join(', ').replace(/, ([^,]*)$/, ' en $1'); };
 var exP = inEx.filter(function (q) { return !!p[q.id]; }), exL = inEx.filter(function (q) { return !p[q.id] && !curOf(q).text && q.slot !== 'kracht'; });

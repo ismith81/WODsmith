@@ -1,6 +1,6 @@
 // Draws the week for export, always in light colours: one column per day, one row per lesson, like the coach's own sheet.
 var focusDlg = function (el) { if (el && !el.getAttribute('data-open')) { el.setAttribute('data-open', '1'); el.focus(); } };
-var TEKENKL = { kort: '#15803D', lang: '#A21CAF', int: '#0E7490', wk: '#52525B' };
+var TEKENKL = { kort: '#15803D', lang: '#A21CAF', int: '#0E7490', wk: '#52525B', k5: '#1D4ED8', k6: '#B91C1C', k7: '#854D0E', k8: '#BE185D', k9: '#14532D', k10: '#18181B' };
 var tekenWeek = function (el, titel, datum, dagen) {
 var g = el.getContext && el.getContext('2d'); if (!g) return;
 var B = 1600, M = 32, KOL = (B - 2 * M) / 7, PAD = 10, RH = 20, F = 'px Inter, Arial, sans-serif';

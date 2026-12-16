@@ -19,7 +19,6 @@ Object.assign(P, {
 
 const sm = 'style="width: 28px; height: 28px"';
 const sep = '<div style="height: 1px; background: var(--ln); margin: 4px 0"></div>';
-const fld = (label, inner) => `<label style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--tx3)">${label}${inner}</label>`;
 
 const warnBox = (o) => `<div class="wb">
 <div><div style="font-weight: 500">{{${o}.title}}</div><div style="color: var(--tx2); font-size: 13px">{{${o}.text}}</div></div>
@@ -112,7 +111,7 @@ const day = `<sc-for list="{{days}}" as="c" hint-placeholder-count="7">
 <div style="display: flex; align-items: flex-start">
 <div class="dw" draggable="{{c.dragAttr}}" title="{{c.dragTitle}}" onDragStart="{{c.dragStart}}" onDragEnd="{{dragEnd}}">
 <button class="dh" aria-label="{{c.titel}}, details" onClick="{{c.pick}}"><span class="dd"><span class="grip">${I('grip', 12)}</span>{{c.kort}}</span></button>
-<button class="dh dl" aria-label="{{c.typeLabel}}" aria-expanded="{{c.typeOpen}}" onClick="{{c.toggleType}}"><sc-if value="{{c.pin}}" hint-placeholder-val="{{ false }}"><span title="Moment" style="display: inline-flex">${I('pin', 13)}</span></sc-if><sc-if value="{{c.noPin}}" hint-placeholder-val="{{ true }}"><span class="cm" style="background: {{c.cm}}"></span></sc-if>{{c.label}}<span class="dc">${I('down', 12)}</span></button>
+<button class="dh dl" title="{{c.typeUitleg}}" aria-label="{{c.typeLabel}}" aria-expanded="{{c.typeOpen}}" onClick="{{c.toggleType}}"><sc-if value="{{c.pin}}" hint-placeholder-val="{{ false }}"><span title="Moment" style="display: inline-flex">${I('pin', 13)}</span></sc-if><sc-if value="{{c.noPin}}" hint-placeholder-val="{{ true }}"><span class="cm" style="background: {{c.cm}}"></span></sc-if>{{c.label}}<span class="dc">${I('down', 12)}</span></button>
 </div>
 <div style="display: flex; padding: 6px 4px 0 0">
 <sc-if value="{{c.warn}}" hint-placeholder-val="{{ false }}"><button class="ib" ${sm} aria-label="Bekijk aandachtspunt" title="Bekijk aandachtspunt" aria-expanded="{{c.warnOpen}}" onClick="{{c.toggleWarn}}"><span class="dot"></span></button></sc-if>
@@ -122,10 +121,10 @@ const day = `<sc-for list="{{days}}" as="c" hint-placeholder-count="7">
 <div class="mh">Wissel met</div>
 <sc-for list="{{c.doelen}}" as="e" hint-placeholder-count="6"><button class="{{e.cls}}" onClick="{{e.go}}"><span class="cm" style="background: {{e.cm}}"></span><span style="flex: 1 1 auto">{{e.type}}</span><span style="font-size: 12px; color: var(--tx3)">{{e.dag}}</span></button></sc-for>
 <div class="mnote">Type, kracht/skill en WOD gaan samen. De andere lessen van de dag blijven staan.</div>
-${sep}<div class="mh">Of kies een ander type</div>
-<div style="display: flex; gap: 8px; padding: 4px 10px">${fld('<span>Focus</span>', '<select class="fld" value="{{c.f}}" onChange="{{c.setF}}"><sc-for list="{{fOpts}}" as="o" hint-placeholder-count="7"><option>{{o.v}}</option></sc-for></select>')}${fld('<span>Tijdsdomein</span>', '<select class="fld" value="{{c.t}}" onChange="{{c.setT}}"><sc-for list="{{c.tOpts}}" as="o" hint-placeholder-count="4"><option>{{o.v}}</option></sc-for></select>')}</div>
-<div class="mnote">{{c.hint}} {{c.planNote}}</div>
-<sc-if value="{{c.custom}}" hint-placeholder-val="{{ false }}"><button class="mi" onClick="{{c.reset}}">Terug naar template</button></sc-if>
+${sep}<div class="mh">Of kies een ander lestype</div>
+<div style="display: flex; gap: 8px; padding: 4px 10px"><select class="fld" aria-label="Ander lestype" value="{{c.type}}" onChange="{{c.setType}}"><sc-for list="{{typeOpts}}" as="o" hint-placeholder-count="16"><option>{{o.v}}</option></sc-for></select></div>
+<div class="mnote">{{c.planNote}}</div>
+<sc-if value="{{c.custom}}" hint-placeholder-val="{{ false }}"><button class="mi" onClick="{{c.reset}}">Terug naar het weekritme</button></sc-if>
 </div></sc-if>
 <sc-if value="{{c.warnOpen}}" hint-placeholder-val="{{ false }}"><div class="{{c.popCls}}" style="top: 40px; width: 280px; padding: 4px"><sc-for list="{{c.warns}}" as="w" hint-placeholder-count="1">${warnBox('w')}</sc-for></div></sc-if>
 <div class="lst">

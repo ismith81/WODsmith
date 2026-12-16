@@ -9,7 +9,7 @@ var EMPTY = { naam: '', text: '', bron: '' };
 var KS = ['ma', 'di', 'wo', 'do', 'vr', 'za', 'zo'], DAGEN = ['maandag', 'dinsdag', 'woensdag', 'donderdag', 'vrijdag', 'zaterdag', 'zondag'];
 var MAAND = ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december'];
 // shortcut: the sample starts at week 19, the real planner has every week of the year.
-var EERSTE = 19, LAATSTE = 53, NU = 20;
+var EERSTE = 19, LAATSTE = 53;
 // Content of weeks that are done. A key is a day, or a day with .kr, .50, .pl, .oly or .ok.
 var VAST = {
 19: {
@@ -74,10 +74,12 @@ var datumVan = function (n) { var a = maandagVan(n), z = new Date(a.getFullYear(
 // With the year, also when the week runs into the next one.
 var datumJaar = function (n) { var a = maandagVan(n).getFullYear(), m = maandagVan(n), z = new Date(a, m.getMonth(), m.getDate() + 6).getFullYear(), t = datumVan(n); return (a === z ? t : t.replace(' –', ' ' + a + ' –')) + ' ' + z; };
 var tplNr = function (n) { return ((n - 16) % 12 + 12) % 12 + 1; };
-// The part a block puts on one of its days.
-var blokDeel = function (o, f) {
-var w = o.x.a + o.i - 1, r = o.x.rows.filter(function (x) { return w >= x[0] && w <= x[1]; })[0], lift = o.x.lift && o.x.lift[f];
-return { naam: /for time/.test(r[2]) || !lift ? '' : lift[(o.i - 1) % lift.length], text: r[2].replace(/^incline DB row /, '') + (/^(Test|Retest|Laatste)/.test(r[3]) ? '' : ', ' + r[3]), bron: 'blok' };
+// The part a block puts on its j-th lesson of the week. A test stands on the first lesson only.
+var blokDeel = function (o, j, f) {
+var w = o.x.a + o.i - 1, r = o.x.rows.filter(function (x) { return w >= x[0] && w <= x[1]; })[0], L = o.x.lift || [], test = /^(Test|Retest)/.test(r[3]);
+var rij = L.length == null ? L[f] || Object.keys(L).reduce(function (l, k) { return l.concat(L[k]); }, []) : L, lift = rij.length ? rij[(o.i - 1 + (L.length ? j : 0)) % rij.length] : '';
+if (test) return j ? EMPTY : { naam: '', text: r[2] + (L.length ? '\n' + L.join('\n').toLowerCase() : ''), bron: 'blok' };
+return { naam: lift, text: r[2].replace(/^incline DB row /, '') + (/^Laatste/.test(r[3]) ? '' : ', ' + r[3]), bron: 'blok' };
 };
 // occ is the block layout for the year, so a week skipped earlier changes this week too.
 var weekVan = function (n, occ) {
@@ -89,8 +91,8 @@ return { k: k, kort: cap(k) + ' ' + d.getDate(), dag: DAGEN[i], titel: cap(DAGEN
 var maak = function (x, voor) { return !x ? EMPTY : x.naam ? { naam: x.naam, text: x.text, bron: 'eigen', voor: voor } : { naam: '', text: x, bron: 'getypt', voor: voor }; };
 var parts = [];
 days.forEach(function (d, i) {
-var m = MOMENTWOD[n + '-' + i], f = d.plan.split(' ')[1];
-parts.push({ id: d.k + '.kr', k: d.k, slot: 'kracht', base: i < 5 && bd.indexOf(f) >= 0 && !EV[n + '-' + i] ? blokDeel(blok, f) : maak(inh[d.k + '.kr']) });
+var m = MOMENTWOD[n + '-' + i], j = bd.indexOf(i);
+parts.push({ id: d.k + '.kr', k: d.k, slot: 'kracht', base: j >= 0 && !EV[n + '-' + i] ? blokDeel(blok, j, typeVan(d.plan).cat) : maak(inh[d.k + '.kr']) });
 parts.push({ id: d.k + '.wod', k: d.k, slot: 'wod', base: m ? { naam: m.naam, text: m.text, bron: 'moment', voor: d.moment } : maak(inh[d.k], d.plan) });
 });
 // Powerlift and Oly change days every week. No Powerlift and Oly in the holiday weeks.

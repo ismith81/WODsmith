@@ -3,7 +3,7 @@ var ga = function (n, extra) {
 var o = {}, doel = weken[n] || {}; WK.forEach(function (x) { o[x] = doel[x]; });
 set(Object.assign({ weken: put0(s.weken || {}, wk, slice()) }, o, { wk: n, undo: null, note: null, menu: null, editing: null, esnap: null, drag: null, dragLes: null, over: null }, extra));
 };
-v.wk = wk; v.datum = datumJaar(wk); v.tplText = 'Weektemplate ' + tplNr(wk) + ' van 12';
+v.wk = wk; v.datum = datumJaar(wk); v.tplText = 'Week ' + tplNr(wk) + ' van 12 in je weekritme';
 v.kanTerug = wk > EERSTE; v.kanVerder = wk < LAATSTE; v.terugDis = v.kanTerug ? 'false' : 'true'; v.verderDis = v.kanVerder ? 'false' : 'true'; v.terugCls = v.kanTerug ? 'ib' : 'ib off'; v.verderCls = v.kanVerder ? 'ib' : 'ib off';
 v.terug = () => { if (v.kanTerug) ga(wk - 1); }; v.verder = () => { if (v.kanVerder) ga(wk + 1); };
 v.nietNu = wk !== NU; v.naarNu = () => ga(NU);
@@ -80,7 +80,7 @@ var regels = function (q) { var cu = curOf(q); return p[q.id] || !cu.text || !vi
 var exDagen = DAYS.map(function (d) {
 var dicht = isDicht(d.k), a = regels(partOf(d.k + '.kr')), b = regels(partOf(d.k + '.wod')), rij = {};
 les.forEach(function (x) { if (x.k === d.k && !dicht && regels(x).length) rij[x.r] = { kop: x.les, l: regels(x) }; });
-return { kort: d.kort, titel: d.titel, kop: planOf(d.k), kl: dicht || momentOn(d.k) ? 'wk' : /--(\w+)/.exec(planCol(parsePlan(plan[d.k] || d.plan).t, !!d.weekend))[1], l: dicht ? [{ t: d.dicht }] : a.concat(a.length && b.length ? [{ t: '' }] : [], b), rij: exAlle ? rij : {} };
+return { kort: d.kort, titel: d.titel, kop: planOf(d.k), kl: dicht || momentOn(d.k) ? 'wk' : /--(\w+)/.exec(typeCol(plan[d.k] || d.plan))[1], l: dicht ? [{ t: d.dicht }] : a.concat(a.length && b.length ? [{ t: '' }] : [], b), rij: exAlle ? rij : {} };
 });
 var inEx = PARTS.filter(function (q) { return !isDicht(q.k) && (exAlle || !q.les) && visible(q); }), naamEx = function (q) { return (q.les || (q.slot === 'kracht' ? 'kracht/skill' : planOf(q.k))) + ' op ' + dayOf(q.k).dag; }, rijtje = function (l) { return l.length > 3 ? l.length + ' lessen' : l.map(naamEx).join(', ').replace(/, ([^,]*)$/, ' en $1'); };
 var exP = inEx.filter(function (q) { return !!p[q.id]; }), exL = inEx.filter(function (q) { return !p[q.id] && !curOf(q).text && q.slot !== 'kracht'; });

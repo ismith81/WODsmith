@@ -4,6 +4,8 @@ const path = require('path');
 const OUT = path.join(__dirname, 'project');
 
 const P = {
+  trash: '<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>',
+  copy: '<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
   more: '<circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>',
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>',
   moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
@@ -15,6 +17,9 @@ const P = {
   dumbbell: '<path d="M14.4 14.4 9.6 9.6"/><path d="M18.657 21.485a2 2 0 1 1-2.829-2.828l-1.767 1.768a2 2 0 1 1-2.829-2.829l6.364-6.364a2 2 0 1 1 2.829 2.829l-1.768 1.767a2 2 0 1 1 2.828 2.829z"/><path d="m21.5 21.5-1.4-1.4"/><path d="M3.9 3.9 2.5 2.5"/><path d="M6.404 12.768a2 2 0 1 1-2.829-2.829l1.768-1.767a2 2 0 1 1-2.828-2.829l2.828-2.828a2 2 0 1 1 2.829 2.828l1.767-1.768a2 2 0 1 1 2.829 2.829z"/>',
   sparkle: '<path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/>',
   info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
+  left: '<path d="m15 18-6-6 6-6"/>',
+  right: '<path d="m9 18 6-6-6-6"/>',
+  pen: '<path d="M12 20h9"/><path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"/>',
   plus: '<path d="M5 12h14"/><path d="M12 5v14"/>',
   x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
   calplus: '<path d="M8 2v4"/><path d="M16 2v4"/><path d="M21 13V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8"/><path d="M3 10h18"/><path d="M16 19h6"/><path d="M19 16v6"/>',
@@ -23,8 +28,8 @@ const P = {
 const I = (n, sz = 16) => `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]}</svg>`;
 
 const CSS = `body{margin:0}
-.lt{--bg:#F7F7F8;--sf:#FFFFFF;--ln:#E7E7EA;--ln2:#D4D4D8;--tx:#18181B;--tx2:#52525B;--tx3:#71717A;--hv:#F2F2F4;--fc:#2563EB;--pr:#4F46E5;--prbg:#F5F5FF;--at:#B45309;--atd:#F59E0B;--kort:#22A55A;--lang:#C026D3;--int:#0891B2;--wk:#71717A;--btn:#18181B;--btx:#FFFFFF;--sh:0 8px 24px rgba(0,0,0,.08),0 0 0 1px #E7E7EA}
-.dk{color-scheme: dark; --bg:#0F0F11;--sf:#17171A;--ln:#2A2A30;--ln2:#3A3A42;--tx:#EDEDEF;--tx2:#A1A1AA;--tx3:#8B8B94;--hv:#1F1F23;--fc:#60A5FA;--pr:#A5B4FC;--prbg:#1E1B3A;--at:#FBBF24;--atd:#FBBF24;--kort:#4ADE80;--lang:#E879F9;--int:#22D3EE;--wk:#A1A1AA;--btn:#EDEDEF;--btx:#17171A;--sh:0 8px 24px rgba(0,0,0,.5),0 0 0 1px #2A2A30}
+.lt{--bg:#F7F7F8;--sf:#FFFFFF;--ln:#E7E7EA;--ln2:#D4D4D8;--tx:#18181B;--tx2:#52525B;--tx3:#71717A;--hv:#F2F2F4;--fc:#2563EB;--pr:#4F46E5;--prbg:#F5F5FF;--at:#B45309;--atd:#F59E0B;--kort:#22A55A;--lang:#C026D3;--int:#0891B2;--wk:#71717A;--k5:#2563EB;--k6:#DC2626;--k7:#854D0E;--k8:#EC4899;--k9:#14532D;--k10:#18181B;--btn:#18181B;--btx:#FFFFFF;--sh:0 8px 24px rgba(0,0,0,.08),0 0 0 1px #E7E7EA}
+.dk{color-scheme: dark; --bg:#0F0F11;--sf:#17171A;--ln:#2A2A30;--ln2:#3A3A42;--tx:#EDEDEF;--tx2:#A1A1AA;--tx3:#8B8B94;--hv:#1F1F23;--fc:#60A5FA;--pr:#A5B4FC;--prbg:#1E1B3A;--at:#FBBF24;--atd:#FBBF24;--kort:#4ADE80;--lang:#E879F9;--int:#22D3EE;--wk:#A1A1AA;--k5:#60A5FA;--k6:#F87171;--k7:#B4762F;--k8:#FBCFE8;--k9:#15803D;--k10:#FFFFFF;--btn:#EDEDEF;--btx:#17171A;--sh:0 8px 24px rgba(0,0,0,.5),0 0 0 1px #2A2A30}
 .app{background:var(--bg);color:var(--tx);font:400 14px/20px Inter,system-ui,sans-serif;min-height:{{MINH}}px;font-variant-numeric:tabular-nums}.app a{color:var(--tx2);text-decoration:none}.app a:hover{color:var(--tx)}
 .tab{display:inline-flex;align-items:center;gap:6px;height:48px;padding:0 10px;font-weight:500;font-size:14px}.app a.tab.on{color:var(--tx);box-shadow:inset 0 -2px 0 var(--tx)}
 .ib{width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:6px;background:transparent;color:var(--tx2);cursor:pointer;flex-shrink:0}.ib:hover{background:var(--hv);color:var(--tx)}
@@ -173,7 +178,8 @@ return {};
 
 const PLAN = fs.readFileSync(path.join(__dirname, 'plan-logic.js'), 'utf8');
 const MOVES = fs.readFileSync(path.join(__dirname, 'moves-logic.js'), 'utf8');
-const BLOK = fs.readFileSync(path.join(__dirname, 'blok-logic.js'), 'utf8');
+const RITME = ['ritme-logic.js', 'ritme-scherm.js'].map((f) => fs.readFileSync(path.join(__dirname, f), 'utf8')).join('\n');
+const [BLOK, BLOKKEN, VUL] = ['blok-logic.js', 'blok-scherm.js', 'vul-scherm.js'].map((f) => fs.readFileSync(path.join(__dirname, f), 'utf8'));
 
 // ---------- Jaar ----------
 const sqLegend = (st, label) => `<div style="display: flex; align-items: center; gap: 10px"><span class="sq" style="${st}"></span>${label}</div>`;
@@ -181,6 +187,7 @@ page('JaarNieuw', 'Jaarplanner, nieuwe stijl', 820,
   `.wk{display:flex;align-items:center;gap:8px;height:28px;padding:0 8px;border-radius:6px;font-size:12px}.app a.wk{color:var(--tx)}.app a.wk:hover{background:var(--hv);color:var(--tx)}.app a.wk.nu{background:var(--hv);font-weight:600}
 .sq{width:20px;height:20px;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;flex-shrink:0}.evd{width:6px;height:6px;border-radius:50%;background:var(--sf)}
 .bk{position:relative;width:6px;height:28px;margin-left:6px;flex-shrink:0}.bar{position:absolute;left:1px;width:4px;background:var(--tx3)}.mk{position:absolute;left:-2px;top:9px;width:10px;height:10px;border-radius:50%;background:var(--sf);box-shadow:inset 0 0 0 2px var(--tx3)}
+.vp{display:flex;align-items:center;gap:8px;min-height:40px;padding:0 6px;margin:0 -6px;border-radius:6px;font-size:13px}.vp:hover{background:var(--hv)}.vp input{width:16px;height:16px;margin:0;flex-shrink:0}
 .rm{opacity:0}.app div:hover>.rm,.rm:focus-visible,.rm[aria-expanded="true"]{opacity:1}@media (pointer:coarse){.rm{opacity:1}}.dot{width:6px;height:6px;border-radius:50%;background:var(--atd);display:inline-block}`,
   `<main style="padding: 16px 24px 32px; display: flex; flex-direction: column; gap: 12px">
 <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
@@ -197,23 +204,33 @@ ${sqLegend('box-shadow: inset 0 0 0 1.5px var(--kort)', 'Leeg vak uit het weekri
 <div style="display: flex; align-items: center; gap: 10px"><span class="sq" style="background: var(--int)"><span class="evd"></span></span>Moment</div>
 ${sqLegend('background: repeating-linear-gradient(45deg, var(--ln2) 0 2px, transparent 2px 5px); box-shadow: inset 0 0 0 1px var(--ln2)', 'Dicht')}
 <div style="height: 1px; background: var(--ln); margin: 2px 0"></div>
-<div style="display: flex; align-items: center; gap: 10px"><span class="cm" style="background: var(--kort)"></span>3–8 en 8–15</div>
-<div style="display: flex; align-items: center; gap: 10px"><span class="cm" style="background: var(--lang)"></span>15–25 en 25–45</div>
-<div style="display: flex; align-items: center; gap: 10px"><span class="cm" style="background: var(--int)"></span>0–3 INT</div>
-<div style="display: flex; align-items: center; gap: 10px"><span class="cm" style="background: var(--wk)"></span>Weekend</div>
+${new Function(PLAN + ';return kleurUitleg(TYPEN)')().map((x) => `<div style="display: flex; align-items: baseline; gap: 10px"><span class="cm" style="background: var(--${x.kl})"></span><span>${x.naam}<span class="hint" style="display: block">${x.uit}</span></span></div>`).join('\n')}
 <div style="height: 1px; background: var(--ln); margin: 2px 0"></div>
 <div style="color: var(--tx2)">De grijze balk is een kracht/skill-blok. Het rondje is de test of retest. Gestippeld is een overgeslagen week, door jou of door een gesloten blokdag. Het blok schuift dan op, met de blokken erna.</div>
 </div>
 </sc-if>
 </div>
-<button class="b p">${I('sparkle', 14)}Vul lege weken</button>
+<div style="position: relative">
+<button class="b p" aria-expanded="{{vul.open}}" onClick="{{vul.toggle}}">${I('sparkle', 14)}Vul lege weken</button>
+<sc-if value="{{vul.open}}" hint-placeholder-val="{{ false }}">
+<div class="pop" role="group" aria-label="Vul lege weken" style="width: 340px; box-sizing: border-box; padding: 12px; gap: 10px">
+<div style="display: flex; flex-direction: column">
+<sc-for list="{{vul.per}}" as="o" hint-placeholder-count="6"><label class="vp" style="{{o.st}}"><input type="checkbox" checked="{{o.on}}" onChange="{{o.flip}}"><span style="flex: 1 1 auto; min-width: 0">{{o.naam}}<span class="hint" style="display: block; font-weight: 400">{{o.weken}}</span></span><span style="color: {{o.col}}; font-size: 12px; white-space: nowrap">{{o.n}}</span></label></sc-for>
+</div>
+<div class="seg" role="group" aria-label="Wat vullen"><button class="{{vul.leegCls}}" aria-pressed="{{vul.leegOn}}" onClick="{{vul.leeg}}">Alleen lege lessen</button><button class="{{vul.ookCls}}" aria-pressed="{{vul.ookOn}}" onClick="{{vul.ook}}">Ook voorstellen opnieuw</button></div>
+<div role="status" style="font-size: 13px; line-height: 20px; color: var(--tx)">{{vul.tekst}}</div>
+<div class="hint">Je eigen WODs die passen gaan voor. Wat vast staat, momenten en gesloten dagen veranderen niet. 50+, Powerlift, Oly en Ouder & kind vul je in de week.</div>
+<button class="{{vul.cls}}" style="align-self: flex-end" aria-disabled="{{vul.dis}}" onClick="{{vul.doe}}">{{vul.knop}}</button>
+</div>
+</sc-if>
+</div>
 <div style="position: relative">
 <button class="ib" aria-label="Jaarmenu" aria-expanded="{{yearOpen}}" onClick="{{toggleYear}}">${I('more')}</button>
 <sc-if value="{{yearOpen}}" hint-placeholder-val="{{ false }}">
 <div class="pop" style="width: 220px">
 <button class="mi">Kopieer uit 2025</button>
-<button class="mi">Zet alle voorstellen vast</button>
-<button class="mi">Verwerp alle voorstellen</button>
+<button class="{{alleCls}}" aria-disabled="{{alleDis}}" onClick="{{alleVast}}">{{vastLabel}}</button>
+<button class="{{alleCls}}" aria-disabled="{{alleDis}}" onClick="{{alleWeg}}">{{wegLabel}}</button>
 </div>
 </sc-if>
 </div>
@@ -260,21 +277,22 @@ ${sqLegend('background: repeating-linear-gradient(45deg, var(--ln2) 0 2px, trans
 </main>`,
   `${PLAN}
 ${BLOK}
-var M = ['jan', 'feb', 'mrt', 'apr', 'mei', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'];
 var skip = s.skip || [], force = s.force || [];
 var L = layout(skip, force), occ = L.occ;
 var endOf = function (lay, x) { return lay.blocks.filter(function (b) { return b.x === x; })[0].nz; };
 var late = L.blocks.filter(function (b) { return b.nz > 53; });
-v.over = late.length > 0; v.overText = late.map(function (b) { return b.x.n + ' loopt nu tot week ' + b.nz; }).join(', ') + ', na het einde van het jaar. Zet een overgeslagen week terug of kort een blok in bij Opzet.';
+v.over = late.length > 0; v.overText = late.map(function (b) { return b.x.n + ' loopt nu tot week ' + wkNr(b.nz); }).join(', ') + ', na het einde van het jaar. Zet een overgeslagen week terug of kort een blok in bij Opzet.';
 var hov = s.hov == null ? null : s.hov;
+// What a lesson of the week rhythm holds. A closed day and a moment are fixed, whatever is filled in around them.
+var vulling = s.vul || {}, staat = function (n, i) { var k = n + '-' + i; return DI[k] || EV[k] ? 'vast' : vulling[k] || (n === NU ? WEEK20[i] : n <= 22 ? 'vast' : n <= 28 ? 'voorstel' : 'leeg'); };
 var weeks = [], vast = 0;
 for (var n = 1; n <= 53; n++) {
 var d = new Date(2025, 11, 29 + (n - 1) * 7), e = new Date(2025, 11, 29 + (n - 1) * 7 + 6);
-var labels = tplOf(n), dagen = n === 20 ? WEEK20 : labels.map(function () { return n <= 22 ? 'vast' : n <= 28 ? 'voorstel' : 'leeg'; });
+var labels = tplOf(n), dagen = labels.map(function (x, i) { return staat(n, i); });
 if (dagen.every(function (x) { return x === 'vast'; })) vast++;
 var cells = [], lines = [];
 for (var i = 0; i < 7; i++) {
-var col = planCol(parsePlan(labels[i]).t, i >= 5), state = dagen[i], key = n + '-' + i;
+var col = typeCol(labels[i]), state = dagen[i], key = n + '-' + i;
 if (DI[key]) { cells.push({ bg: 'repeating-linear-gradient(45deg, var(--ln2) 0 2px, transparent 2px 5px)', sh: 'inset 0 0 0 1px var(--ln2)', ev: false }); lines.push({ d: DG[i], t: 'Dicht, ' + DI[key] }); }
 else if (EV[key]) { cells.push({ bg: col, sh: 'none', ev: true }); lines.push({ d: DG[i], t: EV[key][0] }); }
 else if (state === 'vast') { cells.push({ bg: col, sh: 'none', ev: false }); lines.push({ d: DG[i], t: labels[i] }); }
@@ -292,24 +310,25 @@ blokCol = first ? 'var(--tx2)' : 'var(--tx3)';
 blokLine = o.x.n + ', week ' + o.i + ' van ' + o.need + (o.x.t && first ? ', test' : o.x.t && lastW ? ', retest' : '');
 }
 var inBlock = !!o && !o.gap, after = inBlock ? layout(skip.concat([n]), force) : null;
-var skipText = inBlock ? 'Week ' + n + ' overgeslagen. ' + o.x.n + ' loopt nu tot week ' + endOf(after, o.x) + (after.blocks.some(function (b, j) { return b.x !== o.x && b.nz !== L.blocks[j].nz; }) ? ', de blokken erna schuiven mee.' : '.') : '';
+var skipText = inBlock ? 'Week ' + n + ' overgeslagen. ' + o.x.n + ' loopt nu tot week ' + wkNr(endOf(after, o.x)) + (after.blocks.some(function (b, j) { return b.x !== o.x && b.nz !== L.blocks[j].nz; }) ? ', de blokken erna schuiven mee.' : '.') : '';
 weeks.push({
-nr: n, date: d.getDate() + ' ' + M[d.getMonth()], cls: n === 20 ? 'wk nu' : 'wk',
-aria: 'Open week ' + n + ', ' + d.getDate() + ' ' + M[d.getMonth()],
+nr: n, date: d.getDate() + ' ' + MND[d.getMonth()], cls: n === 20 ? 'wk nu' : 'wk',
+aria: 'Open week ' + n + ', ' + d.getDate() + ' ' + MND[d.getMonth()],
 cells: cells, bar: bar, mark: mark, blok: blok, blokCol: blokCol, blokLine: blokLine, hov: hov === n && menu !== 'wk:' + n,
 menuLabel: 'Acties voor week ' + n, menuOpen: menu === 'wk:' + n, toggleMenu: toggle('wk:' + n),
 canSkip: inBlock, skipped: !!o && !!o.gap, noBlock: !o,
 skip: (function (k, txt) { return () => act(txt, { skip: skip.concat([k]) }, ['skip', 'force']); })(n, skipText),
 unskipLabel: o && o.why ? 'Tel toch als blokweek' : 'Zet blokweek terug',
 unskip: (function (k, auto) { return () => act('Week ' + k + ' is weer een blokweek', auto ? { force: force.concat([k]) } : { skip: skip.filter(function (x) { return x !== k; }) }, ['skip', 'force']); })(n, !!(o && o.why)),
-menuNote: inBlock ? 'Het blok schuift een week op, inclusief ' + (o.x.t ? 'retest' : 'einde') + '. Blokken erna schuiven mee als ze anders overlappen.' : o && o.why ? o.why.name + ' valt op de ' + o.why.f + '-dag (' + o.why.dag + ') van dit blok. Daarom schuift het blok op.' : o ? 'Zet je de week terug, dan loopt het blok weer zoals gepland.' : 'In deze week loopt geen blok.',
-title: 'Week ' + n + ' \\u00b7 ' + d.getDate() + ' ' + M[d.getMonth()] + ' \\u2013 ' + e.getDate() + ' ' + M[e.getMonth()],
+menuNote: inBlock ? 'Het blok schuift een week op, inclusief ' + (o.x.t ? 'retest' : 'einde') + '. Blokken erna schuiven mee als ze anders overlappen.' : o && o.why ? o.why.name + ' valt op een les van dit blok (' + o.why.dag + '). Daarom schuift het blok op.' : o ? 'Zet je de week terug, dan loopt het blok weer zoals gepland.' : 'In deze week loopt geen blok.',
+title: 'Week ' + n + ' \\u00b7 ' + d.getDate() + ' ' + MND[d.getMonth()] + ' \\u2013 ' + e.getDate() + ' ' + MND[e.getMonth()],
 lines: lines,
 enter: (function (k) { return () => set({ hov: k }); })(n), leave: () => set({ hov: null })
 });
 }
 v.vastText = vast + ' van 53 weken vast';
 v.cols = [{ weeks: weeks.slice(0, 18) }, { weeks: weeks.slice(18, 36) }, { weeks: weeks.slice(36) }];
+${VUL}
 v.infoOpen = menu === 'info'; v.toggleInfo = toggle('info');
 v.yearOpen = menu === 'year'; v.toggleYear = toggle('year');`);
 
@@ -321,6 +340,10 @@ const sectionHead = (title, sub, btn) => `<div style="display: flex; flex-wrap: 
 page('OpzetNieuw', 'Opzet, nieuwe stijl', 900,
   `.cell{width:100%;height:32px;display:flex;align-items:center;gap:6px;padding:0 8px;border:0;border-radius:6px;background:transparent;color:var(--tx);font:400 13px Inter,sans-serif;cursor:pointer;text-align:left;white-space:nowrap;overflow:hidden}.cell:hover{background:var(--hv)}.cell.on{background:var(--hv);box-shadow:inset 0 0 0 1.5px var(--fc)}
 .mx{display:grid;grid-template-columns:40px repeat(7,minmax(0,1fr));column-gap:4px;row-gap:2px}@media (max-width:900px){.mxw{overflow-x:auto}.mx{min-width:820px}}
+.rc{display:flex;flex-wrap:wrap;gap:4px 12px;padding:6px 0}.rc+.rc{border-top:1px solid var(--ln)}.cell.vs{background:var(--prbg)}.ch{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 8px;border:1px solid var(--ln);border-radius:6px;background:var(--sf);color:var(--tx);font:400 13px Inter,sans-serif;cursor:pointer;white-space:nowrap}.ch:hover{background:var(--hv)}.ch.on{background:var(--hv);border-color:var(--tx3);font-weight:500}.mh{padding:4px 10px 2px;font-size:12px;font-weight:500;color:var(--tx3)}.dot{width:6px;height:6px;border-radius:50%;background:var(--atd);display:inline-block}.ib.off{color:var(--ln2);cursor:default}.ib.off:hover{background:transparent;color:var(--ln2)}
+.kh{display:inline-flex;align-items:center;gap:6px;height:28px;margin-left:-6px;padding:0 6px;border:0;border-radius:6px;background:transparent;color:var(--tx3);font:500 12px Inter,sans-serif;cursor:pointer}.kh:hover{background:var(--hv);color:var(--tx)}.t.tv{overflow:visible}.tv tbody tr:last-child>:first-child{border-bottom-left-radius:8px}.tv tbody tr:last-child>:last-child{border-bottom-right-radius:8px}
+.vk{width:28px;height:28px;padding:0;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:6px;background:transparent;cursor:pointer}.vk span{width:16px;height:16px;border-radius:4px}.vk:hover{background:var(--hv)}.vk.on{box-shadow:inset 0 0 0 2px var(--tx)}.lb{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--tx3)}textarea.fld:focus-visible{outline:2px solid var(--fc);outline-offset:1px}
+.in{width:100%;height:28px;box-sizing:border-box;border:0;border-radius:6px;padding:0 6px;margin-left:-6px;background:transparent;color:var(--tx);font:400 13px Inter,sans-serif;cursor:pointer}.in:hover{background:var(--hv)}input.in{cursor:text}.in option{background:var(--sf);color:var(--tx)}select.in{padding:0 2px}select.in:disabled{padding:0 6px}.in:disabled{opacity:1;color:var(--tx);cursor:default;appearance:none}.in:disabled:hover{background:transparent}.in::placeholder{color:var(--tx3)}.in.bn{flex:1 1 auto;min-width:0;height:32px;font:600 16px Inter,sans-serif}.ch:disabled{cursor:default}.ch:disabled:hover{background:var(--sf)}.ch.on:disabled:hover{background:var(--hv)}.sw:disabled{opacity:.6;cursor:default}.ck{display:flex;align-items:center;gap:8px;min-height:28px;font-size:13px;color:var(--tx)}.ck input{width:16px;height:16px;margin:0}
 .rule{display:flex;align-items:center;gap:12px;min-height:48px;border-bottom:1px solid var(--ln);font-size:14px}.num{width:44px;height:28px;box-sizing:border-box;border:1px solid var(--ln2);border-radius:6px;background:var(--sf);color:var(--tx);font:500 13px Inter,sans-serif;text-align:center;margin:0 4px}`,
   `<div style="display: flex; flex-wrap: wrap; align-items: flex-start">
 <nav aria-label="Onderdelen van Opzet" style="flex: 1 1 200px; max-width: 240px; padding: 16px 8px 16px 16px; display: flex; flex-direction: column; gap: 2px; box-sizing: border-box">
@@ -339,66 +362,140 @@ ${[['Hemelvaart', 'Eigen WOD', 'MURPH', 'Elk jaar'], ['24 december', 'Eigen WOD'
 </div>
 </sc-if>
 <sc-if value="{{secBlokken}}" hint-placeholder-val="{{ false }}">
-${sectionHead('Kracht/Skill-blokken', '', 'Nieuw blok')}
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-height: 32px"><h1>Kracht/Skill-blokken</h1><span style="color: var(--tx3); font-size: 14px">Lopen na elkaar</span>
+<div style="position: relative; margin-left: auto"><button class="b" aria-expanded="{{nb.open}}" onClick="{{nb.toggle}}">${I('plus', 14)}Nieuw blok</button>
+<sc-if value="{{nb.open}}" hint-placeholder-val="{{ false }}"><div class="pop" role="group" aria-label="Nieuw blok" style="width: 320px; box-sizing: border-box; padding: 12px; gap: 10px">
+<label class="lb">Naam<input class="fld" placeholder="{{nb.ph}}" value="{{nb.naam}}" onChange="{{nb.setNaam}}" onKeyDown="{{nb.key}}"></label>
+<label class="lb">Begin met<select class="fld" value="{{nb.van}}" onChange="{{nb.setVan}}"><sc-for list="{{nb.bron}}" as="o" hint-placeholder-count="6"><option value="{{o.v}}">{{o.t}}</option></sc-for></select></label>
+<sc-if value="{{nb.leeg}}" hint-placeholder-val="{{ true }}"><label class="lb">Aantal weken<select class="fld" value="{{nb.weken}}" onChange="{{nb.setWeken}}"><sc-for list="{{nb.wOpts}}" as="o" hint-placeholder-count="10"><option value="{{o.v}}">{{o.v}}</option></sc-for></select></label>
+<label class="ck"><input type="checkbox" checked="{{nb.t}}" onChange="{{nb.setT}}">Eerste week test, laatste week retest</label></sc-if>
+<label class="lb">Begint in<select class="fld" value="{{nb.start}}" onChange="{{nb.setStart}}"><sc-for list="{{nb.starts}}" as="o" hint-placeholder-count="10"><option value="{{o.v}}">{{o.t}}</option></sc-for></select></label>
+<div role="status" style="font-size: 13px; line-height: 20px; color: var(--tx)">{{nb.tekst}}</div>
+<button class="b p" style="align-self: flex-end" onClick="{{nb.voeg}}">Voeg toe</button>
+</div></sc-if></div></div>
+<sc-if value="{{overBlok}}" hint-placeholder-val="{{ false }}"><div style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--tx2)"><span class="dot" style="flex-shrink: 0"></span><span>{{overBlokText}}</span></div></sc-if>
 <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start">
 <div style="flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 2px">
 <sc-for list="{{blocks}}" as="k" hint-placeholder-count="4"><button class="{{k.cls}}" onClick="{{k.pick}}"><span class="nm">{{k.naam}}</span><span class="sub">{{k.weken}}</span></button></sc-for>
 </div>
 <div style="flex: 1.6 1 420px; min-width: 0; background: var(--sf); border: 1px solid var(--ln); border-radius: 8px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
-<h2>{{blk.naam}}</h2>
+<div style="display: flex; align-items: center; gap: 8px"><input class="in bn" aria-label="Naam van het blok" value="{{blk.titel.w}}" disabled="{{blk.af}}" onChange="{{blk.titel.zet}}" onBlur="{{blk.titel.uit}}" onKeyDown="{{blk.titel.key}}"><button class="b" style="flex-shrink: 0" onClick="{{blk.opnieuw}}">${I('copy', 14)}Gebruik opnieuw</button><button class="{{blk.wegCls}}" style="flex-shrink: 0" aria-label="Verwijder blok" title="{{blk.wegTitel}}" aria-disabled="{{blk.wegDis}}" onClick="{{blk.weg}}">${I('trash')}</button></div>
+<sc-if value="{{blk.af}}" hint-placeholder-val="{{ false }}"><div class="hint">Dit blok is klaar en verandert niet meer. Met “Gebruik opnieuw” maak je er een nieuw blok van.</div></sc-if>
 <div style="display: flex; flex-direction: column">
-<div class="pr"><span>Dagen</span><button class="pv">{{blk.dagen}}</button></div>
-<div class="pr"><span>Weken</span><button class="pv">{{blk.weken}}</button></div>
-<sc-if value="{{blk.later}}" hint-placeholder-val="{{ false }}"><div class="pr"><span>Gepland</span><span style="padding-left: 0; color: var(--tx2)">{{blk.gepland}}</span></div></sc-if>
+<div class="pr"><label for="f-start">Begint in</label><select id="f-start" class="in" style="width: auto; max-width: 100%; justify-self: start" value="{{blk.start}}" disabled="{{blk.begonnen}}" onChange="{{blk.setStart}}"><sc-for list="{{blk.starts}}" as="o" hint-placeholder-count="10"><option value="{{o.v}}">{{o.t}}</option></sc-for></select></div>
+<div class="pr"><span>Loopt</span><span>{{blk.weken}}</span></div>
+<sc-if value="{{blk.later}}" hint-placeholder-val="{{ false }}"><div class="pr"><span>Gepland</span><span style="color: var(--tx2)">{{blk.gepland}}</span></div></sc-if>
+<div class="pr" style="align-items: start; padding: 6px 0"><span style="line-height: 28px">Lessen</span><div style="display: flex; flex-direction: column; gap: 6px"><div style="display: flex; flex-wrap: wrap; gap: 4px"><sc-for list="{{blk.op}}" as="o" hint-placeholder-count="6"><button class="{{o.cls}}" aria-pressed="{{o.on}}" disabled="{{blk.af}}" onClick="{{o.go}}">{{o.label}}</button></sc-for></div><span class="hint">{{blk.hint}}</span></div></div>
+<div class="pr" style="align-items: start; padding: 2px 0 6px"><span style="line-height: 28px">Oefeningen</span><div style="display: flex; flex-direction: column"><sc-for list="{{blk.liften}}" as="o" hint-placeholder-count="1"><div style="display: flex; align-items: center; gap: 12px"><sc-if value="{{o.label}}" hint-placeholder-val="{{ false }}"><span style="width: 36px; flex-shrink: 0; color: var(--tx2)">{{o.label}}</span></sc-if><input class="in" aria-label="{{o.aria}}" placeholder="Volgens het schema" value="{{o.w}}" disabled="{{blk.af}}" onChange="{{o.zet}}" onBlur="{{o.uit}}" onKeyDown="{{o.key}}"></div></sc-for><span class="hint">Meer dan één? Zet er een komma tussen, dan wisselen ze elkaar af.</span></div></div>
+<div class="pr"><span>Test en retest</span><button class="{{blk.tCls}}" role="switch" aria-checked="{{blk.tOn}}" aria-label="Test en retest" title="{{blk.tTitel}}" disabled="{{blk.begonnen}}" onClick="{{blk.tZet}}"></button></div>
 </div>
 <div style="overflow-x: auto; border-top: 1px solid var(--ln)">
-<table class="t" style="min-width: 460px">
-<thead><tr><th scope="col" style="width: 16%">Week</th><th scope="col" style="width: 40%">Schema</th><th scope="col" style="width: 44%">Belasting</th></tr></thead>
+<table class="t" style="min-width: 520px">
+<thead><tr><th scope="col" style="width: 17%">Week</th><th scope="col" style="width: 13%">Aantal</th><th scope="col" style="width: 32%">Schema</th><th scope="col" style="width: 31%">Belasting</th><th scope="col" style="width: 7%"><br></th></tr></thead>
 <tbody>
-<sc-for list="{{blk.rows}}" as="r" hint-placeholder-count="8"><tr><th scope="row" style="color: var(--tx3)">{{r.wk}}</th><td>{{r.schema}}</td><td style="color: var(--tx2)">{{r.last}}</td></tr></sc-for>
+<sc-for list="{{blk.rows}}" as="r" hint-placeholder-count="8"><tr><th scope="row" style="color: var(--tx3)">{{r.wk}}</th><td><select class="in" aria-label="{{r.nAria}}" value="{{r.n}}" disabled="{{blk.af}}" onChange="{{r.zetN}}"><sc-for list="{{r.nOpts}}" as="o" hint-placeholder-count="4"><option value="{{o.v}}">{{o.v}}</option></sc-for></select></td><td><input class="in" aria-label="{{r.sAria}}" placeholder="Bijv. 5 x 5" title="{{r.schema.w}}" value="{{r.schema.w}}" disabled="{{blk.af}}" onChange="{{r.schema.zet}}" onBlur="{{r.schema.uit}}" onKeyDown="{{r.schema.key}}"></td><td><input class="in" aria-label="{{r.bAria}}" placeholder="Bijv. 70 / 75 / 80 %" title="{{r.last.w}}" value="{{r.last.w}}" disabled="{{blk.af}}" onChange="{{r.last.zet}}" onBlur="{{r.last.uit}}" onKeyDown="{{r.last.key}}"></td><td><button class="{{r.wegCls}}" style="width: 28px; height: 28px" aria-label="{{r.wegAria}}" title="{{r.wegTitel}}" aria-disabled="{{r.wegDis}}" onClick="{{r.weg}}">${I('x', 14)}</button></td></tr></sc-for>
 </tbody>
 </table>
 </div>
+<sc-if value="{{blk.open}}" hint-placeholder-val="{{ true }}"><button class="b g" style="align-self: flex-start; margin-left: -10px" onClick="{{blk.regel}}">${I('plus', 14)}Regel</button></sc-if>
 <div class="hint">Sla je in de week of het jaar een blokweek over, of valt een blokdag op een gesloten dag, dan schuift het blok een week op, inclusief retest. Blokken erna schuiven mee als ze anders overlappen.</div>
 </div>
 </div>
 </sc-if>
+<sc-if value="{{secTypen}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-height: 32px"><h1>Lestypen</h1><span style="color: var(--tx3); font-size: 14px">Je bouwstenen voor het weekritme</span>
+<div style="position: relative; margin-left: auto"><button class="b" aria-expanded="{{ntOpen}}" onClick="{{ntToggle}}">${I('plus', 14)}Nieuw lestype</button>
+<sc-if value="{{ntOpen}}" hint-placeholder-val="{{ false }}"><div class="pop" style="width: 260px; padding: 12px; gap: 8px"><label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--tx3)">Naam<input class="fld" value="{{ntNaam}}" onChange="{{ntSet}}" onKeyDown="{{ntKey}}"></label><div class="hint">{{ntHint}}</div><button class="b" style="align-self: flex-start" onClick="{{ntVoeg}}">Voeg toe</button></div></sc-if></div></div>
+<div class="mxw" style="background: var(--sf); border: 1px solid var(--ln); border-radius: 8px">
+<table class="t tv" style="min-width: 720px">
+<thead><tr><th scope="col" style="width: 24%">Lestype</th><sc-for list="{{koppen}}" as="p" hint-placeholder-count="3"><th scope="col" style="{{p.st}}"><button class="kh" title="{{p.aria}}" aria-label="{{p.aria}}" aria-expanded="{{p.open}}" onClick="{{p.pick}}">{{p.label}}${I('pen', 12)}</button>
+<sc-if value="{{p.isLijst}}" hint-placeholder-val="{{ false }}"><div class="pop" role="group" aria-label="{{p.aria}}" style="left: 4px; right: auto; width: 280px; box-sizing: border-box"><sc-for list="{{p.lijst}}" as="c" hint-placeholder-count="5"><button class="mi" onClick="{{c.go}}"><span>{{c.label}}</span><span style="flex: 1 1 auto; color: var(--tx3); font-size: 12px">{{c.sub}}</span><span style="color: var(--tx3); display: flex">${I('right', 14)}</span></button></sc-for>
+<div style="height: 1px; background: var(--ln); margin: 4px 0"></div><div style="display: flex; gap: 8px; padding: 4px"><input class="fld" placeholder="{{p.nAria}}" aria-label="{{p.nAria}}" value="{{p.nNaam}}" onChange="{{p.nSet}}" onKeyDown="{{p.nKey}}"><button class="b" onClick="{{p.nVoeg}}">Voeg toe</button></div><sc-if value="{{p.nHint}}" hint-placeholder-val="{{ false }}"><div class="hint" role="status" style="padding: 0 4px 4px">{{p.nHint}}</div></sc-if></div></sc-if>
+<sc-if value="{{p.isWaarde}}" hint-placeholder-val="{{ false }}"><div class="pop" role="group" aria-label="{{p.aria}}" style="left: 4px; right: auto; width: 304px; box-sizing: border-box; padding: 12px; gap: 10px; font-size: 13px; color: var(--tx)">
+<button class="b g" style="align-self: flex-start; margin: -4px 0 0 -8px; padding: 0 8px; height: 28px" onClick="{{p.terug}}">${I('left', 14)}{{p.label}}</button>
+<sc-if value="{{we.hint}}" hint-placeholder-val="{{ false }}"><div class="hint" role="status">{{we.hint}}</div></sc-if>
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) 88px; gap: 8px"><label class="lb">Naam<input class="fld" value="{{we.naam.w}}" onChange="{{we.naam.zet}}" onBlur="{{we.naam.uit}}" onKeyDown="{{we.naam.key}}"></label><label class="lb">Afkorting<input class="fld" value="{{we.kort.w}}" onChange="{{we.kort.zet}}" onBlur="{{we.kort.uit}}" onKeyDown="{{we.kort.key}}"></label></div>
+<label class="lb">Beschrijving<textarea class="fld" style="height: 56px; padding: 6px 8px; line-height: 20px; resize: none" value="{{we.uit.w}}" onChange="{{we.uit.zet}}" onBlur="{{we.uit.uit}}" onKeyDown="{{we.uit.key}}"></textarea></label>
+<sc-if value="{{we.isVorm}}" hint-placeholder-val="{{ false }}"><div style="display: flex; align-items: center; gap: 8px"><span style="flex: 1 1 auto">Heeft kracht/skill<span class="hint" style="display: block">Kracht/skill-blokken landen op deze lessen.</span></span><button class="{{we.krCls}}" role="switch" aria-checked="{{we.krOn}}" aria-label="Heeft kracht/skill" onClick="{{we.krZet}}"></button></div></sc-if>
+<div style="display: flex; align-items: center; justify-content: space-between; border-top: 1px solid var(--ln); padding-top: 8px"><span class="hint">{{we.gebruik}}</span><button class="{{we.wegCls}}" aria-disabled="{{we.wegDis}}" onClick="{{we.weg}}">Verwijder</button></div>
+</div></sc-if></th></sc-for><th scope="col" style="width: 14%">In het ritme</th><th scope="col" style="width: 6%"><br></th></tr></thead>
+<tbody><sc-for list="{{typen}}" as="x" hint-placeholder-count="16"><tr>
+<th scope="row"><span style="display: flex; align-items: center; gap: 10px; position: relative"><button class="vk" style="margin-left: -6px; flex-shrink: 0" title="Kies een kleur" aria-label="{{x.klAria}}" aria-expanded="{{x.klOpen}}" onClick="{{x.klPick}}"><span style="width: 12px; height: 12px; border-radius: 3px; background: {{x.col}}"></span></button>
+<sc-if value="{{x.klOpen}}" hint-placeholder-val="{{ false }}"><div class="pop" role="group" aria-label="{{x.klAria}}" style="left: -8px; right: auto; width: 304px; box-sizing: border-box; padding: 12px; gap: 10px"><div style="display: flex"><sc-for list="{{x.kleuren}}" as="k" hint-placeholder-count="10"><button class="{{k.cls}}" title="{{k.label}}" aria-label="{{k.label}}" aria-pressed="{{k.on}}" onClick="{{k.go}}"><span style="background: {{k.col}}"></span></button></sc-for></div>
+<sc-if value="{{x.klHint}}" hint-placeholder-val="{{ false }}"><div class="hint" role="status">{{x.klHint}}</div></sc-if>
+<sc-if value="{{x.ookToon}}" hint-placeholder-val="{{ false }}"><button class="b" style="height: auto; min-height: 32px; padding: 5px 10px; white-space: normal; text-align: left" onClick="{{x.ookZet}}">{{x.ookTekst}}</button></sc-if></div></sc-if>
+<input class="in" style="font-weight: 500" aria-label="Naam van {{x.naam}}" value="{{x.naamNu}}" onChange="{{x.setNaam}}" onFocus="{{x.naamAan}}" onBlur="{{x.naamUit}}" onKeyDown="{{x.naamKey}}"></span></th>
+<sc-for list="{{x.velden}}" as="f" hint-placeholder-count="3"><td><sc-if value="{{f.kies}}" hint-placeholder-val="{{ true }}"><select class="in" aria-label="{{f.label}}" value="{{f.val}}" onChange="{{f.zet}}"><option value="">Geen</option><sc-for list="{{f.opts}}" as="o" hint-placeholder-count="4"><option value="{{o.v}}">{{o.t}}</option></sc-for><option value="+">Nieuw…</option></select></sc-if><sc-if value="{{f.typ}}" hint-placeholder-val="{{ false }}"><input class="in" style="box-shadow: inset 0 0 0 1px var(--fc)" ref="{{f.ref}}" aria-label="{{f.label}}" onBlur="{{f.klaar}}" onKeyDown="{{f.key}}"></sc-if></td></sc-for>
+<td style="color: var(--tx2)">{{x.gebruik}}</td><td><button class="{{x.wegCls}}" style="width: 28px; height: 28px" aria-label="Verwijder {{x.naam}}" title="{{x.wegTitel}}" aria-disabled="{{x.wegDis}}" onClick="{{x.weg}}">${I('x', 14)}</button></td>
+</tr></sc-for></tbody>
+</table>
+</div>
+<div class="hint">Lesvorm, tijd en categorie mogen leeg blijven.</div>
+</sc-if>
 <sc-if value="{{secRitme}}" hint-placeholder-val="{{ false }}">
-${sectionHead('Weekritme', '12 weken, begint in week 16', 'Nieuwe template')}
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-height: 32px"><h1>Weekritme</h1><span style="color: var(--tx3); font-size: 14px">{{ritmeSub}}</span>
+<div style="margin-left: auto; display: flex; gap: 8px"><div style="position: relative"><button class="b" aria-expanded="{{beginOpen}}" onClick="{{beginToggle}}">Begin opnieuw</button>
+<sc-if value="{{beginOpen}}" hint-placeholder-val="{{ false }}"><div class="pop" style="width: 270px"><sc-for list="{{begin}}" as="o" hint-placeholder-count="3"><button class="mi" style="height: auto; padding: 6px 10px" onClick="{{o.go}}"><span><span style="display: block">{{o.label}}</span><span class="hint" style="display: block">{{o.sub}}</span></span></button></sc-for></div></sc-if></div>
+<button class="{{vsCls}}" aria-disabled="{{vsDis}}" title="{{vsTitel}}" onClick="{{vsMaak}}">${I('sparkle', 14)}Andere volgorde</button></div></div>
+<h2>Verdeling over de dagen</h2>
+<sc-if value="{{vsAan}}" hint-placeholder-val="{{ false }}"><div role="status" style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 8px; background: var(--prbg); font-size: 13px"><span style="color: var(--pr); display: inline-flex">${I('sparkle', 14)}</span><span style="flex: 1 1 320px">{{vsTekst}}</span><button class="b" onClick="{{vsNeem}}">Neem over</button><button class="b g" onClick="{{vsWeg}}">Verwerp</button></div></sc-if>
+<sc-if value="{{vsLeeg}}" hint-placeholder-val="{{ false }}"><div class="hint" role="status">Er is geen betere volgorde gevonden.</div></sc-if>
 <div class="mxw" style="background: var(--sf); border: 1px solid var(--ln); border-radius: 8px; padding: 8px">
-<div class="mx">
-<span></span><span style="padding: 0 8px; font-size: 12px; font-weight: 500; color: var(--tx3); line-height: 28px">Maandag</span><span style="padding: 0 8px; font-size: 12px; font-weight: 500; color: var(--tx3); line-height: 28px">Dinsdag</span><span style="padding: 0 8px; font-size: 12px; font-weight: 500; color: var(--tx3); line-height: 28px">Woensdag</span><span style="padding: 0 8px; font-size: 12px; font-weight: 500; color: var(--tx3); line-height: 28px">Donderdag</span><span style="padding: 0 8px; font-size: 12px; font-weight: 500; color: var(--tx3); line-height: 28px">Vrijdag</span><span style="padding: 0 8px; font-size: 12px; font-weight: 500; color: var(--tx3); line-height: 28px">Zaterdag</span><span style="padding: 0 8px; font-size: 12px; font-weight: 500; color: var(--tx3); line-height: 28px">Zondag</span>
+<div class="mx" style="grid-template-columns: 64px repeat(7,minmax(0,1fr))">
+<span style="font-size: 12px; font-weight: 500; color: var(--tx3); line-height: 28px; padding-left: 8px">Week</span>${['Maandag', 'Dinsdag', 'Woensdag', 'Donderdag', 'Vrijdag', 'Zaterdag', 'Zondag'].map((d) => `<span style="padding: 0 8px; font-size: 12px; font-weight: 500; color: var(--tx3); line-height: 28px">${d}</span>`).join('')}
 <sc-for list="{{rows}}" as="r" hint-placeholder-count="12">
-<span style="line-height: 32px; padding-left: 8px; font-size: 13px; {{r.nrSt}}">{{r.nr}}</span>
+<div style="position: relative"><button class="cell" style="{{r.nrSt}}" aria-expanded="{{r.open}}" aria-label="{{r.aria}}" onClick="{{r.pick}}"><span style="width: 16px; text-align: right">{{r.nr}}</span><span style="font-weight: 600; color: var(--tx)">{{r.l}}</span><sc-if value="{{r.sein}}" hint-placeholder-val="{{ false }}"><span class="dot" title="{{r.seinText}}"></span></sc-if></button>
+<sc-if value="{{r.open}}" hint-placeholder-val="{{ false }}"><div class="pop" style="left: 0; right: auto; width: 250px"><div class="mh">Recept voor week {{r.nr}} van het ritme</div><sc-for list="{{r.kies}}" as="o" hint-placeholder-count="5"><button class="{{o.cls}}" aria-disabled="{{o.dis}}" onClick="{{o.go}}"><span style="width: 16px; font-weight: 600">{{o.l}}</span><span style="color: var(--tx3); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{o.sub}}</span></button></sc-for>
+<sc-if value="{{r.sein}}" hint-placeholder-val="{{ false }}"><div class="hint" style="padding: 6px 10px; color: var(--at)">{{r.seinText}}</div></sc-if><div style="height: 1px; background: var(--ln); margin: 4px 0"></div><button class="{{r.wegCls}}" aria-disabled="{{r.wegDis}}" onClick="{{r.weg}}">Haal uit het ritme</button></div></sc-if></div>
 <sc-for list="{{r.cells}}" as="c" hint-placeholder-count="7">
-<div style="position: relative; min-width: 0">
-<button class="{{c.cls}}" aria-expanded="{{c.open}}" onClick="{{c.pick}}"><span class="cm" style="background: {{c.col}}"></span>{{c.label}}</button>
+<div style="position: relative; min-width: 0" onDragOver="{{c.over}}" onDrop="{{c.drop}}">
+<button class="{{c.cls}}" draggable="{{c.sleep}}" onDragStart="{{c.start}}" aria-expanded="{{c.open}}" title="{{c.uitleg}}" aria-label="{{c.aria}}" onClick="{{c.pick}}"><span class="cm" style="background: {{c.col}}"></span>{{c.label}}</button>
 <sc-if value="{{c.open}}" hint-placeholder-val="{{ false }}">
-<div class="pop" style="{{c.side}} width: 240px; padding: 12px; gap: 10px">
-<div style="font-size: 13px; font-weight: 500">{{c.title}}</div>
-<label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--tx3)">Focus<select class="fld" value="{{c.f}}" onChange="{{c.setF}}"><sc-for list="{{fOpts}}" as="o" hint-placeholder-count="7"><option>{{o.v}}</option></sc-for></select></label>
-<label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--tx3)">Tijdsdomein<select class="fld" value="{{c.t}}" onChange="{{c.setT}}"><sc-for list="{{c.tOpts}}" as="o" hint-placeholder-count="4"><option>{{o.v}}</option></sc-for></select><span class="hint">{{c.hint}}</span></label>
-<label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--tx3)">Opbouw<select class="fld" value="{{c.o}}" onChange="{{c.setO}}"><sc-for list="{{c.oOpts}}" as="o" hint-placeholder-count="2"><option>{{o.v}}</option></sc-for></select></label>
-<sc-if value="{{c.dup}}" hint-placeholder-val="{{ false }}"><div class="hint" style="color: var(--at)">{{c.dupText}}</div></sc-if>
-<div class="hint">Wijzigt direct, vanaf week 21. Staat er in een week al een WOD die niet meer past, dan krijg je daar een melding.</div>
+<div class="pop" style="{{c.side}} width: 250px"><div class="mh">Wissel met</div>
+<sc-for list="{{c.wissel}}" as="o" hint-placeholder-count="6"><button class="mi" onClick="{{o.go}}"><span class="cm" style="background: {{o.col}}"></span><span style="flex: 1 1 auto">{{o.label}}</span><span style="font-size: 12px; color: var(--tx3)">{{o.dag}}</span></button></sc-for>
+<div style="height: 1px; background: var(--ln); margin: 4px 0"></div><div class="mh">Of kies een ander lestype</div>
+<div style="padding: 4px 10px"><select class="fld" aria-label="Ander lestype" value="{{c.label}}" onChange="{{c.zet}}"><sc-for list="{{typeOpts}}" as="o" hint-placeholder-count="16"><option>{{o.v}}</option></sc-for></select></div>
+<sc-if value="{{c.dup}}" hint-placeholder-val="{{ false }}"><div class="hint" style="padding: 0 10px 4px; color: var(--at)">{{c.dupText}}</div></sc-if>
+<div class="hint" style="padding: 0 10px 6px">Wisselen houdt het recept gelijk. Een ander lestype geldt alleen voor deze week en geeft een ander recept.</div>
 </div>
 </sc-if>
 </div>
 </sc-for>
 </sc-for>
 </div>
+<button class="b g" style="margin-top: 4px" onClick="{{weekErbij}}">${I('plus', 14)}Week</button>
 </div>
+<div class="hint">Wijzigingen gelden vanaf week 21. Staat er al een WOD die niet meer past, dan krijg je in die week een melding.</div>
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin-top: 8px"><h2>Weekrecepten</h2><span class="hint">{{recTel}}</span></div>
+<div style="background: var(--sf); border: 1px solid var(--ln); border-radius: 8px; padding: 4px 12px">
+<sc-for list="{{recepten}}" as="x" hint-placeholder-count="5"><div class="rc"><strong style="font-weight: 600; line-height: 28px; width: 20px">{{x.l}}</strong>
+<div style="flex: 1 1 640px; display: flex; flex-wrap: wrap; gap: 4px"><sc-for list="{{x.les}}" as="c" hint-placeholder-count="7"><div style="position: relative"><button class="ch" aria-expanded="{{c.open}}" title="{{c.uitleg}}" aria-label="{{c.aria}}" onClick="{{c.pick}}"><span class="cm" style="background: {{c.col}}"></span>{{c.label}}</button>
+<sc-if value="{{c.open}}" hint-placeholder-val="{{ false }}"><div class="pop" style="left: 0; right: auto; width: 230px; padding: 12px; gap: 8px"><label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--tx3)">Vervang door<select class="fld" value="{{c.label}}" onChange="{{c.zet}}"><sc-for list="{{typeOpts}}" as="o" hint-placeholder-count="16"><option>{{o.v}}</option></sc-for></select></label><div class="hint">{{x.hint}}</div></div></sc-if></div></sc-for></div>
+<span class="hint" style="line-height: 28px">{{x.weken}}</span><sc-if value="{{x.telShow}}" hint-placeholder-val="{{ false }}"><span class="hint" style="flex: 1 0 100%; padding-left: 32px">{{x.telling}}</span></sc-if></div></sc-for>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 8px"><h2>Balans</h2>
+<div class="seg" role="group" aria-label="Tel per"><sc-for list="{{balOpts}}" as="o" hint-placeholder-count="3"><button style="padding: 0 12px" class="{{o.cls}}" aria-pressed="{{o.on}}" onClick="{{o.go}}">{{o.label}}</button></sc-for></div>
+<span style="font-size: 13px; color: var(--tx3)">Lid traint op</span>
+<div class="seg" role="group" aria-label="Lid traint op"><sc-for list="{{balDagen}}" as="o" hint-placeholder-count="7"><button style="padding: 0 10px" class="{{o.cls}}" aria-pressed="{{o.on}}" onClick="{{o.go}}">{{o.label}}</button></sc-for></div></div>
+<div style="background: var(--sf); border: 1px solid var(--ln); border-radius: 8px; overflow-x: auto">
+<table class="t" style="min-width: 680px">
+<thead><tr><th scope="col" style="width: 24%">{{balKop}}</th><sc-for list="{{balDagen}}" as="o" hint-placeholder-count="7"><th scope="col" style="{{o.st}}">{{o.label}}</th></sc-for><th scope="col" style="width: 24%">Langst zonder, dit lid</th></tr></thead>
+<tbody><sc-for list="{{balans}}" as="x" hint-placeholder-count="5"><tr><th scope="row"><span title="{{x.titel}}">{{x.naam}}</span></th><sc-for list="{{x.cellen}}" as="c" hint-placeholder-count="7"><td style="{{c.st}}" title="{{c.titel}}">{{c.n}}</td></sc-for><td style="{{x.st}}">{{x.gat}}</td></tr></sc-for></tbody>
+</table>
+</div>
+<div class="hint">{{balTekst}}</div>
 </sc-if>
 <sc-if value="{{secRegels}}" hint-placeholder-val="{{ false }}">
-${sectionHead('Regels', 'Geven hints in de weekcheck en blokkeren niets', '')}
+${sectionHead('Regels', 'Blokkeren niets', '')}
 <div style="background: var(--sf); border: 1px solid var(--ln); border-radius: 8px; padding: 0 16px">
 <sc-for list="{{rules}}" as="r" hint-placeholder-count="4">
-<div class="rule"><span style="flex: 1 1 auto; min-width: 0; color: {{r.col}}">{{r.a}}<sc-if value="{{r.hasNum}}" hint-placeholder-val="{{ false }}"><input class="num" type="text" inputmode="numeric" value="{{r.num}}" onChange="{{r.setNum}}" onFocus="{{r.numOn}}" onBlur="{{r.numOff}}" aria-label="Aantal keer per week"></sc-if>{{r.b}}</span><button class="{{r.swc}}" role="switch" aria-checked="{{r.on}}" aria-label="{{r.label}}" onClick="{{r.flip}}"></button></div>
+<div class="rule"><span style="flex: 1 1 auto; min-width: 0; color: {{r.col}}">{{r.a}}<sc-if value="{{r.hasNum}}" hint-placeholder-val="{{ false }}"><input class="num" type="text" inputmode="numeric" value="{{r.num}}" onChange="{{r.setNum}}" onFocus="{{r.numOn}}" onBlur="{{r.numOff}}" aria-label="Aantal"></sc-if>{{r.b}}</span><div class="seg" role="group" aria-label="{{r.label}}" style="flex-shrink: 0"><sc-for list="{{r.st}}" as="o" hint-placeholder-count="3"><button style="padding: 0 10px" class="{{o.cls}}" aria-pressed="{{o.on}}" onClick="{{o.go}}">{{o.label}}</button></sc-for></div></div>
 </sc-for>
 </div>
+<div class="hint">Een signaal zie je in de week of in de balans van het weekritme. Met “Ook in voorstellen” houdt WODsmith zich eraan als je iets laat voorstellen. Wat jij zelf plant of typt, blijft altijd staan.</div>
 </sc-if>
 <sc-if value="{{secLessen}}" hint-placeholder-val="{{ false }}">
-<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-height: 32px"><h1>Lessen</h1><span style="color: var(--tx3); font-size: 14px">Elke week, per dag</span>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-height: 32px"><h1>Lesrooster</h1><span style="color: var(--tx3); font-size: 14px">Elke week, per dag</span>
 <div style="position: relative; margin-left: auto"><button class="b" aria-expanded="{{nlOpen}}" onClick="{{nlToggle}}">${I('plus', 14)}Nieuwe les</button>
 <sc-if value="{{nlOpen}}" hint-placeholder-val="{{ false }}"><div class="pop" style="width: 260px; padding: 12px; gap: 8px"><label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--tx3)">Naam<input class="fld" value="{{nlNaam}}" onChange="{{nlSet}}" onKeyDown="{{nlKey}}"></label><div class="hint">{{nlHint}}</div><button class="b" style="align-self: flex-start" onClick="{{nlVoeg}}">Voeg toe</button></div></sc-if></div></div>
 <div class="mxw" style="background: var(--sf); border: 1px solid var(--ln); border-radius: 8px; padding: 12px">
@@ -408,7 +505,7 @@ ${sectionHead('Regels', 'Geven hints in de weekcheck en blokkeren niets', '')}
 <sc-for list="{{lesRijen}}" as="r" hint-placeholder-count="3"><span style="font-size: 12px; color: var(--tx3)">{{r.nr}}</span><sc-for list="{{r.cellen}}" as="c" hint-placeholder-count="7"><select class="fld" style="{{c.st}}" aria-label="{{c.label}}" value="{{c.val}}" onChange="{{c.zet}}"><sc-for list="{{lesOpts}}" as="o" hint-placeholder-count="6"><option value="{{o.v}}">{{o.t}}</option></sc-for></select></sc-for></sc-for>
 </div>
 </div>
-<div class="hint">Regel 1 komt uit het weekritme: LBS, UBS, GYM, OLY, INT of Buddy. Een les wissel je in de week met een les op dezelfde regel. “Powerlift / Oly” wisselt per week: in weektemplate 1, 3, 5 enzovoort is het Powerlift, in 2, 4, 6 enzovoort Oly. “Oly / Powerlift” begint andersom.</div>
+<div class="hint">Regel 1 is het lestype uit het weekritme. Een les wissel je in de week met een les op dezelfde regel. “Powerlift / Oly” wisselt per week: in week 1, 3, 5 enzovoort van het ritme is het Powerlift, in 2, 4, 6 enzovoort Oly. “Oly / Powerlift” begint andersom.</div>
 <div style="background: var(--sf); border: 1px solid var(--ln); border-radius: 8px; overflow-x: auto">
 <table class="t" style="min-width: 680px">
 <thead><tr><th scope="col" style="width: 18%">Les</th><th scope="col" style="width: 18%">Dagen</th><th scope="col" style="width: 36%">Hoe de les gevuld wordt</th><th scope="col" style="width: 28%">Bewegingen</th></tr></thead>
@@ -420,61 +517,27 @@ ${sectionHead('Regels', 'Geven hints in de weekcheck en blokkeren niets', '')}
 </div>`,
   `${PLAN}
 ${BLOK}
-var sec = s.sec || 'momenten';
-var SECS = [['momenten', 'Momenten'], ['blokken', 'Kracht/Skill-blokken'], ['ritme', 'Weekritme'], ['regels', 'Regels'], ['lessen', 'Lessen']];
-v.secs = SECS.map(function (x) { return { label: x[1], cls: sec === x[0] ? 'sn on' : 'sn', cur: sec === x[0] ? 'page' : 'false', go: () => set({ sec: x[0], cell: null }) }; });
-v.secMomenten = sec === 'momenten'; v.secBlokken = sec === 'blokken'; v.secRitme = sec === 'ritme'; v.secRegels = sec === 'regels'; v.secLessen = sec === 'lessen';
-var lay = layout([], []), bk = s.blk == null ? 0 : s.blk, dagenVan = function (x) { return x.f.map(function (f) { return f + '-dag' + (x.uit && x.uit[f] ? ' (' + x.uit[f] + '-dag als ' + f + ' lang is)' : ''); }).join(' en '); };
-v.blocks = lay.blocks.map(function (b, i) { return { naam: b.x.n, weken: 'Week ' + wekenTekst(b.weken) + ', ' + dagenVan(b.x), cls: bk === i ? 'li on' : 'li', pick: () => set({ blk: i }) }; });
-var cur = lay.blocks[bk], dicht = Object.keys(lay.occ).filter(function (w) { return lay.occ[w].gap && +w <= cur.nz; }).map(function (w) { return lay.occ[w].why.name + ' in week ' + w; });
-v.blk = { naam: cur.x.n, dagen: dagenVan(cur.x), weken: 'Week ' + wekenTekst(cur.weken), later: cur.nz !== cur.x.z, gepland: 'Week ' + cur.x.a + ' t/m ' + cur.x.z + '. Opgeschoven door ' + dicht.join(' en ') + '.',
-rows: cur.x.rows.map(function (r) { return { wk: wekenTekst(cur.weken.slice(r[0] - cur.x.a, r[1] - cur.x.a + 1)), schema: r[2], last: r[3] }; }) };
-var cell = s.cell || null;
-var DN = ['Maandag', 'Dinsdag', 'Woensdag', 'Donderdag', 'Vrijdag', 'Zaterdag', 'Zondag'];
-var tpl = s.tpl || {}, opbs = s.opbs || {};
-var lab = function (r, c) { return tpl[r + ',' + c] || T[r][c]; };
-v.fOpts = optsOf(FOCUS_ALL);
-v.rows = T.map(function (labels, r) {
-return { nr: r + 1, nrSt: (r === 4 ? 'font-weight: 600; color: var(--tx)' : 'color: var(--tx3)'),
-cells: labels.map(function (l, c) {
-var open = !!cell && cell[0] === r && cell[1] === c;
-var key = r + ',' + c, cur = lab(r, c), pl = parsePlan(cur), name = 'Template ' + (r + 1) + ', ' + DN[c].toLowerCase();
-var oList = opbouwFor(pl.f), o = fitIn(oList, opbs[key] || (/^(3|8)/.test(pl.t) ? 'Kracht/Skill + WOD' : 'Alleen WOD'));
-var put = function (f, t) { var n = Object.assign({}, tpl); n[key] = planLabel(f, fitIn(tijdFor(f), t)); act(name + ' is nu ' + n[key], { tpl: n }, ['tpl', 'opbs']); };
-var twin = c < 5 && FOCUS_WEEK.indexOf(pl.f) >= 0 ? DN.slice(0, 5).filter(function (d, j) { return j !== c && parsePlan(lab(r, j)).f === pl.f; }) : [];
-return { label: cur, col: planCol(pl.t, c >= 5), open: open, cls: open ? 'cell on' : 'cell', title: name,
-f: pl.f, t: pl.t, o: o, tOpts: optsOf(tijdFor(pl.f)), oOpts: optsOf(oList), hint: planHint(pl.f),
-dup: twin.length > 0, dupText: pl.f + ' staat in template ' + (r + 1) + ' ook op ' + twin.join(' en ').toLowerCase() + '. Je regel is elk één keer per week.',
-setF: (e) => put(e.target.value, pl.t), setT: (e) => put(pl.f, e.target.value),
-setO: (e) => { var n = Object.assign({}, opbs); n[key] = e.target.value; act(name + ': ' + e.target.value, { opbs: n }, ['tpl', 'opbs']); },
-side: c >= 4 ? 'right: 0; left: auto;' : 'left: 0; right: auto;',
-pick: () => set({ cell: open ? null : [r, c] }) };
-}) };
-});
-v.closeCell = () => set({ cell: null });
+var sec = s.sec || 'typen';
+var SECS = [['typen', 'Lestypen'], ['ritme', 'Weekritme'], ['blokken', 'Kracht/Skill-blokken'], ['lessen', 'Lesrooster'], ['momenten', 'Momenten'], ['regels', 'Regels']];
+v.secs = SECS.map(function (x) { return { label: x[1], cls: sec === x[0] ? 'sn on' : 'sn', cur: sec === x[0] ? 'page' : 'false', go: () => set({ sec: x[0], menu: null }) }; });
+v.secMomenten = sec === 'momenten'; v.secBlokken = sec === 'blokken'; v.secRitme = sec === 'ritme'; v.secTypen = sec === 'typen'; v.secRegels = sec === 'regels'; v.secLessen = sec === 'lessen';
+${BLOKKEN}
+${RITME}
 // Fixed lessons: a value per row and weekday. One empty row is always left, so a next lesson always fits.
 var rooster = s.rooster || { '2,0': '50+', '2,2': '50+', '2,4': '50+', '2,5': 'Ouder & kind', '3,0': 'Powerlift / Oly', '3,2': 'Oly / Powerlift' }, eigenLes = s.eigenLes || [], LK = ['rooster', 'eigenLes'];
 var LI = [['50+', 'WOD, soms met kracht', 'Eigen selectie met vervangers'], ['Powerlift', 'Eigen blokken met percentages', 'Lifts en accessoires'], ['Oly', 'Eigen blokken met percentages', 'Lifts en accessoires'], ['Ouder & kind', 'Warming-up, skill, WOD en game', 'Eigen selectie en spellen']].concat(eigenLes.map(function (n) { return [n, 'Je vult hem zelf', 'Alle actieve']; }));
 v.lesOpts = [{ v: '', t: 'Geen' }].concat(LI.map(function (x) { return x[0]; }).concat(['Powerlift / Oly', 'Oly / Powerlift']).map(function (n) { return { v: n, t: n }; }));
 var rMax = Object.keys(rooster).reduce(function (m, k) { return Math.max(m, +k.split(',')[0]); }, 1) + 1; v.lesRijen = [];
 for (var q = 2; q <= rMax; q++) (function (q) { v.lesRijen.push({ nr: q, cellen: DN.map(function (d, c) { var key = q + ',' + c, val = rooster[key] || ''; return { val: val, st: val ? 'min-width: 0' : 'min-width: 0; color: var(--tx3)', label: 'Les ' + q + ' op ' + d.toLowerCase(), zet: (e) => { var n = Object.assign({}, rooster), nu = e.target.value; if (nu) n[key] = nu; else delete n[key]; act(nu ? nu + ' staat nu elke ' + d.toLowerCase() : val + ' staat niet meer op ' + d.toLowerCase(), { rooster: n }, LK); } }; }) }); })(q);
-v.lesLijst = [{ naam: 'LBS, UBS, GYM, OLY, INT, Buddy', dagen: 'ma t/m zo', hoe: 'Weekritme, kracht/skill-blokken en momenten', bew: 'Alle actieve' }].concat(LI.map(function (x) {
+v.lesLijst = [{ naam: 'Weekritme', dagen: 'ma t/m zo', hoe: 'Lestypen, kracht/skill-blokken en momenten', bew: 'Alle actieve' }].concat(LI.map(function (x) {
 var om = false, ds = DN.filter(function (d, c) { return Object.keys(rooster).some(function (k) { var ok = +k.split(',')[1] === c && rooster[k].split(' / ').indexOf(x[0]) >= 0; if (ok && rooster[k] !== x[0]) om = true; return ok; }); }).map(function (d) { return d.slice(0, 2).toLowerCase(); });
 return { naam: x[0], dagen: ds.length ? ds.join(om ? ' of ' : ', ') : 'Nog geen dag', hoe: x[1], bew: x[2] };
 }));
 v.nlOpen = menu === 'nl'; v.nlToggle = toggle('nl'); v.nlNaam = s.nlNaam || ''; v.nlSet = (e) => set({ nlNaam: e.target.value });
-var nlN = (s.nlNaam || '').trim(), nlDub = FOCUS_ALL.some(function (x) { return x.toLowerCase() === nlN.toLowerCase(); }) || LI.some(function (x) { return x[0].toLowerCase() === nlN.toLowerCase(); });
+var nlN = (s.nlNaam || '').trim(), nlDub = waarden('cat', ws).map(catT).concat(typen.map(function (x) { return x.naam; })).some(function (x) { return x.toLowerCase() === nlN.toLowerCase(); }) || LI.some(function (x) { return x[0].toLowerCase() === nlN.toLowerCase(); });
 v.nlHint = nlDub ? nlN + ' bestaat al. Kies de les in het rooster.' : 'Daarna kies je in het rooster op welke dag.';
 v.nlVoeg = () => { var n = nlN; if (!n || nlDub) return; act(n + ' toegevoegd. Kies nu een dag in het rooster.', { eigenLes: eigenLes.concat([n]), nlNaam: '' }, LK); };
-v.nlKey = (e) => { if (e.key === 'Enter') v.nlVoeg(); };
-var ru = s.rules || {}, num = s.num == null ? '' + MAX_KEER : s.num;
-var RULES = [['max', 'Dezelfde beweging hoogstens', ' keer per week, blokken tellen niet mee', true, true], ['cat', 'LBS, UBS, GYM, OLY en INT elk één keer van maandag tot en met vrijdag', '', false, true], ['lang', 'Eén lang stuk doordeweeks en één in het weekend', '', false, true], ['zwaar', 'Niet twee dagen achter elkaar dezelfde zware beweging', '', false, false]];
-v.rules = RULES.map(function (x) {
-var on = ru[x[0]] == null ? x[4] : ru[x[0]];
-return { a: x[1], b: x[2], hasNum: x[3], num: num, on: on, swc: on ? 'sw on' : 'sw', col: on ? 'var(--tx)' : 'var(--tx3)', label: x[1] + x[2],
-setNum: (e) => set({ num: e.target.value }), numOn: editOn('num', ['num']), numOff: editOff('Regel aangepast naar ' + num + ' keer per week', ['num']),
-flip: () => { var o = Object.assign({}, ru); o[x[0]] = !on; act((on ? 'Regel uit: ' : 'Regel aan: ') + x[1].toLowerCase() + x[2], { rules: o }, ['rules']); } };
-});`);
+v.nlKey = (e) => { if (e.key === 'Enter') v.nlVoeg(); };`);
 
 // ---------- Eigen WODs ----------
 page('WodsNieuw', 'Eigen WODs, nieuwe stijl', 860,
@@ -637,7 +700,7 @@ page('BewegingenNieuw', 'Bewegingen, nieuwe stijl', 1300,
 <legend style="font-size: 13px; color: var(--tx3); padding: 0; margin-bottom: 4px">Lessen</legend>
 <sc-for list="{{p.lessen}}" as="l" hint-placeholder-count="4"><label class="ck"><input type="checkbox" checked="{{l.on}}" onChange="{{l.flip}}">{{l.naam}}</label></sc-for>
 </fieldset>
-<div class="hint">Een nieuwe les maak je in Opzet, bij Lessen. Daarna kies je hem hier.</div>
+<div class="hint">Een nieuwe les maak je in Opzet, bij Lesrooster. Daarna kies je hem hier.</div>
 </aside>
 </sc-if>
 </div>`,
