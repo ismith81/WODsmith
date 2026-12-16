@@ -505,16 +505,16 @@ ${sectionHead('Regels', 'Blokkeren niets', '')}
 <div class="mxw" style="background: var(--sf); border: 1px solid var(--ln); border-radius: 8px; padding: 12px">
 <div class="mx" style="row-gap: 6px; align-items: center">
 <span></span>${['Ma', 'Di', 'Wo', 'Do', 'Vr', 'Za', 'Zo'].map((d) => `<span style="font-size: 12px; font-weight: 500; color: var(--tx3); padding: 0 8px">${d}</span>`).join('')}
-<span style="font-size: 12px; color: var(--tx3)">1</span>${'<span style="font-size: 13px; padding: 0 8px; line-height: 32px; color: var(--tx2)">Weekritme</span>'.repeat(7)}
+<span style="font-size: 12px; color: var(--tx3)">1</span><sc-for list="{{lesEen}}" as="c" hint-placeholder-count="7"><button class="cell" title="{{c.uitleg}}" aria-label="{{c.aria}}" onClick="{{c.go}}"><span class="cm" style="background: {{c.col}}"></span>{{c.label}}</button></sc-for>
 <sc-for list="{{lesRijen}}" as="r" hint-placeholder-count="3"><span style="font-size: 12px; color: var(--tx3)">{{r.nr}}</span><sc-for list="{{r.cellen}}" as="c" hint-placeholder-count="7"><select class="fld" style="{{c.st}}" aria-label="{{c.label}}" value="{{c.val}}" onChange="{{c.zet}}"><sc-for list="{{lesOpts}}" as="o" hint-placeholder-count="6"><option value="{{o.v}}">{{o.t}}</option></sc-for></select></sc-for></sc-for>
 </div>
 </div>
-<div class="hint">Regel 1 is het lestype uit het weekritme. Een les wissel je in de week met een les op dezelfde regel.{{wisselUitleg}}</div>
+<div class="hint">{{lesEenUitleg}} Klik op een lestype om het aan te passen in Weekritme.</div>
+<div class="hint">Een les wissel je in de week met een les op dezelfde regel.{{wisselUitleg}}</div>
 <div style="background: var(--sf); border: 1px solid var(--ln); border-radius: 8px; overflow-x: auto">
 <table class="t" style="min-width: 560px">
 <thead><tr><th scope="col" style="width: 24%">Les</th><th scope="col" style="width: 20%">Dagen</th><th scope="col" style="width: 50%">Omschrijving</th><th scope="col" style="width: 6%"><br></th></tr></thead>
-<tbody><tr><th scope="row" style="font-weight: 500">Weekritme</th><td style="color: var(--tx2)">ma t/m zo</td><td style="color: var(--tx2); font-size: 12px">Lestypen, trainingsblokken en momenten</td><td><br></td></tr>
-<sc-for list="{{lesLijst}}" as="x" hint-placeholder-count="4"><tr><th scope="row"><input class="in" style="font-weight: 500" aria-label="Naam van {{x.naam}}" value="{{x.titel.w}}" onChange="{{x.titel.zet}}" onBlur="{{x.titel.uit}}" onKeyDown="{{x.titel.key}}"></th><td style="color: var(--tx2)">{{x.dagen}}</td><td><textarea class="in" rows="1" aria-label="Omschrijving van {{x.naam}}" placeholder="Voeg een omschrijving toe" value="{{x.uit.w}}" onChange="{{x.uit.zet}}" onBlur="{{x.uit.uit}}" onKeyDown="{{x.uit.key}}"></textarea></td><td><button class="{{x.wegCls}}" style="width: 28px; height: 28px" aria-label="Verwijder {{x.naam}}" title="{{x.wegTitel}}" aria-disabled="{{x.wegDis}}" onClick="{{x.weg}}">${I('x', 14)}</button></td></tr></sc-for></tbody>
+<tbody><sc-for list="{{lesLijst}}" as="x" hint-placeholder-count="4"><tr><th scope="row"><input class="in" style="font-weight: 500" aria-label="Naam van {{x.naam}}" value="{{x.titel.w}}" onChange="{{x.titel.zet}}" onBlur="{{x.titel.uit}}" onKeyDown="{{x.titel.key}}"></th><td style="color: var(--tx2)">{{x.dagen}}</td><td><textarea class="in" rows="1" aria-label="Omschrijving van {{x.naam}}" placeholder="Voeg een omschrijving toe" value="{{x.uit.w}}" onChange="{{x.uit.zet}}" onBlur="{{x.uit.uit}}" onKeyDown="{{x.uit.key}}"></textarea></td><td><button class="{{x.wegCls}}" style="width: 28px; height: 28px" aria-label="Verwijder {{x.naam}}" title="{{x.wegTitel}}" aria-disabled="{{x.wegDis}}" onClick="{{x.weg}}">${I('x', 14)}</button></td></tr></sc-for></tbody>
 </table>
 </div>
 <sc-if value="{{lesHint}}" hint-placeholder-val="{{ false }}"><div class="hint" role="status" style="color: var(--at)">{{lesHint}}</div></sc-if>
@@ -525,7 +525,7 @@ ${sectionHead('Regels', 'Blokkeren niets', '')}
   `${PLAN}
 ${BLOK}
 var sec = s.sec || 'typen';
-var SECS = [['typen', 'Lestypen'], ['ritme', 'Weekritme'], ['blokken', 'Trainingsblokken'], ['lessen', 'Lesrooster'], ['momenten', 'Momenten'], ['regels', 'Regels']];
+var SECS = [['typen', 'Lestypen'], ['ritme', 'Weekritme'], ['lessen', 'Lesrooster'], ['blokken', 'Trainingsblokken'], ['momenten', 'Momenten'], ['regels', 'Regels']];
 v.secs = SECS.map(function (x) { return { label: x[1], cls: sec === x[0] ? 'sn on' : 'sn', cur: sec === x[0] ? 'page' : 'false', go: () => set({ sec: x[0], menu: null }) }; });
 v.secMomenten = sec === 'momenten'; v.secBlokken = sec === 'blokken'; v.secRitme = sec === 'ritme'; v.secTypen = sec === 'typen'; v.secRegels = sec === 'regels'; v.secLessen = sec === 'lessen';
 ${BLOKKEN}

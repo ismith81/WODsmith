@@ -8,6 +8,9 @@ var paar = WISSEL.every(function (p) { return lessen.some(function (x) { return 
 var pn = paar.map(naamVan), px = WISSEL.map(function (p) { return paar.length ? naamVan(p) : ''; });
 v.wisselUitleg = paar.length ? ' “' + pn[0] + '” wisselt per week: in week 1, 3, 5 enzovoort van het ritme is het ' + px[0] + ', in 2, 4, 6 enzovoort ' + px[1] + '. “' + pn[1] + '” begint andersom.' : '';
 v.lesOpts = [{ v: '', t: 'Geen' }].concat(lessen.map(function (x) { return x.id; }).concat(paar).map(function (id) { return { v: id, t: naamVan(id) }; }));
+// Row 1 is read from the rhythm: it changes every week, so here it only shows the week that runs now. A click opens that day in Weekritme, the one place where it is set.
+v.lesEen = ritme[nuRij].map(function (l, c) { return { label: l, col: kl(l), uitleg: uitlegVan(ty(l), ws), aria: 'Les 1 op ' + DN[c].toLowerCase() + ', ' + l + '. Pas aan in Weekritme', go: () => set({ sec: 'ritme', menu: 'cel:' + nuRij + ':' + c }) }; });
+v.lesEenUitleg = lang === 1 ? 'Regel 1 is je weekritme, elke week hetzelfde.' : 'Regel 1 is je weekritme en wisselt per week. Je ziet week ' + (nuRij + 1) + ' van het ritme, die loopt nu.';
 var rMax = Object.keys(rooster).reduce(function (m, k) { return Math.max(m, +k.split(',')[0]); }, 1) + 1; v.lesRijen = [];
 for (var q = 2; q <= rMax; q++) (function (q) { v.lesRijen.push({ nr: q, cellen: DN.map(function (d, c) { var key = q + ',' + c, val = rooster[key] || ''; return { val: val, st: val ? 'min-width: 0' : 'min-width: 0; color: var(--tx3)', label: 'Les ' + q + ' op ' + d.toLowerCase(), zet: (e) => { var n = Object.assign({}, rooster), nu = e.target.value; if (nu) n[key] = nu; else delete n[key]; act(nu ? naamVan(nu) + ' staat nu elke ' + d.toLowerCase() : naamVan(val) + ' staat niet meer op ' + d.toLowerCase(), { rooster: n }, LK); } }; }) }); })(q);
 // A lesson cannot have the name of another lesson, a lesson type or a category.
