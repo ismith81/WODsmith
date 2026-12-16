@@ -1,6 +1,10 @@
 // Lesson types are the coach's own building blocks: name, format, time domain, category, and one colour for the whole. Every property but the name may be empty.
 var KRACHT = 'Kracht/Skill + WOD', FOCUS_WEEK = ['LBS', 'UBS', 'GYM', 'OLY', 'INT'];
 var TYPEN = [['0–3 INT', 'Intervallen', '0–3', 'INT']].concat(['3–8', '8–15'].reduce(function (l, t) { return l.concat(['LBS', 'UBS', 'GYM', 'OLY'].map(function (f) { return [t + ' ' + f, KRACHT, t, f]; })); }, []), ['15–25', '25–45'].reduce(function (l, t) { return l.concat(['GYM', 'OLY'].map(function (f) { return [t + ' ' + f, 'Alleen WOD', t, f]; })); }, []), [['15–25', 'Weekend-WOD', '15–25', ''], ['25–45', 'Weekend-WOD', '25–45', ''], ['Buddy', 'Weekend-WOD', '', '']]).map(function (x) { return { naam: x[0], vorm: x[1], tijd: x[2], cat: x[3], kl: { 'Kracht/Skill + WOD': 'kort', 'Alleen WOD': 'lang', Intervallen: 'int', 'Weekend-WOD': 'wk' }[x[1]] }; });
+// Specialties: lesson types beside the WODs, without format, time or category. slot is the pool WODsmith proposes from.
+var SPEC = [['50+', '50', 'WOD, soms met kracht'], ['Powerlift', 'pl', 'Eigen blokken met percentages'], ['Oly', 'oly', 'Eigen blokken met percentages'], ['Ouder & kind', 'ok', 'Warming-up, skill, WOD en game']].map(function (x) { return { id: x[0], naam: x[0], slot: x[1], uit: x[2], kl: 'wk' }; });
+// Where they stand: 'row,day', row 1 is the WOD. met: the lesson it takes turns with, week by week.
+var ROOSTER = { '2,0': { id: '50+' }, '3,0': { id: 'Powerlift', met: 'Oly' }, '2,2': { id: '50+' }, '3,2': { id: 'Oly', met: 'Powerlift' }, '2,4': { id: '50+' }, '2,5': { id: 'Ouder & kind' } };
 var typeVan = function (naam, lijst) { return (lijst || TYPEN).filter(function (x) { return x.naam === naam; })[0] || { naam: naam, vorm: '', tijd: '', cat: '', kl: 'wk' }; };
 // What a property can hold: the coach's own values, each with a name, an abbreviation and a description. A type points at the id, so a rename breaks nothing.
 // kr: lessons with this format have a strength or skill part, so blocks land there.

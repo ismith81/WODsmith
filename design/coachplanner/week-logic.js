@@ -83,6 +83,7 @@ return pt.slot === 'kracht' && !curOf(pt).weg && !!pt.base.text;
 var zichtbaar = function (key) { return delenVan(key).filter(visible); };
 // A lesson with one part is just the lesson. With more parts each one has its number.
 var deelNaam = function (pt) { var z = zichtbaar(lesKey(pt)); return z.length < 2 ? '' : 'Deel ' + (z.indexOf(pt) + 1); };
+var lesCol = function (n) { return 'var(--' + (SPEC.filter(function (x) { return x.naam === n; })[0] || { kl: 'wk' }).kl + ')'; };
 var lesNaam = function (pt) { return pt.les + ' op ' + dayOf(pt.k).dag; };
 var nameOf = function (pt) { var d = dayOf(pt.k).dag, n = deelNaam(pt); return isBlok(pt) ? 'Blok ' + blokNaam + ' op ' + d : pt.les ? (n ? n + ' van ' : '') + lesNaam(pt) : n ? n + ' op ' + d : 'WOD van ' + d; };
 var KEEP = { eigen: 1, moment: 1, blok: 1 };
@@ -289,11 +290,11 @@ var help = typeHelp(cu.text, ed ? s.tpos : null, ken, function (t) { write(t, nu
 var erbij = function (q) { return { naam: q.les || cap(dayOf(q.k).dag), sub: (q.les ? dayOf(q.k).dag + ', ' : '') + (isBlok(pt) && curOf(partOf(q.k + '.kr')).text ? 'wisselen' : zichtbaar(lesKey(q)).some(vol) ? 'erbij' : 'leeg'), cls: 'mi', go: () => naarLes(pt, lesKey(q)) }; };
 var targets = pt.les && mode === 'dag' ? DAYS.filter(function (o) { return o.k !== k && !isDicht(o.k); }).sort(function (a, b) { return !!lesOp(b.k, pt.r) - !!lesOp(a.k, pt.r); }).map(function (o) { var x = lesOp(o.k, pt.r); return { naam: x ? x.les : 'Vrije plek', sub: o.dag, cls: 'mi', go: () => swapLes(L, o.k) }; }) : mode === 'dag' ? dagDoelen(k) : pt.les ? les.filter(function (x) { return x !== L && !isDicht(x.k); }).sort(function (a, b) { return (b.les === pt.les) - (a.les === pt.les) || KS.indexOf(a.k) - KS.indexOf(b.k) || a.r - b.r; }).map(erbij) : wods.filter(function (q) { return q.k !== k && !isDicht(q.k); }).map(erbij);
 return {
-id: id, les: key, kop: pt.les || '', hasKop: !!pt.les && plek === 0, isLes: !!pt.les, kopLabel: pt.les ? 'Wissel ' + lesNaam(pt) : '', toggleKop: () => set({ moveMode: 'dag', menu: menu === 'move:' + id ? null : 'move:' + id }), extra: !!L.extra, moveKop: pt.les && mode === 'dag' ? 'Wissel met' : 'Verplaats naar',
+id: id, les: key, kop: pt.les || '', kopCol: lesCol(pt.les), hasKop: !!pt.les && plek === 0, isLes: !!pt.les, kopLabel: pt.les ? 'Wissel ' + lesNaam(pt) : '', toggleKop: () => set({ moveMode: 'dag', menu: menu === 'move:' + id ? null : 'move:' + id }), extra: !!L.extra, moveKop: pt.les && mode === 'dag' ? 'Wissel met' : 'Verplaats naar',
 meer: meer, hoogCls: plek > 0 ? 'mi' : 'mi off', hoogDis: plek > 0 ? 'false' : 'true', hoger: () => { if (plek > 0) schuif(pt, -1); }, laagCls: plek < z.length - 1 ? 'mi' : 'mi off', laagDis: plek < z.length - 1 ? 'false' : 'true', lager: () => { if (plek < z.length - 1) schuif(pt, 1); }, dragHint: mode === 'deel' ? 'Of sleep de tekst naar de plek waar je hem wilt.' : pt.les ? 'Of sleep de naam van de les naar een andere dag.' : 'Of sleep de kop van de dag naar een andere dag.',
 deelStart: (e) => { if (e && e.dataTransfer) { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', id); } set({ sleepDeel: id, opDeel: null, drag: null, dragLes: null, menu: null }); }, deelSleep: vol(pt) && !ed ? 'true' : 'false', deelOver: deelOver(pt), deelDrop: deelDrop(pt),
 dragStart: (e) => { if (e && e.stopPropagation) e.stopPropagation(); if (e && e.dataTransfer) { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', key); } set({ drag: k, dragLes: key, menu: null }); },
-vastLabel: 'Zet op elke ' + d.dag, zetVast: () => act(pt.les + ' staat nu elke ' + d.dag + '. Aanpassen kan in Opzet, bij Lesrooster.', { les: les.map(function (y) { return y === L ? Object.assign({}, y, { extra: false }) : y; }) }, K),
+vastLabel: 'Zet op elke ' + d.dag, zetVast: () => act(pt.les + ' staat nu elke ' + d.dag + '. Aanpassen kan in Opzet, bij Weekritme.', { les: les.map(function (y) { return y === L ? Object.assign({}, y, { extra: false }) : y; }) }, K),
 wegLabel: L.extra ? 'Haal les weg' : 'Haal les weg, alleen deze week', haalWeg: () => act((pt.les ? lesNaam(pt) : '') + ' weggehaald', { les: les.filter(function (y) { return y !== L; }), p: delenVan(key).reduce(function (n, q) { return put(n, q.id, undefined); }, p), delen: put(delen, key, undefined) }, K), show: visible(pt), partCls: (isProp ? 'part prop' : 'part') + (sleepDeel === pt ? ' weg' : '') + (sleepDeel && opDeel && opDeel.id === id ? (opDeel.heel ? ' hier' : opDeel.na ? ' na' : ' voor') : ''), menuLabel: 'Acties voor ' + low(lbl),
 menuOpen: menu === 'menu:' + id, toggleMenu: toggle('menu:' + id), popCls: col < 4 ? 'pop pl' : 'pop',
 pickOpen: menu === 'pick:' + id, togglePick: dis.pick ? () => {} : nieuw ? () => set({ menu: 'pick:' + id, editing: null, esnap: null }) : toggle('pick:' + id),
@@ -371,7 +372,7 @@ blok: kr.bron === 'blok' && kr.text ? blokNaam + ', week ' + blk.i + ' van ' + b
 v.days.forEach(function (d) { d.all = d.parts.concat(d.lessen); });
 
 // Row 2 and further. The first free place of a day offers "+ Les", so there is no limit on lessons.
-var SOORT = [['50+', '50'], ['Powerlift', 'pl'], ['Oly', 'oly'], ['Ouder & kind', 'ok']];
+var SOORT = SPEC.map(function (x) { return [x.naam, x.slot]; });
 LES.concat(les).forEach(function (x) { if (!SOORT.some(function (y) { return y[0] === x.les; })) SOORT.push([x.les, x.slot]); });
 var voegLes = function (k, naam) {
 naam = (naam || '').trim(); if (!naam) return;
@@ -386,7 +387,7 @@ var x = lesOp(d.k, rr), hier = les.filter(function (y) { return y.k === d.k; });
 return { k: d.k, cls: d.celCls(rr), dragOver: celOver(x && x.id, d.dragOver), drop: celDrop(x && x.id, d.drop), lessen: x ? d.lessen.filter(function (q) { return q.les === x.id; }) : [],
 kanDeel: !!x && !isDicht(d.k) && kanDeel(x.id), voegDeel: () => voegDeel(x.id), deelLabel: x ? 'Voeg een deel toe aan ' + lesNaam(x) : '',
 plus: rijVrij(d.k) === rr && !isDicht(d.k), plusLabel: 'Voeg een les toe op ' + dayOf(d.k).dag, plusOpen: menu === 'les:' + d.k, togglePlus: () => set({ menu: menu === 'les:' + d.k ? null : 'les:' + d.k, lesNaam: '' }), popCls: d.popCls,
-soorten: SOORT.filter(function (y) { return !hier.some(function (z) { return z.les === y[0]; }); }).map(function (y) { return { naam: y[0], go: () => voegLes(d.k, y[0]) }; }),
+soorten: SOORT.filter(function (y) { return !hier.some(function (z) { return z.les === y[0]; }); }).map(function (y) { return { naam: y[0], col: lesCol(y[0]), go: () => voegLes(d.k, y[0]) }; }),
 naam: s.lesNaam || '', setNaam: (e) => set({ lesNaam: e.target.value }), naamKey: (e) => { if (e.key === 'Enter') voegLes(d.k, s.lesNaam); }, voeg: () => voegLes(d.k, s.lesNaam) };
 }) });
 v.days.forEach(function (d) { d.eenOver = celOver(d.k, d.dragOver); d.eenDrop = celDrop(d.k, d.drop); });

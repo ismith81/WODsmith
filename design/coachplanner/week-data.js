@@ -68,7 +68,6 @@ zo: '20 min emom\n1. cal row\n2. burpees\n3. cal bike\n4. double unders\n5. rest
 };
 // What stands on a moment. The text of a moment without one follows later.
 var MOMENTWOD = { '20-3': { naam: 'MURPH', text: '1600 m run\n100 pull ups\n200 push ups\n300 air squats\n1600 m run' }, '22-5': { naam: 'Box Throwdown', text: 'Wedstrijd, hele dag' }, '36-1': EIGEN[3] };
-var LESNAAM = { '50': '50+', pl: 'Powerlift', oly: 'Oly', ok: 'Ouder & kind' };
 var maandagVan = function (n) { return new Date(2025, 11, 29 + (n - 1) * 7); };
 var datumVan = function (n) { var a = maandagVan(n), z = new Date(a.getFullYear(), a.getMonth(), a.getDate() + 6); return a.getDate() + (a.getMonth() === z.getMonth() ? '' : ' ' + MAAND[a.getMonth()]) + ' – ' + z.getDate() + ' ' + MAAND[z.getMonth()]; };
 // With the year, also when the week runs into the next one.
@@ -95,9 +94,10 @@ var m = MOMENTWOD[n + '-' + i], j = bd.indexOf(i);
 parts.push({ id: d.k + '.kr', k: d.k, slot: 'kracht', base: j >= 0 && !EV[n + '-' + i] ? blokDeel(blok, j, typeVan(d.plan).cat) : maak(inh[d.k + '.kr']) });
 parts.push({ id: d.k + '.wod', k: d.k, slot: 'wod', base: m ? { naam: m.naam, text: m.text, bron: 'moment', voor: d.moment } : maak(inh[d.k], d.plan) });
 });
-// Powerlift and Oly change days every week. No Powerlift and Oly in the holiday weeks.
-var om = tplNr(n) % 2 ? ['pl', 'oly'] : ['oly', 'pl'], les = [['ma', 2, '50'], ['ma', 3, om[0]], ['wo', 2, '50'], ['wo', 3, om[1]], ['vr', 2, '50'], ['za', 2, 'ok']].filter(function (x) { return x[1] < 3 || n < 30 || n > 33; }).map(function (x) {
-return { id: x[0] + '.' + x[2], k: x[0], r: x[1], slot: x[2], les: LESNAAM[x[2]], base: maak(inh[x[0] + '.' + x[2]]) };
+// Lessons that take turns change places every week. No Powerlift and Oly in the holiday weeks.
+var les = Object.keys(ROOSTER).filter(function (key) { return +key[0] < 3 || n < 30 || n > 33; }).map(function (key) {
+var x = ROOSTER[key], t = SPEC.filter(function (y) { return y.id === (x.met && tplNr(n) % 2 === 0 ? x.met : x.id); })[0], k = KS[+key[2]];
+return { id: k + '.' + t.slot, k: k, r: +key[0], slot: t.slot, les: t.naam, base: maak(inh[k + '.' + t.slot]) };
 });
 var p = {}; if (n === 20) { p['di.wod'] = { i: 0 }; p['vr.wod'] = { i: 0 }; } else if (n > 22 && n < 29) KS.forEach(function (k, i) { if (!days[i].moment) p[k + '.wod'] = { i: n % 2 }; });
 return { n: n, days: days, parts: parts, les: les, p: p, blok: blok };

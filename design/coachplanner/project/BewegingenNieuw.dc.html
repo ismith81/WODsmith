@@ -112,7 +112,7 @@ h1{margin:0;font-size:20px;line-height:28px;font-weight:600}h2{margin:0;font-siz
 <legend style="font-size: 13px; color: var(--tx3); padding: 0; margin-bottom: 4px">Lessen</legend>
 <sc-for list="{{p.lessen}}" as="l" hint-placeholder-count="4"><label class="ck"><input type="checkbox" checked="{{l.on}}" onChange="{{l.flip}}">{{l.naam}}</label></sc-for>
 </fieldset>
-<div class="hint">Een nieuwe les maak je in Opzet, bij Lesrooster. Daarna kies je hem hier.</div>
+<div class="hint">Een nieuw lestype maak je in Opzet, bij Lestypen. Daarna kies je het hier.</div>
 </aside>
 </sc-if>
 </div>
@@ -412,7 +412,7 @@ same: function (e) { if (e.target.value) leer(e.target.value, q + ' telt voortaa
 nieuw: function () { leer(x.vraag, q + ' staat nu bij je bewegingen'); }, plat: function () { leer(false, q + ' is voortaan gewoon tekst'); } };
 };
 
-var R = 'Weekritme', F = '50+', PL = 'Powerlift', OL = 'Oly', OK = 'Ouder & kind';
+var R = 'WOD', F = '50+', PL = 'Powerlift', OL = 'Oly', OK = 'Ouder & kind';
 var LES = { r: R, '5': F, o: OK };
 var D = MOVES.map(function (g) { return [g[0], g[1].map(function (r) { return [r[0], r[1], r[2].split('').map(function (x) { return x === 'p' ? (g[0] === 'OLY' ? OL : PL) : LES[x]; }), r[3], r[4]]; })]; });
 var USES = { row: 'woensdag en zondag', run: 'maandag en donderdag', 'pull ups': 'donderdag', 'burpee box jumps': 'zondag', 'clean & jerk': 'zondag', 'DB clean & jerk': 'maandag' };
