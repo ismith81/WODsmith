@@ -124,10 +124,38 @@ act(nameOf(pt) + ' staat nu ' + (stap < 0 ? 'hoger' : 'lager'), { delen: put(del
 };
 // What is left when one part goes: an added part disappears, a fixed place stays empty.
 var haalUit = function (pt) { return { c: put(c, pt.id, pt.slot === 'deel' ? undefined : Object.assign({}, EMPTY, { voor: '' })), p: put(p, pt.id, undefined), delen: pt.slot === 'deel' ? zonder(pt.van, pt.id) : delen }; };
-var naarLes = function (pt, key) {
-var h = haalUit(pt), m = delenVan(key).filter(function (q) { return letter(q) === 'M'; })[0], id = zichtbaar(key).some(function (q) { return vol(q) && q.slot !== 'kracht'; }) ? 'd' + deelNr : m.id;
-act(nameOf(pt) + ' verplaatst naar ' + (m.les ? lesNaam(m) : dayOf(m.k).dag), { c: put(h.c, id, Object.assign({}, curOf(pt), { weg: false })), p: put(h.p, id, bevries(pt)), delen: id === m.id ? h.delen : put(h.delen, key, (h.delen[key] || volgVan(key)).concat([id])), deelNr: deelNr }, K);
+// Puts a letter before or after another part of the same lesson, or at the end.
+var opPlek = function (l, x, bij, na) { var n = l.filter(function (y) { return y !== x; }), i = bij ? n.indexOf(bij) : -1; n.splice(i < 0 ? n.length : i + (na ? 1 : 0), 0, x); return n; };
+var vrijeM = function (key) { return !delenVan(key).some(function (q) { return q.slot !== 'kracht' && vol(q); }); };
+// A block part keeps its own place, because the year counts the block there. It only goes to a first lesson, and swaps with a block part that stands there.
+var magNaar = function (pt, key) { return key === lesKey(pt) || (!isDicht(partOf(key + '.wod') ? key : partOf(key).k) && (!isBlok(pt) || KS.indexOf(key) >= 0)); };
+var naarLes = function (pt, key, bij, na) {
+var van = lesKey(pt), naar = partOf(key + '.wod') || partOf(key), tekst = nameOf(pt) + ' verplaatst naar ' + (naar.les ? lesNaam(naar) : dayOf(naar.k).dag), klaar = { deelNr: deelNr, sleepDeel: null, opDeel: null };
+if (van === key) return act(nameOf(pt) + ' verplaatst', Object.assign(klaar, { delen: put(delen, key, opPlek(volgVan(key), letter(pt), bij, na)) }), K);
+if (isBlok(pt)) {
+var o = partOf(key + '.kr'), oc = curOf(o), ruil = !!oc.text;
+return act(ruil ? nameOf(pt) + ' gewisseld met ' + dayOf(o.k).dag : tekst, Object.assign(klaar, { c: put(put(c, pt.id, Object.assign({}, oc, { weg: !ruil })), o.id, Object.assign({}, curOf(pt), { weg: false })), p: put(put(p, pt.id, bevries(o)), o.id, undefined), delen: ruil || !bij ? delen : put(delen, key, opPlek(volgVan(key), 'K', bij, na)) }), K);
+}
+var h = haalUit(pt), x = vrijeM(key) ? 'M' : 'd' + deelNr, id = x === 'M' ? naar.id : x;
+act(tekst, Object.assign(klaar, { c: put(h.c, id, Object.assign({}, curOf(pt), { weg: false })), p: put(h.p, id, bevries(pt)), delen: x === 'M' && (!bij || bij === 'M') ? h.delen : put(h.delen, key, opPlek(h.delen[key] || volgVan(key), x, bij, na)) }), K);
 };
+// Dragging a part: opDeel is where it would land, a part and the side of it.
+var sleepDeel = s.sleepDeel ? partOf(s.sleepDeel) : null, opDeel = s.opDeel || null;
+var landt = function (q, na) {
+var key = lesKey(q), a = letter(sleepDeel);
+if (q === sleepDeel || !magNaar(sleepDeel, key)) return null;
+if (key === lesKey(sleepDeel)) { var z = zichtbaar(key).map(letter); if (opPlek(z, a, letter(q), na).join() === z.join()) return null; }
+// In an empty place, or on a block part that swaps, the whole part is the target.
+return { id: q.id, na: na, heel: !vol(q) || (isBlok(sleepDeel) && isBlok(q)) };
+};
+var zetOp = function (o) { if (JSON.stringify(o) !== JSON.stringify(opDeel)) set({ opDeel: o }); };
+var deelOver = function (q, na) { return function (e) { if (!sleepDeel) return; e.stopPropagation(); var o = landt(q, na == null ? onder(e) : na); if (o) e.preventDefault(); zetOp(o); }; };
+var onder = function (e) { var b = e.currentTarget.getBoundingClientRect(); return e.clientY > b.top + b.height / 2; };
+var deelDrop = function (q, na) { return function (e) { if (!sleepDeel) return; e.stopPropagation(); e.preventDefault(); var o = landt(q, na == null ? onder(e) : na); if (!o) return set({ sleepDeel: null, opDeel: null }); naarLes(sleepDeel, lesKey(q), letter(q), o.na); }; };
+// Next to the parts of a lesson, the part lands under the last one.
+var laatste = function (key) { return zichtbaar(key).slice(-1)[0]; };
+var celOver = function (key, dan) { return function (e) { if (!sleepDeel) return dan(e); var q = key && !isDicht(partOf(key + '.wod') ? key : partOf(key).k) ? laatste(key) : null; if (q) deelOver(q, true)(e); else zetOp(null); }; };
+var celDrop = function (key, dan) { return function (e) { if (!sleepDeel) return dan(e); var q = key ? laatste(key) : null; if (q) deelDrop(q, true)(e); else set({ sleepDeel: null, opDeel: null }); }; };
 
 var wods = PARTS.filter(function (q) { return q.slot === 'wod'; });
 var after = function (n) { return menu === 'att' && n > 1 ? 'att' : null; };
@@ -247,7 +275,6 @@ if (cu.bron === 'eigen' && cu.text) notes.push(cu.naam + ' komt uit Eigen WODs. 
 if (cu.bron === 'moment' && cu.text) notes.push(cu.naam + ' is een moment. Wat je hier doet, geldt alleen voor deze week.');
 if (blok) notes.push('Komt uit blok ' + blokNaam + '. Bewerk geldt alleen voor deze week. Sla je de week over, dan schuift het blok een week op, met de blokken erna. Het blok zelf pas je aan in Opzet.');
 var dayMove = !pt.les || meer, mode = dayMove ? moveMode : 'dag';
-var partTargets = pt.les || pt.slot === 'deel' ? [] : PARTS.filter(function (o) { return o.slot === pt.slot && o.id !== id; });
 var dis = { regen: !pool, pick: isBlok(pt), move: false, wis: leeg && !ed };
 var st = isProp ? 'Voorstel' + (cu.text ? ', je eigen versie staat eronder' : '') : ed ? 'Wordt bewerkt' : leeg ? (pt.base.bron === 'blok' && !cu.weg ? 'Week overgeslagen, blok schuift op' : 'Leeg')
 : ({ getypt: 'Vast', wodsmith: 'Vast, voorstel overgenomen', eigen: 'Eigen WOD ' + cu.naam, moment: 'Moment ' + DAYS.filter(function (x) { return x.moment && partOf(x.k + '.wod').base.naam === cu.naam; }).map(function (x) { return x.moment; }).join(''), blok: 'Blok ' + blokNaam }[cu.bron] || 'Vast') + (cu.aang ? ', aangepast' : '');
@@ -259,26 +286,21 @@ act('Voorstel overgenomen: ' + low(lbl), { c: put(c, id, nc), p: put(p, id, unde
 var off = function (o) { return o ? 'mi off' : 'mi'; };
 var write = function (t, pos) { set({ tpos: pos, c: put(c, id, t ? Object.assign({}, cu, { text: t, weg: false, voor: planOf(k), naam: KEEP[cu.bron] ? cu.naam : '', bron: KEEP[cu.bron] ? cu.bron : 'getypt', aang: KEEP[cu.bron] ? true : cu.aang }) : Object.assign({}, EMPTY, { voor: '' })) }); };
 var help = typeHelp(cu.text, ed ? s.tpos : null, ken, function (t) { write(t, null); }, function () { set({ tpos: null }); });
-var erbij = function (q) { return { naam: q.les || cap(dayOf(q.k).dag), sub: (q.les ? dayOf(q.k).dag + ', ' : '') + (zichtbaar(lesKey(q)).some(vol) ? 'erbij' : 'leeg'), cls: 'mi', go: () => naarLes(pt, lesKey(q)) }; };
-var targets = pt.les && mode === 'dag' ? DAYS.filter(function (o) { return o.k !== k && !isDicht(o.k); }).sort(function (a, b) { return !!lesOp(b.k, pt.r) - !!lesOp(a.k, pt.r); }).map(function (o) { var x = lesOp(o.k, pt.r); return { naam: x ? x.les : 'Vrije plek', sub: o.dag, cls: 'mi', go: () => swapLes(L, o.k) }; }) : mode === 'dag' ? dagDoelen(k) : pt.les ? les.filter(function (x) { return x !== L && !isDicht(x.k); }).sort(function (a, b) { return (b.les === pt.les) - (a.les === pt.les) || KS.indexOf(a.k) - KS.indexOf(b.k) || a.r - b.r; }).map(erbij) : pt.slot === 'deel' ? wods.filter(function (q) { return q.k !== k && !isDicht(q.k); }).map(erbij) : partTargets.map(function (o) {
-var oc = curOf(o), od = dayOf(o.k), full = !!oc.text || !!p[o.id];
-return { naam: cap(od.dag), sub: full ? 'wisselen' : 'leeg', cls: 'mi', go: () => {
-var nc = put(put(c, id, Object.assign({}, oc, { weg: pt.slot === 'kracht' && !oc.text })), o.id, Object.assign({}, cu, { weg: false })), np = put(put(p, id, bevries(o)), o.id, bevries(pt));
-act(full ? lbl + ' gewisseld met ' + od.dag : lbl + ' verplaatst naar ' + od.dag, { c: nc, p: np }, K);
-} };
-});
+var erbij = function (q) { return { naam: q.les || cap(dayOf(q.k).dag), sub: (q.les ? dayOf(q.k).dag + ', ' : '') + (isBlok(pt) && curOf(partOf(q.k + '.kr')).text ? 'wisselen' : zichtbaar(lesKey(q)).some(vol) ? 'erbij' : 'leeg'), cls: 'mi', go: () => naarLes(pt, lesKey(q)) }; };
+var targets = pt.les && mode === 'dag' ? DAYS.filter(function (o) { return o.k !== k && !isDicht(o.k); }).sort(function (a, b) { return !!lesOp(b.k, pt.r) - !!lesOp(a.k, pt.r); }).map(function (o) { var x = lesOp(o.k, pt.r); return { naam: x ? x.les : 'Vrije plek', sub: o.dag, cls: 'mi', go: () => swapLes(L, o.k) }; }) : mode === 'dag' ? dagDoelen(k) : pt.les ? les.filter(function (x) { return x !== L && !isDicht(x.k); }).sort(function (a, b) { return (b.les === pt.les) - (a.les === pt.les) || KS.indexOf(a.k) - KS.indexOf(b.k) || a.r - b.r; }).map(erbij) : wods.filter(function (q) { return q.k !== k && !isDicht(q.k); }).map(erbij);
 return {
 id: id, les: key, kop: pt.les || '', hasKop: !!pt.les && plek === 0, isLes: !!pt.les, kopLabel: pt.les ? 'Wissel ' + lesNaam(pt) : '', toggleKop: () => set({ moveMode: 'dag', menu: menu === 'move:' + id ? null : 'move:' + id }), extra: !!L.extra, moveKop: pt.les && mode === 'dag' ? 'Wissel met' : 'Verplaats naar',
-meer: meer, hoogCls: plek > 0 ? 'mi' : 'mi off', hoogDis: plek > 0 ? 'false' : 'true', hoger: () => { if (plek > 0) schuif(pt, -1); }, laagCls: plek < z.length - 1 ? 'mi' : 'mi off', laagDis: plek < z.length - 1 ? 'false' : 'true', lager: () => { if (plek < z.length - 1) schuif(pt, 1); }, dragHint: pt.les ? 'Of sleep de naam van de les naar een andere dag.' : 'Of sleep de kop van de dag naar een andere dag.',
-dragStart: (e) => { if (e && e.dataTransfer) { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', key); } set({ drag: k, dragLes: key, menu: null }); },
+meer: meer, hoogCls: plek > 0 ? 'mi' : 'mi off', hoogDis: plek > 0 ? 'false' : 'true', hoger: () => { if (plek > 0) schuif(pt, -1); }, laagCls: plek < z.length - 1 ? 'mi' : 'mi off', laagDis: plek < z.length - 1 ? 'false' : 'true', lager: () => { if (plek < z.length - 1) schuif(pt, 1); }, dragHint: mode === 'deel' ? 'Of sleep de tekst naar de plek waar je hem wilt.' : pt.les ? 'Of sleep de naam van de les naar een andere dag.' : 'Of sleep de kop van de dag naar een andere dag.',
+deelStart: (e) => { if (e && e.dataTransfer) { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', id); } set({ sleepDeel: id, opDeel: null, drag: null, dragLes: null, menu: null }); }, deelSleep: vol(pt) && !ed ? 'true' : 'false', deelOver: deelOver(pt), deelDrop: deelDrop(pt),
+dragStart: (e) => { if (e && e.stopPropagation) e.stopPropagation(); if (e && e.dataTransfer) { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', key); } set({ drag: k, dragLes: key, menu: null }); },
 vastLabel: 'Zet op elke ' + d.dag, zetVast: () => act(pt.les + ' staat nu elke ' + d.dag + '. Aanpassen kan in Opzet, bij Lesrooster.', { les: les.map(function (y) { return y === L ? Object.assign({}, y, { extra: false }) : y; }) }, K),
-wegLabel: L.extra ? 'Haal les weg' : 'Haal les weg, alleen deze week', haalWeg: () => act((pt.les ? lesNaam(pt) : '') + ' weggehaald', { les: les.filter(function (y) { return y !== L; }), p: delenVan(key).reduce(function (n, q) { return put(n, q.id, undefined); }, p), delen: put(delen, key, undefined) }, K), show: visible(pt), partCls: isProp ? 'part prop' : 'part', menuLabel: 'Acties voor ' + low(lbl),
+wegLabel: L.extra ? 'Haal les weg' : 'Haal les weg, alleen deze week', haalWeg: () => act((pt.les ? lesNaam(pt) : '') + ' weggehaald', { les: les.filter(function (y) { return y !== L; }), p: delenVan(key).reduce(function (n, q) { return put(n, q.id, undefined); }, p), delen: put(delen, key, undefined) }, K), show: visible(pt), partCls: (isProp ? 'part prop' : 'part') + (sleepDeel === pt ? ' weg' : '') + (sleepDeel && opDeel && opDeel.id === id ? (opDeel.heel ? ' hier' : opDeel.na ? ' na' : ' voor') : ''), menuLabel: 'Acties voor ' + low(lbl),
 menuOpen: menu === 'menu:' + id, toggleMenu: toggle('menu:' + id), popCls: col < 4 ? 'pop pl' : 'pop',
 pickOpen: menu === 'pick:' + id, togglePick: dis.pick ? () => {} : nieuw ? () => set({ menu: 'pick:' + id, editing: null, esnap: null }) : toggle('pick:' + id),
 moveOpen: menu === 'move:' + id, toggleMove: dis.move ? () => {} : toggle('move:' + id),
 hasModes: dayMove, segDag: mode === 'dag' ? 'on' : '', segDeel: mode === 'deel' ? 'on' : '', deelLabel: meer ? 'Alleen dit deel' : 'Alleen WOD',
 setDag: () => set({ moveMode: 'dag' }), setDeel: () => set({ moveMode: 'deel' }),
-moveNote: pt.les && mode === 'dag' ? 'Je wisselt op dezelfde lesregel. De les gaat met inhoud mee.' : mode === 'dag' ? 'Het type en alle delen gaan samen. De andere lessen van de dag blijven staan.' : pt.les || pt.slot === 'deel' ? 'Het deel komt onder wat daar al staat.' : 'Het type blijft staan. Past het onderdeel daar niet, dan krijg je een melding.',
+moveNote: pt.les && mode === 'dag' ? 'Je wisselt op dezelfde lesregel. De les gaat met inhoud mee.' : mode === 'dag' ? 'Het type en alle delen gaan samen. De andere lessen van de dag blijven staan.' : blok ? 'Het blok loopt deze week door op die dag.' : 'Het deel komt onder wat daar al staat. Het type van de dag blijft staan.',
 eigen: EIGEN.map(function (e) { return { naam: e.naam, sub: e.sub, go: () => act(e.naam + ' staat nu op ' + d.dag, { c: put(c, id, { naam: e.naam, text: e.text, bron: 'eigen', voor: planOf(k) }), p: put(p, id, undefined) }, K) }; }),
 targets: targets,
 isVast: !!cu.text && !isProp && !ed, hasNaam: !!cu.naam, naam: cu.naam, hasTag: !!tag && !!cu.text && !isProp && !ed, tag: tag,
@@ -361,13 +383,14 @@ var rMax = DAYS.reduce(function (m, d) { return Math.max(m, rijVrij(d.k)); }, le
 v.rijen = [];
 for (var rr = 2; rr <= rMax; rr++) v.rijen.push({ cellen: v.days.map(function (d) {
 var x = lesOp(d.k, rr), hier = les.filter(function (y) { return y.k === d.k; });
-return { k: d.k, cls: d.celCls(rr), dragOver: d.dragOver, drop: d.drop, lessen: x ? d.lessen.filter(function (q) { return q.les === x.id; }) : [],
+return { k: d.k, cls: d.celCls(rr), dragOver: celOver(x && x.id, d.dragOver), drop: celDrop(x && x.id, d.drop), lessen: x ? d.lessen.filter(function (q) { return q.les === x.id; }) : [],
 kanDeel: !!x && !isDicht(d.k) && kanDeel(x.id), voegDeel: () => voegDeel(x.id), deelLabel: x ? 'Voeg een deel toe aan ' + lesNaam(x) : '',
 plus: rijVrij(d.k) === rr && !isDicht(d.k), plusLabel: 'Voeg een les toe op ' + dayOf(d.k).dag, plusOpen: menu === 'les:' + d.k, togglePlus: () => set({ menu: menu === 'les:' + d.k ? null : 'les:' + d.k, lesNaam: '' }), popCls: d.popCls,
 soorten: SOORT.filter(function (y) { return !hier.some(function (z) { return z.les === y[0]; }); }).map(function (y) { return { naam: y[0], go: () => voegLes(d.k, y[0]) }; }),
 naam: s.lesNaam || '', setNaam: (e) => set({ lesNaam: e.target.value }), naamKey: (e) => { if (e.key === 'Enter') voegLes(d.k, s.lesNaam); }, voeg: () => voegLes(d.k, s.lesNaam) };
 }) });
-v.dragEnd = () => set({ drag: null, dragLes: null, over: null });
+v.days.forEach(function (d) { d.eenOver = celOver(d.k, d.dragOver); d.eenDrop = celDrop(d.k, d.drop); });
+v.dragEnd = () => set({ sleepDeel: null, opDeel: null, drag: null, dragLes: null, over: null });
 v.noteShow = !!s.note && !s.undo; v.noteText = s.note ? s.note.text : ''; v.closeNote = () => set({ note: null });
 
 v.warns = warns; v.attShow = warns.length > 0; v.attLabel = warns.length === 1 ? '1 aandachtspunt' : warns.length + ' aandachtspunten';

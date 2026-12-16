@@ -28,12 +28,12 @@ const warnBox = (o) => `<div class="wb">
 </div>`;
 
 // One part: the same markup and the same actions in every lesson.
-const part = `<div class="{{q.partCls}}">
+const part = `<div class="{{q.partCls}}" draggable="{{q.deelSleep}}" onDragStart="{{q.deelStart}}" onDragEnd="{{dragEnd}}" onDragEnter="{{q.deelOver}}" onDragOver="{{q.deelOver}}" onDrop="{{q.deelDrop}}"><span class="grip gp">${I('grip', 12)}</span>
 <div style="min-width: 0; display: flex; flex-direction: column; gap: 2px">
 <sc-if value="{{q.hasKop}}" hint-placeholder-val="{{ false }}"><div class="lk" draggable="true" title="Sleep om de les te verplaatsen" onDragStart="{{q.dragStart}}" onDragEnd="{{dragEnd}}"><button class="lb" aria-label="{{q.kopLabel}}" aria-expanded="{{q.moveOpen}}" onClick="{{q.toggleKop}}">{{q.kop}}<span class="dc">${I('down', 12)}</span></button><sc-if value="{{q.extra}}" hint-placeholder-val="{{ false }}"><span class="src">deze week</span></sc-if></div></sc-if>
 <sc-if value="{{q.isVast}}" hint-placeholder-val="{{ true }}"><div>
 <sc-if value="{{q.hasNaam}}" hint-placeholder-val="{{ false }}"><div class="nm">{{q.naam}}</div></sc-if>
-<button class="wt" aria-label="{{q.editLabel}}" onClick="{{q.edit}}"><sc-for list="{{q.lines}}" as="l" hint-placeholder-count="4"><span style="display: block"><sc-for list="{{l.segs}}" as="g" hint-placeholder-count="1"><span class="{{g.cls}}" onClick="{{g.go}}">{{g.t}}</span></sc-for></span></sc-for></button>
+<button class="wt" title="Klik om te bewerken, sleep om te verplaatsen" aria-label="{{q.editLabel}}" onClick="{{q.edit}}"><sc-for list="{{q.lines}}" as="l" hint-placeholder-count="4"><span style="display: block"><sc-for list="{{l.segs}}" as="g" hint-placeholder-count="1"><span class="{{g.cls}}" onClick="{{g.go}}">{{g.t}}</span></sc-for></span></sc-for></button>
 <sc-if value="{{q.hasTag}}" hint-placeholder-val="{{ false }}"><div class="src">{{q.tag}}</div></sc-if>
 </div></sc-if>
 <sc-if value="{{q.isProp}}" hint-placeholder-val="{{ false }}"><div class="pb">
@@ -95,11 +95,12 @@ const css = `.col{position:relative;min-width:0;display:flex;flex-direction:colu
 .col.drag{opacity:.45}.col.drop{box-shadow:inset 0 0 0 2px var(--fc);background:color-mix(in srgb,var(--fc) 6%,transparent)}.col.nodrop{box-shadow:inset 0 0 0 2px var(--ln2)}
 .grip{display:inline-flex;margin-left:-10px;width:12px;opacity:0;color:var(--tx3)}.col:hover .grip{opacity:1}.dw[draggable="true"] .dh:first-child{cursor:grab}
 .note{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:30;display:flex;align-items:center;gap:8px;max-width:calc(100% - 48px);padding:6px 4px 6px 14px;border-radius:8px;background:var(--sf);color:var(--tx);font-size:13px;box-shadow:var(--sh)}
+.part .gp{position:absolute;left:-11px;top:6px;margin:0;opacity:0}.part[draggable="true"]:hover .gp{opacity:1}.part.weg{opacity:.45}.part.hier{box-shadow:0 0 0 2px var(--fc);border-radius:6px}.part.voor::before,.part.na::after{content:"";position:absolute;left:0;right:0;height:2px;border-radius:1px;background:var(--fc)}.part.voor::before{top:-7px}.part.voor:first-child::before{top:-3px}.part.voor:has(.lk)::before{top:22px}.part.na::after{bottom:-7px}
 .pm{opacity:0}.part:hover .pm,.part:focus-within .pm,.pm[aria-expanded="true"]{opacity:1}
 .wod{margin:0;white-space:pre-line;font-size:13px;line-height:20px}.nm{font-weight:600;font-size:13px}.src{font-size:12px;line-height:16px;color:var(--tx3)}
 .wt{display:block;width:calc(100% + 12px);margin:0 -6px;padding:2px 6px;border:0;border-radius:6px;background:transparent;color:var(--tx);font:400 13px/20px Inter,sans-serif;text-align:left;cursor:text}.wt:hover{background:var(--hv)}
 .pb{margin:0 -6px;padding:4px 6px 6px;border-radius:6px;background:var(--prbg)}.pb .acts{opacity:0;transition:opacity .12s}.part:hover .acts,.part:focus-within .acts,.col.sel .acts{opacity:1}
-@media (pointer:coarse){.pm,.pb .acts,.grip{opacity:1}.part{padding-right:24px}}
+@media (pointer:coarse){.pm,.pb .acts,.grip{opacity:1}.part .gp{opacity:0}.part{padding-right:24px}}
 .ed{display:block;width:100%;box-sizing:border-box;border:1px solid var(--ln2);border-radius:6px;background:var(--sf);color:var(--tx);resize:vertical;padding:6px 8px;font:400 13px/20px Inter,sans-serif}.ed::placeholder{color:var(--tx3)}
 .u{text-decoration:underline dotted var(--atd) 2px;text-underline-offset:3px}.dot{width:6px;height:6px;border-radius:50%;background:var(--atd);display:inline-block}
 .pl{left:6px;right:auto}.ib.off{color:var(--tx3);opacity:.5;cursor:default}.ib.off:hover{background:transparent}
@@ -109,7 +110,7 @@ const css = `.col{position:relative;min-width:0;display:flex;flex-direction:colu
 .lst{display:flex;flex-direction:column;gap:12px;padding:0 12px 14px}`;
 
 const day = `<sc-for list="{{days}}" as="c" hint-placeholder-count="7">
-<div class="{{c.cls}}" onDragOver="{{c.dragOver}}" onDrop="{{c.drop}}">
+<div class="{{c.cls}}" onDragEnter="{{c.eenOver}}" onDragOver="{{c.eenOver}}" onDrop="{{c.eenDrop}}">
 <div style="display: flex; align-items: flex-start">
 <div class="dw" draggable="{{c.dragAttr}}" title="{{c.dragTitle}}" onDragStart="{{c.dragStart}}" onDragEnd="{{dragEnd}}">
 <button class="dh" aria-label="{{c.titel}}, details" onClick="{{c.pick}}"><span class="dd"><span class="grip">${I('grip', 12)}</span>{{c.kort}}</span></button>
@@ -140,7 +141,7 @@ ${sep}<div class="mh">Of kies een ander lestype</div>
 // Row 2 and further: one lesson per day, or the place to add one.
 const others = `<sc-if value="{{alleLessen}}" hint-placeholder-val="{{ true }}"><sc-for list="{{rijen}}" as="r" hint-placeholder-count="3">
 <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border-top: 1px solid var(--ln)">
-<sc-for list="{{r.cellen}}" as="x" hint-placeholder-count="7"><div class="{{x.cls}}" onDragOver="{{x.dragOver}}" onDrop="{{x.drop}}"><div class="lst" style="padding-top: 8px; padding-bottom: 12px">
+<sc-for list="{{r.cellen}}" as="x" hint-placeholder-count="7"><div class="{{x.cls}}" onDragEnter="{{x.dragOver}}" onDragOver="{{x.dragOver}}" onDrop="{{x.drop}}"><div class="lst" style="padding-top: 8px; padding-bottom: 12px">
 <sc-for list="{{x.lessen}}" as="q" hint-placeholder-count="1">${part}</sc-for>
 <sc-if value="{{x.kanDeel}}" hint-placeholder-val="{{ false }}"><button class="yv plus dl1" aria-label="{{x.deelLabel}}" title="{{x.deelLabel}}" onClick="{{x.voegDeel}}">${I('plus', 12)}Deel</button></sc-if>
 <sc-if value="{{x.plus}}" hint-placeholder-val="{{ false }}"><div style="position: relative">
