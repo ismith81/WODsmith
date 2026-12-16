@@ -16,7 +16,7 @@ console.log(' jaar cols',v.cols.map(c=>c.weeks.length).join('/'),'w20',JSON.stri
 v.cols[1].weeks[1].enter();v=r();console.log(' hover w20',v.cols[1].weeks[1].hov,v.cols[1].weeks[1].title,v.cols[1].weeks[1].lines.map(l=>l.d+' '+l.t).join(' | '));
 ({inst,r}=load('OpzetNieuw.dc.html'));v=r();console.log(' opzet secs',v.secs.map(x=>x.cls).join(','),v.secMomenten);
 v.secs.find(x=>x.label==='Weekritme').go();v=r();v.rows[4].cells[5].pick();v=r();const c=v.rows[4].cells[5];console.log(' ritme open',c.open,c.label,c.side);
-v.secs.find(x=>x.label==='Kracht/Skill-blokken').go();v=r();v.blocks[2].pick();v=r();console.log(' blok',v.blk.naam,v.blk.rows.length);
+v.secs.find(x=>x.label==='Trainingsblokken').go();v=r();v.blocks[2].pick();v=r();console.log(' blok',v.blk.naam,v.blk.rows.length);
 v.secs.find(x=>x.label==='Regels').go();v=r();v.rules[3].st[0].go();v=r();console.log(' regel 4',v.rules[3].stand,v.rules[0].num);
 ({inst,r}=load('WodsNieuw.dc.html'));v=r();console.log(' wods items',v.items.length,'cur',v.cur.naam,'segs line2',JSON.stringify(v.cur.lines[2].segs));
 v.filters[2].go();v=r();console.log(' jubileum',v.items.map(i=>i.naam).join(','));v.items[0].pick();v=r();console.log(' sel',v.cur.naam,v.cur.lines[3].segs.map(g=>g.cls+':'+g.t).join('|'));

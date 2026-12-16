@@ -5,9 +5,13 @@ var tekenWeek = function (el, titel, datum, dagen) {
 var g = el.getContext && el.getContext('2d'); if (!g) return;
 var B = 1600, M = 32, KOL = (B - 2 * M) / 7, PAD = 10, RH = 20, F = 'px Inter, Arial, sans-serif';
 var breek = function (l) { // wraps on words
-g.font = (l.b ? '600 ' : '400 ') + 14 + F; var uit = [], nu = '';
-l.t.split(' ').forEach(function (w) { var x = nu ? nu + ' ' + w : w; if (nu && g.measureText(x).width > KOL - 2 * PAD) { uit.push({ t: nu, b: l.b }); nu = w; } else nu = x; });
-return uit.concat([{ t: nu, b: l.b }]);
+var uit = [[]], br = 0;
+(l.b ? [{ t: l.t, b: 1 }] : vetRuns(l.t)).forEach(function (r) { (r.t.match(/\S+|\s+/g) || []).forEach(function (w) {
+g.font = (r.b ? '600 ' : '400 ') + 14 + F; var m = g.measureText(w).width;
+if (br && br + m > KOL - 2 * PAD) { uit.push([]); br = 0; if (!w.trim()) return; }
+uit[uit.length - 1].push({ t: w, b: r.b, x: br }); br += m;
+}); });
+return uit;
 };
 var breekAlles = function (l) { return l.reduce(function (a, x) { return a.concat(breek(x)); }, []); };
 var nrs = []; dagen.forEach(function (d) { Object.keys(d.rij).forEach(function (r) { if (nrs.indexOf(+r) < 0) nrs.push(+r); }); }); nrs.sort(function (a, b) { return a - b; });
@@ -22,7 +26,7 @@ var top = y;
 rijen.forEach(function (r, j) { r.forEach(function (x, i) {
 var X = M + i * KOL; if (!x) return;
 g.fillStyle = x.kl || '#E7E7EA'; g.fillRect(X, y, KOL, 28); schrijfop(x.kop, X + PAD, y + 15, '600 14', x.kl ? '#FFFFFF' : '#18181B');
-x.l.forEach(function (l, n) { schrijfop(l.t, X + PAD, y + 28 + 8 + RH * n + 10, (l.b ? '600' : '400') + ' 14', '#18181B'); });
+x.l.forEach(function (l, n) { l.forEach(function (w) { schrijfop(w.t, X + PAD + w.x, y + 28 + 8 + RH * n + 10, (w.b ? '600' : '400') + ' 14', '#18181B'); }); });
 }); y += hoog[j]; });
 g.strokeStyle = '#D4D4D8'; g.lineWidth = 1; for (var i = 0; i <= 7; i++) { g.beginPath(); g.moveTo(M + i * KOL, top); g.lineTo(M + i * KOL, y); g.stroke(); }
 var yy = top; hoog.concat([0]).forEach(function (h) { g.beginPath(); g.moveTo(M, yy); g.lineTo(B - M, yy); g.stroke(); yy += h; });

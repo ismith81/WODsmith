@@ -3,7 +3,7 @@ var cap = function (x) { return x.charAt(0).toUpperCase() + x.slice(1); };
 // Movements switched off on the Bewegingen screen, with their replacement.
 var OFF = Object.keys(ROW).filter(function (n) { return !ROW[n][4]; }).map(function (n) { return [n, ROW[n][3]]; });
 // Every week keeps its own state in s.weken; the open week lives in s itself, so an undo only touches the week on screen.
-var WK = ['c', 'p', 'plan', 'ign', 'last', 'les'], K = WK.concat(['ken']), ken = s.ken || {}, wk = s.wk || NU;
+var WK = ['c', 'p', 'plan', 'ign', 'last', 'les', 'delen'], K = WK.concat(['ken']), ken = s.ken || {}, wk = s.wk || NU;
 var slice = function () { var o = {}; WK.forEach(function (x) { o[x] = s[x]; }); return o; };
 var weken = put0(s.weken || {}, wk, slice()), jaar = jaarVan(weken);
 var weekNr = function (n) { return weekVan(n, layout(jaar.skips.filter(function (x) { return x < n; }), jaar.force).occ); };
@@ -17,6 +17,16 @@ blokOver = 'Blok ' + blokNaam + ' slaat week ' + wk + ' over en schuift een week
 }
 var les = s.les || LES;
 PARTS = PARTS.concat(les);
+// A lesson has parts. delen holds their order per lesson: K is the part a block fills, M the first part, d1, d2… what the coach added. The key is the day for the first lesson and the id for the others, so added parts follow a lesson that moves.
+var delen = s.delen || {};
+var volgVan = function (key) { return delen[key] || (KS.indexOf(key) >= 0 ? ['K', 'M'] : ['M']); };
+Object.keys(delen).forEach(function (key) {
+var L = KS.indexOf(key) >= 0 ? { k: key } : les.filter(function (x) { return x.id === key; })[0];
+if (L) delen[key].forEach(function (x) { if (x !== 'K' && x !== 'M') PARTS.push({ id: x, k: L.k, r: L.r, les: L.les, slot: 'deel', soort: L.slot, van: key, base: EMPTY }); });
+});
+var lesKey = function (pt) { return pt.van || (pt.les ? pt.id : pt.k); };
+var letter = function (pt) { return pt.slot === 'deel' ? pt.id : pt.slot === 'kracht' ? 'K' : 'M'; };
+var delenVan = function (key) { var dag = KS.indexOf(key) >= 0; return volgVan(key).map(function (x) { return partOf(x === 'K' ? key + '.kr' : x === 'M' ? key + (dag ? '.wod' : '') : x); }); };
 var c = s.c || {}, p = s.p || W.p, plan = s.plan || {}, ign = s.ign || {}, last = s.last || {}, open = s.own || {};
 var editing = s.editing || null, sel = s.sel == null ? null : s.sel, drag = s.drag || null, over = s.over || null, dragLes = s.dragLes || null, moveMode = s.moveMode || 'dag';
 var put = function (o, k, val) { var n = Object.assign({}, o); if (val === undefined) delete n[k]; else n[k] = val; return n; };
@@ -27,7 +37,6 @@ var momentOn = function (k) { return !plan[k] && !!dayOf(k).moment; };
 var planOf = function (k) { return plan[k] || dayOf(k).moment || dayOf(k).plan; };
 var curOf = function (pt) { return c[pt.id] || pt.base; };
 var isDicht = function (k) { return !!dayOf(k).dicht && momentOn(k); };
-var kanKracht = function (k) { return metKracht(planOf(k)) || typeVan(planOf(k)).vorm === 'Intervallen'; };
 var POOL = {
 'OLY': ['10 min amrap\n5 power cleans 60/40\n10 DB snatches\n15 air squats', '5 rounds for time, 12 min cap\n10 hang power cleans 50/35\n10 burpees over bar'],
 'OLY lang': ['20 min amrap\n5 power cleans 60/40\n10 front squats 60/40\n15 cal row', 'For time, 20 min cap\n21-15-9\nhang power snatches 40/30\noverhead squats 40/30\nbar facing burpees'],
@@ -44,10 +53,12 @@ pl: ['Back squat 5-5-5-5-5\n1 set every 2 min\nbulgarian split squats 3 x 10', '
 oly: ['15 min to find a heavy power clean\n3 x 3 front squats 80%', '10 min e2mom\n2 hang snatches + 1 OHS'],
 ok: ['Skill: box jumps\n10 min amrap: 10 box jumps,\n10 sit ups, 5 burpees\nGame: estafette', 'Skill: wallballs\n3 rondes: 10 wallballs, 10 lunges\nGame: tikkertje']
 };
+// The part that belongs to the block, also when the block skips this week.
+var isBlok = function (pt) { var cu = curOf(pt); return pt.slot === 'kracht' && (cu.bron === 'blok' || (!cu.text && pt.base.bron === 'blok')); };
 // The pool follows the type, so a day that became UBS gets UBS proposals. A closed day gets none.
 var poolOf = function (pt) {
-if (pt.slot === 'kracht' || isDicht(pt.k)) return null;
-if (pt.slot !== 'wod') return POOL[pt.slot];
+if (isBlok(pt) || isDicht(pt.k)) return null;
+if (pt.les) return POOL[pt.soort || pt.slot];
 var t = parsePlan(effPlan(pt.k)); return (/^(15|25)/.test(t.t) && POOL[t.f + ' lang']) || POOL[t.f];
 };
 var propText = function (pt) { var q = p[pt.id]; if (!q) return ''; if (q.as) return q.as.text; var l = poolOf(pt); return l[q.i % l.length]; };
@@ -57,16 +68,28 @@ var shown = function (pt) { return p[pt.id] ? propText(pt) : curOf(pt).text; };
 // The next proposal, by preference one that stays within the coach's limit per movement.
 var nextI = function (pt) {
 var q = p[pt.id], l = poolOf(pt), al = q ? l.indexOf(propText(pt)) : -1, nu = al >= 0 ? al : last[pt.id] != null ? last[pt.id] : -1, i, j;
-for (j = 1; j < l.length + (nu < 0 ? 1 : 0); j++) { i = (nu + j) % l.length; if (pt.les || movesIn(l[i], ken).every(function (n) { return DAYS.filter(function (d) { return d.k !== pt.k && movesOf(d.k, true).indexOf(n) >= 0; }).length < MAX_KEER; })) return i; }
+// Not the same text twice in one lesson.
+var dubbel = function (x) { return delenVan(lesKey(pt)).some(function (o) { return o !== pt && shown(o) === x; }); };
+for (j = 1; j < l.length + (nu < 0 ? 1 : 0); j++) { i = (nu + j) % l.length; if (dubbel(l[i])) continue; if (pt.les || movesIn(l[i], ken).every(function (n) { return DAYS.filter(function (d) { return d.k !== pt.k && movesOf(d.k, true).indexOf(n) >= 0; }).length < MAX_KEER; })) return i; }
 return (nu + 1) % l.length;
 };
-var nameOf = function (pt) { var d = dayOf(pt.k).dag; return pt.les ? pt.les + ' op ' + d : pt.slot === 'kracht' ? 'Kracht/Skill op ' + d : 'WOD van ' + d; };
-var visible = function (pt) { var cu = curOf(pt); return pt.slot !== 'kracht' || editing === pt.id || (!cu.weg && (!!cu.text || !!p[pt.id] || !!pt.base.text)); };
+var vol = function (pt) { return !!curOf(pt).text || !!p[pt.id]; };
+// An empty part shows only where there is something to say: a skipped block, or a lesson without any other part.
+var visible = function (pt) {
+if (vol(pt) || editing === pt.id || menu === 'pick:' + pt.id) return true;
+if (pt.slot !== 'deel' && pt.slot !== 'kracht') return !delenVan(lesKey(pt)).some(function (o) { return o.slot === 'deel' && visible(o); });
+return pt.slot === 'kracht' && !curOf(pt).weg && !!pt.base.text;
+};
+var zichtbaar = function (key) { return delenVan(key).filter(visible); };
+// A lesson with one part is just the lesson. With more parts each one has its number.
+var deelNaam = function (pt) { var z = zichtbaar(lesKey(pt)); return z.length < 2 ? '' : 'Deel ' + (z.indexOf(pt) + 1); };
+var lesNaam = function (pt) { return pt.les + ' op ' + dayOf(pt.k).dag; };
+var nameOf = function (pt) { var d = dayOf(pt.k).dag, n = deelNaam(pt); return isBlok(pt) ? 'Blok ' + blokNaam + ' op ' + d : pt.les ? (n ? n + ' van ' : '') + lesNaam(pt) : n ? n + ' op ' + d : 'WOD van ' + d; };
 var KEEP = { eigen: 1, moment: 1, blok: 1 };
-var snapK = function () { return { c: s.c, p: s.p, plan: s.plan, ign: s.ign, last: s.last, ken: s.ken, les: s.les }; };
+var snapK = function () { return { c: s.c, p: s.p, plan: s.plan, ign: s.ign, last: s.last, ken: s.ken, les: s.les, delen: s.delen }; };
 var asProp = function (cu, text) { return { as: { naam: cu.naam, text: text, bron: cu.bron, aang: KEEP[cu.bron] ? true : cu.aang, voor: cu.voor } }; };
 
-// The first lesson = type + kracht/skill + WOD. The other lessons of the day stay; a moment stays on its date.
+// The first lesson = type + all its parts. The other lessons of the day stay; a moment stays on its date.
 var effPlan = function (k) { return plan[k] || dayOf(k).plan; };
 // The template needs no own value, unless it keeps a moment away.
 var eigenPlan = function (k, l) { return l === dayOf(k).plan && !dayOf(k).moment ? undefined : l; };
@@ -78,17 +101,32 @@ var A = partOf(a + '.' + sl), B = partOf(b + '.' + sl), ca = curOf(A), cb = curO
 nc[A.id] = Object.assign({}, cb, { weg: sl === 'kr' && !cb.text }); nc[B.id] = Object.assign({}, ca, { weg: sl === 'kr' && !ca.text });
 var pa = bevries(A), pb = bevries(B); if (pb) npr[A.id] = pb; else delete npr[A.id]; if (pa) npr[B.id] = pa; else delete npr[B.id];
 });
-var full = PARTS.some(function (q) { return q.k === b && !q.les && (curOf(q).text || p[q.id]); });
-act(effPlan(a) + ' op ' + dayOf(a).dag + (full ? ' gewisseld met ' + effPlan(b) + ' op ' + dayOf(b).dag : ' verplaatst naar ' + dayOf(b).dag), { c: nc, p: npr, plan: np, drag: null, over: null, note: null }, K);
+var full = PARTS.some(function (q) { return q.k === b && !q.les && vol(q); });
+act(effPlan(a) + ' op ' + dayOf(a).dag + (full ? ' gewisseld met ' + effPlan(b) + ' op ' + dayOf(b).dag : ' verplaatst naar ' + dayOf(b).dag), { c: nc, p: npr, plan: np, delen: put(put(delen, a, delen[b]), b, delen[a]), drag: null, over: null, note: null }, K);
 };
 var canDay = function (k) { return !dayOf(k).moment || !momentOn(k); };
-var momentNote = function (k) { var d = dayOf(k); return d.dicht ? cap(d.dag) + ' is dicht, ' + d.dicht + '. Open de dag eerst als er toch les is.' : d.moment + ' hoort bij ' + d.dag + '. Die les verplaats je niet als geheel. De WOD zelf kan wel, via het ⋯ menu.'; };
+var momentNote = function (k) { var d = dayOf(k); return d.dicht ? cap(d.dag) + ' is dicht, ' + d.dicht + '. Open de dag eerst als er toch les is.' : d.moment + ' hoort bij ' + d.dag + '. Die les verplaats je niet als geheel. Een deel kan wel, via het ⋯ menu.'; };
 // Every other lesson swaps with the lesson on the same row of another day, or moves there when that place is free.
 var lesOp = function (k, r) { return les.filter(function (x) { return x.k === k && x.r === r; })[0]; };
 var rijVrij = function (k) { var n = 2; while (lesOp(k, n)) n++; return n; };
 var swapLes = function (x, k) {
 var o = lesOp(k, x.r), naar = dayOf(k).dag;
-act(nameOf(x) + (o ? ' gewisseld met ' + nameOf(o) : ' verplaatst naar ' + naar), { les: les.map(function (y) { return y === x ? Object.assign({}, y, { k: k }) : y === o ? Object.assign({}, y, { k: x.k }) : y; }), drag: null, over: null, note: null }, K);
+act(lesNaam(x) + (o ? ' gewisseld met ' + lesNaam(o) : ' verplaatst naar ' + naar), { les: les.map(function (y) { return y === x ? Object.assign({}, y, { k: k }) : y === o ? Object.assign({}, y, { k: x.k }) : y; }), drag: null, over: null, note: null }, K);
+};
+
+// The coach adds a part to a lesson with "+ Deel". It stands under the others until the coach puts it higher.
+var deelNr = (s.deelNr || 0) + 1, zonder = function (key, id) { return put(delen, key, volgVan(key).filter(function (x) { return x !== id; })); };
+var kanDeel = function (key) { var z = zichtbaar(key); return !z.some(function (q) { return editing === q.id || (!vol(q) && q.slot !== 'kracht'); }); };
+var voegDeel = function (key) { var id = 'd' + deelNr; set({ delen: put(delen, key, volgVan(key).concat([id])), deelNr: deelNr, editing: id, af: id, esnap: snapK(), menu: null, undo: null }); };
+var schuif = function (pt, stap) {
+var key = lesKey(pt), z = zichtbaar(key), o = z[z.indexOf(pt) + stap], a = letter(pt), b = letter(o);
+act(nameOf(pt) + ' staat nu ' + (stap < 0 ? 'hoger' : 'lager'), { delen: put(delen, key, volgVan(key).map(function (x) { return x === a ? b : x === b ? a : x; })) }, K);
+};
+// What is left when one part goes: an added part disappears, a fixed place stays empty.
+var haalUit = function (pt) { return { c: put(c, pt.id, pt.slot === 'deel' ? undefined : Object.assign({}, EMPTY, { voor: '' })), p: put(p, pt.id, undefined), delen: pt.slot === 'deel' ? zonder(pt.van, pt.id) : delen }; };
+var naarLes = function (pt, key) {
+var h = haalUit(pt), m = delenVan(key).filter(function (q) { return letter(q) === 'M'; })[0], id = zichtbaar(key).some(function (q) { return vol(q) && q.slot !== 'kracht'; }) ? 'd' + deelNr : m.id;
+act(nameOf(pt) + ' verplaatst naar ' + (m.les ? lesNaam(m) : dayOf(m.k).dag), { c: put(h.c, id, Object.assign({}, curOf(pt), { weg: false })), p: put(h.p, id, bevries(pt)), delen: id === m.id ? h.delen : put(h.delen, key, (h.delen[key] || volgVan(key)).concat([id])), deelNr: deelNr }, K);
 };
 
 var wods = PARTS.filter(function (q) { return q.slot === 'wod'; });
@@ -104,6 +142,8 @@ return out;
 var moves = function (k) { return movesOf(k).join(', ') || 'Nog niets'; };
 var dagen = function (ks, extra) { return ks.map(function (k) { return dayOf(k).dag + (extra ? extra(k) : ''); }).join(', ').replace(/, ([^,]*)$/, ' en $1'); };
 var aantal = function (n) { return ['', 'één', 'twee', 'drie', 'vier', 'vijf', 'zes', 'zeven'][n]; };
+// Where a movement stands on a day, the first part before an added one. A block part does not count.
+var deelMet = function (k, n) { var l = PARTS.filter(function (q) { return q.k === k && !q.les && visible(q) && curOf(q).bron !== 'blok' && movesIn(shown(q), ken).indexOf(n) >= 0; }); return l.filter(function (q) { return q.slot === 'wod'; })[0] || l[0]; };
 // Sets a new plan for one day. The coach's own WOD then no longer fits, so a proposal goes on top of it.
 var replan = function (k, label) {
 var w = partOf(k + '.wod'), l = eigenPlan(k, label), own = curOf(w);
@@ -121,10 +161,10 @@ Object.keys(perDag).forEach(function (n) {
 var ks = perDag[n], key = 'max:' + n, o = {};
 if (ks.length <= MAX_KEER || ks.length <= (ign[key] || 0)) return;
 teVaak[n] = 1; o[key] = ks.length;
-var inWod = ks.filter(function (k) { return movesIn(shown(partOf(k + '.wod')), ken).indexOf(n) >= 0; }), vrij = inWod.filter(function (k) { return !momentOn(k); });
-var k = (vrij.length ? vrij : inWod.length ? inWod : ks).slice(-1)[0], pt = partOf(k + (inWod.length ? '.wod' : '.kr')), naar = SWAP[n], kan = naar && (perDag[naar] || []).length < MAX_KEER;
+var inWod = ks.filter(function (k) { return deelMet(k, n).slot === 'wod'; }), vrij = inWod.filter(function (k) { return !momentOn(k); });
+var k = (vrij.length ? vrij : inWod.length ? inWod : ks).slice(-1)[0], pt = deelMet(k, n), naar = SWAP[n], kan = naar && (perDag[naar] || []).length < MAX_KEER;
 warns.push({ k: k, title: cap(n) + (/s$/.test(n) && !/press$/.test(n) ? ' staan' : ' staat') + ' er ' + ks.length + ' keer in', text: cap(dagen(ks)) + '. Jouw regel is hoogstens ' + MAX_KEER + '.',
-fixLabel: !inWod.length ? 'Bewerk kracht/skill op ' + dayOf(k).dag : kan ? 'Stel ' + schrijf(naar) + ' voor op ' + dayOf(k).dag : 'Vraag voorstel voor ' + dayOf(k).dag,
+fixLabel: !inWod.length ? 'Bewerk ' + low(nameOf(pt)) : kan ? 'Stel ' + schrijf(naar) + ' voor op ' + dayOf(k).dag : 'Vraag voorstel voor ' + dayOf(k).dag,
 fix: function () { return !inWod.length ? { editing: pt.id, af: pt.id, esnap: snapK() } : { p: put(p, pt.id, kan ? asProp(curOf(pt), swapIn(shown(pt), ken, function (x) { return x.naam === n; }, schrijf(naar))) : { i: nextI(pt) }) }; }, ign: o });
 });
 
@@ -190,13 +230,14 @@ act('“' + x.vraag + '” is nu ' + to, { c: put(c, pt.id, Object.assign({}, cu
 // Where a whole day can go. The ⋯ menu lists the days, the type button in the header lists the same days by type.
 var dagDoelen = function (k) {
 return DAYS.filter(function (o) { return o.k !== k; }).map(function (o) {
-var okk = canDay(k) && canDay(o.k), full = PARTS.some(function (x) { return x.k === o.k && !x.les && (curOf(x).text || p[x.id]); });
+var okk = canDay(k) && canDay(o.k), full = PARTS.some(function (x) { return x.k === o.k && !x.les && vol(x); });
 return { naam: cap(o.dag), dag: o.dag, type: planOf(o.k), cm: typeCol(planOf(o.k)), sub: !okk ? (isDicht(o.k) ? 'dicht' : 'moment') : full ? 'wisselen' : 'leeg', cls: okk ? 'mi' : 'mi off', go: okk ? () => swapDays(k, o.k) : () => set({ note: { text: momentNote(momentOn(k) ? k : o.k) }, undo: null, menu: null }) };
 });
 };
 // Another part of the same block in this week.
 var anderBlok = function (id) { var x = PARTS.filter(function (q) { return q.id !== id && curOf(q).bron === 'blok' && curOf(q).text; })[0]; return x ? x.id : ''; };
 var partVals = function (pt, col) {
+var key = lesKey(pt), L = pt.les ? partOf(key) : pt, z = zichtbaar(key), plek = z.indexOf(pt), meer = z.length > 1, nieuw = pt.slot === 'deel' && !vol(pt);
 var id = pt.id, k = pt.k, d = dayOf(k), cu = curOf(pt), q = p[id], ed = editing === id, isProp = !!q && !ed;
 var leeg = !cu.text && !q, pool = poolOf(pt), lbl = nameOf(pt), blok = cu.bron === 'blok';
 var tag = { eigen: 'eigen WOD', moment: 'moment', blok: 'blok ' + blokNaam }[cu.bron] || '';
@@ -205,9 +246,9 @@ var notes = [];
 if (cu.bron === 'eigen' && cu.text) notes.push(cu.naam + ' komt uit Eigen WODs. Wat je hier doet, geldt alleen voor deze dag.');
 if (cu.bron === 'moment' && cu.text) notes.push(cu.naam + ' is een moment. Wat je hier doet, geldt alleen voor deze week.');
 if (blok) notes.push('Komt uit blok ' + blokNaam + '. Bewerk geldt alleen voor deze week. Sla je de week over, dan schuift het blok een week op, met de blokken erna. Het blok zelf pas je aan in Opzet.');
-var dayMove = !pt.les, mode = dayMove ? moveMode : 'deel';
-var partTargets = pt.les ? [] : PARTS.filter(function (o) { return o.slot === pt.slot && o.id !== id; });
-var dis = { regen: !pool, pick: pt.slot === 'kracht', move: false, wis: leeg && !ed };
+var dayMove = !pt.les || meer, mode = dayMove ? moveMode : 'dag';
+var partTargets = pt.les || pt.slot === 'deel' ? [] : PARTS.filter(function (o) { return o.slot === pt.slot && o.id !== id; });
+var dis = { regen: !pool, pick: isBlok(pt), move: false, wis: leeg && !ed };
 var st = isProp ? 'Voorstel' + (cu.text ? ', je eigen versie staat eronder' : '') : ed ? 'Wordt bewerkt' : leeg ? (pt.base.bron === 'blok' && !cu.weg ? 'Week overgeslagen, blok schuift op' : 'Leeg')
 : ({ getypt: 'Vast', wodsmith: 'Vast, voorstel overgenomen', eigen: 'Eigen WOD ' + cu.naam, moment: 'Moment ' + DAYS.filter(function (x) { return x.moment && partOf(x.k + '.wod').base.naam === cu.naam; }).map(function (x) { return x.moment; }).join(''), blok: 'Blok ' + blokNaam }[cu.bron] || 'Vast') + (cu.aang ? ', aangepast' : '');
 var accept = function () {
@@ -218,7 +259,8 @@ act('Voorstel overgenomen: ' + low(lbl), { c: put(c, id, nc), p: put(p, id, unde
 var off = function (o) { return o ? 'mi off' : 'mi'; };
 var write = function (t, pos) { set({ tpos: pos, c: put(c, id, t ? Object.assign({}, cu, { text: t, weg: false, voor: planOf(k), naam: KEEP[cu.bron] ? cu.naam : '', bron: KEEP[cu.bron] ? cu.bron : 'getypt', aang: KEEP[cu.bron] ? true : cu.aang }) : Object.assign({}, EMPTY, { voor: '' })) }); };
 var help = typeHelp(cu.text, ed ? s.tpos : null, ken, function (t) { write(t, null); }, function () { set({ tpos: null }); });
-var targets = pt.les ? DAYS.filter(function (o) { return o.k !== k && !isDicht(o.k); }).sort(function (a, b) { return !!lesOp(b.k, pt.r) - !!lesOp(a.k, pt.r); }).map(function (o) { var x = lesOp(o.k, pt.r); return { naam: x ? x.les : 'Vrije plek', sub: o.dag, cls: 'mi', go: () => swapLes(pt, o.k) }; }) : mode === 'dag' ? dagDoelen(k) : partTargets.map(function (o) {
+var erbij = function (q) { return { naam: q.les || cap(dayOf(q.k).dag), sub: (q.les ? dayOf(q.k).dag + ', ' : '') + (zichtbaar(lesKey(q)).some(vol) ? 'erbij' : 'leeg'), cls: 'mi', go: () => naarLes(pt, lesKey(q)) }; };
+var targets = pt.les && mode === 'dag' ? DAYS.filter(function (o) { return o.k !== k && !isDicht(o.k); }).sort(function (a, b) { return !!lesOp(b.k, pt.r) - !!lesOp(a.k, pt.r); }).map(function (o) { var x = lesOp(o.k, pt.r); return { naam: x ? x.les : 'Vrije plek', sub: o.dag, cls: 'mi', go: () => swapLes(L, o.k) }; }) : mode === 'dag' ? dagDoelen(k) : pt.les ? les.filter(function (x) { return x !== L && !isDicht(x.k); }).sort(function (a, b) { return (b.les === pt.les) - (a.les === pt.les) || KS.indexOf(a.k) - KS.indexOf(b.k) || a.r - b.r; }).map(erbij) : pt.slot === 'deel' ? wods.filter(function (q) { return q.k !== k && !isDicht(q.k); }).map(erbij) : partTargets.map(function (o) {
 var oc = curOf(o), od = dayOf(o.k), full = !!oc.text || !!p[o.id];
 return { naam: cap(od.dag), sub: full ? 'wisselen' : 'leeg', cls: 'mi', go: () => {
 var nc = put(put(c, id, Object.assign({}, oc, { weg: pt.slot === 'kracht' && !oc.text })), o.id, Object.assign({}, cu, { weg: false })), np = put(put(p, id, bevries(o)), o.id, bevries(pt));
@@ -226,33 +268,36 @@ act(full ? lbl + ' gewisseld met ' + od.dag : lbl + ' verplaatst naar ' + od.dag
 } };
 });
 return {
-id: id, kop: pt.les || '', hasKop: !!pt.les, kopLabel: 'Wissel ' + lbl, extra: !!pt.extra, moveKop: pt.les ? 'Wissel met' : 'Verplaats naar', dragHint: pt.les ? 'Of sleep de naam van de les naar een andere dag.' : 'Of sleep de kop van de dag naar een andere dag.',
-dragStart: (e) => { if (e && e.dataTransfer) { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', id); } set({ drag: k, dragLes: id, menu: null }); },
-vastLabel: 'Zet op elke ' + d.dag, zetVast: () => act(pt.les + ' staat nu elke ' + d.dag + '. Aanpassen kan in Opzet, bij Lesrooster.', { les: les.map(function (y) { return y === pt ? Object.assign({}, y, { extra: false }) : y; }) }, K),
-wegLabel: pt.extra ? 'Haal les weg' : 'Haal les weg, alleen deze week', haalWeg: () => act(lbl + ' weggehaald', { les: les.filter(function (y) { return y !== pt; }) }, K), show: visible(pt), partCls: isProp ? 'part prop' : 'part', menuLabel: 'Acties voor ' + low(lbl),
+id: id, les: key, kop: pt.les || '', hasKop: !!pt.les && plek === 0, isLes: !!pt.les, kopLabel: pt.les ? 'Wissel ' + lesNaam(pt) : '', toggleKop: () => set({ moveMode: 'dag', menu: menu === 'move:' + id ? null : 'move:' + id }), extra: !!L.extra, moveKop: pt.les && mode === 'dag' ? 'Wissel met' : 'Verplaats naar',
+meer: meer, hoogCls: plek > 0 ? 'mi' : 'mi off', hoogDis: plek > 0 ? 'false' : 'true', hoger: () => { if (plek > 0) schuif(pt, -1); }, laagCls: plek < z.length - 1 ? 'mi' : 'mi off', laagDis: plek < z.length - 1 ? 'false' : 'true', lager: () => { if (plek < z.length - 1) schuif(pt, 1); }, dragHint: pt.les ? 'Of sleep de naam van de les naar een andere dag.' : 'Of sleep de kop van de dag naar een andere dag.',
+dragStart: (e) => { if (e && e.dataTransfer) { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', key); } set({ drag: k, dragLes: key, menu: null }); },
+vastLabel: 'Zet op elke ' + d.dag, zetVast: () => act(pt.les + ' staat nu elke ' + d.dag + '. Aanpassen kan in Opzet, bij Lesrooster.', { les: les.map(function (y) { return y === L ? Object.assign({}, y, { extra: false }) : y; }) }, K),
+wegLabel: L.extra ? 'Haal les weg' : 'Haal les weg, alleen deze week', haalWeg: () => act((pt.les ? lesNaam(pt) : '') + ' weggehaald', { les: les.filter(function (y) { return y !== L; }), p: delenVan(key).reduce(function (n, q) { return put(n, q.id, undefined); }, p), delen: put(delen, key, undefined) }, K), show: visible(pt), partCls: isProp ? 'part prop' : 'part', menuLabel: 'Acties voor ' + low(lbl),
 menuOpen: menu === 'menu:' + id, toggleMenu: toggle('menu:' + id), popCls: col < 4 ? 'pop pl' : 'pop',
-pickOpen: menu === 'pick:' + id, togglePick: dis.pick ? () => {} : toggle('pick:' + id),
+pickOpen: menu === 'pick:' + id, togglePick: dis.pick ? () => {} : nieuw ? () => set({ menu: 'pick:' + id, editing: null, esnap: null }) : toggle('pick:' + id),
 moveOpen: menu === 'move:' + id, toggleMove: dis.move ? () => {} : toggle('move:' + id),
-hasModes: dayMove, segDag: mode === 'dag' ? 'on' : '', segDeel: mode === 'deel' ? 'on' : '', deelLabel: pt.slot === 'kracht' ? 'Alleen kracht/skill' : 'Alleen WOD',
+hasModes: dayMove, segDag: mode === 'dag' ? 'on' : '', segDeel: mode === 'deel' ? 'on' : '', deelLabel: meer ? 'Alleen dit deel' : 'Alleen WOD',
 setDag: () => set({ moveMode: 'dag' }), setDeel: () => set({ moveMode: 'deel' }),
-moveNote: pt.les ? 'Je wisselt op dezelfde lesregel. De les gaat met inhoud mee.' : mode === 'dag' ? 'Type, kracht/skill en WOD gaan samen. De andere lessen van de dag blijven staan.' : 'Het type blijft staan. Past het onderdeel daar niet, dan krijg je een melding.',
+moveNote: pt.les && mode === 'dag' ? 'Je wisselt op dezelfde lesregel. De les gaat met inhoud mee.' : mode === 'dag' ? 'Het type en alle delen gaan samen. De andere lessen van de dag blijven staan.' : pt.les || pt.slot === 'deel' ? 'Het deel komt onder wat daar al staat.' : 'Het type blijft staan. Past het onderdeel daar niet, dan krijg je een melding.',
 eigen: EIGEN.map(function (e) { return { naam: e.naam, sub: e.sub, go: () => act(e.naam + ' staat nu op ' + d.dag, { c: put(c, id, { naam: e.naam, text: e.text, bron: 'eigen', voor: planOf(k) }), p: put(p, id, undefined) }, K) }; }),
 targets: targets,
 isVast: !!cu.text && !isProp && !ed, hasNaam: !!cu.naam, naam: cu.naam, hasTag: !!tag && !!cu.text && !isProp && !ed, tag: tag,
 lines: cu.text.split('\n').map(function (l) { return seg(l, !pt.les && !blok, id); }), editLabel: 'Bewerk ' + low(lbl),
-isProp: isProp, propText: propText(pt), hasUnder: isProp && !!cu.text, ownText: cu.text, ownOpen: !!open[id],
+isProp: isProp, propText: propText(pt), propLines: propText(pt).split('\n').map(vetSegs), hasUnder: isProp && !!cu.text, ownText: cu.text, ownLines: cu.text.split('\n').map(vetSegs), ownOpen: !!open[id],
 toggleOwn: () => set({ own: put(open, id, open[id] ? undefined : true) }), ownCls: open[id] ? 'chev' : 'chev rot',
 accept: q ? accept : () => {},
 regen: dis.regen ? () => {} : () => set({ p: put(p, id, { i: nextI(pt) }), editing: null, menu: null }),
 reject: () => set({ p: put(p, id, undefined), last: q && q.i != null ? put(last, id, q.i) : last, menu: null }),
-isEd: ed || leeg, isLeeg: leeg && !ed, draft: cu.text, rows: Math.max(3, cu.text.split('\n').length + (ed ? 1 : 0)), edLabel: lbl,
-placeholder: pt.slot === 'kracht' ? 'Typ een lift of skill…' : pt.les ? 'Typ de les…' : 'Typ een WOD…',
+isEd: ed || leeg, isLeeg: leeg && !ed, isTyp: ed, kanVoor: leeg, vet: help.vet, hold: help.hold, draft: cu.text, rows: Math.max(3, cu.text.split('\n').length + (ed ? 1 : 0)), edLabel: lbl,
+placeholder: isBlok(pt) ? 'Typ een eigen deel…' : pt.slot === 'deel' || pt.slot === 'kracht' ? 'Typ een deel…' : pt.les ? 'Typ de les…' : 'Typ een WOD…',
 hasEdNote: ed && !!KEEP[cu.bron], edNote: 'Alleen ' + (cu.bron === 'eigen' ? 'deze dag. ' + cu.naam + ' in Eigen WODs blijft gelijk.' : cu.bron === 'moment' ? 'deze week. ' + cu.naam + ' blijft een moment.' : 'deze week. Typ je een andere beweging, dan slaat het blok deze week over.'),
 setDraft: (e) => write(e.target.value, e.target.selectionStart), hasSug: help.hasSug, sugs: help.sugs, key: help.key,
 askOpen: asksOf(pt).filter(function (x) { return menu === 'ask:' + id + ':' + x.key; }),
 focus: editOn(id, K), af: ed && s.af === id ? focusOnce : noFocus,
 // The name stays while more than half of the named WOD's movements are left, so JADE never stands above a different workout.
 blur: () => {
+// A new part that stays empty leaves nothing behind.
+if (nieuw) { if (menu === 'pick:' + id) return; var had = ((s.esnap || {}).c || {})[id]; return set(Object.assign(haalUit(pt), { editing: null, esnap: null }, had && had.text ? { undo: { text: lbl + ' gewist', snap: s.esnap } } : {})); }
 // Typed over the block, also when the field was emptied first. Other sets stay the block; another movement is the coach's own part and the block skips this week.
 var was0 = ((s.esnap || {}).c || {})[id] || pt.base;
 if (was0.bron === 'blok' && was0.text && cu.text !== was0.text) {
@@ -263,20 +308,19 @@ var van = (cu.bron === 'eigen' || cu.bron === 'moment') && cu.aang && cu.text ? 
 if (!van || was.filter(function (n) { return nu.indexOf(n) >= 0; }).length > was.length / 2) return editOff(lbl + ' aangepast', K)();
 set({ editing: null, esnap: null, c: put(c, id, Object.assign({}, cu, { naam: '', bron: 'getypt', aang: false })), undo: { text: cu.naam + ' is vervangen door je eigen WOD', snap: s.esnap || snapK() } });
 },
-addKr: () => set({ editing: k + '.kr', af: k + '.kr', esnap: snapK(), menu: null }), canKr: pt.slot === 'wod' && !visible(partOf(k + '.kr')),
 edit: () => set({ editing: id, af: id, esnap: snapK(), c: q ? put(c, id, { naam: '', text: propText(pt), bron: 'getypt', voor: planOf(k) }) : c, p: put(p, id, undefined), menu: null }),
 wisLabel: blok ? 'Sla week over' : 'Wis', wisDis: dis.wis ? 'true' : 'false', wisCls: off(dis.wis),
 regenIb: dis.regen ? 'ib off' : 'ib', pickIb: dis.pick ? 'ib off' : 'ib', regenCls: off(dis.regen), regenDis: dis.regen ? 'true' : 'false', pickCls: off(dis.pick), pickDis: dis.pick ? 'true' : 'false', moveCls: off(dis.move), moveDis: dis.move ? 'true' : 'false',
-wis: dis.wis ? () => {} : () => act(blok ? BLOK_OVER : lbl + ' gewist', { c: PARTS.filter(function (x) { return x === pt || (blok && curOf(x).bron === 'blok'); }).reduce(function (n, x) { return put(n, x.id, Object.assign({}, EMPTY, { voor: '' })); }, c), p: put(p, id, undefined) }, K),
+wis: dis.wis ? () => {} : pt.slot === 'deel' ? () => act(lbl + ' gewist', haalUit(pt), K) : () => act(blok ? BLOK_OVER : lbl + ' gewist', { c: PARTS.filter(function (x) { return x === pt || (blok && curOf(x).bron === 'blok'); }).reduce(function (n, x) { return put(n, x.id, Object.assign({}, EMPTY, { voor: '' })); }, c), p: put(p, id, undefined) }, K),
 hasNote: notes.length > 0, note: notes.join(' '),
-status: st, label: pt.les || (pt.slot === 'kracht' ? 'Kracht/Skill' : 'WOD')
+status: st, label: pt.les ? pt.les + (meer ? ', deel ' + (plek + 1) : '') : deelNaam(pt) || 'WOD'
 };
 };
 
 v.days = DAYS.map(function (d, i) {
 var k = d.k, now = planOf(k), mo = momentOn(k), dw = warns.filter(function (w) { return w.k === k; });
 var setPlan = function (l) { act(cap(d.dag) + ' is nu ' + l, { plan: put(plan, k, l) }, K); };
-var mine = PARTS.filter(function (q) { return q.k === k && !q.les; }).map(function (q) { return partVals(q, i); });
+var mine = zichtbaar(k).map(function (q) { return partVals(q, i); });
 var kr = curOf(partOf(k + '.kr'));
 var asks = []; PARTS.filter(function (q) { return q.k === k; }).forEach(function (q) { asks = asks.concat(asksOf(q)); });
 var sleept = dragLes ? partOf(dragLes) : null, okDrop = drag && drag !== k && ((!!sleept && !isDicht(k)) || (canDay(drag) && canDay(k)));
@@ -296,10 +340,10 @@ type: plan[k] || d.plan, setType: (e) => setPlan(e.target.value),
 planNote: (isDicht(k) ? 'Dicht, ' + d.dicht + '. Kies je een type, dan is de dag toch open. ' : d.moment && mo ? d.moment + ' is een moment. Kies je een lestype, dan vervangt dat ' + d.moment + ' alleen deze week. ' : '') + 'Geldt alleen deze week. In je weekritme staat ' + d.plan + '.',
 custom: !!plan[k], reset: () => act(cap(d.dag) + ' terug naar het weekritme', { plan: put(plan, k, undefined) }, K),
 dicht: isDicht(k), dichtNaam: d.dicht, open: () => act(cap(d.dag) + ' is toch open', { plan: put(plan, k, d.plan) }, K),
-parts: isDicht(k) ? [] : mine.filter(function (q) { return q.show; }),
-lessen: les.filter(function (q) { return q.k === k && !isDicht(k); }).sort(function (a, b) { return a.r - b.r; }).map(function (q) { return partVals(q, i); }),
+parts: isDicht(k) ? [] : mine, kanDeel: !isDicht(k) && kanDeel(k), voegDeel: () => voegDeel(k), deelLabel: 'Voeg een deel toe op ' + d.dag,
+lessen: les.filter(function (q) { return q.k === k && !isDicht(k); }).sort(function (a, b) { return a.r - b.r; }).reduce(function (l, q) { return l.concat(zichtbaar(q.id).map(function (x) { return partVals(x, i); })); }, []),
 dagtype: mo ? (d.dicht ? 'Dicht, ' + d.dicht : 'Moment ' + d.moment) + ' (weekritme: ' + d.plan + ')' : now + (plan[k] ? ', aangepast deze week' : ''),
-blok: kr.bron === 'blok' && kr.text ? blokNaam + ', week ' + blk.i + ' van ' + blk.need : partOf(k + '.kr').base.bron === 'blok' && !PARTS.some(function (q) { return curOf(q).bron === 'blok' && curOf(q).text; }) ? blokNaam + ', week overgeslagen' : 'Geen', bew: moves(k), asks: asks, hasAsks: asks.length > 0, krShow: !mo && i < 5 && kanKracht(k) && !visible(partOf(k + '.kr')), addKr: () => set({ editing: k + '.kr', af: k + '.kr', esnap: snapK(), menu: null }), krLabel: 'Voeg kracht/skill toe op ' + d.dag, askText: asks.length === 1 ? '1 beweging' : asks.length + ' bewegingen'
+blok: kr.bron === 'blok' && kr.text ? blokNaam + ', week ' + blk.i + ' van ' + blk.need : partOf(k + '.kr').base.bron === 'blok' && !PARTS.some(function (q) { return curOf(q).bron === 'blok' && curOf(q).text; }) ? blokNaam + ', week overgeslagen' : 'Geen', bew: moves(k), asks: asks, hasAsks: asks.length > 0, askText: asks.length === 1 ? '1 beweging' : asks.length + ' bewegingen'
 };
 });
 v.days.forEach(function (d) { d.all = d.parts.concat(d.lessen); });
@@ -317,7 +361,8 @@ var rMax = DAYS.reduce(function (m, d) { return Math.max(m, rijVrij(d.k)); }, le
 v.rijen = [];
 for (var rr = 2; rr <= rMax; rr++) v.rijen.push({ cellen: v.days.map(function (d) {
 var x = lesOp(d.k, rr), hier = les.filter(function (y) { return y.k === d.k; });
-return { k: d.k, cls: d.celCls(rr), dragOver: d.dragOver, drop: d.drop, lessen: x ? d.lessen.filter(function (q) { return q.id === x.id; }) : [],
+return { k: d.k, cls: d.celCls(rr), dragOver: d.dragOver, drop: d.drop, lessen: x ? d.lessen.filter(function (q) { return q.les === x.id; }) : [],
+kanDeel: !!x && !isDicht(d.k) && kanDeel(x.id), voegDeel: () => voegDeel(x.id), deelLabel: x ? 'Voeg een deel toe aan ' + lesNaam(x) : '',
 plus: rijVrij(d.k) === rr && !isDicht(d.k), plusLabel: 'Voeg een les toe op ' + dayOf(d.k).dag, plusOpen: menu === 'les:' + d.k, togglePlus: () => set({ menu: menu === 'les:' + d.k ? null : 'les:' + d.k, lesNaam: '' }), popCls: d.popCls,
 soorten: SOORT.filter(function (y) { return !hier.some(function (z) { return z.les === y[0]; }); }).map(function (y) { return { naam: y[0], go: () => voegLes(d.k, y[0]) }; }),
 naam: s.lesNaam || '', setNaam: (e) => set({ lesNaam: e.target.value }), naamKey: (e) => { if (e.key === 'Enter') voegLes(d.k, s.lesNaam); }, voeg: () => voegLes(d.k, s.lesNaam) };
@@ -331,7 +376,7 @@ v.weekOpen = menu === 'week'; v.toggleWeek = toggle('week');
 var props = Object.keys(p);
 // Proposals never land in a lesson the coach has hidden.
 var alleen = !!s.alleen;
-v.fillEmpty = () => { var o = Object.assign({}, p), n = 0; PARTS.forEach(function (q) { if ((!alleen || !q.les) && poolOf(q) && !curOf(q).text && !o[q.id] && editing !== q.id) { o[q.id] = { i: nextI(q) }; n++; } }); act(n === 1 ? '1 voorstel toegevoegd' : n + ' voorstellen toegevoegd', { p: o }, K); };
+v.fillEmpty = () => { var o = Object.assign({}, p), n = 0; PARTS.forEach(function (q) { if ((!alleen || !q.les) && visible(q) && poolOf(q) && !curOf(q).text && !o[q.id] && editing !== q.id) { o[q.id] = { i: nextI(q) }; n++; } }); act(n === 1 ? '1 voorstel toegevoegd' : n + ' voorstellen toegevoegd', { p: o }, K); };
 v.acceptAll = () => { var nc = Object.assign({}, c), nl = Object.assign({}, last); props.forEach(function (id) { var pt = partOf(id), q = p[id]; var x = q.as ? Object.assign({}, q.as) : { naam: '', text: propText(pt), bron: 'wodsmith' }; x.voor = planOf(pt.k); nc[id] = x; if (q.i != null) nl[id] = q.i; }); act(props.length === 1 ? '1 voorstel overgenomen' : props.length + ' voorstellen overgenomen', { c: nc, p: {}, last: nl, menu: menu === 'export' ? menu : null }, K); };
 v.rejectAll = () => act(props.length + ' voorstellen verworpen', { p: {} }, K);
 v.propsCls = props.length ? 'mi' : 'mi off';

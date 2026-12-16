@@ -22,7 +22,7 @@ body{margin:0}
 .pop{position:absolute;top:calc(100% + 4px);right:0;z-index:20;background:var(--sf);border-radius:8px;box-shadow:var(--sh);padding:6px;display:flex;flex-direction:column;gap:2px}
 .mi{display:flex;align-items:center;gap:8px;width:100%;height:32px;padding:0 10px;border:0;border-radius:6px;background:transparent;color:var(--tx);font:400 13px Inter,sans-serif;text-align:left;cursor:pointer}.mi:hover{background:var(--hv)}
 .seg{display:flex;padding:2px;border-radius:6px;background:var(--hv)}.seg button{flex:1 1 0;height:28px;display:inline-flex;align-items:center;justify-content:center;gap:4px;border:0;border-radius:4px;background:transparent;color:var(--tx2);font:500 12px Inter,sans-serif;cursor:pointer;white-space:nowrap}.seg button.on{background:var(--sf);color:var(--tx);box-shadow:0 0 0 1px var(--ln)}
-.cm{width:8px;height:8px;border-radius:2px;display:inline-block;flex-shrink:0}.q{text-decoration:underline dotted var(--tx3) 1.5px;text-underline-offset:3px;cursor:pointer}.q:hover{color:var(--tx2)}.wb{padding:10px 10px 8px;display:flex;flex-direction:column;gap:8px}.wb+.wb{border-top:1px solid var(--ln)}
+.vet{font-weight:600}.cm{width:8px;height:8px;border-radius:2px;display:inline-block;flex-shrink:0}.q{text-decoration:underline dotted var(--tx3) 1.5px;text-underline-offset:3px;cursor:pointer}.q:hover{color:var(--tx2)}.wb{padding:10px 10px 8px;display:flex;flex-direction:column;gap:8px}.wb+.wb{border-top:1px solid var(--ln)}
 .pr{display:grid;grid-template-columns:112px minmax(0,1fr);gap:8px;align-items:center;font-size:13px;line-height:20px;min-height:32px}.pr>span:first-child,.pr>label{color:var(--tx3)}
 .pv{justify-self:start;max-width:100%;height:28px;padding:0 6px;margin-left:-6px;border:0;border-radius:6px;background:transparent;color:var(--tx);font:400 13px Inter,sans-serif;cursor:pointer;text-align:left}.pv:hover{background:var(--hv)}
 .fld{height:32px;width:100%;box-sizing:border-box;border:1px solid var(--ln2);border-radius:6px;background:var(--sf);color:var(--tx);font:400 13px Inter,sans-serif;padding:0 8px}
@@ -51,7 +51,7 @@ h1{margin:0;font-size:20px;line-height:28px;font-weight:600}h2{margin:0;font-siz
 .pl{left:6px;right:auto}.ib.off{color:var(--tx3);opacity:.5;cursor:default}.ib.off:hover{background:transparent}
 .mnote{padding:6px 10px 4px;font-size:12px;line-height:16px;color:var(--tx3)}.mh{padding:4px 10px 2px;font-size:12px;font-weight:500;color:var(--tx3)}
 .app{min-width:988px}
-.ol{font-size:12px;font-weight:500;color:var(--tx3)}.dlgw{position:fixed;inset:0;z-index:25;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(0,0,0,.4)}.dlg.pop{position:static;box-sizing:border-box;max-height:100%;overflow:auto;padding:16px 20px;gap:12px;outline:none}.dh2{display:flex;align-items:center;gap:8px}.kr4{display:grid;grid-template-columns:20px minmax(0,1.1fr) minmax(0,.8fr) minmax(0,1.6fr);gap:8px;align-items:center;min-height:30px;font-size:13px;cursor:pointer}.kr4+.kr4{border-top:1px solid var(--ln)}.kr4 input{margin:0;width:16px;height:16px;accent-color:var(--fc)}.msg{font-size:13px;color:var(--tx2)}.lk{display:flex;align-items:center;gap:6px;padding-right:20px;cursor:grab}.lb{display:inline-flex;align-items:center;gap:4px;margin:0 -6px;padding:2px 6px;border:0;border-radius:6px;background:transparent;color:var(--tx2);font:500 12px/18px Inter,sans-serif;cursor:pointer}.lb:hover{background:var(--hv);color:var(--tx)}.plus{margin:0;color:var(--tx3)}.chev{transition:transform .12s;display:inline-flex}.rot{transform:rotate(-90deg)}
+.ol{font-size:12px;font-weight:500;color:var(--tx3)}.dlgw{position:fixed;inset:0;z-index:25;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(0,0,0,.4)}.dlg.pop{position:static;box-sizing:border-box;max-height:100%;overflow:auto;padding:16px 20px;gap:12px;outline:none}.dh2{display:flex;align-items:center;gap:8px}.kr4{display:grid;grid-template-columns:20px minmax(0,1.1fr) minmax(0,.8fr) minmax(0,1.6fr);gap:8px;align-items:center;min-height:30px;font-size:13px;cursor:pointer}.kr4+.kr4{border-top:1px solid var(--ln)}.kr4 input{margin:0;width:16px;height:16px;accent-color:var(--fc)}.msg{font-size:13px;color:var(--tx2)}.lk{display:flex;align-items:center;gap:6px;padding-right:20px;cursor:grab}.lb{display:inline-flex;align-items:center;gap:4px;margin:0 -6px;padding:2px 6px;border:0;border-radius:6px;background:transparent;color:var(--tx2);font:500 12px/18px Inter,sans-serif;cursor:pointer}.lb:hover{background:var(--hv);color:var(--tx)}.plus{margin:0;color:var(--tx3)}.dl1{align-self:flex-start}.chev{transition:transform .12s;display:inline-flex}.rot{transform:rotate(-90deg)}
 .lst{display:flex;flex-direction:column;gap:12px;padding:0 12px 14px}
 </style>
 </helmet>
@@ -140,7 +140,7 @@ h1{margin:0;font-size:20px;line-height:28px;font-weight:600}h2{margin:0;font-siz
 <sc-if value="{{c.typeOpen}}" hint-placeholder-val="{{ false }}"><div class="{{c.popCls}}" style="top: 62px; width: 272px">
 <div class="mh">Wissel met</div>
 <sc-for list="{{c.doelen}}" as="e" hint-placeholder-count="6"><button class="{{e.cls}}" onClick="{{e.go}}"><span class="cm" style="background: {{e.cm}}"></span><span style="flex: 1 1 auto">{{e.type}}</span><span style="font-size: 12px; color: var(--tx3)">{{e.dag}}</span></button></sc-for>
-<div class="mnote">Type, kracht/skill en WOD gaan samen. De andere lessen van de dag blijven staan.</div>
+<div class="mnote">Het type en alle delen gaan samen. De andere lessen van de dag blijven staan.</div>
 <div style="height: 1px; background: var(--ln); margin: 4px 0"></div><div class="mh">Of kies een ander lestype</div>
 <div style="display: flex; gap: 8px; padding: 4px 10px"><select class="fld" aria-label="Ander lestype" value="{{c.type}}" onChange="{{c.setType}}"><sc-for list="{{typeOpts}}" as="o" hint-placeholder-count="16"><option>{{o.v}}</option></sc-for></select></div>
 <div class="mnote">{{c.planNote}}</div>
@@ -152,10 +152,9 @@ h1{margin:0;font-size:20px;line-height:28px;font-weight:600}h2{margin:0;font-siz
 </div></sc-for></div></sc-if>
 <div class="lst">
 <sc-if value="{{c.dicht}}" hint-placeholder-val="{{ false }}"><div style="font-size: 13px; color: var(--tx2)">{{c.dichtNaam}}<div><button class="yv" onClick="{{c.open}}">Toch open</button></div></div></sc-if>
-<sc-if value="{{c.krShow}}" hint-placeholder-val="{{ false }}"><button class="yv" style="margin: 0; align-self: flex-start" aria-label="{{c.krLabel}}" onClick="{{c.addKr}}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>Kracht/Skill</button></sc-if>
 <sc-for list="{{c.parts}}" as="q" hint-placeholder-count="1"><div class="{{q.partCls}}">
 <div style="min-width: 0; display: flex; flex-direction: column; gap: 2px">
-<sc-if value="{{q.hasKop}}" hint-placeholder-val="{{ false }}"><div class="lk" draggable="true" title="Sleep om de les te verplaatsen" onDragStart="{{q.dragStart}}" onDragEnd="{{dragEnd}}"><button class="lb" aria-label="{{q.kopLabel}}" aria-expanded="{{q.moveOpen}}" onClick="{{q.toggleMove}}">{{q.kop}}<span class="dc"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></button><sc-if value="{{q.extra}}" hint-placeholder-val="{{ false }}"><span class="src">deze week</span></sc-if></div></sc-if>
+<sc-if value="{{q.hasKop}}" hint-placeholder-val="{{ false }}"><div class="lk" draggable="true" title="Sleep om de les te verplaatsen" onDragStart="{{q.dragStart}}" onDragEnd="{{dragEnd}}"><button class="lb" aria-label="{{q.kopLabel}}" aria-expanded="{{q.moveOpen}}" onClick="{{q.toggleKop}}">{{q.kop}}<span class="dc"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></button><sc-if value="{{q.extra}}" hint-placeholder-val="{{ false }}"><span class="src">deze week</span></sc-if></div></sc-if>
 <sc-if value="{{q.isVast}}" hint-placeholder-val="{{ true }}"><div>
 <sc-if value="{{q.hasNaam}}" hint-placeholder-val="{{ false }}"><div class="nm">{{q.naam}}</div></sc-if>
 <button class="wt" aria-label="{{q.editLabel}}" onClick="{{q.edit}}"><sc-for list="{{q.lines}}" as="l" hint-placeholder-count="4"><span style="display: block"><sc-for list="{{l.segs}}" as="g" hint-placeholder-count="1"><span class="{{g.cls}}" onClick="{{g.go}}">{{g.t}}</span></sc-for></span></sc-for></button>
@@ -170,18 +169,18 @@ h1{margin:0;font-size:20px;line-height:28px;font-weight:600}h2{margin:0;font-siz
 <button class="ib" style="width: 28px; height: 28px" aria-label="Verwerp voorstel" title="Verwerp voorstel" onClick="{{q.reject}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
 </div>
 </div>
-<p class="wod">{{q.propText}}</p>
+<p class="wod"><sc-for list="{{q.propLines}}" as="l" hint-placeholder-count="4"><span style="display: block"><sc-for list="{{l.segs}}" as="g" hint-placeholder-count="1"><span class="{{g.cls}}">{{g.t}}</span></sc-for></span></sc-for></p>
 <sc-if value="{{q.hasUnder}}" hint-placeholder-val="{{ false }}"><button class="yv" aria-expanded="{{q.ownOpen}}" onClick="{{q.toggleOwn}}"><span class="{{q.ownCls}}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span>Jouw versie</button>
-<sc-if value="{{q.ownOpen}}" hint-placeholder-val="{{ false }}"><p class="wod own">{{q.ownText}}</p><div class="src" style="margin-top: 4px">Verwerpen zet deze terug.</div></sc-if></sc-if>
+<sc-if value="{{q.ownOpen}}" hint-placeholder-val="{{ false }}"><p class="wod own"><sc-for list="{{q.ownLines}}" as="l" hint-placeholder-count="4"><span style="display: block"><sc-for list="{{l.segs}}" as="g" hint-placeholder-count="1"><span class="{{g.cls}}">{{g.t}}</span></sc-for></span></sc-for></p><div class="src" style="margin-top: 4px">Verwerpen zet deze terug.</div></sc-if></sc-if>
 </div></sc-if>
 <sc-if value="{{q.isEd}}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-direction: column; gap: 4px">
 <label><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">{{q.edLabel}}</span><textarea class="ed" ref="{{q.af}}" rows="{{q.rows}}" placeholder="{{q.placeholder}}" value="{{q.draft}}" onChange="{{q.setDraft}}" onKeyDown="{{q.key}}" onFocus="{{q.focus}}" onBlur="{{q.blur}}"></textarea></label>
 <sc-if value="{{q.hasSug}}" hint-placeholder-val="{{ false }}"><div role="group" aria-label="Bewegingen uit je lijst" style="display: flex; flex-direction: column"><sc-for list="{{q.sugs}}" as="n" hint-placeholder-count="2"><button class="mi" style="height: 28px; padding: 0 8px" onMouseDown="{{n.hold}}" onClick="{{n.go}}"><span style="flex: 1 1 auto">{{n.naam}}</span><sc-if value="{{n.eerste}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: var(--tx3)">Tab</span></sc-if></button></sc-for></div></sc-if>
 <sc-if value="{{q.hasEdNote}}" hint-placeholder-val="{{ false }}"><div class="src">{{q.edNote}}</div></sc-if>
-<sc-if value="{{q.isLeeg}}" hint-placeholder-val="{{ true }}"><span style="display: flex; gap: 2px; margin-left: -6px">
+<span style="display: flex; gap: 2px; margin-left: -6px" onMouseDown="{{q.hold}}"><sc-if value="{{q.kanVoor}}" hint-placeholder-val="{{ true }}">
 <button class="{{q.regenIb}}" aria-label="Nieuw voorstel" title="Nieuw voorstel" aria-disabled="{{q.regenDis}}" onClick="{{q.regen}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg></button>
 <button class="{{q.pickIb}}" aria-label="Kies eigen WOD" title="Kies eigen WOD" aria-disabled="{{q.pickDis}}" onClick="{{q.togglePick}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 6 4 14"/><path d="M12 6v14"/><path d="M8 8v12"/><path d="M4 4v16"/></svg></button>
-</span></sc-if>
+</sc-if><sc-if value="{{q.isTyp}}" hint-placeholder-val="{{ false }}"><button class="ib" style="width: 28px; height: 28px; font-weight: 700" aria-label="Vet" title="Vet (Ctrl+B)" onMouseDown="{{q.hold}}" onClick="{{q.vet}}">B</button></sc-if></span>
 </div></sc-if>
 </div>
 <button class="ib pm" style="width: 24px; height: 24px" aria-label="{{q.menuLabel}}" title="Acties" aria-haspopup="menu" aria-expanded="{{q.menuOpen}}" onClick="{{q.toggleMenu}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></button>
@@ -190,12 +189,12 @@ h1{margin:0;font-size:20px;line-height:28px;font-weight:600}h2{margin:0;font-siz
 <button class="mi" role="menuitem" onClick="{{q.edit}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg>Bewerk</button>
 <button class="{{q.regenCls}}" role="menuitem" aria-disabled="{{q.regenDis}}" onClick="{{q.regen}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg>Nieuw voorstel</button>
 <button class="{{q.pickCls}}" role="menuitem" aria-disabled="{{q.pickDis}}" onClick="{{q.togglePick}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 6 4 14"/><path d="M12 6v14"/><path d="M8 8v12"/><path d="M4 4v16"/></svg>Kies eigen WOD</button>
-<sc-if value="{{q.canKr}}" hint-placeholder-val="{{ false }}"><button class="mi" role="menuitem" onClick="{{q.addKr}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>Voeg kracht/skill toe</button></sc-if>
+<sc-if value="{{q.meer}}" hint-placeholder-val="{{ false }}"><button class="{{q.hoogCls}}" role="menuitem" aria-disabled="{{q.hoogDis}}" onClick="{{q.hoger}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg>Zet hoger</button><button class="{{q.laagCls}}" role="menuitem" aria-disabled="{{q.laagDis}}" onClick="{{q.lager}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>Zet lager</button></sc-if>
 <button class="{{q.moveCls}}" role="menuitem" aria-disabled="{{q.moveDis}}" onClick="{{q.toggleMove}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg>Verplaats of wissel</button>
 <button class="{{q.kopCls}}" role="menuitem" aria-disabled="{{q.kopDis}}" onClick="{{q.kopie}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>Kopieer naar andere week</button>
 <sc-if value="{{q.extra}}" hint-placeholder-val="{{ false }}"><button class="mi" role="menuitem" onClick="{{q.zetVast}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>{{q.vastLabel}}</button></sc-if>
 <div style="height: 1px; background: var(--ln); margin: 4px 0"></div><button class="{{q.wisCls}}" role="menuitem" aria-disabled="{{q.wisDis}}" onClick="{{q.wis}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>{{q.wisLabel}}</button>
-<sc-if value="{{q.hasKop}}" hint-placeholder-val="{{ false }}"><button class="mi" role="menuitem" onClick="{{q.haalWeg}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>{{q.wegLabel}}</button></sc-if>
+<sc-if value="{{q.isLes}}" hint-placeholder-val="{{ false }}"><button class="mi" role="menuitem" onClick="{{q.haalWeg}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>{{q.wegLabel}}</button></sc-if>
 <sc-if value="{{q.hasNote}}" hint-placeholder-val="{{ false }}"><div style="height: 1px; background: var(--ln); margin: 4px 0"></div><div class="mnote">{{q.note}}</div></sc-if>
 </div></sc-if>
 <sc-for list="{{q.askOpen}}" as="a" hint-placeholder-count="0"><div class="{{q.popCls}}" style="top: calc(100% + 4px); width: 260px; padding: 4px"><div class="wb">
@@ -216,6 +215,7 @@ h1{margin:0;font-size:20px;line-height:28px;font-weight:600}h2{margin:0;font-siz
 <div style="height: 1px; background: var(--ln); margin: 4px 0"></div><div class="mnote">{{q.moveNote}}</div><div class="mnote" style="padding-top: 0">{{q.dragHint}}</div>
 </div></sc-if>
 </div></sc-for>
+<sc-if value="{{c.kanDeel}}" hint-placeholder-val="{{ false }}"><button class="yv plus dl1" aria-label="{{c.deelLabel}}" title="{{c.deelLabel}}" onClick="{{c.voegDeel}}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>Deel</button></sc-if>
 </div>
 </div>
 </sc-for>
@@ -225,7 +225,7 @@ h1{margin:0;font-size:20px;line-height:28px;font-weight:600}h2{margin:0;font-siz
 <sc-for list="{{r.cellen}}" as="x" hint-placeholder-count="7"><div class="{{x.cls}}" onDragOver="{{x.dragOver}}" onDrop="{{x.drop}}"><div class="lst" style="padding-top: 8px; padding-bottom: 12px">
 <sc-for list="{{x.lessen}}" as="q" hint-placeholder-count="1"><div class="{{q.partCls}}">
 <div style="min-width: 0; display: flex; flex-direction: column; gap: 2px">
-<sc-if value="{{q.hasKop}}" hint-placeholder-val="{{ false }}"><div class="lk" draggable="true" title="Sleep om de les te verplaatsen" onDragStart="{{q.dragStart}}" onDragEnd="{{dragEnd}}"><button class="lb" aria-label="{{q.kopLabel}}" aria-expanded="{{q.moveOpen}}" onClick="{{q.toggleMove}}">{{q.kop}}<span class="dc"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></button><sc-if value="{{q.extra}}" hint-placeholder-val="{{ false }}"><span class="src">deze week</span></sc-if></div></sc-if>
+<sc-if value="{{q.hasKop}}" hint-placeholder-val="{{ false }}"><div class="lk" draggable="true" title="Sleep om de les te verplaatsen" onDragStart="{{q.dragStart}}" onDragEnd="{{dragEnd}}"><button class="lb" aria-label="{{q.kopLabel}}" aria-expanded="{{q.moveOpen}}" onClick="{{q.toggleKop}}">{{q.kop}}<span class="dc"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></button><sc-if value="{{q.extra}}" hint-placeholder-val="{{ false }}"><span class="src">deze week</span></sc-if></div></sc-if>
 <sc-if value="{{q.isVast}}" hint-placeholder-val="{{ true }}"><div>
 <sc-if value="{{q.hasNaam}}" hint-placeholder-val="{{ false }}"><div class="nm">{{q.naam}}</div></sc-if>
 <button class="wt" aria-label="{{q.editLabel}}" onClick="{{q.edit}}"><sc-for list="{{q.lines}}" as="l" hint-placeholder-count="4"><span style="display: block"><sc-for list="{{l.segs}}" as="g" hint-placeholder-count="1"><span class="{{g.cls}}" onClick="{{g.go}}">{{g.t}}</span></sc-for></span></sc-for></button>
@@ -240,18 +240,18 @@ h1{margin:0;font-size:20px;line-height:28px;font-weight:600}h2{margin:0;font-siz
 <button class="ib" style="width: 28px; height: 28px" aria-label="Verwerp voorstel" title="Verwerp voorstel" onClick="{{q.reject}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
 </div>
 </div>
-<p class="wod">{{q.propText}}</p>
+<p class="wod"><sc-for list="{{q.propLines}}" as="l" hint-placeholder-count="4"><span style="display: block"><sc-for list="{{l.segs}}" as="g" hint-placeholder-count="1"><span class="{{g.cls}}">{{g.t}}</span></sc-for></span></sc-for></p>
 <sc-if value="{{q.hasUnder}}" hint-placeholder-val="{{ false }}"><button class="yv" aria-expanded="{{q.ownOpen}}" onClick="{{q.toggleOwn}}"><span class="{{q.ownCls}}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span>Jouw versie</button>
-<sc-if value="{{q.ownOpen}}" hint-placeholder-val="{{ false }}"><p class="wod own">{{q.ownText}}</p><div class="src" style="margin-top: 4px">Verwerpen zet deze terug.</div></sc-if></sc-if>
+<sc-if value="{{q.ownOpen}}" hint-placeholder-val="{{ false }}"><p class="wod own"><sc-for list="{{q.ownLines}}" as="l" hint-placeholder-count="4"><span style="display: block"><sc-for list="{{l.segs}}" as="g" hint-placeholder-count="1"><span class="{{g.cls}}">{{g.t}}</span></sc-for></span></sc-for></p><div class="src" style="margin-top: 4px">Verwerpen zet deze terug.</div></sc-if></sc-if>
 </div></sc-if>
 <sc-if value="{{q.isEd}}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-direction: column; gap: 4px">
 <label><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">{{q.edLabel}}</span><textarea class="ed" ref="{{q.af}}" rows="{{q.rows}}" placeholder="{{q.placeholder}}" value="{{q.draft}}" onChange="{{q.setDraft}}" onKeyDown="{{q.key}}" onFocus="{{q.focus}}" onBlur="{{q.blur}}"></textarea></label>
 <sc-if value="{{q.hasSug}}" hint-placeholder-val="{{ false }}"><div role="group" aria-label="Bewegingen uit je lijst" style="display: flex; flex-direction: column"><sc-for list="{{q.sugs}}" as="n" hint-placeholder-count="2"><button class="mi" style="height: 28px; padding: 0 8px" onMouseDown="{{n.hold}}" onClick="{{n.go}}"><span style="flex: 1 1 auto">{{n.naam}}</span><sc-if value="{{n.eerste}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: var(--tx3)">Tab</span></sc-if></button></sc-for></div></sc-if>
 <sc-if value="{{q.hasEdNote}}" hint-placeholder-val="{{ false }}"><div class="src">{{q.edNote}}</div></sc-if>
-<sc-if value="{{q.isLeeg}}" hint-placeholder-val="{{ true }}"><span style="display: flex; gap: 2px; margin-left: -6px">
+<span style="display: flex; gap: 2px; margin-left: -6px" onMouseDown="{{q.hold}}"><sc-if value="{{q.kanVoor}}" hint-placeholder-val="{{ true }}">
 <button class="{{q.regenIb}}" aria-label="Nieuw voorstel" title="Nieuw voorstel" aria-disabled="{{q.regenDis}}" onClick="{{q.regen}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg></button>
 <button class="{{q.pickIb}}" aria-label="Kies eigen WOD" title="Kies eigen WOD" aria-disabled="{{q.pickDis}}" onClick="{{q.togglePick}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 6 4 14"/><path d="M12 6v14"/><path d="M8 8v12"/><path d="M4 4v16"/></svg></button>
-</span></sc-if>
+</sc-if><sc-if value="{{q.isTyp}}" hint-placeholder-val="{{ false }}"><button class="ib" style="width: 28px; height: 28px; font-weight: 700" aria-label="Vet" title="Vet (Ctrl+B)" onMouseDown="{{q.hold}}" onClick="{{q.vet}}">B</button></sc-if></span>
 </div></sc-if>
 </div>
 <button class="ib pm" style="width: 24px; height: 24px" aria-label="{{q.menuLabel}}" title="Acties" aria-haspopup="menu" aria-expanded="{{q.menuOpen}}" onClick="{{q.toggleMenu}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></button>
@@ -260,12 +260,12 @@ h1{margin:0;font-size:20px;line-height:28px;font-weight:600}h2{margin:0;font-siz
 <button class="mi" role="menuitem" onClick="{{q.edit}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg>Bewerk</button>
 <button class="{{q.regenCls}}" role="menuitem" aria-disabled="{{q.regenDis}}" onClick="{{q.regen}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg>Nieuw voorstel</button>
 <button class="{{q.pickCls}}" role="menuitem" aria-disabled="{{q.pickDis}}" onClick="{{q.togglePick}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 6 4 14"/><path d="M12 6v14"/><path d="M8 8v12"/><path d="M4 4v16"/></svg>Kies eigen WOD</button>
-<sc-if value="{{q.canKr}}" hint-placeholder-val="{{ false }}"><button class="mi" role="menuitem" onClick="{{q.addKr}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>Voeg kracht/skill toe</button></sc-if>
+<sc-if value="{{q.meer}}" hint-placeholder-val="{{ false }}"><button class="{{q.hoogCls}}" role="menuitem" aria-disabled="{{q.hoogDis}}" onClick="{{q.hoger}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg>Zet hoger</button><button class="{{q.laagCls}}" role="menuitem" aria-disabled="{{q.laagDis}}" onClick="{{q.lager}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>Zet lager</button></sc-if>
 <button class="{{q.moveCls}}" role="menuitem" aria-disabled="{{q.moveDis}}" onClick="{{q.toggleMove}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg>Verplaats of wissel</button>
 <button class="{{q.kopCls}}" role="menuitem" aria-disabled="{{q.kopDis}}" onClick="{{q.kopie}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>Kopieer naar andere week</button>
 <sc-if value="{{q.extra}}" hint-placeholder-val="{{ false }}"><button class="mi" role="menuitem" onClick="{{q.zetVast}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>{{q.vastLabel}}</button></sc-if>
 <div style="height: 1px; background: var(--ln); margin: 4px 0"></div><button class="{{q.wisCls}}" role="menuitem" aria-disabled="{{q.wisDis}}" onClick="{{q.wis}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>{{q.wisLabel}}</button>
-<sc-if value="{{q.hasKop}}" hint-placeholder-val="{{ false }}"><button class="mi" role="menuitem" onClick="{{q.haalWeg}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>{{q.wegLabel}}</button></sc-if>
+<sc-if value="{{q.isLes}}" hint-placeholder-val="{{ false }}"><button class="mi" role="menuitem" onClick="{{q.haalWeg}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>{{q.wegLabel}}</button></sc-if>
 <sc-if value="{{q.hasNote}}" hint-placeholder-val="{{ false }}"><div style="height: 1px; background: var(--ln); margin: 4px 0"></div><div class="mnote">{{q.note}}</div></sc-if>
 </div></sc-if>
 <sc-for list="{{q.askOpen}}" as="a" hint-placeholder-count="0"><div class="{{q.popCls}}" style="top: calc(100% + 4px); width: 260px; padding: 4px"><div class="wb">
@@ -286,6 +286,7 @@ h1{margin:0;font-size:20px;line-height:28px;font-weight:600}h2{margin:0;font-siz
 <div style="height: 1px; background: var(--ln); margin: 4px 0"></div><div class="mnote">{{q.moveNote}}</div><div class="mnote" style="padding-top: 0">{{q.dragHint}}</div>
 </div></sc-if>
 </div></sc-for>
+<sc-if value="{{x.kanDeel}}" hint-placeholder-val="{{ false }}"><button class="yv plus dl1" aria-label="{{x.deelLabel}}" title="{{x.deelLabel}}" onClick="{{x.voegDeel}}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>Deel</button></sc-if>
 <sc-if value="{{x.plus}}" hint-placeholder-val="{{ false }}"><div style="position: relative">
 <button class="yv plus" aria-label="{{x.plusLabel}}" aria-expanded="{{x.plusOpen}}" onClick="{{x.togglePlus}}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>Les</button>
 <sc-if value="{{x.plusOpen}}" hint-placeholder-val="{{ false }}"><div class="{{x.popCls}}" style="top: 26px; width: 240px">
@@ -293,6 +294,7 @@ h1{margin:0;font-size:20px;line-height:28px;font-weight:600}h2{margin:0;font-siz
 <sc-for list="{{x.soorten}}" as="e" hint-placeholder-count="4"><button class="mi" onClick="{{e.go}}">{{e.naam}}</button></sc-for>
 <div style="height: 1px; background: var(--ln); margin: 4px 0"></div><div style="display: flex; gap: 6px; padding: 4px 10px"><input class="fld" aria-label="Naam van een nieuwe les" placeholder="Nieuwe les, typ een naam" value="{{x.naam}}" onChange="{{x.setNaam}}" onKeyDown="{{x.naamKey}}"><button class="b" aria-label="Voeg nieuwe les toe" onClick="{{x.voeg}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg></button></div>
 <div class="mnote">Geldt alleen deze week. Elke week kan daarna via het ⋯ menu van de les.</div>
+<div style="height: 1px; background: var(--ln); margin: 4px 0"></div><a class="mi" href="OpzetNieuw.dc.html"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/></svg>Beheer lessen in Opzet</a>
 </div></sc-if>
 </div></sc-if>
 </div></div></sc-for>
@@ -378,7 +380,7 @@ var typeVan = function (naam, lijst) { return (lijst || TYPEN).filter(function (
 var WAARDEN = {
 vorm: [{ id: KRACHT, naam: KRACHT, kort: '', uit: 'Een kracht- of skilldeel, daarna een korte WOD.', kr: true }, { id: 'Alleen WOD', naam: 'Alleen WOD', kort: '', uit: 'Eén langere WOD, zonder kracht of skill.' }, { id: 'Intervallen', naam: 'Intervallen', kort: '', uit: 'Korte stukken op hoog tempo, met rust ertussen.' }, { id: 'Weekend-WOD', naam: 'Weekend-WOD', kort: '', uit: 'Een langere WOD of een buddy workout.' }],
 tijd: ['0–3', '3–8', '8–15', '15–25', '25–45'].map(function (x) { return { id: x, naam: x + ' minuten', kort: x, uit: '' }; }),
-cat: [['LBS', 'Lower Body Strength', 'Squatten en tillen, kracht uit de benen.'], ['UBS', 'Upper Body Strength', 'Duwen en trekken met het bovenlijf.'], ['GYM', 'Gymnastics', 'Oefeningen met het eigen lichaamsgewicht.'], ['OLY', 'Olympic Weightlifting', 'Clean, jerk en snatch.'], ['INT', 'Interval Training', 'Hoog tempo met rust ertussen.']].map(function (x) { return { id: x[0], naam: x[1], kort: x[0], uit: x[2] }; })
+cat: [['LBS', 'Lower Body Strength', 'Squatten en tillen, kracht uit de benen.'], ['UBS', 'Upper Body Strength', 'Duwen en trekken met het bovenlijf.'], ['GYM', 'Gymnastics', 'Oefeningen met het eigen lichaamsgewicht.'], ['OLY', 'Olympic Weightlifting', 'Clean, jerk en snatch.'], ['INT', 'Interval Training', 'Werken aan je conditie.']].map(function (x) { return { id: x[0], naam: x[1], kort: x[0], uit: x[2] }; })
 };
 // Ten colours that stay apart in light and dark. Orange is for signals and purple for what WODsmith proposes, so they are not here.
 var PALET = [['kort', 'groen'], ['k9', 'donkergroen'], ['int', 'lichtblauw'], ['k5', 'blauw'], ['lang', 'magenta'], ['k8', 'roze'], ['k6', 'rood'], ['k7', 'bruin'], ['k10', 'zwart'], ['wk', 'grijs']];
@@ -392,7 +394,9 @@ var f = l[0].vorm, x = waarde('vorm', f, ws), heel = f && l.every(function (t) {
 return { kl: l[0].kl, naam: heel ? x.naam : l.map(function (t) { return t.naam; }).join(', '), uit: heel ? x.uit : '' };
 });
 };
-var uitlegVan = function (t, ws) { return ['vorm', 'cat'].filter(function (p) { return t[p]; }).map(function (p) { var x = waarde(p, t[p], ws); return x.naam + (x.uit ? ': ' + x.uit : ''); }).join('\n'); };
+// The description of a type: the coach's own, or else what its category and format say.
+var omschrijf = function (t, ws) { return ['cat', 'vorm'].map(function (p) { return t[p] ? waarde(p, t[p], ws).uit : ''; }).filter(Boolean).join(' '); };
+var uitlegVan = function (t, ws) { return t.uit || ['vorm', 'cat'].filter(function (p) { return t[p]; }).map(function (p) { var x = waarde(p, t[p], ws); return x.naam + (x.uit ? ': ' + x.uit : ''); }).join('\n'); };
 var typeCol = function (naam) { return 'var(--' + typeVan(naam).kl + ')'; };
 var metKracht = function (naam) { return !!waarde('vorm', typeVan(naam).vorm).kr; };
 var fitIn = function (list, x) { return list.indexOf(x) >= 0 ? x : list[0]; };
@@ -546,8 +550,9 @@ var fillish = function (w) { return /^\d/.test(w) || !!FILL[w] || (w.length > 4 
 // ken = what the coach already answered: key -> movement name, or false for plain text.
 // Returns the pieces worth knowing about: { s, e, naam } counts, { s, e, vraag, key, near, has } does not.
 var recog = function (line, ken) {
+// The bold marks count as a space, so every position stays the same.
 var out = [], off = 0;
-line.split(/[,+:;]/).forEach(function (part) {
+line.replace(/\*/g, ' ').split(/[,+:;]/).forEach(function (part) {
 var T = toks(part), hits = [], i = 0, j, k;
 while (i < T.length) {
 for (j = Math.min(T.length, i + 9), k = ''; j > i; j--) {
@@ -564,7 +569,7 @@ var los = run.some(function (h) { return h.los; }), has = run.filter(function (h
 if (!los) has.forEach(function (h) { out.push({ s: off + T[h.i].s, e: off + T[h.j - 1].e, naam: h.naam }); });
 else if (amount || has.length) {
 var a = run[0].i, b = run[run.length - 1].j, key = T.slice(a, b).map(function (t) { return t.w; }).join('');
-if (key.length > 2) out.push({ s: off + T[a].s, e: off + T[b - 1].e, vraag: part.slice(T[a].s, T[b - 1].e), key: key, near: nearOf(key), has: has.length ? has[has.length - 1].naam : '' });
+if (key.length > 2) out.push({ s: off + T[a].s, e: off + T[b - 1].e, vraag: part.slice(T[a].s, T[b - 1].e).replace(/\s+/g, ' '), key: key, near: nearOf(key), has: has.length ? has[has.length - 1].naam : '' });
 }
 run = [];
 };
@@ -586,16 +591,48 @@ var asksIn = function (text, ken) { var out = []; recogText(text, ken).forEach(f
 var schrijf = function (naam) { return ROW[naam] ? ROW[naam][6] : naam; };
 // Replaces every piece the test accepts, last one first so the positions stay right.
 var swapIn = function (text, ken, test, to) {
-return text.split('\n').map(function (l) { recog(l, ken).filter(test).reverse().forEach(function (x) { l = l.slice(0, x.s) + to + l.slice(x.e); }); return l; }).join('\n');
+return text.split('\n').map(function (l) { recog(l, ken).filter(test).reverse().forEach(function (x) {
+// A piece that holds one bold mark gets it back, before or after the new name.
+var los = l.slice(x.s, x.e).split('**').length % 2 === 0, dicht = l.slice(0, x.s).split('**').length % 2 === 0;
+l = l.slice(0, x.s) + (los && !dicht ? '**' : '') + to + (los && dicht ? '**' : '') + l.slice(x.e);
+}); return l; }).join('\n');
+};
+// Bold is the only markup: **text**, within one line. A single star stays a star.
+var VET = /\*\*([^\s*](?:[^*]*[^\s*])?)\*\*/g;
+var vetRuns = function (line) {
+var out = [], at = 0; line.replace(VET, function (m, t, i) { if (i > at) out.push({ t: line.slice(at, i) }); out.push({ t: t, b: 1 }); at = i + m.length; return m; });
+if (at < line.length || !out.length) out.push({ t: line.slice(at) }); return out;
+};
+var vetSegs = function (line) { return { segs: vetRuns(line || ' ').map(function (r) { return { t: r.t, cls: r.b ? 'vet' : '' }; }) }; };
+// WhatsApp writes bold with one star.
+var voorApp = function (text) { return text.replace(VET, '*$1*'); };
+// Ctrl+B or the B button: bold on or off for the selection, or for the word at the caret. Several lines each get their own marks.
+var zetVet = function (text, s, e) {
+if (s === e) { while (s && /\S/.test(text[s - 1])) s--; while (e < text.length && /\S/.test(text[e])) e++; }
+while (s < e && /\s/.test(text[s])) s++; while (e > s && /\s/.test(text[e - 1])) e--;
+if (s === e) return { text: text.slice(0, s) + '****' + text.slice(s), s: s + 2, e: s + 2 };
+if (text.slice(s - 2, s) === '**' && text.slice(e, e + 2) === '**') { s -= 2; e += 2; }
+var L = text.slice(s, e).split('\n'), vol = function (l) { return !l.trim() || /^\s*\*\*[^*]+\*\*\s*$/.test(l); }, uit = L.every(vol);
+var nieuw = L.map(function (l) { var k = l.split('**').join(''); return uit || !k.trim() ? k : k.replace(/^(\s*)(.*?)(\s*)$/, '$1**$2**$3'); }).join('\n'), rand = uit || L.length > 1 ? 0 : 2;
+return { text: text.slice(0, s) + nieuw + text.slice(e), s: s + rand, e: s + nieuw.length - rand };
 };
 var segsOf = function (line, ken, cls, ask) {
-var out = [], at = 0, stil = function () {};
+var out = [], stil = function () {}, van = 0, knip = [];
+line.replace(VET, function (m, t, i) { knip.push([i, i + m.length]); return m; });
+// Cuts a piece at the bold marks, and leaves the marks out.
+var duw = function (tot, c, go) {
+knip.concat([[tot, tot]]).forEach(function (b) {
+if (b[0] >= van && b[0] < tot) { if (b[0] > van) out.push({ t: line.slice(van, b[0]), cls: c, go: go }); van = b[0] + 2; }
+if (b[0] < van && b[1] > van && b[1] - 2 <= tot && b[1] > b[0]) { if (b[1] - 2 > van) out.push({ t: line.slice(van, b[1] - 2), cls: (c + ' vet').trim(), go: go }); van = b[1]; }
+});
+if (tot > van) { var in1 = knip.some(function (b) { return b[0] < van && b[1] > van; }); out.push({ t: line.slice(van, tot), cls: (c + (in1 ? ' vet' : '')).trim(), go: go }); van = tot; }
+};
 recog(line, ken).forEach(function (x) {
 var c = cls(x); if (!c) return;
-if (x.s > at) out.push({ t: line.slice(at, x.s), cls: '', go: stil });
-out.push({ t: line.slice(x.s, x.e), cls: c, go: x.vraag ? ask(x) : stil }); at = x.e;
+if (x.s > van) duw(x.s, '', stil);
+duw(x.e, c, x.vraag ? ask(x) : stil);
 });
-if (at < line.length || !out.length) out.push({ t: line.slice(at) || ' ', cls: '', go: stil });
+duw(line.length, '', stil); if (!out.length) out.push({ t: ' ', cls: '', go: stil });
 return { segs: out };
 };
 // Completes the words before the caret, only at the end of a line and only from the coach's own list.
@@ -622,9 +659,11 @@ var noFocus = function (el) { if (el) el.removeAttribute('data-open'); };
 // Typing help for one textarea. write(text) stores it; the caret goes back behind the inserted name.
 var typeHelp = function (text, pos, ken, write, stop) {
 var sugs = sugsOf(text, pos, ken);
+var vet = function (el) { if (!el || !el.setSelectionRange) return; var g = zetVet(text, el.selectionStart, el.selectionEnd); write(g.text); setTimeout(function () { el.focus(); el.setSelectionRange(g.s, g.e); }, 0); };
 var take = function (g) { var el = typeof document !== 'undefined' ? document.activeElement : null; write(g.text); if (el && el.setSelectionRange) setTimeout(function () { el.setSelectionRange(g.pos, g.pos); }, 0); };
 return { hasSug: sugs.length > 0, sugs: sugs.map(function (g, i) { return { naam: g.naam, eerste: i === 0, hold: function (e) { if (e && e.preventDefault) e.preventDefault(); }, go: function () { take(g); } }; }),
-key: function (e) { if (!sugs.length) return; if (e.key === 'Tab' && !e.shiftKey) { e.preventDefault(); take(sugs[0]); } else if (e.key === 'Escape') stop(); } };
+hold: function (e) { if (e && e.preventDefault) e.preventDefault(); }, vet: function () { vet(document.activeElement); },
+key: function (e) { if ((e.ctrlKey || e.metaKey) && !e.altKey && (e.key === 'b' || e.key === 'B')) { e.preventDefault(); return vet(e.target); } if (!sugs.length) return; if (e.key === 'Tab' && !e.shiftKey) { e.preventDefault(); take(sugs[0]); } else if (e.key === 'Escape') stop(); } };
 };
 // The question about one unknown piece. Every answer is stored in ken and then holds everywhere.
 var askOf = function (x, ken, act, keys, fix) {
@@ -743,7 +782,7 @@ zo: '20 min amrap\n16/12 cal ski/bike/row\n12 toes 2 bar\n8 box jump overs\n2 ba
 'wo.50': '15 min to find a 1RM bench press\n12 min emom\n1. shuttle sprints\n2. DB C&J\n3. lunges\n4. rest',
 'wo.pl': '15 min to find a 1RM backsquat\nbulg split squats 4 x 8-12',
 'vr.50': '15 min to find a 1RM box squat\n15 min amrap\n10 jumping pull ups\n15 push ups\n20 air squats\n200 m run',
-'za.ok': 'Skill: wallballs\n10 min amrap: 10 wallballs,\n10 lunges, 10 sit ups\nGame: tikkertje'
+'za.ok': '**Skill:** wallballs\n10 min amrap: 10 wallballs,\n10 lunges, 10 sit ups\n**Game:** tikkertje'
 },
 20: {
 ma: EIGEN[0],
@@ -754,7 +793,7 @@ zo: 'Buddy up\n3 x 10 min amrap\n1000 m row\n40 burpee box jumps\n30 push ups\nm
 'wo.50': '3 x 5 min amrap\n10 cal, 10 KB swings, 10 burpees\n1 min rest',
 'wo.oly': '24 min e2mom to a 1RM snatch',
 'vr.50': 'DB z press 4 x 8–12\n12 min amrap: 5 deadlifts,\n10 sit ups, 20 m sandbag carry',
-'za.ok': 'Skill: KB swings\n12 min amrap: 20 KB swings,\n20 knee raises, 10 burpees\nGame: kat & muis'
+'za.ok': '**Skill:** KB swings\n12 min amrap: 20 KB swings,\n20 knee raises, 10 burpees\n**Game:** kat & muis'
 },
 21: {
 ma: 'The Manon\n3 rounds\n30/20 cal row\n30 medball sit ups\n30 C&J 50/35\n2: 20,20,20 3: 10,10,10',
@@ -769,7 +808,7 @@ zo: 'TC 30 min\n100 double unders\n40 burpee box jumps\n100 double unders\n20 sq
 'wo.50': 'DB bench press 4 x 8-12\n12 min amrap\n10 wallballs\n10 DB snatches\n10 jumping pull ups',
 'wo.pl': 'Deadlifts 5-5-amrap\nstrict press 5-5-amrap\nincline DB row 3 x 8-12',
 'vr.50': '20 min amrap, buddy up\n20 wallballs\n10 burpees\n20 push ups\n20 cal row',
-'za.ok': 'Skill: box jump\n12 min amrap: 30 air squats,\n20 sit ups, 10 push ups\nGame: pizza game'
+'za.ok': '**Skill:** box jump\n12 min amrap: 30 air squats,\n20 sit ups, 10 push ups\n**Game:** pizza game'
 },
 22: {
 di: '21 min amrap\n3 power cleans 90/65\n9 burpees o/ bar\n15 wallballs',
@@ -838,9 +877,13 @@ var tekenWeek = function (el, titel, datum, dagen) {
 var g = el.getContext && el.getContext('2d'); if (!g) return;
 var B = 1600, M = 32, KOL = (B - 2 * M) / 7, PAD = 10, RH = 20, F = 'px Inter, Arial, sans-serif';
 var breek = function (l) { // wraps on words
-g.font = (l.b ? '600 ' : '400 ') + 14 + F; var uit = [], nu = '';
-l.t.split(' ').forEach(function (w) { var x = nu ? nu + ' ' + w : w; if (nu && g.measureText(x).width > KOL - 2 * PAD) { uit.push({ t: nu, b: l.b }); nu = w; } else nu = x; });
-return uit.concat([{ t: nu, b: l.b }]);
+var uit = [[]], br = 0;
+(l.b ? [{ t: l.t, b: 1 }] : vetRuns(l.t)).forEach(function (r) { (r.t.match(/\S+|\s+/g) || []).forEach(function (w) {
+g.font = (r.b ? '600 ' : '400 ') + 14 + F; var m = g.measureText(w).width;
+if (br && br + m > KOL - 2 * PAD) { uit.push([]); br = 0; if (!w.trim()) return; }
+uit[uit.length - 1].push({ t: w, b: r.b, x: br }); br += m;
+}); });
+return uit;
 };
 var breekAlles = function (l) { return l.reduce(function (a, x) { return a.concat(breek(x)); }, []); };
 var nrs = []; dagen.forEach(function (d) { Object.keys(d.rij).forEach(function (r) { if (nrs.indexOf(+r) < 0) nrs.push(+r); }); }); nrs.sort(function (a, b) { return a - b; });
@@ -855,7 +898,7 @@ var top = y;
 rijen.forEach(function (r, j) { r.forEach(function (x, i) {
 var X = M + i * KOL; if (!x) return;
 g.fillStyle = x.kl || '#E7E7EA'; g.fillRect(X, y, KOL, 28); schrijfop(x.kop, X + PAD, y + 15, '600 14', x.kl ? '#FFFFFF' : '#18181B');
-x.l.forEach(function (l, n) { schrijfop(l.t, X + PAD, y + 28 + 8 + RH * n + 10, (l.b ? '600' : '400') + ' 14', '#18181B'); });
+x.l.forEach(function (l, n) { l.forEach(function (w) { schrijfop(w.t, X + PAD + w.x, y + 28 + 8 + RH * n + 10, (w.b ? '600' : '400') + ' 14', '#18181B'); }); });
 }); y += hoog[j]; });
 g.strokeStyle = '#D4D4D8'; g.lineWidth = 1; for (var i = 0; i <= 7; i++) { g.beginPath(); g.moveTo(M + i * KOL, top); g.lineTo(M + i * KOL, y); g.stroke(); }
 var yy = top; hoog.concat([0]).forEach(function (h) { g.beginPath(); g.moveTo(M, yy); g.lineTo(B - M, yy); g.stroke(); yy += h; });
@@ -866,7 +909,7 @@ var cap = function (x) { return x.charAt(0).toUpperCase() + x.slice(1); };
 // Movements switched off on the Bewegingen screen, with their replacement.
 var OFF = Object.keys(ROW).filter(function (n) { return !ROW[n][4]; }).map(function (n) { return [n, ROW[n][3]]; });
 // Every week keeps its own state in s.weken; the open week lives in s itself, so an undo only touches the week on screen.
-var WK = ['c', 'p', 'plan', 'ign', 'last', 'les'], K = WK.concat(['ken']), ken = s.ken || {}, wk = s.wk || NU;
+var WK = ['c', 'p', 'plan', 'ign', 'last', 'les', 'delen'], K = WK.concat(['ken']), ken = s.ken || {}, wk = s.wk || NU;
 var slice = function () { var o = {}; WK.forEach(function (x) { o[x] = s[x]; }); return o; };
 var weken = put0(s.weken || {}, wk, slice()), jaar = jaarVan(weken);
 var weekNr = function (n) { return weekVan(n, layout(jaar.skips.filter(function (x) { return x < n; }), jaar.force).occ); };
@@ -880,6 +923,16 @@ blokOver = 'Blok ' + blokNaam + ' slaat week ' + wk + ' over en schuift een week
 }
 var les = s.les || LES;
 PARTS = PARTS.concat(les);
+// A lesson has parts. delen holds their order per lesson: K is the part a block fills, M the first part, d1, d2… what the coach added. The key is the day for the first lesson and the id for the others, so added parts follow a lesson that moves.
+var delen = s.delen || {};
+var volgVan = function (key) { return delen[key] || (KS.indexOf(key) >= 0 ? ['K', 'M'] : ['M']); };
+Object.keys(delen).forEach(function (key) {
+var L = KS.indexOf(key) >= 0 ? { k: key } : les.filter(function (x) { return x.id === key; })[0];
+if (L) delen[key].forEach(function (x) { if (x !== 'K' && x !== 'M') PARTS.push({ id: x, k: L.k, r: L.r, les: L.les, slot: 'deel', soort: L.slot, van: key, base: EMPTY }); });
+});
+var lesKey = function (pt) { return pt.van || (pt.les ? pt.id : pt.k); };
+var letter = function (pt) { return pt.slot === 'deel' ? pt.id : pt.slot === 'kracht' ? 'K' : 'M'; };
+var delenVan = function (key) { var dag = KS.indexOf(key) >= 0; return volgVan(key).map(function (x) { return partOf(x === 'K' ? key + '.kr' : x === 'M' ? key + (dag ? '.wod' : '') : x); }); };
 var c = s.c || {}, p = s.p || W.p, plan = s.plan || {}, ign = s.ign || {}, last = s.last || {}, open = s.own || {};
 var editing = s.editing || null, sel = s.sel == null ? null : s.sel, drag = s.drag || null, over = s.over || null, dragLes = s.dragLes || null, moveMode = s.moveMode || 'dag';
 var put = function (o, k, val) { var n = Object.assign({}, o); if (val === undefined) delete n[k]; else n[k] = val; return n; };
@@ -890,7 +943,6 @@ var momentOn = function (k) { return !plan[k] && !!dayOf(k).moment; };
 var planOf = function (k) { return plan[k] || dayOf(k).moment || dayOf(k).plan; };
 var curOf = function (pt) { return c[pt.id] || pt.base; };
 var isDicht = function (k) { return !!dayOf(k).dicht && momentOn(k); };
-var kanKracht = function (k) { return metKracht(planOf(k)) || typeVan(planOf(k)).vorm === 'Intervallen'; };
 var POOL = {
 'OLY': ['10 min amrap\n5 power cleans 60/40\n10 DB snatches\n15 air squats', '5 rounds for time, 12 min cap\n10 hang power cleans 50/35\n10 burpees over bar'],
 'OLY lang': ['20 min amrap\n5 power cleans 60/40\n10 front squats 60/40\n15 cal row', 'For time, 20 min cap\n21-15-9\nhang power snatches 40/30\noverhead squats 40/30\nbar facing burpees'],
@@ -907,10 +959,12 @@ pl: ['Back squat 5-5-5-5-5\n1 set every 2 min\nbulgarian split squats 3 x 10', '
 oly: ['15 min to find a heavy power clean\n3 x 3 front squats 80%', '10 min e2mom\n2 hang snatches + 1 OHS'],
 ok: ['Skill: box jumps\n10 min amrap: 10 box jumps,\n10 sit ups, 5 burpees\nGame: estafette', 'Skill: wallballs\n3 rondes: 10 wallballs, 10 lunges\nGame: tikkertje']
 };
+// The part that belongs to the block, also when the block skips this week.
+var isBlok = function (pt) { var cu = curOf(pt); return pt.slot === 'kracht' && (cu.bron === 'blok' || (!cu.text && pt.base.bron === 'blok')); };
 // The pool follows the type, so a day that became UBS gets UBS proposals. A closed day gets none.
 var poolOf = function (pt) {
-if (pt.slot === 'kracht' || isDicht(pt.k)) return null;
-if (pt.slot !== 'wod') return POOL[pt.slot];
+if (isBlok(pt) || isDicht(pt.k)) return null;
+if (pt.les) return POOL[pt.soort || pt.slot];
 var t = parsePlan(effPlan(pt.k)); return (/^(15|25)/.test(t.t) && POOL[t.f + ' lang']) || POOL[t.f];
 };
 var propText = function (pt) { var q = p[pt.id]; if (!q) return ''; if (q.as) return q.as.text; var l = poolOf(pt); return l[q.i % l.length]; };
@@ -920,16 +974,28 @@ var shown = function (pt) { return p[pt.id] ? propText(pt) : curOf(pt).text; };
 // The next proposal, by preference one that stays within the coach's limit per movement.
 var nextI = function (pt) {
 var q = p[pt.id], l = poolOf(pt), al = q ? l.indexOf(propText(pt)) : -1, nu = al >= 0 ? al : last[pt.id] != null ? last[pt.id] : -1, i, j;
-for (j = 1; j < l.length + (nu < 0 ? 1 : 0); j++) { i = (nu + j) % l.length; if (pt.les || movesIn(l[i], ken).every(function (n) { return DAYS.filter(function (d) { return d.k !== pt.k && movesOf(d.k, true).indexOf(n) >= 0; }).length < MAX_KEER; })) return i; }
+// Not the same text twice in one lesson.
+var dubbel = function (x) { return delenVan(lesKey(pt)).some(function (o) { return o !== pt && shown(o) === x; }); };
+for (j = 1; j < l.length + (nu < 0 ? 1 : 0); j++) { i = (nu + j) % l.length; if (dubbel(l[i])) continue; if (pt.les || movesIn(l[i], ken).every(function (n) { return DAYS.filter(function (d) { return d.k !== pt.k && movesOf(d.k, true).indexOf(n) >= 0; }).length < MAX_KEER; })) return i; }
 return (nu + 1) % l.length;
 };
-var nameOf = function (pt) { var d = dayOf(pt.k).dag; return pt.les ? pt.les + ' op ' + d : pt.slot === 'kracht' ? 'Kracht/Skill op ' + d : 'WOD van ' + d; };
-var visible = function (pt) { var cu = curOf(pt); return pt.slot !== 'kracht' || editing === pt.id || (!cu.weg && (!!cu.text || !!p[pt.id] || !!pt.base.text)); };
+var vol = function (pt) { return !!curOf(pt).text || !!p[pt.id]; };
+// An empty part shows only where there is something to say: a skipped block, or a lesson without any other part.
+var visible = function (pt) {
+if (vol(pt) || editing === pt.id || menu === 'pick:' + pt.id) return true;
+if (pt.slot !== 'deel' && pt.slot !== 'kracht') return !delenVan(lesKey(pt)).some(function (o) { return o.slot === 'deel' && visible(o); });
+return pt.slot === 'kracht' && !curOf(pt).weg && !!pt.base.text;
+};
+var zichtbaar = function (key) { return delenVan(key).filter(visible); };
+// A lesson with one part is just the lesson. With more parts each one has its number.
+var deelNaam = function (pt) { var z = zichtbaar(lesKey(pt)); return z.length < 2 ? '' : 'Deel ' + (z.indexOf(pt) + 1); };
+var lesNaam = function (pt) { return pt.les + ' op ' + dayOf(pt.k).dag; };
+var nameOf = function (pt) { var d = dayOf(pt.k).dag, n = deelNaam(pt); return isBlok(pt) ? 'Blok ' + blokNaam + ' op ' + d : pt.les ? (n ? n + ' van ' : '') + lesNaam(pt) : n ? n + ' op ' + d : 'WOD van ' + d; };
 var KEEP = { eigen: 1, moment: 1, blok: 1 };
-var snapK = function () { return { c: s.c, p: s.p, plan: s.plan, ign: s.ign, last: s.last, ken: s.ken, les: s.les }; };
+var snapK = function () { return { c: s.c, p: s.p, plan: s.plan, ign: s.ign, last: s.last, ken: s.ken, les: s.les, delen: s.delen }; };
 var asProp = function (cu, text) { return { as: { naam: cu.naam, text: text, bron: cu.bron, aang: KEEP[cu.bron] ? true : cu.aang, voor: cu.voor } }; };
 
-// The first lesson = type + kracht/skill + WOD. The other lessons of the day stay; a moment stays on its date.
+// The first lesson = type + all its parts. The other lessons of the day stay; a moment stays on its date.
 var effPlan = function (k) { return plan[k] || dayOf(k).plan; };
 // The template needs no own value, unless it keeps a moment away.
 var eigenPlan = function (k, l) { return l === dayOf(k).plan && !dayOf(k).moment ? undefined : l; };
@@ -941,17 +1007,32 @@ var A = partOf(a + '.' + sl), B = partOf(b + '.' + sl), ca = curOf(A), cb = curO
 nc[A.id] = Object.assign({}, cb, { weg: sl === 'kr' && !cb.text }); nc[B.id] = Object.assign({}, ca, { weg: sl === 'kr' && !ca.text });
 var pa = bevries(A), pb = bevries(B); if (pb) npr[A.id] = pb; else delete npr[A.id]; if (pa) npr[B.id] = pa; else delete npr[B.id];
 });
-var full = PARTS.some(function (q) { return q.k === b && !q.les && (curOf(q).text || p[q.id]); });
-act(effPlan(a) + ' op ' + dayOf(a).dag + (full ? ' gewisseld met ' + effPlan(b) + ' op ' + dayOf(b).dag : ' verplaatst naar ' + dayOf(b).dag), { c: nc, p: npr, plan: np, drag: null, over: null, note: null }, K);
+var full = PARTS.some(function (q) { return q.k === b && !q.les && vol(q); });
+act(effPlan(a) + ' op ' + dayOf(a).dag + (full ? ' gewisseld met ' + effPlan(b) + ' op ' + dayOf(b).dag : ' verplaatst naar ' + dayOf(b).dag), { c: nc, p: npr, plan: np, delen: put(put(delen, a, delen[b]), b, delen[a]), drag: null, over: null, note: null }, K);
 };
 var canDay = function (k) { return !dayOf(k).moment || !momentOn(k); };
-var momentNote = function (k) { var d = dayOf(k); return d.dicht ? cap(d.dag) + ' is dicht, ' + d.dicht + '. Open de dag eerst als er toch les is.' : d.moment + ' hoort bij ' + d.dag + '. Die les verplaats je niet als geheel. De WOD zelf kan wel, via het ⋯ menu.'; };
+var momentNote = function (k) { var d = dayOf(k); return d.dicht ? cap(d.dag) + ' is dicht, ' + d.dicht + '. Open de dag eerst als er toch les is.' : d.moment + ' hoort bij ' + d.dag + '. Die les verplaats je niet als geheel. Een deel kan wel, via het ⋯ menu.'; };
 // Every other lesson swaps with the lesson on the same row of another day, or moves there when that place is free.
 var lesOp = function (k, r) { return les.filter(function (x) { return x.k === k && x.r === r; })[0]; };
 var rijVrij = function (k) { var n = 2; while (lesOp(k, n)) n++; return n; };
 var swapLes = function (x, k) {
 var o = lesOp(k, x.r), naar = dayOf(k).dag;
-act(nameOf(x) + (o ? ' gewisseld met ' + nameOf(o) : ' verplaatst naar ' + naar), { les: les.map(function (y) { return y === x ? Object.assign({}, y, { k: k }) : y === o ? Object.assign({}, y, { k: x.k }) : y; }), drag: null, over: null, note: null }, K);
+act(lesNaam(x) + (o ? ' gewisseld met ' + lesNaam(o) : ' verplaatst naar ' + naar), { les: les.map(function (y) { return y === x ? Object.assign({}, y, { k: k }) : y === o ? Object.assign({}, y, { k: x.k }) : y; }), drag: null, over: null, note: null }, K);
+};
+
+// The coach adds a part to a lesson with "+ Deel". It stands under the others until the coach puts it higher.
+var deelNr = (s.deelNr || 0) + 1, zonder = function (key, id) { return put(delen, key, volgVan(key).filter(function (x) { return x !== id; })); };
+var kanDeel = function (key) { var z = zichtbaar(key); return !z.some(function (q) { return editing === q.id || (!vol(q) && q.slot !== 'kracht'); }); };
+var voegDeel = function (key) { var id = 'd' + deelNr; set({ delen: put(delen, key, volgVan(key).concat([id])), deelNr: deelNr, editing: id, af: id, esnap: snapK(), menu: null, undo: null }); };
+var schuif = function (pt, stap) {
+var key = lesKey(pt), z = zichtbaar(key), o = z[z.indexOf(pt) + stap], a = letter(pt), b = letter(o);
+act(nameOf(pt) + ' staat nu ' + (stap < 0 ? 'hoger' : 'lager'), { delen: put(delen, key, volgVan(key).map(function (x) { return x === a ? b : x === b ? a : x; })) }, K);
+};
+// What is left when one part goes: an added part disappears, a fixed place stays empty.
+var haalUit = function (pt) { return { c: put(c, pt.id, pt.slot === 'deel' ? undefined : Object.assign({}, EMPTY, { voor: '' })), p: put(p, pt.id, undefined), delen: pt.slot === 'deel' ? zonder(pt.van, pt.id) : delen }; };
+var naarLes = function (pt, key) {
+var h = haalUit(pt), m = delenVan(key).filter(function (q) { return letter(q) === 'M'; })[0], id = zichtbaar(key).some(function (q) { return vol(q) && q.slot !== 'kracht'; }) ? 'd' + deelNr : m.id;
+act(nameOf(pt) + ' verplaatst naar ' + (m.les ? lesNaam(m) : dayOf(m.k).dag), { c: put(h.c, id, Object.assign({}, curOf(pt), { weg: false })), p: put(h.p, id, bevries(pt)), delen: id === m.id ? h.delen : put(h.delen, key, (h.delen[key] || volgVan(key)).concat([id])), deelNr: deelNr }, K);
 };
 
 var wods = PARTS.filter(function (q) { return q.slot === 'wod'; });
@@ -967,6 +1048,8 @@ return out;
 var moves = function (k) { return movesOf(k).join(', ') || 'Nog niets'; };
 var dagen = function (ks, extra) { return ks.map(function (k) { return dayOf(k).dag + (extra ? extra(k) : ''); }).join(', ').replace(/, ([^,]*)$/, ' en $1'); };
 var aantal = function (n) { return ['', 'één', 'twee', 'drie', 'vier', 'vijf', 'zes', 'zeven'][n]; };
+// Where a movement stands on a day, the first part before an added one. A block part does not count.
+var deelMet = function (k, n) { var l = PARTS.filter(function (q) { return q.k === k && !q.les && visible(q) && curOf(q).bron !== 'blok' && movesIn(shown(q), ken).indexOf(n) >= 0; }); return l.filter(function (q) { return q.slot === 'wod'; })[0] || l[0]; };
 // Sets a new plan for one day. The coach's own WOD then no longer fits, so a proposal goes on top of it.
 var replan = function (k, label) {
 var w = partOf(k + '.wod'), l = eigenPlan(k, label), own = curOf(w);
@@ -984,10 +1067,10 @@ Object.keys(perDag).forEach(function (n) {
 var ks = perDag[n], key = 'max:' + n, o = {};
 if (ks.length <= MAX_KEER || ks.length <= (ign[key] || 0)) return;
 teVaak[n] = 1; o[key] = ks.length;
-var inWod = ks.filter(function (k) { return movesIn(shown(partOf(k + '.wod')), ken).indexOf(n) >= 0; }), vrij = inWod.filter(function (k) { return !momentOn(k); });
-var k = (vrij.length ? vrij : inWod.length ? inWod : ks).slice(-1)[0], pt = partOf(k + (inWod.length ? '.wod' : '.kr')), naar = SWAP[n], kan = naar && (perDag[naar] || []).length < MAX_KEER;
+var inWod = ks.filter(function (k) { return deelMet(k, n).slot === 'wod'; }), vrij = inWod.filter(function (k) { return !momentOn(k); });
+var k = (vrij.length ? vrij : inWod.length ? inWod : ks).slice(-1)[0], pt = deelMet(k, n), naar = SWAP[n], kan = naar && (perDag[naar] || []).length < MAX_KEER;
 warns.push({ k: k, title: cap(n) + (/s$/.test(n) && !/press$/.test(n) ? ' staan' : ' staat') + ' er ' + ks.length + ' keer in', text: cap(dagen(ks)) + '. Jouw regel is hoogstens ' + MAX_KEER + '.',
-fixLabel: !inWod.length ? 'Bewerk kracht/skill op ' + dayOf(k).dag : kan ? 'Stel ' + schrijf(naar) + ' voor op ' + dayOf(k).dag : 'Vraag voorstel voor ' + dayOf(k).dag,
+fixLabel: !inWod.length ? 'Bewerk ' + low(nameOf(pt)) : kan ? 'Stel ' + schrijf(naar) + ' voor op ' + dayOf(k).dag : 'Vraag voorstel voor ' + dayOf(k).dag,
 fix: function () { return !inWod.length ? { editing: pt.id, af: pt.id, esnap: snapK() } : { p: put(p, pt.id, kan ? asProp(curOf(pt), swapIn(shown(pt), ken, function (x) { return x.naam === n; }, schrijf(naar))) : { i: nextI(pt) }) }; }, ign: o });
 });
 
@@ -1053,13 +1136,14 @@ act('“' + x.vraag + '” is nu ' + to, { c: put(c, pt.id, Object.assign({}, cu
 // Where a whole day can go. The ⋯ menu lists the days, the type button in the header lists the same days by type.
 var dagDoelen = function (k) {
 return DAYS.filter(function (o) { return o.k !== k; }).map(function (o) {
-var okk = canDay(k) && canDay(o.k), full = PARTS.some(function (x) { return x.k === o.k && !x.les && (curOf(x).text || p[x.id]); });
+var okk = canDay(k) && canDay(o.k), full = PARTS.some(function (x) { return x.k === o.k && !x.les && vol(x); });
 return { naam: cap(o.dag), dag: o.dag, type: planOf(o.k), cm: typeCol(planOf(o.k)), sub: !okk ? (isDicht(o.k) ? 'dicht' : 'moment') : full ? 'wisselen' : 'leeg', cls: okk ? 'mi' : 'mi off', go: okk ? () => swapDays(k, o.k) : () => set({ note: { text: momentNote(momentOn(k) ? k : o.k) }, undo: null, menu: null }) };
 });
 };
 // Another part of the same block in this week.
 var anderBlok = function (id) { var x = PARTS.filter(function (q) { return q.id !== id && curOf(q).bron === 'blok' && curOf(q).text; })[0]; return x ? x.id : ''; };
 var partVals = function (pt, col) {
+var key = lesKey(pt), L = pt.les ? partOf(key) : pt, z = zichtbaar(key), plek = z.indexOf(pt), meer = z.length > 1, nieuw = pt.slot === 'deel' && !vol(pt);
 var id = pt.id, k = pt.k, d = dayOf(k), cu = curOf(pt), q = p[id], ed = editing === id, isProp = !!q && !ed;
 var leeg = !cu.text && !q, pool = poolOf(pt), lbl = nameOf(pt), blok = cu.bron === 'blok';
 var tag = { eigen: 'eigen WOD', moment: 'moment', blok: 'blok ' + blokNaam }[cu.bron] || '';
@@ -1068,9 +1152,9 @@ var notes = [];
 if (cu.bron === 'eigen' && cu.text) notes.push(cu.naam + ' komt uit Eigen WODs. Wat je hier doet, geldt alleen voor deze dag.');
 if (cu.bron === 'moment' && cu.text) notes.push(cu.naam + ' is een moment. Wat je hier doet, geldt alleen voor deze week.');
 if (blok) notes.push('Komt uit blok ' + blokNaam + '. Bewerk geldt alleen voor deze week. Sla je de week over, dan schuift het blok een week op, met de blokken erna. Het blok zelf pas je aan in Opzet.');
-var dayMove = !pt.les, mode = dayMove ? moveMode : 'deel';
-var partTargets = pt.les ? [] : PARTS.filter(function (o) { return o.slot === pt.slot && o.id !== id; });
-var dis = { regen: !pool, pick: pt.slot === 'kracht', move: false, wis: leeg && !ed };
+var dayMove = !pt.les || meer, mode = dayMove ? moveMode : 'dag';
+var partTargets = pt.les || pt.slot === 'deel' ? [] : PARTS.filter(function (o) { return o.slot === pt.slot && o.id !== id; });
+var dis = { regen: !pool, pick: isBlok(pt), move: false, wis: leeg && !ed };
 var st = isProp ? 'Voorstel' + (cu.text ? ', je eigen versie staat eronder' : '') : ed ? 'Wordt bewerkt' : leeg ? (pt.base.bron === 'blok' && !cu.weg ? 'Week overgeslagen, blok schuift op' : 'Leeg')
 : ({ getypt: 'Vast', wodsmith: 'Vast, voorstel overgenomen', eigen: 'Eigen WOD ' + cu.naam, moment: 'Moment ' + DAYS.filter(function (x) { return x.moment && partOf(x.k + '.wod').base.naam === cu.naam; }).map(function (x) { return x.moment; }).join(''), blok: 'Blok ' + blokNaam }[cu.bron] || 'Vast') + (cu.aang ? ', aangepast' : '');
 var accept = function () {
@@ -1081,7 +1165,8 @@ act('Voorstel overgenomen: ' + low(lbl), { c: put(c, id, nc), p: put(p, id, unde
 var off = function (o) { return o ? 'mi off' : 'mi'; };
 var write = function (t, pos) { set({ tpos: pos, c: put(c, id, t ? Object.assign({}, cu, { text: t, weg: false, voor: planOf(k), naam: KEEP[cu.bron] ? cu.naam : '', bron: KEEP[cu.bron] ? cu.bron : 'getypt', aang: KEEP[cu.bron] ? true : cu.aang }) : Object.assign({}, EMPTY, { voor: '' })) }); };
 var help = typeHelp(cu.text, ed ? s.tpos : null, ken, function (t) { write(t, null); }, function () { set({ tpos: null }); });
-var targets = pt.les ? DAYS.filter(function (o) { return o.k !== k && !isDicht(o.k); }).sort(function (a, b) { return !!lesOp(b.k, pt.r) - !!lesOp(a.k, pt.r); }).map(function (o) { var x = lesOp(o.k, pt.r); return { naam: x ? x.les : 'Vrije plek', sub: o.dag, cls: 'mi', go: () => swapLes(pt, o.k) }; }) : mode === 'dag' ? dagDoelen(k) : partTargets.map(function (o) {
+var erbij = function (q) { return { naam: q.les || cap(dayOf(q.k).dag), sub: (q.les ? dayOf(q.k).dag + ', ' : '') + (zichtbaar(lesKey(q)).some(vol) ? 'erbij' : 'leeg'), cls: 'mi', go: () => naarLes(pt, lesKey(q)) }; };
+var targets = pt.les && mode === 'dag' ? DAYS.filter(function (o) { return o.k !== k && !isDicht(o.k); }).sort(function (a, b) { return !!lesOp(b.k, pt.r) - !!lesOp(a.k, pt.r); }).map(function (o) { var x = lesOp(o.k, pt.r); return { naam: x ? x.les : 'Vrije plek', sub: o.dag, cls: 'mi', go: () => swapLes(L, o.k) }; }) : mode === 'dag' ? dagDoelen(k) : pt.les ? les.filter(function (x) { return x !== L && !isDicht(x.k); }).sort(function (a, b) { return (b.les === pt.les) - (a.les === pt.les) || KS.indexOf(a.k) - KS.indexOf(b.k) || a.r - b.r; }).map(erbij) : pt.slot === 'deel' ? wods.filter(function (q) { return q.k !== k && !isDicht(q.k); }).map(erbij) : partTargets.map(function (o) {
 var oc = curOf(o), od = dayOf(o.k), full = !!oc.text || !!p[o.id];
 return { naam: cap(od.dag), sub: full ? 'wisselen' : 'leeg', cls: 'mi', go: () => {
 var nc = put(put(c, id, Object.assign({}, oc, { weg: pt.slot === 'kracht' && !oc.text })), o.id, Object.assign({}, cu, { weg: false })), np = put(put(p, id, bevries(o)), o.id, bevries(pt));
@@ -1089,33 +1174,36 @@ act(full ? lbl + ' gewisseld met ' + od.dag : lbl + ' verplaatst naar ' + od.dag
 } };
 });
 return {
-id: id, kop: pt.les || '', hasKop: !!pt.les, kopLabel: 'Wissel ' + lbl, extra: !!pt.extra, moveKop: pt.les ? 'Wissel met' : 'Verplaats naar', dragHint: pt.les ? 'Of sleep de naam van de les naar een andere dag.' : 'Of sleep de kop van de dag naar een andere dag.',
-dragStart: (e) => { if (e && e.dataTransfer) { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', id); } set({ drag: k, dragLes: id, menu: null }); },
-vastLabel: 'Zet op elke ' + d.dag, zetVast: () => act(pt.les + ' staat nu elke ' + d.dag + '. Aanpassen kan in Opzet, bij Lesrooster.', { les: les.map(function (y) { return y === pt ? Object.assign({}, y, { extra: false }) : y; }) }, K),
-wegLabel: pt.extra ? 'Haal les weg' : 'Haal les weg, alleen deze week', haalWeg: () => act(lbl + ' weggehaald', { les: les.filter(function (y) { return y !== pt; }) }, K), show: visible(pt), partCls: isProp ? 'part prop' : 'part', menuLabel: 'Acties voor ' + low(lbl),
+id: id, les: key, kop: pt.les || '', hasKop: !!pt.les && plek === 0, isLes: !!pt.les, kopLabel: pt.les ? 'Wissel ' + lesNaam(pt) : '', toggleKop: () => set({ moveMode: 'dag', menu: menu === 'move:' + id ? null : 'move:' + id }), extra: !!L.extra, moveKop: pt.les && mode === 'dag' ? 'Wissel met' : 'Verplaats naar',
+meer: meer, hoogCls: plek > 0 ? 'mi' : 'mi off', hoogDis: plek > 0 ? 'false' : 'true', hoger: () => { if (plek > 0) schuif(pt, -1); }, laagCls: plek < z.length - 1 ? 'mi' : 'mi off', laagDis: plek < z.length - 1 ? 'false' : 'true', lager: () => { if (plek < z.length - 1) schuif(pt, 1); }, dragHint: pt.les ? 'Of sleep de naam van de les naar een andere dag.' : 'Of sleep de kop van de dag naar een andere dag.',
+dragStart: (e) => { if (e && e.dataTransfer) { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', key); } set({ drag: k, dragLes: key, menu: null }); },
+vastLabel: 'Zet op elke ' + d.dag, zetVast: () => act(pt.les + ' staat nu elke ' + d.dag + '. Aanpassen kan in Opzet, bij Lesrooster.', { les: les.map(function (y) { return y === L ? Object.assign({}, y, { extra: false }) : y; }) }, K),
+wegLabel: L.extra ? 'Haal les weg' : 'Haal les weg, alleen deze week', haalWeg: () => act((pt.les ? lesNaam(pt) : '') + ' weggehaald', { les: les.filter(function (y) { return y !== L; }), p: delenVan(key).reduce(function (n, q) { return put(n, q.id, undefined); }, p), delen: put(delen, key, undefined) }, K), show: visible(pt), partCls: isProp ? 'part prop' : 'part', menuLabel: 'Acties voor ' + low(lbl),
 menuOpen: menu === 'menu:' + id, toggleMenu: toggle('menu:' + id), popCls: col < 4 ? 'pop pl' : 'pop',
-pickOpen: menu === 'pick:' + id, togglePick: dis.pick ? () => {} : toggle('pick:' + id),
+pickOpen: menu === 'pick:' + id, togglePick: dis.pick ? () => {} : nieuw ? () => set({ menu: 'pick:' + id, editing: null, esnap: null }) : toggle('pick:' + id),
 moveOpen: menu === 'move:' + id, toggleMove: dis.move ? () => {} : toggle('move:' + id),
-hasModes: dayMove, segDag: mode === 'dag' ? 'on' : '', segDeel: mode === 'deel' ? 'on' : '', deelLabel: pt.slot === 'kracht' ? 'Alleen kracht/skill' : 'Alleen WOD',
+hasModes: dayMove, segDag: mode === 'dag' ? 'on' : '', segDeel: mode === 'deel' ? 'on' : '', deelLabel: meer ? 'Alleen dit deel' : 'Alleen WOD',
 setDag: () => set({ moveMode: 'dag' }), setDeel: () => set({ moveMode: 'deel' }),
-moveNote: pt.les ? 'Je wisselt op dezelfde lesregel. De les gaat met inhoud mee.' : mode === 'dag' ? 'Type, kracht/skill en WOD gaan samen. De andere lessen van de dag blijven staan.' : 'Het type blijft staan. Past het onderdeel daar niet, dan krijg je een melding.',
+moveNote: pt.les && mode === 'dag' ? 'Je wisselt op dezelfde lesregel. De les gaat met inhoud mee.' : mode === 'dag' ? 'Het type en alle delen gaan samen. De andere lessen van de dag blijven staan.' : pt.les || pt.slot === 'deel' ? 'Het deel komt onder wat daar al staat.' : 'Het type blijft staan. Past het onderdeel daar niet, dan krijg je een melding.',
 eigen: EIGEN.map(function (e) { return { naam: e.naam, sub: e.sub, go: () => act(e.naam + ' staat nu op ' + d.dag, { c: put(c, id, { naam: e.naam, text: e.text, bron: 'eigen', voor: planOf(k) }), p: put(p, id, undefined) }, K) }; }),
 targets: targets,
 isVast: !!cu.text && !isProp && !ed, hasNaam: !!cu.naam, naam: cu.naam, hasTag: !!tag && !!cu.text && !isProp && !ed, tag: tag,
 lines: cu.text.split('\n').map(function (l) { return seg(l, !pt.les && !blok, id); }), editLabel: 'Bewerk ' + low(lbl),
-isProp: isProp, propText: propText(pt), hasUnder: isProp && !!cu.text, ownText: cu.text, ownOpen: !!open[id],
+isProp: isProp, propText: propText(pt), propLines: propText(pt).split('\n').map(vetSegs), hasUnder: isProp && !!cu.text, ownText: cu.text, ownLines: cu.text.split('\n').map(vetSegs), ownOpen: !!open[id],
 toggleOwn: () => set({ own: put(open, id, open[id] ? undefined : true) }), ownCls: open[id] ? 'chev' : 'chev rot',
 accept: q ? accept : () => {},
 regen: dis.regen ? () => {} : () => set({ p: put(p, id, { i: nextI(pt) }), editing: null, menu: null }),
 reject: () => set({ p: put(p, id, undefined), last: q && q.i != null ? put(last, id, q.i) : last, menu: null }),
-isEd: ed || leeg, isLeeg: leeg && !ed, draft: cu.text, rows: Math.max(3, cu.text.split('\n').length + (ed ? 1 : 0)), edLabel: lbl,
-placeholder: pt.slot === 'kracht' ? 'Typ een lift of skill…' : pt.les ? 'Typ de les…' : 'Typ een WOD…',
+isEd: ed || leeg, isLeeg: leeg && !ed, isTyp: ed, kanVoor: leeg, vet: help.vet, hold: help.hold, draft: cu.text, rows: Math.max(3, cu.text.split('\n').length + (ed ? 1 : 0)), edLabel: lbl,
+placeholder: isBlok(pt) ? 'Typ een eigen deel…' : pt.slot === 'deel' || pt.slot === 'kracht' ? 'Typ een deel…' : pt.les ? 'Typ de les…' : 'Typ een WOD…',
 hasEdNote: ed && !!KEEP[cu.bron], edNote: 'Alleen ' + (cu.bron === 'eigen' ? 'deze dag. ' + cu.naam + ' in Eigen WODs blijft gelijk.' : cu.bron === 'moment' ? 'deze week. ' + cu.naam + ' blijft een moment.' : 'deze week. Typ je een andere beweging, dan slaat het blok deze week over.'),
 setDraft: (e) => write(e.target.value, e.target.selectionStart), hasSug: help.hasSug, sugs: help.sugs, key: help.key,
 askOpen: asksOf(pt).filter(function (x) { return menu === 'ask:' + id + ':' + x.key; }),
 focus: editOn(id, K), af: ed && s.af === id ? focusOnce : noFocus,
 // The name stays while more than half of the named WOD's movements are left, so JADE never stands above a different workout.
 blur: () => {
+// A new part that stays empty leaves nothing behind.
+if (nieuw) { if (menu === 'pick:' + id) return; var had = ((s.esnap || {}).c || {})[id]; return set(Object.assign(haalUit(pt), { editing: null, esnap: null }, had && had.text ? { undo: { text: lbl + ' gewist', snap: s.esnap } } : {})); }
 // Typed over the block, also when the field was emptied first. Other sets stay the block; another movement is the coach's own part and the block skips this week.
 var was0 = ((s.esnap || {}).c || {})[id] || pt.base;
 if (was0.bron === 'blok' && was0.text && cu.text !== was0.text) {
@@ -1126,20 +1214,19 @@ var van = (cu.bron === 'eigen' || cu.bron === 'moment') && cu.aang && cu.text ? 
 if (!van || was.filter(function (n) { return nu.indexOf(n) >= 0; }).length > was.length / 2) return editOff(lbl + ' aangepast', K)();
 set({ editing: null, esnap: null, c: put(c, id, Object.assign({}, cu, { naam: '', bron: 'getypt', aang: false })), undo: { text: cu.naam + ' is vervangen door je eigen WOD', snap: s.esnap || snapK() } });
 },
-addKr: () => set({ editing: k + '.kr', af: k + '.kr', esnap: snapK(), menu: null }), canKr: pt.slot === 'wod' && !visible(partOf(k + '.kr')),
 edit: () => set({ editing: id, af: id, esnap: snapK(), c: q ? put(c, id, { naam: '', text: propText(pt), bron: 'getypt', voor: planOf(k) }) : c, p: put(p, id, undefined), menu: null }),
 wisLabel: blok ? 'Sla week over' : 'Wis', wisDis: dis.wis ? 'true' : 'false', wisCls: off(dis.wis),
 regenIb: dis.regen ? 'ib off' : 'ib', pickIb: dis.pick ? 'ib off' : 'ib', regenCls: off(dis.regen), regenDis: dis.regen ? 'true' : 'false', pickCls: off(dis.pick), pickDis: dis.pick ? 'true' : 'false', moveCls: off(dis.move), moveDis: dis.move ? 'true' : 'false',
-wis: dis.wis ? () => {} : () => act(blok ? BLOK_OVER : lbl + ' gewist', { c: PARTS.filter(function (x) { return x === pt || (blok && curOf(x).bron === 'blok'); }).reduce(function (n, x) { return put(n, x.id, Object.assign({}, EMPTY, { voor: '' })); }, c), p: put(p, id, undefined) }, K),
+wis: dis.wis ? () => {} : pt.slot === 'deel' ? () => act(lbl + ' gewist', haalUit(pt), K) : () => act(blok ? BLOK_OVER : lbl + ' gewist', { c: PARTS.filter(function (x) { return x === pt || (blok && curOf(x).bron === 'blok'); }).reduce(function (n, x) { return put(n, x.id, Object.assign({}, EMPTY, { voor: '' })); }, c), p: put(p, id, undefined) }, K),
 hasNote: notes.length > 0, note: notes.join(' '),
-status: st, label: pt.les || (pt.slot === 'kracht' ? 'Kracht/Skill' : 'WOD')
+status: st, label: pt.les ? pt.les + (meer ? ', deel ' + (plek + 1) : '') : deelNaam(pt) || 'WOD'
 };
 };
 
 v.days = DAYS.map(function (d, i) {
 var k = d.k, now = planOf(k), mo = momentOn(k), dw = warns.filter(function (w) { return w.k === k; });
 var setPlan = function (l) { act(cap(d.dag) + ' is nu ' + l, { plan: put(plan, k, l) }, K); };
-var mine = PARTS.filter(function (q) { return q.k === k && !q.les; }).map(function (q) { return partVals(q, i); });
+var mine = zichtbaar(k).map(function (q) { return partVals(q, i); });
 var kr = curOf(partOf(k + '.kr'));
 var asks = []; PARTS.filter(function (q) { return q.k === k; }).forEach(function (q) { asks = asks.concat(asksOf(q)); });
 var sleept = dragLes ? partOf(dragLes) : null, okDrop = drag && drag !== k && ((!!sleept && !isDicht(k)) || (canDay(drag) && canDay(k)));
@@ -1159,10 +1246,10 @@ type: plan[k] || d.plan, setType: (e) => setPlan(e.target.value),
 planNote: (isDicht(k) ? 'Dicht, ' + d.dicht + '. Kies je een type, dan is de dag toch open. ' : d.moment && mo ? d.moment + ' is een moment. Kies je een lestype, dan vervangt dat ' + d.moment + ' alleen deze week. ' : '') + 'Geldt alleen deze week. In je weekritme staat ' + d.plan + '.',
 custom: !!plan[k], reset: () => act(cap(d.dag) + ' terug naar het weekritme', { plan: put(plan, k, undefined) }, K),
 dicht: isDicht(k), dichtNaam: d.dicht, open: () => act(cap(d.dag) + ' is toch open', { plan: put(plan, k, d.plan) }, K),
-parts: isDicht(k) ? [] : mine.filter(function (q) { return q.show; }),
-lessen: les.filter(function (q) { return q.k === k && !isDicht(k); }).sort(function (a, b) { return a.r - b.r; }).map(function (q) { return partVals(q, i); }),
+parts: isDicht(k) ? [] : mine, kanDeel: !isDicht(k) && kanDeel(k), voegDeel: () => voegDeel(k), deelLabel: 'Voeg een deel toe op ' + d.dag,
+lessen: les.filter(function (q) { return q.k === k && !isDicht(k); }).sort(function (a, b) { return a.r - b.r; }).reduce(function (l, q) { return l.concat(zichtbaar(q.id).map(function (x) { return partVals(x, i); })); }, []),
 dagtype: mo ? (d.dicht ? 'Dicht, ' + d.dicht : 'Moment ' + d.moment) + ' (weekritme: ' + d.plan + ')' : now + (plan[k] ? ', aangepast deze week' : ''),
-blok: kr.bron === 'blok' && kr.text ? blokNaam + ', week ' + blk.i + ' van ' + blk.need : partOf(k + '.kr').base.bron === 'blok' && !PARTS.some(function (q) { return curOf(q).bron === 'blok' && curOf(q).text; }) ? blokNaam + ', week overgeslagen' : 'Geen', bew: moves(k), asks: asks, hasAsks: asks.length > 0, krShow: !mo && i < 5 && kanKracht(k) && !visible(partOf(k + '.kr')), addKr: () => set({ editing: k + '.kr', af: k + '.kr', esnap: snapK(), menu: null }), krLabel: 'Voeg kracht/skill toe op ' + d.dag, askText: asks.length === 1 ? '1 beweging' : asks.length + ' bewegingen'
+blok: kr.bron === 'blok' && kr.text ? blokNaam + ', week ' + blk.i + ' van ' + blk.need : partOf(k + '.kr').base.bron === 'blok' && !PARTS.some(function (q) { return curOf(q).bron === 'blok' && curOf(q).text; }) ? blokNaam + ', week overgeslagen' : 'Geen', bew: moves(k), asks: asks, hasAsks: asks.length > 0, askText: asks.length === 1 ? '1 beweging' : asks.length + ' bewegingen'
 };
 });
 v.days.forEach(function (d) { d.all = d.parts.concat(d.lessen); });
@@ -1180,7 +1267,8 @@ var rMax = DAYS.reduce(function (m, d) { return Math.max(m, rijVrij(d.k)); }, le
 v.rijen = [];
 for (var rr = 2; rr <= rMax; rr++) v.rijen.push({ cellen: v.days.map(function (d) {
 var x = lesOp(d.k, rr), hier = les.filter(function (y) { return y.k === d.k; });
-return { k: d.k, cls: d.celCls(rr), dragOver: d.dragOver, drop: d.drop, lessen: x ? d.lessen.filter(function (q) { return q.id === x.id; }) : [],
+return { k: d.k, cls: d.celCls(rr), dragOver: d.dragOver, drop: d.drop, lessen: x ? d.lessen.filter(function (q) { return q.les === x.id; }) : [],
+kanDeel: !!x && !isDicht(d.k) && kanDeel(x.id), voegDeel: () => voegDeel(x.id), deelLabel: x ? 'Voeg een deel toe aan ' + lesNaam(x) : '',
 plus: rijVrij(d.k) === rr && !isDicht(d.k), plusLabel: 'Voeg een les toe op ' + dayOf(d.k).dag, plusOpen: menu === 'les:' + d.k, togglePlus: () => set({ menu: menu === 'les:' + d.k ? null : 'les:' + d.k, lesNaam: '' }), popCls: d.popCls,
 soorten: SOORT.filter(function (y) { return !hier.some(function (z) { return z.les === y[0]; }); }).map(function (y) { return { naam: y[0], go: () => voegLes(d.k, y[0]) }; }),
 naam: s.lesNaam || '', setNaam: (e) => set({ lesNaam: e.target.value }), naamKey: (e) => { if (e.key === 'Enter') voegLes(d.k, s.lesNaam); }, voeg: () => voegLes(d.k, s.lesNaam) };
@@ -1194,7 +1282,7 @@ v.weekOpen = menu === 'week'; v.toggleWeek = toggle('week');
 var props = Object.keys(p);
 // Proposals never land in a lesson the coach has hidden.
 var alleen = !!s.alleen;
-v.fillEmpty = () => { var o = Object.assign({}, p), n = 0; PARTS.forEach(function (q) { if ((!alleen || !q.les) && poolOf(q) && !curOf(q).text && !o[q.id] && editing !== q.id) { o[q.id] = { i: nextI(q) }; n++; } }); act(n === 1 ? '1 voorstel toegevoegd' : n + ' voorstellen toegevoegd', { p: o }, K); };
+v.fillEmpty = () => { var o = Object.assign({}, p), n = 0; PARTS.forEach(function (q) { if ((!alleen || !q.les) && visible(q) && poolOf(q) && !curOf(q).text && !o[q.id] && editing !== q.id) { o[q.id] = { i: nextI(q) }; n++; } }); act(n === 1 ? '1 voorstel toegevoegd' : n + ' voorstellen toegevoegd', { p: o }, K); };
 v.acceptAll = () => { var nc = Object.assign({}, c), nl = Object.assign({}, last); props.forEach(function (id) { var pt = partOf(id), q = p[id]; var x = q.as ? Object.assign({}, q.as) : { naam: '', text: propText(pt), bron: 'wodsmith' }; x.voor = planOf(pt.k); nc[id] = x; if (q.i != null) nl[id] = q.i; }); act(props.length === 1 ? '1 voorstel overgenomen' : props.length + ' voorstellen overgenomen', { c: nc, p: {}, last: nl, menu: menu === 'export' ? menu : null }, K); };
 v.rejectAll = () => act(props.length + ' voorstellen verworpen', { p: {} }, K);
 v.propsCls = props.length ? 'mi' : 'mi off';
@@ -1219,30 +1307,30 @@ if (naar === wk) naar = wk - 1;
 var bronnen = [];
 DAYS.forEach(function (d) {
 if (isDicht(d.k)) return;
-var w = partOf(d.k + '.wod'), kr = partOf(d.k + '.kr'), los = function (x) { return curOf(x).text && !p[x.id]; };
-var metKr = los(kr) && curOf(kr).bron !== 'blok';
-if (!momentOn(d.k) && (los(w) || metKr)) bronnen.push({ id: w.id, label: planOf(d.k), dag: d.dag, k: d.k, w: los(w) ? w : null, kr: metKr ? kr : null });
-les.filter(function (x) { return x.k === d.k && los(x); }).sort(function (a, b) { return a.r - b.r; }).forEach(function (x) { bronnen.push({ id: x.id, label: x.les, dag: d.dag, k: d.k, les: x }); });
+// All fixed parts of a lesson go along, in the same order. A block fills its own part in every week.
+var los = function (key) { return delenVan(key).filter(function (x) { return curOf(x).text && !p[x.id] && curOf(x).bron !== 'blok'; }); };
+if (!momentOn(d.k) && los(d.k).length) bronnen.push({ id: d.k, label: planOf(d.k), dag: d.dag, k: d.k, delen: los(d.k) });
+les.filter(function (x) { return x.k === d.k && los(x.id).length; }).sort(function (a, b) { return a.r - b.r; }).forEach(function (x) { bronnen.push({ id: x.id, label: x.les, dag: d.dag, k: d.k, les: x, delen: los(x.id) }); });
 });
 var plaatsen = function (n) {
 var T2 = weekNr(n), st = weken[n] || {}, sc = st.c || {}, sp = st.plan || {}, bezet = {}, ls = st.les || T2.les;
 var plan2 = function (d) { return sp[d.k] || d.plan; }, vrijDag = function (d) { return !!sp[d.k] || !d.moment; };
 var base = {}; T2.parts.concat(ls).forEach(function (q) { base[q.id] = q.base; });
 var cur2 = function (id) { return sc[id] || base[id] || EMPTY; };
+var vol2 = function (key, dag) { return [key + (dag ? '.wod' : '')].concat(dag && cur2(key + '.kr').bron !== 'blok' ? [key + '.kr'] : [], (st.delen || {})[key] || []).some(function (id) { return !!cur2(id).text; }); };
 var best = function (l, score) { return l.slice().sort(function (a, b) { return score(b) - score(a); })[0]; };
 return { week: T2, st: st, doel: bronnen.map(function (x) {
 var y;
 if (x.les) {
 y = best(ls.filter(function (z) { return z.les === x.les.les && !bezet[z.id] && (vrijDag(T2.days[KS.indexOf(z.k)]) || !T2.days[KS.indexOf(z.k)].dicht); }), function (z) { return z.k === x.k ? 1 : 0; });
 if (!y) return { x: x, tekst: 'Geen ' + x.label + ' in week ' + n };
-bezet[y.id] = 1; return { x: x, ok: !cur2(y.id).text, naar: y.id, tekst: DAGEN[KS.indexOf(y.k)] + (cur2(y.id).text ? ', al gevuld' : '') };
+bezet[y.id] = 1; return { x: x, ok: !vol2(y.id), naar: y.id, m: y.id, tekst: DAGEN[KS.indexOf(y.k)] + (vol2(y.id) ? ', al gevuld' : '') };
 }
 var f = parsePlan(x.label).f;
 y = best(T2.days.filter(function (d) { return !bezet[d.k] && vrijDag(d) && parsePlan(plan2(d)).f === f && (f !== 'Geen focus' || d.weekend === dayOf(x.k).weekend); }), function (d) { return (plan2(d) === x.label ? 2 : 0) + (d.k === x.k ? 1 : 0); });
 if (!y) return { x: x, tekst: 'Geen vrije dag met ' + (f === 'Geen focus' ? x.label : f) };
 bezet[y.k] = 1;
-var wVol = !!cur2(y.k + '.wod').text, krVol = !!cur2(y.k + '.kr').text, gaW = x.w && !wVol, gaKr = x.kr && !krVol;
-return { x: x, ok: !!(gaW || gaKr), anders: plan2(y) !== x.label, naar: gaW ? y.k + '.wod' : '', naarKr: gaKr ? y.k + '.kr' : '', tekst: y.dag + (plan2(y) === x.label ? '' : ', daar ' + plan2(y)) + (gaW || gaKr ? (x.kr && !gaKr ? ', alleen de WOD' : x.w && !gaW ? ', alleen kracht/skill' : '') : ', al gevuld') };
+return { x: x, ok: !vol2(y.k, true), anders: plan2(y) !== x.label, naar: y.k, m: y.k + '.wod', tekst: y.dag + (plan2(y) === x.label ? '' : ', daar ' + plan2(y)) + (vol2(y.k, true) ? ', al gevuld' : '') };
 }) };
 };
 v.kopOpen = menu === 'kopie'; v.rijenKop = []; v.weekOpts = []; v.kopLeeg = false; v.kopLabel = ''; v.kopCls = 'b p'; v.kopieer = () => {};
@@ -1259,15 +1347,20 @@ v.rijenKop = pl2.doel.map(function (d) { return { label: d.x.label, dag: d.x.dag
 v.kopLeeg = !bronnen.length; v.kopLabel = mee.length === 1 ? 'Kopieer 1 les' : 'Kopieer ' + mee.length + ' lessen'; v.kopCls = mee.length ? 'b p' : 'b off';
 v.kopieer = () => {
 if (!mee.length) return;
-var nc = Object.assign({}, pl2.st.c), np = Object.assign({}, pl2.st.p || pl2.week.p);
+var nc = Object.assign({}, pl2.st.c), np = Object.assign({}, pl2.st.p || pl2.week.p), nd = Object.assign({}, pl2.st.delen), nr = s.deelNr || 0;
 var zet = function (id, q, voor) { var cu = curOf(q); nc[id] = Object.assign({}, cu, { weg: false, voor: voor }); delete np[id]; };
-mee.forEach(function (d) { if (d.x.les) zet(d.naar, d.x.les, ''); else { if (d.naar) zet(d.naar, d.x.w, d.x.label); if (d.naarKr) zet(d.naarKr, d.x.kr, d.x.label); } });
-ga(naar, { c: nc, p: np, undo: { text: (mee.length === 1 ? '1 les' : mee.length + ' lessen') + ' gekopieerd uit week ' + wk, snap: { c: pl2.st.c, p: pl2.st.p } } });
+mee.forEach(function (d) {
+// The first part takes the fixed place, every other part gets a place of its own.
+var eerst = d.x.delen.filter(function (q) { return letter(q) === 'M'; })[0] || d.x.delen[0], orde = d.x.les ? [] : ['K'];
+d.x.delen.forEach(function (q) { var l = q === eerst ? 'M' : 'd' + (++nr); orde.push(l); zet(l === 'M' ? d.m : l, q, d.x.les ? '' : d.x.label); });
+if (d.x.delen.length > 1) nd[d.naar] = orde; else delete nd[d.naar];
+});
+ga(naar, { c: nc, p: np, delen: nd, deelNr: nr, undo: { text: (mee.length === 1 ? '1 les' : mee.length + ' lessen') + ' gekopieerd uit week ' + wk, snap: { c: pl2.st.c, p: pl2.st.p, delen: pl2.st.delen } } });
 };
 }
 // From the menu of one lesson: only that lesson is ticked.
 v.days.forEach(function (d) { d.all.forEach(function (q) {
-var id = q.id.replace(/\.kr$/, '.wod'), kan = bronnen.some(function (x) { return x.id === id; }) && !p[q.id] && curOf(partOf(q.id)).bron !== 'blok';
+var id = q.les, kan = bronnen.some(function (x) { return x.id === id; }) && !p[q.id] && curOf(partOf(q.id)).bron !== 'blok';
 q.kopCls = kan ? 'mi' : 'mi off'; q.kopDis = kan ? 'false' : 'true';
 q.kopie = kan ? () => { var o = {}; bronnen.forEach(function (x) { o[x.id] = x.id !== id; }); set({ menu: 'kopie', kop: { uit: o } }); } : () => {};
 }); });
@@ -1282,14 +1375,14 @@ v.exMsg = ex.msg || ''; v.exHasMsg = !!ex.msg; v.exText = ''; v.exProps = false;
 if (v.expOpen) {
 var regels = function (q) { var cu = curOf(q); return p[q.id] || !cu.text || !visible(q) ? [] : (cu.naam ? [{ t: cu.naam, b: 1 }] : []).concat(cu.text.split('\n').map(function (t) { return { t: t }; })); };
 var exDagen = DAYS.map(function (d) {
-var dicht = isDicht(d.k), a = regels(partOf(d.k + '.kr')), b = regels(partOf(d.k + '.wod')), rij = {};
-les.forEach(function (x) { if (x.k === d.k && !dicht && regels(x).length) rij[x.r] = { kop: x.les, l: regels(x) }; });
-return { kort: d.kort, titel: d.titel, kop: planOf(d.k), kl: dicht || momentOn(d.k) ? 'wk' : /--(\w+)/.exec(typeCol(plan[d.k] || d.plan))[1], l: dicht ? [{ t: d.dicht }] : a.concat(a.length && b.length ? [{ t: '' }] : [], b), rij: exAlle ? rij : {} };
+var dicht = isDicht(d.k), rij = {}, alle = function (key) { return delenVan(key).map(regels).filter(function (l) { return l.length; }).reduce(function (a, l) { return a.concat(a.length ? [{ t: '' }] : [], l); }, []); };
+les.forEach(function (x) { if (x.k === d.k && !dicht && alle(x.id).length) rij[x.r] = { kop: x.les, l: alle(x.id) }; });
+return { kort: d.kort, titel: d.titel, kop: planOf(d.k), kl: dicht || momentOn(d.k) ? 'wk' : /--(\w+)/.exec(typeCol(plan[d.k] || d.plan))[1], l: dicht ? [{ t: d.dicht }] : alle(d.k), rij: exAlle ? rij : {} };
 });
-var inEx = PARTS.filter(function (q) { return !isDicht(q.k) && (exAlle || !q.les) && visible(q); }), naamEx = function (q) { return (q.les || (q.slot === 'kracht' ? 'kracht/skill' : planOf(q.k))) + ' op ' + dayOf(q.k).dag; }, rijtje = function (l) { return l.length > 3 ? l.length + ' lessen' : l.map(naamEx).join(', ').replace(/, ([^,]*)$/, ' en $1'); };
+var inEx = PARTS.filter(function (q) { return !isDicht(q.k) && (exAlle || !q.les) && visible(q); }), naamEx = function (q) { var n = deelNaam(q); return (n ? low(n) + ' van ' : '') + (q.les || planOf(q.k)) + ' op ' + dayOf(q.k).dag; }, rijtje = function (l) { return l.length > 3 ? l.length + (l.some(deelNaam) ? ' delen' : ' lessen') : l.map(naamEx).join(', ').replace(/, ([^,]*)$/, ' en $1'); };
 var exP = inEx.filter(function (q) { return !!p[q.id]; }), exL = inEx.filter(function (q) { return !p[q.id] && !curOf(q).text && q.slot !== 'kracht'; });
 v.exProps = exP.length > 0; v.exPropText = cap(rijtje(exP)) + (exP.length === 1 ? ' is nog een voorstel en gaat niet mee.' : ' zijn nog voorstellen en gaan niet mee.'); v.exLeeg = exL.length > 0; v.exLeegText = 'Nog leeg: ' + rijtje(exL) + '.';
-v.exText = 'Week ' + wk + ', ' + datumVan(wk) + '\n\n' + exDagen.map(function (d) { return [{ kop: d.kop, l: d.l }].concat(Object.keys(d.rij).map(function (r) { return d.rij[r]; })).filter(function (x) { return x.l.length; }).map(function (x, i) { return (i ? x.kop : d.titel.split(' ')[0] + ', ' + x.kop) + '\n' + x.l.map(function (y) { return y.t; }).join('\n'); }).join('\n\n'); }).filter(Boolean).join('\n\n');
+v.exText = 'Week ' + wk + ', ' + datumVan(wk) + '\n\n' + exDagen.map(function (d) { return [{ kop: d.kop, l: d.l }].concat(Object.keys(d.rij).map(function (r) { return d.rij[r]; })).filter(function (x) { return x.l.length; }).map(function (x, i) { return (i ? x.kop : d.titel.split(' ')[0] + ', ' + x.kop) + '\n' + x.l.map(function (y) { return y.b ? '*' + y.t + '*' : voorApp(y.t); }).join('\n'); }).join('\n\n'); }).filter(Boolean).join('\n\n');
 v.exRef = function (el) { if (el) tekenWeek(el, 'Week ' + wk, datumJaar(wk), exDagen); };
 var klaar = function (goed, fout, werk) { var ok = zetEx({ msg: goed }), nee = zetEx({ msg: fout }); try { werk().then(ok, nee); } catch (e) { nee(); } };
 var beeld = function () { return new Promise(function (ok) { document.querySelector('.exc').toBlob(ok, 'image/png'); }); };

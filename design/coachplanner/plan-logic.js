@@ -7,7 +7,7 @@ var typeVan = function (naam, lijst) { return (lijst || TYPEN).filter(function (
 var WAARDEN = {
 vorm: [{ id: KRACHT, naam: KRACHT, kort: '', uit: 'Een kracht- of skilldeel, daarna een korte WOD.', kr: true }, { id: 'Alleen WOD', naam: 'Alleen WOD', kort: '', uit: 'Eén langere WOD, zonder kracht of skill.' }, { id: 'Intervallen', naam: 'Intervallen', kort: '', uit: 'Korte stukken op hoog tempo, met rust ertussen.' }, { id: 'Weekend-WOD', naam: 'Weekend-WOD', kort: '', uit: 'Een langere WOD of een buddy workout.' }],
 tijd: ['0–3', '3–8', '8–15', '15–25', '25–45'].map(function (x) { return { id: x, naam: x + ' minuten', kort: x, uit: '' }; }),
-cat: [['LBS', 'Lower Body Strength', 'Squatten en tillen, kracht uit de benen.'], ['UBS', 'Upper Body Strength', 'Duwen en trekken met het bovenlijf.'], ['GYM', 'Gymnastics', 'Oefeningen met het eigen lichaamsgewicht.'], ['OLY', 'Olympic Weightlifting', 'Clean, jerk en snatch.'], ['INT', 'Interval Training', 'Hoog tempo met rust ertussen.']].map(function (x) { return { id: x[0], naam: x[1], kort: x[0], uit: x[2] }; })
+cat: [['LBS', 'Lower Body Strength', 'Squatten en tillen, kracht uit de benen.'], ['UBS', 'Upper Body Strength', 'Duwen en trekken met het bovenlijf.'], ['GYM', 'Gymnastics', 'Oefeningen met het eigen lichaamsgewicht.'], ['OLY', 'Olympic Weightlifting', 'Clean, jerk en snatch.'], ['INT', 'Interval Training', 'Werken aan je conditie.']].map(function (x) { return { id: x[0], naam: x[1], kort: x[0], uit: x[2] }; })
 };
 // Ten colours that stay apart in light and dark. Orange is for signals and purple for what WODsmith proposes, so they are not here.
 var PALET = [['kort', 'groen'], ['k9', 'donkergroen'], ['int', 'lichtblauw'], ['k5', 'blauw'], ['lang', 'magenta'], ['k8', 'roze'], ['k6', 'rood'], ['k7', 'bruin'], ['k10', 'zwart'], ['wk', 'grijs']];
@@ -21,7 +21,9 @@ var f = l[0].vorm, x = waarde('vorm', f, ws), heel = f && l.every(function (t) {
 return { kl: l[0].kl, naam: heel ? x.naam : l.map(function (t) { return t.naam; }).join(', '), uit: heel ? x.uit : '' };
 });
 };
-var uitlegVan = function (t, ws) { return ['vorm', 'cat'].filter(function (p) { return t[p]; }).map(function (p) { var x = waarde(p, t[p], ws); return x.naam + (x.uit ? ': ' + x.uit : ''); }).join('\n'); };
+// The description of a type: the coach's own, or else what its category and format say.
+var omschrijf = function (t, ws) { return ['cat', 'vorm'].map(function (p) { return t[p] ? waarde(p, t[p], ws).uit : ''; }).filter(Boolean).join(' '); };
+var uitlegVan = function (t, ws) { return t.uit || ['vorm', 'cat'].filter(function (p) { return t[p]; }).map(function (p) { var x = waarde(p, t[p], ws); return x.naam + (x.uit ? ': ' + x.uit : ''); }).join('\n'); };
 var typeCol = function (naam) { return 'var(--' + typeVan(naam).kl + ')'; };
 var metKracht = function (naam) { return !!waarde('vorm', typeVan(naam).vorm).kr; };
 var fitIn = function (list, x) { return list.indexOf(x) >= 0 ? x : list[0]; };

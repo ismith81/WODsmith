@@ -33,20 +33,20 @@ var n = nu.trim(); if (n === x[f] || (f === 'naam' && !n) || (f !== 'uit' && dub
 var patch = {}; patch[f] = n; var nieuw = (f === 'kort' ? n : x.kort) || (f === 'naam' ? n : x.naam), m = {}, aantal = 0;
 // "3–8 LBS" follows when LBS gets another abbreviation.
 if (nieuw !== oud) typen.forEach(function (y, i) { var t = y.naam.split(' ').map(function (w) { return w === oud ? nieuw : w; }).join(' '); if (y[p] === x.id && t !== y.naam && !bestaat(t, i)) { m[y.naam] = t; aantal++; } });
-zetW(patch, f === 'uit' ? 'Beschrijving van ' + oud + ' aangepast' : f === 'kort' ? (n ? 'Afkorting van ' + x.naam + ' is nu ' + n : x.naam + ' heeft geen afkorting meer') + (aantal ? ', ook in ' + wk(aantal) : '') : x.naam + ' heet nu ' + n + (aantal ? ', ook in ' + wk(aantal) : ''), aantal ? hernoem(m) : {});
+zetW(patch, f === 'uit' ? 'Omschrijving van ' + oud + ' aangepast' : f === 'kort' ? (n ? 'Afkorting van ' + x.naam + ' is nu ' + n : x.naam + ' heeft geen afkorting meer') + (aantal ? ', ook in ' + wk(aantal) : '') : x.naam + ' heet nu ' + n + (aantal ? ', ook in ' + wk(aantal) : ''), aantal ? hernoem(m) : {});
 };
 return { w: nu, zet: (e) => set({ wt: { f: f, w: e.target.value } }), uit: klaar, key: (e) => { if (e.key === 'Escape' || (e.key === 'Enter' && f !== 'uit')) e.target.blur(); } };
 };
 var d = wt.f && wt.f !== 'uit' ? dubW(p, wt.w.trim(), x.id) : null;
 return { kop: propNaam(p), naam: veld('naam'), kort: veld('kort'), uit: veld('uit'), hint: d ? wt.w.trim() + ' bestaat al.' : '',
-isVorm: p === 'vorm', krCls: x.kr ? 'sw on' : 'sw', krOn: x.kr ? 'true' : 'false', krZet: () => zetW({ kr: !x.kr }, oud + (x.kr ? ' heeft geen kracht/skill meer' : ' heeft nu kracht/skill')),
-gebruik: hier ? 'In ' + wk(hier) : blok ? 'In een kracht/skill-blok' : 'Nog niet gebruikt', wegCls: hier || blok ? 'b g off' : 'b g', wegDis: hier || blok ? 'true' : 'false', weg: () => { if (hier || blok) return; var o = {}; o[p] = ws[p].filter(function (y) { return y !== x; }); act(oud + ' verwijderd', { waar: Object.assign({}, ws, o) }, RK); } };
+isVorm: p === 'vorm', krCls: x.kr ? 'sw on' : 'sw', krOn: x.kr ? 'true' : 'false', krZet: () => zetW({ kr: !x.kr }, oud + (x.kr ? ' krijgt geen blokken meer' : ' krijgt nu blokken')),
+gebruik: hier ? 'In ' + wk(hier) : blok ? 'In een trainingsblok' : 'Nog niet gebruikt', wegCls: hier || blok ? 'b g off' : 'b g', wegDis: hier || blok ? 'true' : 'false', weg: () => { if (hier || blok) return; var o = {}; o[p] = ws[p].filter(function (y) { return y !== x; }); act(oud + ' verwijderd', { waar: Object.assign({}, ws, o) }, RK); } };
 };
 v.we = weVan('vorm', ws.vorm[0]);
 v.koppen = PROP.map(function (q) {
 var p = q[0], kid = 'kp:' + p, wn = (s.wn || '').trim(), dub = dubW(p, wn), voeg = () => { if (!wn || dub) return; var n = voegW(p, wn); act(wn + ' toegevoegd', { waar: n.ws, wn: '', menu: 'wa:' + p + ':' + n.id }, RK); };
 var open = ws[p].filter(function (x) { return menu === 'wa:' + p + ':' + x.id; })[0]; if (open) v.we = weVan(p, open);
-return { label: q[1], aria: 'Pas ' + { vorm: 'lesvormen', tijd: 'tijden', cat: 'categorieën' }[p] + ' aan', st: 'width: ' + { vorm: 24, tijd: 16, cat: 16 }[p] + '%; position: relative', open: !!open || menu === kid, isLijst: menu === kid, isWaarde: !!open, pick: () => set({ menu: open || menu === kid ? null : kid, wn: '', wt: null }), terug: () => set({ menu: kid, wn: '', wt: null }),
+return { label: q[1], aria: 'Pas ' + { vorm: 'lesvormen', tijd: 'tijden', cat: 'categorieën' }[p] + ' aan', st: 'width: ' + { vorm: 21, tijd: 11, cat: 11 }[p] + '%; position: relative', open: !!open || menu === kid, isLijst: menu === kid, isWaarde: !!open, pick: () => set({ menu: open || menu === kid ? null : kid, wn: '', wt: null }), terug: () => set({ menu: kid, wn: '', wt: null }),
 lijst: ws[p].map(function (x) { return { label: x.kort || x.naam, sub: x.kort ? x.naam : '', go: () => set({ menu: 'wa:' + p + ':' + x.id, wt: null }) }; }),
 nAria: 'Nieuwe ' + q[1].toLowerCase(), nNaam: s.wn || '', nSet: (e) => set({ wn: e.target.value }), nKey: (e) => { if (e.key === 'Enter') voeg(); }, nHint: dub ? wn + ' bestaat al.' : '', nVoeg: voeg };
 });
@@ -66,6 +66,8 @@ return { naam: x.naam, uitleg: uitlegVan(x, ws), klOpen: menu === kid, klPick: t
 kleuren: PALET.map(function (k) { return { col: 'var(--' + k[0] + ')', cls: 'vk' + (x.kl === k[0] ? ' on' : ''), on: x.kl === k[0], label: k[1].charAt(0).toUpperCase() + k[1].slice(1), go: () => { if (x.kl !== k[0]) act(x.naam + ' is nu ' + k[1], { typen: opZet(typen, i, Object.assign({}, x, { kl: k[0] })), menu: menu }, RK); } }; }),
 ookToon: anders.length > 0, ookTekst: 'Ook voor ' + (anders.length === 1 ? anders[0].naam : 'de ' + anders.length + ' andere met ' + vNaam), ookZet: () => act(vNaam + ' is nu ' + kNaam, { typen: typen.map(function (y) { return anders.indexOf(y) >= 0 ? Object.assign({}, y, { kl: x.kl }) : y; }) }, RK),
 klHint: deel.length ? 'Deze kleur heeft ook ' + (deel.length > 3 ? deel.length + ' lestypen met een andere lesvorm' : deel.join(', ').replace(/, ([^,]*)$/, ' en $1')) + '.' : '',
+uitNu: tn && tn.p === 'uit' ? tn.w : x.uit || '', uitPh: omschrijf(x, ws) || 'Voeg een omschrijving toe', setUit: (e) => set({ tn: { i: i, p: 'uit', w: e.target.value } }), uitKey: (e) => { if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); e.target.blur(); } },
+uitKlaar: () => { if (!tn || tn.p !== 'uit') return; var w = tn.w.trim(); if (w === (x.uit || '')) set({ tn: null }); else act('Omschrijving van ' + x.naam + ' aangepast', { typen: opZet(typen, i, Object.assign({}, x, { uit: w })), tn: null }, RK); },
 naamNu: tn && tn.p === 'naam' ? tn.w : x.naam, col: kl(x.naam), gebruik: wk ? keer(wk) : 'Nog niet',
 naamAan: () => set({ tn: { i: i, p: 'naam', w: x.naam } }), setNaam: (e) => set({ tn: { i: i, p: 'naam', w: e.target.value } }), naamUit: naamKlaar, naamKey: (e) => { if (e.key === 'Enter') e.target.blur(); },
 velden: PROP.map(function (p) {
@@ -102,7 +104,7 @@ v.ritmeSub = lang === 1 ? 'Elke week hetzelfde' : lang + ' weken, begint in week
 v.recepten = rec.map(function (x) {
 var tel = {}, les = x.rij.slice().sort(function (a, b) { return volgNr[a] - volgNr[b]; });
 les.forEach(function (n) { var w = ty(n).vorm ? toonW('vorm', ty(n).vorm, ws) : 'zonder lesvorm'; tel[w] = (tel[w] || 0) + 1; });
-return { l: x.l, weken: lang === 1 ? 'elke week' : x.weken.length + ' van ' + lang + ' weken: ' + x.weken.map(function (i) { return i + 1; }).join(', '), telling: Object.keys(tel).map(function (w) { return tel[w] + '×\u00a0' + w; }).join(', '),
+return { l: x.l, weken: lang === 1 ? 'Gebruikt in elke week' : 'Gebruikt in week ' + x.weken.map(function (i) { return i + 1; }).join(', ').replace(/, ([^,]*)$/, ' en $1'), telling: Object.keys(tel).map(function (w) { return tel[w] + '×\u00a0' + w; }).join(', '),
 hint: x.weken.length === 1 ? 'Geldt voor week ' + (x.weken[0] + 1) + ' van het ritme' + '. De dag blijft gelijk.' : 'Geldt voor alle ' + x.weken.length + ' weken met recept ' + x.l + '. De dagen blijven gelijk.',
 les: les.map(function (n, j) {
 var id = 'rc:' + x.l + ':' + j;

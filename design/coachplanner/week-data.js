@@ -25,7 +25,7 @@ zo: '20 min amrap\n16/12 cal ski/bike/row\n12 toes 2 bar\n8 box jump overs\n2 ba
 'wo.50': '15 min to find a 1RM bench press\n12 min emom\n1. shuttle sprints\n2. DB C&J\n3. lunges\n4. rest',
 'wo.pl': '15 min to find a 1RM backsquat\nbulg split squats 4 x 8-12',
 'vr.50': '15 min to find a 1RM box squat\n15 min amrap\n10 jumping pull ups\n15 push ups\n20 air squats\n200 m run',
-'za.ok': 'Skill: wallballs\n10 min amrap: 10 wallballs,\n10 lunges, 10 sit ups\nGame: tikkertje'
+'za.ok': '**Skill:** wallballs\n10 min amrap: 10 wallballs,\n10 lunges, 10 sit ups\n**Game:** tikkertje'
 },
 20: {
 ma: EIGEN[0],
@@ -36,7 +36,7 @@ zo: 'Buddy up\n3 x 10 min amrap\n1000 m row\n40 burpee box jumps\n30 push ups\nm
 'wo.50': '3 x 5 min amrap\n10 cal, 10 KB swings, 10 burpees\n1 min rest',
 'wo.oly': '24 min e2mom to a 1RM snatch',
 'vr.50': 'DB z press 4 x 8–12\n12 min amrap: 5 deadlifts,\n10 sit ups, 20 m sandbag carry',
-'za.ok': 'Skill: KB swings\n12 min amrap: 20 KB swings,\n20 knee raises, 10 burpees\nGame: kat & muis'
+'za.ok': '**Skill:** KB swings\n12 min amrap: 20 KB swings,\n20 knee raises, 10 burpees\n**Game:** kat & muis'
 },
 21: {
 ma: 'The Manon\n3 rounds\n30/20 cal row\n30 medball sit ups\n30 C&J 50/35\n2: 20,20,20 3: 10,10,10',
@@ -51,7 +51,7 @@ zo: 'TC 30 min\n100 double unders\n40 burpee box jumps\n100 double unders\n20 sq
 'wo.50': 'DB bench press 4 x 8-12\n12 min amrap\n10 wallballs\n10 DB snatches\n10 jumping pull ups',
 'wo.pl': 'Deadlifts 5-5-amrap\nstrict press 5-5-amrap\nincline DB row 3 x 8-12',
 'vr.50': '20 min amrap, buddy up\n20 wallballs\n10 burpees\n20 push ups\n20 cal row',
-'za.ok': 'Skill: box jump\n12 min amrap: 30 air squats,\n20 sit ups, 10 push ups\nGame: pizza game'
+'za.ok': '**Skill:** box jump\n12 min amrap: 30 air squats,\n20 sit ups, 10 push ups\n**Game:** pizza game'
 },
 22: {
 di: '21 min amrap\n3 power cleans 90/65\n9 burpees o/ bar\n15 wallballs',

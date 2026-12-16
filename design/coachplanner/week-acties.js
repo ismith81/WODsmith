@@ -15,30 +15,30 @@ if (naar === wk) naar = wk - 1;
 var bronnen = [];
 DAYS.forEach(function (d) {
 if (isDicht(d.k)) return;
-var w = partOf(d.k + '.wod'), kr = partOf(d.k + '.kr'), los = function (x) { return curOf(x).text && !p[x.id]; };
-var metKr = los(kr) && curOf(kr).bron !== 'blok';
-if (!momentOn(d.k) && (los(w) || metKr)) bronnen.push({ id: w.id, label: planOf(d.k), dag: d.dag, k: d.k, w: los(w) ? w : null, kr: metKr ? kr : null });
-les.filter(function (x) { return x.k === d.k && los(x); }).sort(function (a, b) { return a.r - b.r; }).forEach(function (x) { bronnen.push({ id: x.id, label: x.les, dag: d.dag, k: d.k, les: x }); });
+// All fixed parts of a lesson go along, in the same order. A block fills its own part in every week.
+var los = function (key) { return delenVan(key).filter(function (x) { return curOf(x).text && !p[x.id] && curOf(x).bron !== 'blok'; }); };
+if (!momentOn(d.k) && los(d.k).length) bronnen.push({ id: d.k, label: planOf(d.k), dag: d.dag, k: d.k, delen: los(d.k) });
+les.filter(function (x) { return x.k === d.k && los(x.id).length; }).sort(function (a, b) { return a.r - b.r; }).forEach(function (x) { bronnen.push({ id: x.id, label: x.les, dag: d.dag, k: d.k, les: x, delen: los(x.id) }); });
 });
 var plaatsen = function (n) {
 var T2 = weekNr(n), st = weken[n] || {}, sc = st.c || {}, sp = st.plan || {}, bezet = {}, ls = st.les || T2.les;
 var plan2 = function (d) { return sp[d.k] || d.plan; }, vrijDag = function (d) { return !!sp[d.k] || !d.moment; };
 var base = {}; T2.parts.concat(ls).forEach(function (q) { base[q.id] = q.base; });
 var cur2 = function (id) { return sc[id] || base[id] || EMPTY; };
+var vol2 = function (key, dag) { return [key + (dag ? '.wod' : '')].concat(dag && cur2(key + '.kr').bron !== 'blok' ? [key + '.kr'] : [], (st.delen || {})[key] || []).some(function (id) { return !!cur2(id).text; }); };
 var best = function (l, score) { return l.slice().sort(function (a, b) { return score(b) - score(a); })[0]; };
 return { week: T2, st: st, doel: bronnen.map(function (x) {
 var y;
 if (x.les) {
 y = best(ls.filter(function (z) { return z.les === x.les.les && !bezet[z.id] && (vrijDag(T2.days[KS.indexOf(z.k)]) || !T2.days[KS.indexOf(z.k)].dicht); }), function (z) { return z.k === x.k ? 1 : 0; });
 if (!y) return { x: x, tekst: 'Geen ' + x.label + ' in week ' + n };
-bezet[y.id] = 1; return { x: x, ok: !cur2(y.id).text, naar: y.id, tekst: DAGEN[KS.indexOf(y.k)] + (cur2(y.id).text ? ', al gevuld' : '') };
+bezet[y.id] = 1; return { x: x, ok: !vol2(y.id), naar: y.id, m: y.id, tekst: DAGEN[KS.indexOf(y.k)] + (vol2(y.id) ? ', al gevuld' : '') };
 }
 var f = parsePlan(x.label).f;
 y = best(T2.days.filter(function (d) { return !bezet[d.k] && vrijDag(d) && parsePlan(plan2(d)).f === f && (f !== 'Geen focus' || d.weekend === dayOf(x.k).weekend); }), function (d) { return (plan2(d) === x.label ? 2 : 0) + (d.k === x.k ? 1 : 0); });
 if (!y) return { x: x, tekst: 'Geen vrije dag met ' + (f === 'Geen focus' ? x.label : f) };
 bezet[y.k] = 1;
-var wVol = !!cur2(y.k + '.wod').text, krVol = !!cur2(y.k + '.kr').text, gaW = x.w && !wVol, gaKr = x.kr && !krVol;
-return { x: x, ok: !!(gaW || gaKr), anders: plan2(y) !== x.label, naar: gaW ? y.k + '.wod' : '', naarKr: gaKr ? y.k + '.kr' : '', tekst: y.dag + (plan2(y) === x.label ? '' : ', daar ' + plan2(y)) + (gaW || gaKr ? (x.kr && !gaKr ? ', alleen de WOD' : x.w && !gaW ? ', alleen kracht/skill' : '') : ', al gevuld') };
+return { x: x, ok: !vol2(y.k, true), anders: plan2(y) !== x.label, naar: y.k, m: y.k + '.wod', tekst: y.dag + (plan2(y) === x.label ? '' : ', daar ' + plan2(y)) + (vol2(y.k, true) ? ', al gevuld' : '') };
 }) };
 };
 v.kopOpen = menu === 'kopie'; v.rijenKop = []; v.weekOpts = []; v.kopLeeg = false; v.kopLabel = ''; v.kopCls = 'b p'; v.kopieer = () => {};
@@ -55,15 +55,20 @@ v.rijenKop = pl2.doel.map(function (d) { return { label: d.x.label, dag: d.x.dag
 v.kopLeeg = !bronnen.length; v.kopLabel = mee.length === 1 ? 'Kopieer 1 les' : 'Kopieer ' + mee.length + ' lessen'; v.kopCls = mee.length ? 'b p' : 'b off';
 v.kopieer = () => {
 if (!mee.length) return;
-var nc = Object.assign({}, pl2.st.c), np = Object.assign({}, pl2.st.p || pl2.week.p);
+var nc = Object.assign({}, pl2.st.c), np = Object.assign({}, pl2.st.p || pl2.week.p), nd = Object.assign({}, pl2.st.delen), nr = s.deelNr || 0;
 var zet = function (id, q, voor) { var cu = curOf(q); nc[id] = Object.assign({}, cu, { weg: false, voor: voor }); delete np[id]; };
-mee.forEach(function (d) { if (d.x.les) zet(d.naar, d.x.les, ''); else { if (d.naar) zet(d.naar, d.x.w, d.x.label); if (d.naarKr) zet(d.naarKr, d.x.kr, d.x.label); } });
-ga(naar, { c: nc, p: np, undo: { text: (mee.length === 1 ? '1 les' : mee.length + ' lessen') + ' gekopieerd uit week ' + wk, snap: { c: pl2.st.c, p: pl2.st.p } } });
+mee.forEach(function (d) {
+// The first part takes the fixed place, every other part gets a place of its own.
+var eerst = d.x.delen.filter(function (q) { return letter(q) === 'M'; })[0] || d.x.delen[0], orde = d.x.les ? [] : ['K'];
+d.x.delen.forEach(function (q) { var l = q === eerst ? 'M' : 'd' + (++nr); orde.push(l); zet(l === 'M' ? d.m : l, q, d.x.les ? '' : d.x.label); });
+if (d.x.delen.length > 1) nd[d.naar] = orde; else delete nd[d.naar];
+});
+ga(naar, { c: nc, p: np, delen: nd, deelNr: nr, undo: { text: (mee.length === 1 ? '1 les' : mee.length + ' lessen') + ' gekopieerd uit week ' + wk, snap: { c: pl2.st.c, p: pl2.st.p, delen: pl2.st.delen } } });
 };
 }
 // From the menu of one lesson: only that lesson is ticked.
 v.days.forEach(function (d) { d.all.forEach(function (q) {
-var id = q.id.replace(/\.kr$/, '.wod'), kan = bronnen.some(function (x) { return x.id === id; }) && !p[q.id] && curOf(partOf(q.id)).bron !== 'blok';
+var id = q.les, kan = bronnen.some(function (x) { return x.id === id; }) && !p[q.id] && curOf(partOf(q.id)).bron !== 'blok';
 q.kopCls = kan ? 'mi' : 'mi off'; q.kopDis = kan ? 'false' : 'true';
 q.kopie = kan ? () => { var o = {}; bronnen.forEach(function (x) { o[x.id] = x.id !== id; }); set({ menu: 'kopie', kop: { uit: o } }); } : () => {};
 }); });
@@ -78,14 +83,14 @@ v.exMsg = ex.msg || ''; v.exHasMsg = !!ex.msg; v.exText = ''; v.exProps = false;
 if (v.expOpen) {
 var regels = function (q) { var cu = curOf(q); return p[q.id] || !cu.text || !visible(q) ? [] : (cu.naam ? [{ t: cu.naam, b: 1 }] : []).concat(cu.text.split('\n').map(function (t) { return { t: t }; })); };
 var exDagen = DAYS.map(function (d) {
-var dicht = isDicht(d.k), a = regels(partOf(d.k + '.kr')), b = regels(partOf(d.k + '.wod')), rij = {};
-les.forEach(function (x) { if (x.k === d.k && !dicht && regels(x).length) rij[x.r] = { kop: x.les, l: regels(x) }; });
-return { kort: d.kort, titel: d.titel, kop: planOf(d.k), kl: dicht || momentOn(d.k) ? 'wk' : /--(\w+)/.exec(typeCol(plan[d.k] || d.plan))[1], l: dicht ? [{ t: d.dicht }] : a.concat(a.length && b.length ? [{ t: '' }] : [], b), rij: exAlle ? rij : {} };
+var dicht = isDicht(d.k), rij = {}, alle = function (key) { return delenVan(key).map(regels).filter(function (l) { return l.length; }).reduce(function (a, l) { return a.concat(a.length ? [{ t: '' }] : [], l); }, []); };
+les.forEach(function (x) { if (x.k === d.k && !dicht && alle(x.id).length) rij[x.r] = { kop: x.les, l: alle(x.id) }; });
+return { kort: d.kort, titel: d.titel, kop: planOf(d.k), kl: dicht || momentOn(d.k) ? 'wk' : /--(\w+)/.exec(typeCol(plan[d.k] || d.plan))[1], l: dicht ? [{ t: d.dicht }] : alle(d.k), rij: exAlle ? rij : {} };
 });
-var inEx = PARTS.filter(function (q) { return !isDicht(q.k) && (exAlle || !q.les) && visible(q); }), naamEx = function (q) { return (q.les || (q.slot === 'kracht' ? 'kracht/skill' : planOf(q.k))) + ' op ' + dayOf(q.k).dag; }, rijtje = function (l) { return l.length > 3 ? l.length + ' lessen' : l.map(naamEx).join(', ').replace(/, ([^,]*)$/, ' en $1'); };
+var inEx = PARTS.filter(function (q) { return !isDicht(q.k) && (exAlle || !q.les) && visible(q); }), naamEx = function (q) { var n = deelNaam(q); return (n ? low(n) + ' van ' : '') + (q.les || planOf(q.k)) + ' op ' + dayOf(q.k).dag; }, rijtje = function (l) { return l.length > 3 ? l.length + (l.some(deelNaam) ? ' delen' : ' lessen') : l.map(naamEx).join(', ').replace(/, ([^,]*)$/, ' en $1'); };
 var exP = inEx.filter(function (q) { return !!p[q.id]; }), exL = inEx.filter(function (q) { return !p[q.id] && !curOf(q).text && q.slot !== 'kracht'; });
 v.exProps = exP.length > 0; v.exPropText = cap(rijtje(exP)) + (exP.length === 1 ? ' is nog een voorstel en gaat niet mee.' : ' zijn nog voorstellen en gaan niet mee.'); v.exLeeg = exL.length > 0; v.exLeegText = 'Nog leeg: ' + rijtje(exL) + '.';
-v.exText = 'Week ' + wk + ', ' + datumVan(wk) + '\n\n' + exDagen.map(function (d) { return [{ kop: d.kop, l: d.l }].concat(Object.keys(d.rij).map(function (r) { return d.rij[r]; })).filter(function (x) { return x.l.length; }).map(function (x, i) { return (i ? x.kop : d.titel.split(' ')[0] + ', ' + x.kop) + '\n' + x.l.map(function (y) { return y.t; }).join('\n'); }).join('\n\n'); }).filter(Boolean).join('\n\n');
+v.exText = 'Week ' + wk + ', ' + datumVan(wk) + '\n\n' + exDagen.map(function (d) { return [{ kop: d.kop, l: d.l }].concat(Object.keys(d.rij).map(function (r) { return d.rij[r]; })).filter(function (x) { return x.l.length; }).map(function (x, i) { return (i ? x.kop : d.titel.split(' ')[0] + ', ' + x.kop) + '\n' + x.l.map(function (y) { return y.b ? '*' + y.t + '*' : voorApp(y.t); }).join('\n'); }).join('\n\n'); }).filter(Boolean).join('\n\n');
 v.exRef = function (el) { if (el) tekenWeek(el, 'Week ' + wk, datumJaar(wk), exDagen); };
 var klaar = function (goed, fout, werk) { var ok = zetEx({ msg: goed }), nee = zetEx({ msg: fout }); try { werk().then(ok, nee); } catch (e) { nee(); } };
 var beeld = function () { return new Promise(function (ok) { document.querySelector('.exc').toBlob(ok, 'image/png'); }); };

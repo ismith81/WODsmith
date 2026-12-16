@@ -141,8 +141,9 @@ var fillish = function (w) { return /^\d/.test(w) || !!FILL[w] || (w.length > 4 
 // ken = what the coach already answered: key -> movement name, or false for plain text.
 // Returns the pieces worth knowing about: { s, e, naam } counts, { s, e, vraag, key, near, has } does not.
 var recog = function (line, ken) {
+// The bold marks count as a space, so every position stays the same.
 var out = [], off = 0;
-line.split(/[,+:;]/).forEach(function (part) {
+line.replace(/\*/g, ' ').split(/[,+:;]/).forEach(function (part) {
 var T = toks(part), hits = [], i = 0, j, k;
 while (i < T.length) {
 for (j = Math.min(T.length, i + 9), k = ''; j > i; j--) {
@@ -159,7 +160,7 @@ var los = run.some(function (h) { return h.los; }), has = run.filter(function (h
 if (!los) has.forEach(function (h) { out.push({ s: off + T[h.i].s, e: off + T[h.j - 1].e, naam: h.naam }); });
 else if (amount || has.length) {
 var a = run[0].i, b = run[run.length - 1].j, key = T.slice(a, b).map(function (t) { return t.w; }).join('');
-if (key.length > 2) out.push({ s: off + T[a].s, e: off + T[b - 1].e, vraag: part.slice(T[a].s, T[b - 1].e), key: key, near: nearOf(key), has: has.length ? has[has.length - 1].naam : '' });
+if (key.length > 2) out.push({ s: off + T[a].s, e: off + T[b - 1].e, vraag: part.slice(T[a].s, T[b - 1].e).replace(/\s+/g, ' '), key: key, near: nearOf(key), has: has.length ? has[has.length - 1].naam : '' });
 }
 run = [];
 };
@@ -181,16 +182,48 @@ var asksIn = function (text, ken) { var out = []; recogText(text, ken).forEach(f
 var schrijf = function (naam) { return ROW[naam] ? ROW[naam][6] : naam; };
 // Replaces every piece the test accepts, last one first so the positions stay right.
 var swapIn = function (text, ken, test, to) {
-return text.split('\n').map(function (l) { recog(l, ken).filter(test).reverse().forEach(function (x) { l = l.slice(0, x.s) + to + l.slice(x.e); }); return l; }).join('\n');
+return text.split('\n').map(function (l) { recog(l, ken).filter(test).reverse().forEach(function (x) {
+// A piece that holds one bold mark gets it back, before or after the new name.
+var los = l.slice(x.s, x.e).split('**').length % 2 === 0, dicht = l.slice(0, x.s).split('**').length % 2 === 0;
+l = l.slice(0, x.s) + (los && !dicht ? '**' : '') + to + (los && dicht ? '**' : '') + l.slice(x.e);
+}); return l; }).join('\n');
+};
+// Bold is the only markup: **text**, within one line. A single star stays a star.
+var VET = /\*\*([^\s*](?:[^*]*[^\s*])?)\*\*/g;
+var vetRuns = function (line) {
+var out = [], at = 0; line.replace(VET, function (m, t, i) { if (i > at) out.push({ t: line.slice(at, i) }); out.push({ t: t, b: 1 }); at = i + m.length; return m; });
+if (at < line.length || !out.length) out.push({ t: line.slice(at) }); return out;
+};
+var vetSegs = function (line) { return { segs: vetRuns(line || ' ').map(function (r) { return { t: r.t, cls: r.b ? 'vet' : '' }; }) }; };
+// WhatsApp writes bold with one star.
+var voorApp = function (text) { return text.replace(VET, '*$1*'); };
+// Ctrl+B or the B button: bold on or off for the selection, or for the word at the caret. Several lines each get their own marks.
+var zetVet = function (text, s, e) {
+if (s === e) { while (s && /\S/.test(text[s - 1])) s--; while (e < text.length && /\S/.test(text[e])) e++; }
+while (s < e && /\s/.test(text[s])) s++; while (e > s && /\s/.test(text[e - 1])) e--;
+if (s === e) return { text: text.slice(0, s) + '****' + text.slice(s), s: s + 2, e: s + 2 };
+if (text.slice(s - 2, s) === '**' && text.slice(e, e + 2) === '**') { s -= 2; e += 2; }
+var L = text.slice(s, e).split('\n'), vol = function (l) { return !l.trim() || /^\s*\*\*[^*]+\*\*\s*$/.test(l); }, uit = L.every(vol);
+var nieuw = L.map(function (l) { var k = l.split('**').join(''); return uit || !k.trim() ? k : k.replace(/^(\s*)(.*?)(\s*)$/, '$1**$2**$3'); }).join('\n'), rand = uit || L.length > 1 ? 0 : 2;
+return { text: text.slice(0, s) + nieuw + text.slice(e), s: s + rand, e: s + nieuw.length - rand };
 };
 var segsOf = function (line, ken, cls, ask) {
-var out = [], at = 0, stil = function () {};
+var out = [], stil = function () {}, van = 0, knip = [];
+line.replace(VET, function (m, t, i) { knip.push([i, i + m.length]); return m; });
+// Cuts a piece at the bold marks, and leaves the marks out.
+var duw = function (tot, c, go) {
+knip.concat([[tot, tot]]).forEach(function (b) {
+if (b[0] >= van && b[0] < tot) { if (b[0] > van) out.push({ t: line.slice(van, b[0]), cls: c, go: go }); van = b[0] + 2; }
+if (b[0] < van && b[1] > van && b[1] - 2 <= tot && b[1] > b[0]) { if (b[1] - 2 > van) out.push({ t: line.slice(van, b[1] - 2), cls: (c + ' vet').trim(), go: go }); van = b[1]; }
+});
+if (tot > van) { var in1 = knip.some(function (b) { return b[0] < van && b[1] > van; }); out.push({ t: line.slice(van, tot), cls: (c + (in1 ? ' vet' : '')).trim(), go: go }); van = tot; }
+};
 recog(line, ken).forEach(function (x) {
 var c = cls(x); if (!c) return;
-if (x.s > at) out.push({ t: line.slice(at, x.s), cls: '', go: stil });
-out.push({ t: line.slice(x.s, x.e), cls: c, go: x.vraag ? ask(x) : stil }); at = x.e;
+if (x.s > van) duw(x.s, '', stil);
+duw(x.e, c, x.vraag ? ask(x) : stil);
 });
-if (at < line.length || !out.length) out.push({ t: line.slice(at) || ' ', cls: '', go: stil });
+duw(line.length, '', stil); if (!out.length) out.push({ t: ' ', cls: '', go: stil });
 return { segs: out };
 };
 // Completes the words before the caret, only at the end of a line and only from the coach's own list.
@@ -217,9 +250,11 @@ var noFocus = function (el) { if (el) el.removeAttribute('data-open'); };
 // Typing help for one textarea. write(text) stores it; the caret goes back behind the inserted name.
 var typeHelp = function (text, pos, ken, write, stop) {
 var sugs = sugsOf(text, pos, ken);
+var vet = function (el) { if (!el || !el.setSelectionRange) return; var g = zetVet(text, el.selectionStart, el.selectionEnd); write(g.text); setTimeout(function () { el.focus(); el.setSelectionRange(g.s, g.e); }, 0); };
 var take = function (g) { var el = typeof document !== 'undefined' ? document.activeElement : null; write(g.text); if (el && el.setSelectionRange) setTimeout(function () { el.setSelectionRange(g.pos, g.pos); }, 0); };
 return { hasSug: sugs.length > 0, sugs: sugs.map(function (g, i) { return { naam: g.naam, eerste: i === 0, hold: function (e) { if (e && e.preventDefault) e.preventDefault(); }, go: function () { take(g); } }; }),
-key: function (e) { if (!sugs.length) return; if (e.key === 'Tab' && !e.shiftKey) { e.preventDefault(); take(sugs[0]); } else if (e.key === 'Escape') stop(); } };
+hold: function (e) { if (e && e.preventDefault) e.preventDefault(); }, vet: function () { vet(document.activeElement); },
+key: function (e) { if ((e.ctrlKey || e.metaKey) && !e.altKey && (e.key === 'b' || e.key === 'B')) { e.preventDefault(); return vet(e.target); } if (!sugs.length) return; if (e.key === 'Tab' && !e.shiftKey) { e.preventDefault(); take(sugs[0]); } else if (e.key === 'Escape') stop(); } };
 };
 // The question about one unknown piece. Every answer is stored in ken and then holds everywhere.
 var askOf = function (x, ken, act, keys, fix) {
