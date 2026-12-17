@@ -1,7 +1,7 @@
 // Previous and next week, copy to another week, export. Runs after week-logic.js.
 var ga = function (n, extra) {
 var o = {}, doel = weken[n] || {}; WK.forEach(function (x) { o[x] = doel[x]; });
-set(Object.assign({ weken: put0(s.weken || {}, wk, slice()) }, o, { wk: n, undo: null, note: null, menu: null, editing: null, esnap: null, drag: null, dragLes: null, over: null }, extra));
+set(Object.assign({ weken: put0(s.weken || {}, wk, slice()) }, o, { wk: n, undo: null, note: null, menu: null, editing: null, esnap: null, sleepLes: null, sleepDeel: null, opDeel: null, over: null }, extra));
 };
 v.wk = wk; v.datum = datumJaar(wk); v.tplText = 'Week ' + tplNr(wk) + ' van 12 in je weekritme';
 v.kanTerug = wk > EERSTE; v.kanVerder = wk < LAATSTE; v.terugDis = v.kanTerug ? 'false' : 'true'; v.verderDis = v.kanVerder ? 'false' : 'true'; v.terugCls = v.kanTerug ? 'ib' : 'ib off'; v.verderCls = v.kanVerder ? 'ib' : 'ib off';
@@ -17,7 +17,7 @@ DAYS.forEach(function (d) {
 if (isDicht(d.k)) return;
 // All fixed parts of a lesson go along, in the same order. A block fills its own part in every week.
 var los = function (key) { return delenVan(key).filter(function (x) { return curOf(x).text && !p[x.id] && curOf(x).bron !== 'blok'; }); };
-if (!momentOn(d.k) && los(d.k).length) bronnen.push({ id: d.k, label: planOf(d.k), dag: d.dag, k: d.k, delen: los(d.k) });
+if (!momentOn(d.k) && planOf(d.k) !== GEEN && los(d.k).length) bronnen.push({ id: d.k, label: planOf(d.k), dag: d.dag, k: d.k, delen: los(d.k) });
 les.filter(function (x) { return x.k === d.k && los(x.id).length; }).sort(function (a, b) { return a.r - b.r; }).forEach(function (x) { bronnen.push({ id: x.id, label: x.les, dag: d.dag, k: d.k, les: x, delen: los(x.id) }); });
 });
 var plaatsen = function (n) {
@@ -25,17 +25,17 @@ var T2 = weekNr(n), st = weken[n] || {}, sc = st.c || {}, sp = st.plan || {}, be
 var plan2 = function (d) { return sp[d.k] || d.plan; }, vrijDag = function (d) { return !!sp[d.k] || !d.moment; };
 var base = {}; T2.parts.concat(ls).forEach(function (q) { base[q.id] = q.base; });
 var cur2 = function (id) { return sc[id] || base[id] || EMPTY; };
-var vol2 = function (key, dag) { return [key + (dag ? '.wod' : '')].concat(dag && cur2(key + '.kr').bron !== 'blok' ? [key + '.kr'] : [], (st.delen || {})[key] || []).some(function (id) { return !!cur2(id).text; }); };
+var vol2 = function (key, dag) { return [key + (dag ? '.wod' : '')].concat(cur2(key + '.kr').bron !== 'blok' ? [key + '.kr'] : [], (st.delen || {})[key] || []).some(function (id) { return !!cur2(id).text; }); };
 var best = function (l, score) { return l.slice().sort(function (a, b) { return score(b) - score(a); })[0]; };
 return { week: T2, st: st, doel: bronnen.map(function (x) {
 var y;
-if (x.les) {
-y = best(ls.filter(function (z) { return z.les === x.les.les && !bezet[z.id] && (vrijDag(T2.days[KS.indexOf(z.k)]) || !T2.days[KS.indexOf(z.k)].dicht); }), function (z) { return z.k === x.k ? 1 : 0; });
+if (x.les || !isWod(x.label)) {
+y = best(ls.filter(function (z) { return z.les === x.label && !bezet[z.id] && (vrijDag(T2.days[KS.indexOf(z.k)]) || !T2.days[KS.indexOf(z.k)].dicht); }), function (z) { return z.k === x.k ? 1 : 0; });
 if (!y) return { x: x, tekst: 'Geen ' + x.label + ' in week ' + n };
 bezet[y.id] = 1; return { x: x, ok: !vol2(y.id), naar: y.id, m: y.id, tekst: DAGEN[KS.indexOf(y.k)] + (vol2(y.id) ? ', al gevuld' : '') };
 }
 var f = parsePlan(x.label).f;
-y = best(T2.days.filter(function (d) { return !bezet[d.k] && vrijDag(d) && parsePlan(plan2(d)).f === f && (f !== 'Geen focus' || d.weekend === dayOf(x.k).weekend); }), function (d) { return (plan2(d) === x.label ? 2 : 0) + (d.k === x.k ? 1 : 0); });
+y = best(T2.days.filter(function (d) { return !bezet[d.k] && vrijDag(d) && isWod(plan2(d)) && parsePlan(plan2(d)).f === f && (f !== 'Geen focus' || d.weekend === dayOf(x.k).weekend); }), function (d) { return (plan2(d) === x.label ? 2 : 0) + (d.k === x.k ? 1 : 0); });
 if (!y) return { x: x, tekst: 'Geen vrije dag met ' + (f === 'Geen focus' ? x.label : f) };
 bezet[y.k] = 1;
 return { x: x, ok: !vol2(y.k, true), anders: plan2(y) !== x.label, naar: y.k, m: y.k + '.wod', tekst: y.dag + (plan2(y) === x.label ? '' : ', daar ' + plan2(y)) + (vol2(y.k, true) ? ', al gevuld' : '') };
@@ -59,8 +59,8 @@ var nc = Object.assign({}, pl2.st.c), np = Object.assign({}, pl2.st.p || pl2.wee
 var zet = function (id, q, voor) { var cu = curOf(q); nc[id] = Object.assign({}, cu, { weg: false, voor: voor }); delete np[id]; };
 mee.forEach(function (d) {
 // The first part takes the fixed place, every other part gets a place of its own.
-var eerst = d.x.delen.filter(function (q) { return letter(q) === 'M'; })[0] || d.x.delen[0], orde = d.x.les ? [] : ['K'];
-d.x.delen.forEach(function (q) { var l = q === eerst ? 'M' : 'd' + (++nr); orde.push(l); zet(l === 'M' ? d.m : l, q, d.x.les ? '' : d.x.label); });
+var eerst = d.x.delen.filter(function (q) { return letter(q) === 'M'; })[0] || d.x.delen[0], orde = ['K'];
+d.x.delen.forEach(function (q) { var l = q === eerst ? 'M' : 'd' + (++nr); orde.push(l); zet(l === 'M' ? d.m : l, q, d.x.label); });
 if (d.x.delen.length > 1) nd[d.naar] = orde; else delete nd[d.naar];
 });
 ga(naar, { c: nc, p: np, delen: nd, deelNr: nr, undo: { text: (mee.length === 1 ? '1 les' : mee.length + ' lessen') + ' gekopieerd uit week ' + wk, snap: { c: pl2.st.c, p: pl2.st.p, delen: pl2.st.delen } } });
@@ -84,10 +84,10 @@ if (v.expOpen) {
 var regels = function (q) { var cu = curOf(q); return p[q.id] || !cu.text || !visible(q) ? [] : (cu.naam ? [{ t: cu.naam, b: 1 }] : []).concat(cu.text.split('\n').map(function (t) { return { t: t }; })); };
 var exDagen = DAYS.map(function (d) {
 var dicht = isDicht(d.k), rij = {}, alle = function (key) { return delenVan(key).map(regels).filter(function (l) { return l.length; }).reduce(function (a, l) { return a.concat(a.length ? [{ t: '' }] : [], l); }, []); };
-les.forEach(function (x) { if (x.k === d.k && !dicht && alle(x.id).length) rij[x.r] = { kop: x.les, l: alle(x.id) }; });
-return { kort: d.kort, titel: d.titel, kop: planOf(d.k), kl: dicht || momentOn(d.k) ? 'wk' : /--(\w+)/.exec(typeCol(plan[d.k] || d.plan))[1], l: dicht ? [{ t: d.dicht }] : alle(d.k), rij: exAlle ? rij : {} };
+les.forEach(function (x) { if (x.k === d.k && !dicht && alle(x.id).length) rij[x.r] = { kop: x.les, kl: typeVan(x.les).kl, l: alle(x.id) }; });
+return { kort: d.kort, titel: d.titel, kop: planOf(d.k) === GEEN ? '' : planOf(d.k), kl: dicht || momentOn(d.k) ? 'wk' : /--(\w+)/.exec(typeCol(plan[d.k] || d.plan))[1], l: dicht ? [{ t: d.dicht }] : alle(d.k), rij: exAlle ? rij : {} };
 });
-var inEx = PARTS.filter(function (q) { return !isDicht(q.k) && (exAlle || !q.les) && visible(q); }), naamEx = function (q) { var n = deelNaam(q); return (n ? low(n) + ' van ' : '') + (q.les || planOf(q.k)) + ' op ' + dayOf(q.k).dag; }, rijtje = function (l) { return l.length > 3 ? l.length + (l.some(deelNaam) ? ' delen' : ' lessen') : l.map(naamEx).join(', ').replace(/, ([^,]*)$/, ' en $1'); };
+var inEx = PARTS.filter(function (q) { return !isDicht(q.k) && (exAlle || !q.les) && visible(q) && typeVanDeel(q) !== GEEN; }), naamEx = function (q) { var n = deelNaam(q); return (n ? low(n) + ' van ' : '') + (q.les || planOf(q.k)) + ' op ' + dayOf(q.k).dag; }, rijtje = function (l) { return l.length > 3 ? l.length + (l.some(deelNaam) ? ' delen' : ' lessen') : l.map(naamEx).join(', ').replace(/, ([^,]*)$/, ' en $1'); };
 var exP = inEx.filter(function (q) { return !!p[q.id]; }), exL = inEx.filter(function (q) { return !p[q.id] && !curOf(q).text && q.slot !== 'kracht'; });
 v.exProps = exP.length > 0; v.exPropText = cap(rijtje(exP)) + (exP.length === 1 ? ' is nog een voorstel en gaat niet mee.' : ' zijn nog voorstellen en gaan niet mee.'); v.exLeeg = exL.length > 0; v.exLeegText = 'Nog leeg: ' + rijtje(exL) + '.';
 v.exText = 'Week ' + wk + ', ' + datumVan(wk) + '\n\n' + exDagen.map(function (d) { return [{ kop: d.kop, l: d.l }].concat(Object.keys(d.rij).map(function (r) { return d.rij[r]; })).filter(function (x) { return x.l.length; }).map(function (x, i) { return (i ? x.kop : d.titel.split(' ')[0] + ', ' + x.kop) + '\n' + x.l.map(function (y) { return y.b ? '*' + y.t + '*' : voorApp(y.t); }).join('\n'); }).join('\n\n'); }).filter(Boolean).join('\n\n');

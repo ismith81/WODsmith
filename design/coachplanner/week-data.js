@@ -96,19 +96,19 @@ parts.push({ id: d.k + '.wod', k: d.k, slot: 'wod', base: m ? { naam: m.naam, te
 });
 // Lessons that take turns change places every week. No Powerlift and Oly in the holiday weeks.
 var les = Object.keys(ROOSTER).filter(function (key) { return +key[0] < 3 || n < 30 || n > 33; }).map(function (key) {
-var x = ROOSTER[key], t = SPEC.filter(function (y) { return y.id === (x.met && tplNr(n) % 2 === 0 ? x.met : x.id); })[0], k = KS[+key[2]];
-return { id: k + '.' + t.slot, k: k, r: +key[0], slot: t.slot, les: t.naam, base: maak(inh[k + '.' + t.slot]) };
+var x = ROOSTER[key], t = typeVan(x.met && tplNr(n) % 2 === 0 ? x.met : x.id), k = KS[+key[2]], slot = t.slot || 'r' + key[0];
+return { id: k + '.' + slot, k: k, r: +key[0], slot: slot, les: t.naam, base: maak(inh[k + '.' + slot]) };
 });
 var p = {}; if (n === 20) { p['di.wod'] = { i: 0 }; p['vr.wod'] = { i: 0 }; } else if (n > 22 && n < 29) KS.forEach(function (k, i) { if (!days[i].moment) p[k + '.wod'] = { i: n % 2 }; });
 return { n: n, days: days, parts: parts, les: les, p: p, blok: blok };
 };
-// Walks the opened weeks in order: a block week counts as skipped when no block part is left in it. A closed day the coach opened counts again.
+// Walks the opened weeks in order: a block week counts as skipped when no block part is left in it, on any row. A closed day the coach opened counts again.
 var jaarVan = function (weken) {
 var skips = [], ns = Object.keys(weken).map(Number).sort(function (a, b) { return a - b; });
 var force = ns.filter(function (n) { var pl = weken[n].plan || {}; return KS.some(function (k, i) { return pl[k] && DI[n + '-' + i]; }); });
 ns.forEach(function (n) {
 var c = weken[n].c || {}, kr = weekVan(n, layout(skips, force).occ).parts.filter(function (q) { return q.slot === 'kracht'; });
-if (kr.some(function (q) { return q.base.bron === 'blok'; }) && !kr.some(function (q) { var x = c[q.id] || q.base; return x.bron === 'blok' && x.text; })) skips.push(n);
+if (kr.some(function (q) { return q.base.bron === 'blok'; }) && !kr.some(function (q) { var x = c[q.id] || q.base; return x.bron === 'blok' && x.text; }) && !Object.keys(c).some(function (id) { return c[id].bron === 'blok' && c[id].text; })) skips.push(n);
 });
 return { skips: skips, force: force };
 };

@@ -15,7 +15,7 @@ return uit;
 };
 var breekAlles = function (l) { return l.reduce(function (a, x) { return a.concat(breek(x)); }, []); };
 var nrs = []; dagen.forEach(function (d) { Object.keys(d.rij).forEach(function (r) { if (nrs.indexOf(+r) < 0) nrs.push(+r); }); }); nrs.sort(function (a, b) { return a - b; });
-var rijen = [dagen.map(function (d) { return { kop: d.kop, kl: TEKENKL[d.kl], l: breekAlles(d.l) }; })].concat(nrs.map(function (r) { return dagen.map(function (d) { var x = d.rij[r]; return x ? { kop: x.kop, l: breekAlles(x.l) } : null; }); }));
+var rijen = [dagen.map(function (d) { return !d.kop ? null : { kop: d.kop, kl: TEKENKL[d.kl], l: breekAlles(d.l) }; })].concat(nrs.map(function (r) { return dagen.map(function (d) { var x = d.rij[r]; return x ? { kop: x.kop, kl: TEKENKL[x.kl], l: breekAlles(x.l) } : null; }); }));
 var hoog = rijen.map(function (r) { return 28 + 8 + RH * Math.max.apply(null, r.map(function (x) { return x ? x.l.length : 0; })) + 12; });
 var H = M + 44 + 24 + hoog.reduce(function (a, b) { return a + b; }, 0) + M;
 el.width = B * 2; el.height = H * 2; g.scale(2, 2); g.fillStyle = '#FFFFFF'; g.fillRect(0, 0, B, H); g.textBaseline = 'middle';
@@ -25,7 +25,7 @@ var y = M + 44; dagen.forEach(function (d, i) { schrijfop(d.kort, M + i * KOL + 
 var top = y;
 rijen.forEach(function (r, j) { r.forEach(function (x, i) {
 var X = M + i * KOL; if (!x) return;
-g.fillStyle = x.kl || '#E7E7EA'; g.fillRect(X, y, KOL, 28); schrijfop(x.kop, X + PAD, y + 15, '600 14', x.kl ? '#FFFFFF' : '#18181B');
+g.fillStyle = x.kl; g.fillRect(X, y, KOL, 28); schrijfop(x.kop, X + PAD, y + 15, '600 14', '#FFFFFF');
 x.l.forEach(function (l, n) { l.forEach(function (w) { schrijfop(w.t, X + PAD + w.x, y + 28 + 8 + RH * n + 10, (w.b ? '600' : '400') + ' 14', '#18181B'); }); });
 }); y += hoog[j]; });
 g.strokeStyle = '#D4D4D8'; g.lineWidth = 1; for (var i = 0; i <= 7; i++) { g.beginPath(); g.moveTo(M + i * KOL, top); g.lineTo(M + i * KOL, y); g.stroke(); }
