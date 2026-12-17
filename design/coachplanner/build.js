@@ -4,6 +4,7 @@ const path = require('path');
 const OUT = path.join(__dirname, 'project');
 
 const P = {
+  check: '<path d="M20 6 9 17l-5-5"/>',
   trash: '<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>',
   copy: '<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
   more: '<circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>',
@@ -208,7 +209,7 @@ ${sqLegend('box-shadow: inset 0 0 0 1.5px var(--kort)', 'Leeg vak uit het weekri
 <div style="display: flex; align-items: center; gap: 10px"><span class="sq" style="background: var(--int)"><span class="evd"></span></span>Moment</div>
 ${sqLegend('background: repeating-linear-gradient(45deg, var(--ln2) 0 2px, transparent 2px 5px); box-shadow: inset 0 0 0 1px var(--ln2)', 'Dicht')}
 <div style="height: 1px; background: var(--ln); margin: 2px 0"></div>
-${new Function(PLAN + ';return kleurUitleg(TYPEN)')().map((x) => `<div style="display: flex; align-items: baseline; gap: 10px"><span class="cm" style="background: var(--${x.kl})"></span><span>${x.naam}<span class="hint" style="display: block">${x.uit}</span></span></div>`).join('\n')}
+${new Function(PLAN + ';return kleurUitleg(TYPEN.filter(function (x) { return x.telt; }))')().map((x) => `<div style="display: flex; align-items: baseline; gap: 10px"><span class="cm" style="background: var(--${x.kl})"></span><span>${x.naam}<span class="hint" style="display: block">${x.uit}</span></span></div>`).join('\n')}
 <div style="height: 1px; background: var(--ln); margin: 2px 0"></div>
 <div style="color: var(--tx2)">De grijze balk is een trainingsblok. Het rondje is de test of retest. Gestippeld is een overgeslagen week, door jou of door een gesloten blokdag. Het blok schuift dan op, met de blokken erna.</div>
 </div>
@@ -338,28 +339,33 @@ v.yearOpen = menu === 'year'; v.toggleYear = toggle('year');`);
 
 // ---------- Opzet ----------
 const tr = (cells) => '<tr>' + cells.map((c, i) => i === 0 ? `<th scope="row" style="font-weight: 500">${c}</th>` : `<td>${c || '<br>'}</td>`).join('') + '</tr>';
-// One menu with every lesson type in its two groups, the same in Week and in Weekritme.
-const kiezer = (o) => `<sc-for list="{{${o}.groepen}}" as="y" hint-placeholder-count="2"><div class="mh">{{y.kop}}</div><div class="tk"><sc-for list="{{y.opts}}" as="e" hint-placeholder-count="4"><button class="{{e.cls}}" title="{{e.titel}}" aria-pressed="{{e.on}}" onClick="{{e.go}}"><span class="cm" style="background: {{e.col}}"></span>{{e.naam}}</button></sc-for></div></sc-for>`;
+// One menu with every lesson type in the coach's order, the same in Week and in Weekritme.
+const kiezer = (o) => `<div class="tk"><sc-for list="{{${o}.keuze}}" as="e" hint-placeholder-count="4"><button class="{{e.cls}}" title="{{e.titel}}" aria-pressed="{{e.on}}" onClick="{{e.go}}"><span class="cm" style="background: {{e.col}}"></span>{{e.naam}}</button></sc-for></div>`;
 const KIESCSS = '.tk{display:grid;grid-template-columns:1fr 1fr;gap:2px}.mi.on{background:var(--hv);font-weight:500}';
-// A lesson type is a row to read, with one window to edit it: the same for a WOD and a specialty.
-const typRij = (velden) => `<tr><th scope="row"><span style="display: flex; align-items: center; gap: 10px; font-weight: 500"><span style="width: 12px; height: 12px; border-radius: 3px; flex-shrink: 0; background: {{x.col}}"></span>{{x.naam}}</span></th>
-${velden ? '<sc-for list="{{x.velden}}" as="f" hint-placeholder-count="3"><td title="{{f.titel}}">{{f.toon}}</td></sc-for>' : ''}<td style="font-size: 12px; line-height: 16px; padding-top: 8px; padding-bottom: 8px"><span style="{{x.uitSt}}">{{x.uitToon}}</span></td><td style="color: var(--tx2)">{{x.gebruik}}</td>
-<td style="position: relative; white-space: nowrap; text-align: right; padding-left: 0"><button class="ib" style="width: 28px; height: 28px" aria-label="Bewerk {{x.naam}}" title="Bewerk" aria-expanded="{{x.open}}" onClick="{{x.pick}}">${I('pen', 14)}</button><button class="{{x.wegCls}}" style="width: 28px; height: 28px" aria-label="Verwijder {{x.naam}}" title="{{x.wegTitel}}" aria-disabled="{{x.wegDis}}" onClick="{{x.weg}}">${I('x', 14)}</button>
-<sc-if value="{{x.open}}" hint-placeholder-val="{{ false }}"><div class="pop" role="group" tabindex="-1" ref="{{x.ref}}" aria-label="Bewerk {{x.naam}}" style="outline: none; width: 328px; box-sizing: border-box; padding: 12px; gap: 10px; white-space: normal; text-align: left; font-size: 13px; color: var(--tx)">
-<div style="display: flex; align-items: center; justify-content: space-between; margin: -4px -4px -4px 0"><strong style="font-weight: 600">${velden ? 'WOD' : 'Specialty'}</strong><button class="ib" style="width: 28px; height: 28px" aria-label="Sluit" onClick="{{x.sluit}}">${I('x', 14)}</button></div>
-<label class="lb">Naam<input class="fld" value="{{x.naamNu}}" onChange="{{x.setNaam}}" onBlur="{{x.naamUit}}" onKeyDown="{{x.naamKey}}"></label>
-<sc-if value="{{x.naamHint}}" hint-placeholder-val="{{ false }}"><div class="hint" role="status" style="color: var(--at)">{{x.naamHint}}</div></sc-if>
-<div class="lb" role="group" aria-label="Kleur van {{x.naam}}">Kleur<div style="display: flex; margin-left: -6px"><sc-for list="{{x.kleuren}}" as="k" hint-placeholder-count="10"><button class="{{k.cls}}" title="{{k.label}}" aria-label="{{k.label}}" aria-pressed="{{k.on}}" onClick="{{k.go}}"><span style="background: {{k.col}}"></span></button></sc-for></div>
-<sc-if value="{{x.klHint}}" hint-placeholder-val="{{ false }}"><div class="hint" role="status">{{x.klHint}}</div></sc-if>
-<sc-if value="{{x.ookToon}}" hint-placeholder-val="{{ false }}"><button class="b" style="height: auto; min-height: 32px; padding: 5px 10px; white-space: normal; text-align: left" onClick="{{x.ookZet}}">{{x.ookTekst}}</button></sc-if></div>
-${velden ? `<sc-for list="{{x.velden}}" as="f" hint-placeholder-count="3"><label class="lb">{{f.naam}}<sc-if value="{{f.kies}}" hint-placeholder-val="{{ true }}"><select class="fld" aria-label="{{f.label}}" value="{{f.val}}" onChange="{{f.zet}}"><option value="">Geen</option><sc-for list="{{f.opts}}" as="o" hint-placeholder-count="4"><option value="{{o.v}}">{{o.t}}</option></sc-for><option value="+">Nieuw…</option></select></sc-if><sc-if value="{{f.typ}}" hint-placeholder-val="{{ false }}"><input class="fld" ref="{{f.ref}}" aria-label="{{f.label}}" onBlur="{{f.klaar}}" onKeyDown="{{f.key}}"></sc-if></label></sc-for>
-` : ''}<label class="lb">Omschrijving<textarea class="fld" style="height: 76px; padding: 6px 8px; line-height: 20px; resize: none" placeholder="{{x.uitPh}}" value="{{x.uitNu}}" onChange="{{x.setUit}}" onBlur="{{x.uitKlaar}}" onKeyDown="{{x.uitKey}}"></textarea></label>
-</div></sc-if></td></tr>`;
-const typNieuw = (o, tekst) => `<div style="position: relative; align-self: flex-start"><button class="b" aria-expanded="{{${o}.open}}" onClick="{{${o}.toggle}}">${I('plus', 14)}${tekst}</button>
+// A row to read with one window to edit it, the same for a lesson type and a category.
+const bewerkCel = (titel, velden) => `<td style="position: relative; white-space: nowrap; text-align: right; padding-left: 0"><button class="ib" style="width: 28px; height: 28px" aria-label="Bewerk {{x.naam}}" title="Bewerk" aria-expanded="{{x.open}}" onClick="{{x.pick}}">${I('pen', 14)}</button><button class="{{x.wegCls}}" style="width: 28px; height: 28px" aria-label="Verwijder {{x.naam}}" title="{{x.wegTitel}}" aria-disabled="{{x.wegDis}}" onClick="{{x.weg}}">${I('x', 14)}</button>
+<sc-if value="{{x.open}}" hint-placeholder-val="{{ false }}"><div class="pop" role="group" tabindex="-1" ref="{{x.ref}}" aria-label="Bewerk {{x.naam}}" style="outline: none; width: 328px; box-sizing: border-box; padding: 12px; gap: 10px; white-space: normal; text-align: left; font-size: 13px; color: var(--tx); cursor: default">
+<div style="display: flex; align-items: center; justify-content: space-between; margin: -4px -4px -4px 0"><strong style="font-weight: 600">${titel}</strong><button class="ib" style="width: 28px; height: 28px" aria-label="Sluit" onClick="{{x.sluit}}">${I('x', 14)}</button></div>
+${velden}
+</div></sc-if></td>`;
+const ja = (v) => `<td><sc-if value="{{${v}}}" hint-placeholder-val="{{ true }}"><span role="img" aria-label="Ja" style="display: inline-flex; vertical-align: middle; color: var(--tx2)">${I('check', 14)}</span></sc-if></td>`;
+const omTd = 'style="font-size: 12px; line-height: 16px; padding-top: 8px; padding-bottom: 8px"';
+const typRij = `<tr class="{{x.rijCls}}" draggable="{{x.sleep}}" onDragStart="{{x.start}}" onDragEnd="{{x.einde}}" onDragEnter="{{x.over}}" onDragOver="{{x.over}}" onDrop="{{x.drop}}"><th scope="row"><span style="display: flex; align-items: center; gap: 10px; font-weight: 500"><span style="width: 12px; height: 12px; border-radius: 3px; flex-shrink: 0; background: {{x.col}}"></span>{{x.naam}}</span></th>
+<td title="{{x.catTitel}}">{{x.catT}}</td><td style="white-space: nowrap">{{x.tijdT}}</td>${ja('x.kr')}${ja('x.telt')}<td ${omTd}><span style="{{x.uitSt}}">{{x.uitToon}}</span></td><td style="color: var(--tx2)">{{x.gebruik}}</td>
+${bewerkCel('Lestype', `<label class="lb">Naam<input class="fld" value="{{x.naamNu}}" onChange="{{x.setNaam}}" onBlur="{{x.naamUit}}" onKeyDown="{{x.naamKey}}"></label>
+<div class="hint" role="status" style="{{x.naamSt}}">{{x.naamHint}}</div>
+<div class="lb" role="group" aria-label="Kleur van {{x.naam}}">Kleur<div style="display: flex; margin-left: -6px"><sc-for list="{{x.kleuren}}" as="k" hint-placeholder-count="10"><button class="{{k.cls}}" title="{{k.label}}" aria-label="{{k.label}}" aria-pressed="{{k.on}}" onClick="{{k.go}}"><span style="background: {{k.col}}"></span></button></sc-for></div></div>
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px"><sc-for list="{{x.velden}}" as="f" hint-placeholder-count="2"><label class="lb">{{f.naam}}<sc-if value="{{f.kies}}" hint-placeholder-val="{{ true }}"><select class="fld" aria-label="{{f.label}}" value="{{f.val}}" onChange="{{f.zet}}"><option value="">Geen</option><sc-for list="{{f.opts}}" as="o" hint-placeholder-count="4"><option value="{{o.v}}">{{o.t}}</option></sc-for><option value="+">Nieuw…</option></select></sc-if><sc-if value="{{f.typ}}" hint-placeholder-val="{{ false }}"><input class="fld" ref="{{f.ref}}" aria-label="{{f.label}}" placeholder="{{f.ph}}" onBlur="{{f.klaar}}" onKeyDown="{{f.key}}"></sc-if></label></sc-for></div>
+<sc-for list="{{x.standen}}" as="f" hint-placeholder-count="2"><div style="display: flex; align-items: center; gap: 8px"><span style="flex: 1 1 auto">{{f.naam}}<span class="hint" style="display: block">{{f.uit}}</span></span><button class="{{f.cls}}" role="switch" aria-checked="{{f.on}}" aria-label="{{f.naam}}" onClick="{{f.zet}}"></button></div></sc-for>
+<label class="lb">Omschrijving<textarea class="fld" style="height: 56px; padding: 6px 8px; line-height: 20px; resize: none" placeholder="{{x.uitPh}}" value="{{x.uitNu}}" onChange="{{x.setUit}}" onBlur="{{x.uitKlaar}}" onKeyDown="{{x.uitKey}}"></textarea></label>
+<div style="display: flex; gap: 8px"><button class="{{x.hoogCls}}" aria-disabled="{{x.hoogDis}}" onClick="{{x.hoger}}">Zet hoger</button><button class="{{x.laagCls}}" aria-disabled="{{x.laagDis}}" onClick="{{x.lager}}">Zet lager</button></div>`)}</tr>`;
+const catRij = `<tr><th scope="row"><span style="font-weight: 500">{{x.kortT}}</span></th><td>{{x.naam}}</td><td ${omTd}><span style="color: var(--tx2)">{{x.uitT}}</span></td><td style="color: var(--tx2)">{{x.gebruik}}</td>
+${bewerkCel('Categorie', `<div style="display: grid; grid-template-columns: minmax(0, 1fr) 88px; gap: 8px"><label class="lb">Naam<input class="fld" value="{{x.v.naam.w}}" onChange="{{x.v.naam.zet}}" onBlur="{{x.v.naam.uit}}" onKeyDown="{{x.v.naam.key}}"></label><label class="lb">Afkorting<input class="fld" value="{{x.v.kort.w}}" onChange="{{x.v.kort.zet}}" onBlur="{{x.v.kort.uit}}" onKeyDown="{{x.v.kort.key}}"></label></div>
+<sc-if value="{{x.hint}}" hint-placeholder-val="{{ false }}"><div class="hint" role="status" style="color: var(--at)">{{x.hint}}</div></sc-if>
+<label class="lb">Omschrijving<textarea class="fld" style="height: 56px; padding: 6px 8px; line-height: 20px; resize: none" value="{{x.v.uit.w}}" onChange="{{x.v.uit.zet}}" onBlur="{{x.v.uit.uit}}" onKeyDown="{{x.v.uit.key}}"></textarea></label>`)}</tr>`;
+const nieuwKnop = (o, tekst) => `<div style="position: relative; align-self: flex-start"><button class="b" aria-expanded="{{${o}.open}}" onClick="{{${o}.toggle}}">${I('plus', 14)}${tekst}</button>
 <sc-if value="{{${o}.open}}" hint-placeholder-val="{{ false }}"><div class="pop" style="top: auto; bottom: calc(100% + 4px); left: 0; right: auto; width: 260px; padding: 12px; gap: 8px"><label class="lb">Naam<input class="fld" ref="{{${o}.ref}}" value="{{${o}.naam}}" onChange="{{${o}.set}}" onKeyDown="{{${o}.key}}"></label><div class="hint" role="status">{{${o}.hint}}</div><button class="b" style="align-self: flex-start" onClick="{{${o}.voeg}}">Voeg toe</button></div></sc-if></div>`;
-// The options of a select in the same two groups.
-const inGroepen = (specs, meer = '') => `<optgroup label="WOD"><sc-for list="{{wodOpts}}" as="o" hint-placeholder-count="16"><option>{{o.v}}</option></sc-for></optgroup><optgroup label="Specialty"><sc-for list="{{${specs}}}" as="o" hint-placeholder-count="4"><option>{{o.v}}</option></sc-for></optgroup>${meer}`;
-const perGroep = (l) => `<sc-for list="{{${l}}}" as="y" hint-placeholder-count="2"><optgroup label="{{y.kop}}"><sc-for list="{{y.opts}}" as="o" hint-placeholder-count="4"><option>{{o.naam}}</option></sc-for></optgroup></sc-for>`;
+const opties = (l) => `<sc-for list="{{${l}}}" as="o" hint-placeholder-count="16"><option>{{o.v}}</option></sc-for>`;
 const sectionHead = (title, sub, btn) => `<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-height: 32px">
 <h1>${title}</h1>${sub ? `<span style="color: var(--tx3); font-size: 14px">${sub}</span>` : ''}${btn ? `<button class="b" style="margin-left: auto">${I('plus', 14)}${btn}</button>` : ''}
 </div>`;
@@ -367,7 +373,7 @@ page('OpzetNieuw', 'Opzet, nieuwe stijl', 900,
   `.cell{width:100%;height:32px;display:flex;align-items:center;gap:6px;padding:0 8px;border:0;border-radius:6px;background:transparent;color:var(--tx);font:400 13px Inter,sans-serif;cursor:pointer;text-align:left;white-space:nowrap;overflow:hidden}.cell:hover{background:var(--hv)}.cell.on{background:var(--hv);box-shadow:inset 0 0 0 1.5px var(--fc)}
 .mx{display:grid;grid-template-columns:40px repeat(7,minmax(0,1fr));column-gap:4px;row-gap:2px}@media (max-width:900px){.mxw{overflow-x:auto}.mx{min-width:820px}.mxw .pop{position:fixed;left:16px!important;right:16px!important;top:auto;bottom:80px;width:auto!important;max-height:70vh;overflow-y:auto}}
 .rc{display:flex;flex-wrap:wrap;gap:4px 12px;padding:6px 0}.rc+.rc{border-top:1px solid var(--ln)}.cell.vs{background:var(--prbg)}.ch{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 8px;border:1px solid var(--ln);border-radius:6px;background:var(--sf);color:var(--tx);font:400 13px Inter,sans-serif;cursor:pointer;white-space:nowrap}.ch:hover{background:var(--hv)}.ch.on{background:var(--hv);border-color:var(--tx3);font-weight:500}.mh{padding:4px 10px 2px;font-size:12px;font-weight:500;color:var(--tx3)}.dot{width:6px;height:6px;border-radius:50%;background:var(--atd);display:inline-block}.ib.off{color:var(--ln2);cursor:default}.ib.off:hover{background:transparent;color:var(--ln2)}
-.kh{display:inline-flex;align-items:center;gap:6px;height:28px;margin-left:-6px;padding:0 6px;border:0;border-radius:6px;background:transparent;color:var(--tx3);font:500 12px Inter,sans-serif;cursor:pointer}.kh:hover{background:var(--hv);color:var(--tx)}.t.tv{overflow:visible}.tv tbody tr:last-child>:first-child{border-bottom-left-radius:8px}.tv tbody tr:last-child>:last-child{border-bottom-right-radius:8px}
+tr[draggable="true"]{cursor:grab}tr.weg{opacity:.45}tr.voor>*{box-shadow:inset 0 2px 0 var(--fc)}tr.na>*{box-shadow:inset 0 -2px 0 var(--fc)}.t.tv{overflow:visible}.tv tbody tr:last-child>:first-child{border-bottom-left-radius:8px}.tv tbody tr:last-child>:last-child{border-bottom-right-radius:8px}
 .vk{width:28px;height:28px;padding:0;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:6px;background:transparent;cursor:pointer}.vk span{width:16px;height:16px;border-radius:4px}.vk:hover{background:var(--hv)}.vk.on{box-shadow:inset 0 0 0 2px var(--tx)}.lb{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--tx3)}textarea.fld:focus-visible{outline:2px solid var(--fc);outline-offset:1px}
 .in{width:100%;height:28px;box-sizing:border-box;border:0;border-radius:6px;padding:0 6px;margin-left:-6px;background:transparent;color:var(--tx);font:400 13px Inter,sans-serif;cursor:pointer}.in:hover{background:var(--hv)}input.in,textarea.in{cursor:text}textarea.in{display:block;height:auto;padding:4px 6px;font-size:12px;line-height:16px;resize:none;field-sizing:content}.in option{background:var(--sf);color:var(--tx)}select.in{padding:0 2px}select.in:disabled{padding:0 6px}.in:disabled{opacity:1;color:var(--tx);cursor:default;appearance:none}.in:disabled:hover{background:transparent}.in::placeholder{color:var(--tx3)}.in.bn{flex:1 1 auto;min-width:0;height:32px;font:600 16px Inter,sans-serif}.ch:disabled{cursor:default}.ch:disabled:hover{background:var(--sf)}.ch.on:disabled:hover{background:var(--hv)}.sw:disabled{opacity:.6;cursor:default}.ck{display:flex;align-items:center;gap:8px;min-height:28px;font-size:13px;color:var(--tx)}.ck input{width:16px;height:16px;margin:0}
 .mx .pop{max-height:min(560px,70vh);overflow-y:auto}${KIESCSS}
@@ -389,7 +395,7 @@ ${[['Hemelvaart', 'Eigen WOD', 'MURPH', 'Elk jaar'], ['24 december', 'Eigen WOD'
 </div>
 </sc-if>
 <sc-if value="{{secBlokken}}" hint-placeholder-val="{{ false }}">
-<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-height: 32px"><h1>Trainingsblokken</h1><span style="color: var(--tx3); font-size: 14px">Vullen het kracht/skill-deel van de les, na elkaar</span>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-height: 32px"><h1>Trainingsblokken</h1><span style="color: var(--tx3); font-size: 14px">Kracht of skill, na elkaar, in de lessen met trainingsblok</span>
 <div style="position: relative; margin-left: auto"><button class="b" aria-expanded="{{nb.open}}" onClick="{{nb.toggle}}">${I('plus', 14)}Nieuw blok</button>
 <sc-if value="{{nb.open}}" hint-placeholder-val="{{ false }}"><div class="pop" role="group" aria-label="Nieuw blok" style="width: 320px; box-sizing: border-box; padding: 12px; gap: 10px">
 <label class="lb">Naam<input class="fld" placeholder="{{nb.ph}}" value="{{nb.naam}}" onChange="{{nb.setNaam}}" onKeyDown="{{nb.key}}"></label>
@@ -431,33 +437,22 @@ ${[['Hemelvaart', 'Eigen WOD', 'MURPH', 'Elk jaar'], ['24 december', 'Eigen WOD'
 </sc-if>
 <sc-if value="{{secTypen}}" hint-placeholder-val="{{ false }}">
 <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-height: 32px"><h1>Lestypen</h1><span style="color: var(--tx3); font-size: 14px">{{typSub}}</span></div>
-<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px"><h2>WOD</h2><span class="hint">Tellen mee in de balans en de regels.</span></div>
 <div class="mxw" style="background: var(--sf); border: 1px solid var(--ln); border-radius: 8px">
-<table class="t tv" style="min-width: 760px">
-<thead><tr><th scope="col" style="width: 16%">Lestype</th><sc-for list="{{koppen}}" as="p" hint-placeholder-count="3"><th scope="col" style="{{p.st}}"><button class="kh" title="{{p.aria}}" aria-label="{{p.aria}}" aria-expanded="{{p.open}}" onClick="{{p.pick}}">{{p.label}}${I('pen', 12)}</button>
-<sc-if value="{{p.isLijst}}" hint-placeholder-val="{{ false }}"><div class="pop" role="group" aria-label="{{p.aria}}" style="left: 4px; right: auto; width: 280px; box-sizing: border-box"><sc-for list="{{p.lijst}}" as="c" hint-placeholder-count="5"><button class="mi" onClick="{{c.go}}"><span>{{c.label}}</span><span style="flex: 1 1 auto; color: var(--tx3); font-size: 12px">{{c.sub}}</span><span style="color: var(--tx3); display: flex">${I('right', 14)}</span></button></sc-for>
-<div style="height: 1px; background: var(--ln); margin: 4px 0"></div><div style="display: flex; gap: 8px; padding: 4px"><input class="fld" placeholder="{{p.nAria}}" aria-label="{{p.nAria}}" value="{{p.nNaam}}" onChange="{{p.nSet}}" onKeyDown="{{p.nKey}}"><button class="b" onClick="{{p.nVoeg}}">Voeg toe</button></div><sc-if value="{{p.nHint}}" hint-placeholder-val="{{ false }}"><div class="hint" role="status" style="padding: 0 4px 4px">{{p.nHint}}</div></sc-if></div></sc-if>
-<sc-if value="{{p.isWaarde}}" hint-placeholder-val="{{ false }}"><div class="pop" role="group" aria-label="{{p.aria}}" style="left: 4px; right: auto; width: 304px; box-sizing: border-box; padding: 12px; gap: 10px; font-size: 13px; color: var(--tx)">
-<button class="b g" style="align-self: flex-start; margin: -4px 0 0 -8px; padding: 0 8px; height: 28px" onClick="{{p.terug}}">${I('left', 14)}{{p.label}}</button>
-<sc-if value="{{we.hint}}" hint-placeholder-val="{{ false }}"><div class="hint" role="status">{{we.hint}}</div></sc-if>
-<div style="display: grid; grid-template-columns: minmax(0, 1fr) 88px; gap: 8px"><label class="lb">Naam<input class="fld" value="{{we.naam.w}}" onChange="{{we.naam.zet}}" onBlur="{{we.naam.uit}}" onKeyDown="{{we.naam.key}}"></label><label class="lb">Afkorting<input class="fld" value="{{we.kort.w}}" onChange="{{we.kort.zet}}" onBlur="{{we.kort.uit}}" onKeyDown="{{we.kort.key}}"></label></div>
-<label class="lb">Omschrijving<textarea class="fld" style="height: 56px; padding: 6px 8px; line-height: 20px; resize: none" value="{{we.uit.w}}" onChange="{{we.uit.zet}}" onBlur="{{we.uit.uit}}" onKeyDown="{{we.uit.key}}"></textarea></label>
-<sc-if value="{{we.isVorm}}" hint-placeholder-val="{{ false }}"><div style="display: flex; align-items: center; gap: 8px"><span style="flex: 1 1 auto">Blokken komen in deze lessen<span class="hint" style="display: block">Aan als de les een kracht- of skilldeel heeft.</span></span><button class="{{we.krCls}}" role="switch" aria-checked="{{we.krOn}}" aria-label="Blokken komen in deze lessen" onClick="{{we.krZet}}"></button></div></sc-if>
-<div style="display: flex; align-items: center; justify-content: space-between; border-top: 1px solid var(--ln); padding-top: 8px"><span class="hint">{{we.gebruik}}</span><button class="{{we.wegCls}}" aria-disabled="{{we.wegDis}}" onClick="{{we.weg}}">Verwijder</button></div>
-</div></sc-if></th></sc-for><th scope="col" style="width: 24%">Omschrijving</th><th scope="col" style="width: 11%; white-space: nowrap">In het ritme</th><th scope="col" style="width: 9%"><br></th></tr></thead>
-<tbody><sc-for list="{{typen}}" as="x" hint-placeholder-count="16">${typRij(true)}</sc-for></tbody>
+<table class="t tv" style="min-width: 800px">
+<thead><tr>${[['Lestype', 15], ['Categorie', 9], ['Tijd', 8], ['Trainingsblok', 12], ['Telt mee', 8], ['Omschrijving', 26], ['In het ritme', 13], ['<br>', 9]].map(([n, b]) => `<th scope="col" style="width: ${b}%; white-space: nowrap">${n}</th>`).join('')}</tr></thead>
+<tbody><sc-for list="{{typen}}" as="x" hint-placeholder-count="20">${typRij}</sc-for></tbody>
 </table>
 </div>
-${typNieuw('nw', 'Nieuwe WOD')}
-<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin-top: 8px"><h2>Specialty</h2><span class="hint">Tellen niet mee in de balans en de regels.</span></div>
+${nieuwKnop('nw', 'Nieuw lestype')}
+<div class="hint">Sleep een rij om de volgorde te bepalen. Zo staan ze ook in elk keuzemenu. Op welke dag een les staat, kies je in Weekritme, en voor één week in de week zelf. Een andere categorie, tijd of schakelaar geldt vanaf week 21. Wat je al schreef, blijft staan.</div>
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin-top: 8px"><h2>Categorieën</h2><span class="hint">De focus van een les</span></div>
 <div class="mxw" style="background: var(--sf); border: 1px solid var(--ln); border-radius: 8px">
-<table class="t tv" style="min-width: 760px">
-<thead><tr><th scope="col" style="width: 16%">Lestype</th><th scope="col" style="width: 64%">Omschrijving</th><th scope="col" style="width: 11%; white-space: nowrap">In het ritme</th><th scope="col" style="width: 9%"><br></th></tr></thead>
-<tbody><sc-for list="{{specs}}" as="x" hint-placeholder-count="4">${typRij(false)}</sc-for></tbody>
+<table class="t tv" style="min-width: 800px">
+<thead><tr>${[['Afkorting', 15], ['Naam', 20], ['Omschrijving', 35], ['Gebruikt in', 21], ['<br>', 9]].map(([n, b]) => `<th scope="col" style="width: ${b}%; white-space: nowrap">${n}</th>`).join('')}</tr></thead>
+<tbody><sc-for list="{{cats}}" as="x" hint-placeholder-count="5">${catRij}</sc-for></tbody>
 </table>
 </div>
-${typNieuw('ns', 'Nieuwe specialty')}
-<div class="hint">Op welke dag een les staat, kies je in Weekritme. Voor één week kies je het in de week zelf. Welke bewegingen bij een specialty horen, kies je bij Bewegingen.</div>
+${nieuwKnop('nc', 'Nieuwe categorie')}
 </sc-if>
 <sc-if value="{{secRitme}}" hint-placeholder-val="{{ false }}">
 <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-height: 32px"><h1>Weekritme</h1><span style="color: var(--tx3); font-size: 14px">Welke les op welke dag</span></div>
@@ -481,7 +476,7 @@ ${typNieuw('ns', 'Nieuwe specialty')}
 <div class="pop" style="{{c.side}} width: 250px"><div class="mh">Wissel met</div>
 <sc-for list="{{c.wissel}}" as="o" hint-placeholder-count="6"><button class="mi" onClick="{{o.go}}"><span class="cm" style="background: {{o.col}}"></span><span style="flex: 1 1 auto">{{o.label}}</span><span style="font-size: 12px; color: var(--tx3)">{{o.dag}}</span></button></sc-for>
 <div style="height: 1px; background: var(--ln); margin: 4px 0"></div><div class="mh">Of kies een ander lestype</div>
-<div style="padding: 4px 10px"><select class="fld" aria-label="Ander lestype" value="{{c.label}}" onChange="{{c.zet}}">${inGroepen('c.specs', '<option>Geen les</option>')}</select></div>
+<div style="padding: 4px 10px"><select class="fld" aria-label="Ander lestype" value="{{c.label}}" onChange="{{c.zet}}">${opties('c.opts')}<option>Geen les</option></select></div>
 <sc-if value="{{c.dup}}" hint-placeholder-val="{{ false }}"><div class="hint" style="padding: 0 10px 4px; color: var(--at)">{{c.dupText}}</div></sc-if>
 <div class="hint" style="padding: 0 10px 6px">Wisselen houdt het recept gelijk. Een ander lestype geldt alleen voor deze week en geeft een ander recept.</div>
 </div>
@@ -505,24 +500,24 @@ ${typNieuw('ns', 'Nieuwe specialty')}
 <sc-if value="{{c.open}}" hint-placeholder-val="{{ false }}"><div class="pop" style="{{c.side}} width: 250px"><div class="mh">Naar een andere dag</div>
 <sc-for list="{{c.doelen}}" as="o" hint-placeholder-count="6"><button class="mi" onClick="{{o.go}}"><span class="cm" style="background: {{o.col}}"></span><span style="flex: 1 1 auto">{{o.label}}</span><span style="font-size: 12px; color: var(--tx3)">{{o.dag}}</span></button></sc-for>
 <div style="height: 1px; background: var(--ln); margin: 4px 0"></div><div class="mh">Of kies een ander lestype</div>
-<div style="padding: 4px 10px"><select class="fld" aria-label="Ander lestype" value="{{c.naam}}" onChange="{{c.zet}}">${perGroep('c.groepen')}</select></div>
+<div style="padding: 4px 10px"><select class="fld" aria-label="Ander lestype" value="{{c.naam}}" onChange="{{c.zet}}">${opties('c.opts')}</select></div>
 <div class="mh">Om en om wisselen</div>
-<div style="padding: 4px 10px"><select class="fld" aria-label="Om en om wisselen" value="{{c.met}}" onChange="{{c.zetMet}}"><option value="">Nee</option>${perGroep('c.metGroepen')}</select></div>
+<div style="padding: 4px 10px"><select class="fld" aria-label="Om en om wisselen" value="{{c.met}}" onChange="{{c.zetMet}}"><option value="">Nee</option>${opties('c.metOpts')}</select></div>
 <div class="hint" style="padding: 0 10px 4px">{{c.metUitleg}}</div>
 <div style="height: 1px; background: var(--ln); margin: 4px 0"></div><button class="mi" onClick="{{c.weg}}">${I('x', 14)}Haal weg</button></div></sc-if>
 </div></sc-for></sc-for>
 </div>
 </div>
 <div class="hint">{{spHint}}Een uitzondering voor één week regel je in de week zelf.</div>
-<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin-top: 8px"><h2>Weekrecepten</h2><span class="hint">{{recTel}}</span></div>
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin-top: 8px"><h2>Weekrecepten</h2></div>
 <div class="hint">Welke lessen er als les 1 in een week zitten, los van de dag. Een wijziging geldt voor alle weken met dat recept.</div>
 <div style="background: var(--sf); border: 1px solid var(--ln); border-radius: 8px; padding: 4px 12px">
 <sc-for list="{{recepten}}" as="x" hint-placeholder-count="5"><div class="rc"><strong style="font-weight: 600; line-height: 28px; width: 20px">{{x.l}}</strong>
 <div style="flex: 1 1 640px; display: flex; flex-wrap: wrap; gap: 4px"><sc-for list="{{x.les}}" as="c" hint-placeholder-count="7"><div style="position: relative"><button class="ch" aria-expanded="{{c.open}}" title="{{c.uitleg}}" aria-label="{{c.aria}}" onClick="{{c.pick}}"><span class="cm" style="background: {{c.col}}"></span>{{c.label}}</button>
-<sc-if value="{{c.open}}" hint-placeholder-val="{{ false }}"><div class="pop" style="left: 0; right: auto; width: 230px; padding: 12px; gap: 8px"><label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--tx3)">Vervang door<select class="fld" value="{{c.label}}" onChange="{{c.zet}}">${inGroepen('c.specs', '<option>Geen les</option>')}</select></label><div class="hint">{{x.hint}}</div></div></sc-if></div></sc-for></div>
-<span class="hint" style="line-height: 28px">{{x.weken}}</span><sc-if value="{{x.telShow}}" hint-placeholder-val="{{ false }}"><span class="hint" style="flex: 1 0 100%; padding-left: 32px">{{x.telling}}</span></sc-if></div></sc-for>
+<sc-if value="{{c.open}}" hint-placeholder-val="{{ false }}"><div class="pop" style="left: 0; right: auto; width: 230px; padding: 12px; gap: 8px"><label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--tx3)">Vervang door<select class="fld" value="{{c.label}}" onChange="{{c.zet}}">${opties('c.opts')}<option>Geen les</option></select></label><div class="hint">{{x.hint}}</div></div></sc-if></div></sc-for></div>
+<span class="hint" style="line-height: 28px">{{x.weken}}</span></div></sc-for>
 </div>
-<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 8px"><h2>Balans van de WODs</h2>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 8px"><h2>Balans</h2>
 <div class="seg" role="group" aria-label="Tel per"><sc-for list="{{balOpts}}" as="o" hint-placeholder-count="3"><button style="padding: 0 12px" class="{{o.cls}}" aria-pressed="{{o.on}}" onClick="{{o.go}}">{{o.label}}</button></sc-for></div>
 <span style="font-size: 13px; color: var(--tx3)">Lid traint op</span>
 <div class="seg" role="group" aria-label="Lid traint op"><sc-for list="{{balDagen}}" as="o" hint-placeholder-count="7"><button style="padding: 0 10px" class="{{o.cls}}" aria-pressed="{{o.on}}" onClick="{{o.go}}">{{o.label}}</button></sc-for></div></div>
@@ -717,7 +712,7 @@ page('BewegingenNieuw', 'Bewegingen, nieuwe stijl', 1300,
 <legend style="font-size: 13px; color: var(--tx3); padding: 0; margin-bottom: 4px">Lessen</legend>
 <sc-for list="{{p.lessen}}" as="l" hint-placeholder-count="4"><label class="ck"><input type="checkbox" checked="{{l.on}}" onChange="{{l.flip}}">{{l.naam}}</label></sc-for>
 </fieldset>
-<div class="hint">Een nieuw lestype maak je in Opzet, bij Lestypen. Daarna kies je het hier.</div>
+<div class="hint">WOD staat voor alle lessen die meetellen in de balans. De andere lessen kies je hier apart. Een nieuw lestype maak je in Opzet, bij Lestypen.</div>
 </aside>
 </sc-if>
 </div>`,

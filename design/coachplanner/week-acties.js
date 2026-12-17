@@ -29,13 +29,13 @@ var vol2 = function (key, dag) { return [key + (dag ? '.wod' : '')].concat(cur2(
 var best = function (l, score) { return l.slice().sort(function (a, b) { return score(b) - score(a); })[0]; };
 return { week: T2, st: st, doel: bronnen.map(function (x) {
 var y;
-if (x.les || !isWod(x.label)) {
+if (x.les || !teltMee(x.label)) {
 y = best(ls.filter(function (z) { return z.les === x.label && !bezet[z.id] && (vrijDag(T2.days[KS.indexOf(z.k)]) || !T2.days[KS.indexOf(z.k)].dicht); }), function (z) { return z.k === x.k ? 1 : 0; });
 if (!y) return { x: x, tekst: 'Geen ' + x.label + ' in week ' + n };
 bezet[y.id] = 1; return { x: x, ok: !vol2(y.id), naar: y.id, m: y.id, tekst: DAGEN[KS.indexOf(y.k)] + (vol2(y.id) ? ', al gevuld' : '') };
 }
 var f = parsePlan(x.label).f;
-y = best(T2.days.filter(function (d) { return !bezet[d.k] && vrijDag(d) && isWod(plan2(d)) && parsePlan(plan2(d)).f === f && (f !== 'Geen focus' || d.weekend === dayOf(x.k).weekend); }), function (d) { return (plan2(d) === x.label ? 2 : 0) + (d.k === x.k ? 1 : 0); });
+y = best(T2.days.filter(function (d) { return !bezet[d.k] && vrijDag(d) && teltMee(plan2(d)) && parsePlan(plan2(d)).f === f && (f !== 'Geen focus' || d.weekend === dayOf(x.k).weekend); }), function (d) { return (plan2(d) === x.label ? 2 : 0) + (d.k === x.k ? 1 : 0); });
 if (!y) return { x: x, tekst: 'Geen vrije dag met ' + (f === 'Geen focus' ? x.label : f) };
 bezet[y.k] = 1;
 return { x: x, ok: !vol2(y.k, true), anders: plan2(y) !== x.label, naar: y.k, m: y.k + '.wod', tekst: y.dag + (plan2(y) === x.label ? '' : ', daar ' + plan2(y)) + (vol2(y.k, true) ? ', al gevuld' : '') };

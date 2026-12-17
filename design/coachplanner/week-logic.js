@@ -46,8 +46,8 @@ var lesVan = function (key) { return LL.filter(function (l) { return l.key === k
 var opPlaats = function (k, r) { return LL.filter(function (l) { return l.k === k && l.r === r; })[0]; };
 var rijVrij = function (k) { var n = 1; while (opPlaats(k, n)) n++; return n; };
 var typeVanDeel = function (pt) { return pt.les || planOf(pt.k); };
-var telt = function (l) { return l.pin || isWod(l.type); };
-var deelTelt = function (pt) { return pt.les ? isWod(pt.les) : momentOn(pt.k) || isWod(planOf(pt.k)); };
+var telt = function (l) { return l.pin || teltMee(l.type); };
+var deelTelt = function (pt) { return pt.les ? teltMee(pt.les) : momentOn(pt.k) || teltMee(planOf(pt.k)); };
 var POOL = {
 'OLY': ['10 min amrap\n5 power cleans 60/40\n10 DB snatches\n15 air squats', '5 rounds for time, 12 min cap\n10 hang power cleans 50/35\n10 burpees over bar'],
 'OLY lang': ['20 min amrap\n5 power cleans 60/40\n10 front squats 60/40\n15 cal row', 'For time, 20 min cap\n21-15-9\nhang power snatches 40/30\noverhead squats 40/30\nbar facing burpees'],
@@ -69,9 +69,9 @@ var isBlok = function (pt) { var cu = curOf(pt); return pt.slot === 'kracht' && 
 // The pool follows the type, so a day that became UBS gets UBS proposals. A closed day gets none.
 var poolOf = function (pt) {
 if (isBlok(pt) || isDicht(pt.k)) return null;
-var naam = pt.les || effPlan(pt.k), sp = SPEC.filter(function (x) { return x.naam === naam; })[0];
-if (sp) return POOL[sp.slot];
-if (!isWod(naam)) return null;
+var naam = pt.les || effPlan(pt.k), slot = typeVan(naam).slot;
+if (slot) return POOL[slot];
+if (!teltMee(naam)) return null;
 var t = parsePlan(naam); return (/^(15|25)/.test(t.t) && POOL[t.f + ' lang']) || POOL[t.f];
 };
 var propText = function (pt) { var q = p[pt.id]; if (!q) return ''; if (q.as) return q.as.text; var l = poolOf(pt); return l[q.i % l.length]; };
@@ -275,7 +275,7 @@ var vrij = L.filter(function (l) { return !l.pin; }), anders = vrij.filter(funct
 var l = L.length ? (anders.length ? anders : vrij).slice(-1)[0] : dag && { key: dag.k, k: dag.k, r: 1, type: planOf(dag.k) };
 if (!l) return;
 // Keep the focus of the day where the time domain allows it, so this fix does not break rule 2.
-var rp = dayOf(l.k).plan, f = parsePlan(l.type).f, t = parsePlan(rp).t, label = L.length ? (g[0] === WE && l.r === 1 && anders.length ? rp : planLabel(f, '8–15')) : isWod(l.type) && tijdFor(f).indexOf(t) >= 0 ? planLabel(f, t) : rp, kan = isWod(label);
+var rp = dayOf(l.k).plan, f = parsePlan(l.type).f, t = parsePlan(rp).t, label = L.length ? (g[0] === WE && l.r === 1 && anders.length ? rp : planLabel(f, '8–15')) : teltMee(l.type) && tijdFor(f).indexOf(t) >= 0 ? planLabel(f, t) : rp, kan = teltMee(label);
 warns.push({ k: l.k, title: L.length ? cap(aantal(L.length)) + ' lange stukken ' + g[1] : 'Geen lang stuk ' + g[1], text: (L.length ? cap(dagen(uniek(L), function (k) { return momentOn(k) ? ' (MURPH)' : ''; })) + '. ' : '') + 'Jouw regel is één.', fixLabel: kan ? maakTekst(l, label) : 'Haal ' + naamLes(l) + ' weg', fix: function () { if (kan) return replan(l, label); var x = weg(l); return Object.assign(x.patch, { undo: { text: x.tekst, snap: snapK() } }); }, ign: o });
 });
 LL.forEach(function (l) {
@@ -415,13 +415,13 @@ blok: kr ? blokNaam + ', week ' + blk.i + ' van ' + blk.need : partOf(k + '.kr')
 });
 v.days.forEach(function (d) { d.all = d.parts.concat(d.lessen); });
 
-// One menu for every place: the WODs and the specialties of Opzet, in two groups.
-var groepen = function (nu, niet, go) { return [['WOD', TYPEN], ['Specialty', SPEC]].map(function (g) { return { kop: g[0], opts: g[1].filter(function (x) { return niet.indexOf(x.naam) < 0; }).map(function (x) { return { naam: x.naam, col: 'var(--' + x.kl + ')', titel: uitlegVan(x), cls: x.naam === nu ? 'mi on' : 'mi', on: x.naam === nu, go: () => { if (x.naam !== nu) go(x.naam); } }; }) }; }); };
+// One menu for every place: the lesson types of Opzet, in the coach's order.
+var keuzes = function (nu, niet, go) { return TYPEN.filter(function (x) { return niet.indexOf(x.naam) < 0; }).map(function (x) { return { naam: x.naam, col: 'var(--' + x.kl + ')', titel: uitlegVan(x), cls: x.naam === nu ? 'mi on' : 'mi', on: x.naam === nu, go: () => { if (x.naam !== nu) go(x.naam); } }; }); };
 // The head of a lesson looks and works the same on every row.
 var lesVals = function (l) {
 var d = dayOf(l.k), id = 'type:' + l.key;
 return { key: l.key, type: l.type, cm: typeCol(l.type), pin: l.pin, noPin: !l.pin, uitleg: l.pin ? '' : uitlegVan(typeVan(l.type)), aria: naamLes(l) + ', kies een ander type of verplaats de les', open: menu === id, toggle: toggle(id), extra: !!l.extra,
-groepen: groepen(l.pin ? '' : l.type, LL.filter(function (y) { return y.k === l.k && y !== l && !isWod(y.type); }).map(function (y) { return y.type; }), function (naam) { act(plekNaam(l) + ' is nu ' + naam, zetType(l, naam), K); }),
+keuze: keuzes(l.pin ? '' : l.type, LL.filter(function (y) { return y.k === l.k && y !== l && !teltMee(y.type); }).map(function (y) { return y.type; }), function (naam) { act(plekNaam(l) + ' is nu ' + naam, zetType(l, naam), K); }),
 wissel: () => set({ moveMode: 'dag', menu: 'move:' + zichtbaar(l.key)[0].id }), kanWissel: !l.pin,
 note: (l.pin ? d.moment + ' is een moment. Kies je een lestype, dan vervangt dat ' + d.moment + ' alleen deze week. ' : '') + 'Geldt alleen deze week.' + (l.r === 1 ? ' In je weekritme staat ' + d.plan + '.' : ''),
 custom: l.r === 1 && !!plan[l.k], reset: () => act(cap(d.dag) + ' terug naar het weekritme', { plan: put(plan, l.k, undefined) }, K),
@@ -442,7 +442,7 @@ return { k: k, cls: 'col' + (zelf ? ' drag' : sleepLes && over === k + r ? (magL
 dicht: d.dicht && r === 1, dichtNaam: d.dichtNaam, open: d.open,
 kanDeel: !!l && kanDeel(l.key), voegDeel: () => voegDeel(l.key), deelLabel: l ? 'Voeg een deel toe aan ' + naamLes(l) : '',
 plus: !d.dicht && rijVrij(k) === r, plusLabel: 'Voeg een les toe op ' + dayOf(k).dag, plusOpen: menu === 'les:' + k, togglePlus: toggle('les:' + k), popCls: d.popCls,
-groepen: groepen('', LL.filter(function (y) { return y.k === k; }).map(function (y) { return y.type; }), function (naam) { voegLes(k, naam); }) };
+keuze: keuzes('', LL.filter(function (y) { return y.k === k; }).map(function (y) { return y.type; }), function (naam) { voegLes(k, naam); }) };
 }) }); })(rr);
 v.dragEnd = () => set({ sleepDeel: null, opDeel: null, sleepLes: null, over: null });
 v.noteShow = !!s.note && !s.undo; v.noteText = s.note ? s.note.text : ''; v.closeNote = () => set({ note: null });

@@ -1,8 +1,8 @@
 // The blocks part of Opzet: the list, the panel of the chosen block, and a new block. Everything saves directly, with one undo.
-var ws = s.waar || WAARDEN, catT = function (f) { return toonW('cat', f, ws); };
+var ws = s.waar || CATS, catT = function (f) { return toonCat(f, ws); };
 if (s.blokken) BL = s.blokken;
 (function () {
-var BK = ['blokken', 'blk'], lay = layout([], []), en = function (l) { return l.join(', ').replace(/, ([^,]*)$/, ' en $1'); }, dagenVan = function (x) { return x.op.length ? en(x.op.map(catT)) : 'alle kracht/skill'; };
+var BK = ['blokken', 'blk'], lay = layout([], []), en = function (l) { return l.join(', ').replace(/, ([^,]*)$/, ' en $1'); }, dagenVan = function (x) { return x.op.length ? en(x.op.map(catT)) : 'alle met trainingsblok'; };
 var cur = lay.blocks.filter(function (b) { return b.x.id === s.blk; })[0] || lay.blocks.filter(function (b) { return b.nz >= NU; })[0] || lay.blocks[0], X = cur.x, bt = s.bt || {};
 v.blocks = lay.blocks.map(function (b) { return { naam: b.x.n, weken: 'Week ' + wekenTekst(b.weken) + ', ' + dagenVan(b.x), cls: b === cur ? 'li on' : 'li', pick: () => set({ blk: b.x.id, bt: null }) }; });
 // The other blocks that move to other weeks because of a change.
@@ -30,8 +30,8 @@ var ix = lay.blocks.indexOf(cur), van = 0, reden = [];
 for (var i = 0; i < ix; i++) if (lay.blocks[i].nz === lay.blocks[i].x.z) van = i + 1;
 Object.keys(lay.occ).forEach(function (w) { if (lay.occ[w].gap && +w <= cur.nz && (!van || +w > lay.blocks[van - 1].nz)) reden.push(lay.occ[w].why.name + ' in week ' + wkNr(+w)); });
 for (i = Math.max(van, 1); i <= ix; i++) if (lay.blocks[i - 1].x.z >= lay.blocks[i].x.a) reden.push(lay.blocks[i - 1].x.n);
-var zetOp = function (l) { zetBlok(metX({ op: l }), X.n + ' loopt nu op ' + (l.length ? en(l.map(catT)) : 'alle lessen met kracht/skill')); };
-var uitT = X.op.filter(function (f) { return X.uit && X.uit[f]; }).map(function (f) { return 'Is ' + catT(f) + ' die week alleen een WOD, dan gaat het naar ' + catT(X.uit[f]) + '.'; }).join(' ');
+var zetOp = function (l) { zetBlok(metX({ op: l }), X.n + ' loopt nu op ' + (l.length ? en(l.map(catT)) : 'alle lessen met trainingsblok')); };
+var uitT = X.op.filter(function (f) { return X.uit && X.uit[f]; }).map(function (f) { return 'Is ' + catT(f) + ' die week zonder trainingsblok, dan gaat het naar ' + catT(X.uit[f]) + '.'; }).join(' ');
 // Two or more categories each have their own exercises, otherwise there is one list.
 var lf = X.lift || [], alleLift = Array.isArray(lf) ? lf : Object.keys(lf).reduce(function (l, k) { return l.concat(lf[k]); }, []), liftVan = function (f) { return Array.isArray(lf) ? lf : lf[f] || alleLift; };
 var rest = BL.filter(function (y) { return y !== X; }), starts = startWeken(rest, NU + 1).l, start = cur.weken[0];
@@ -42,8 +42,8 @@ v.blk = { naam: X.n, af: af, open: !af, begonnen: begonnen, weken: 'Week ' + wek
 titel: veld('n', X.n, function (n) { if (n) zetBlok(metX({ n: n }), X.n + ' heet nu ' + n); else set({ bt: null }); }),
 start: '' + start, starts: startOpts(starts), setStart: (e) => { var x = metRijen(X, +e.target.value, X.rows), l = plaatsBlok(rest, x); bewaar(l, X.n + ' begint nu in week ' + wkNr(layout([], [], l).blocks.filter(function (b) { return b.x === x; })[0].weken[0]), X.id); },
 later: cur.nz !== X.z, gepland: 'Week ' + X.a + ' t/m ' + wkNr(X.z) + '. Opgeschoven door ' + en(reden) + '.',
-op: [{ label: 'Alle met kracht/skill', cls: 'ch' + (X.op.length ? '' : ' on'), on: !X.op.length, go: () => zetOp([]) }].concat(waarden('cat', ws).map(function (f) { var on = X.op.indexOf(f) >= 0; return { label: catT(f), cls: on ? 'ch on' : 'ch', on: on, go: () => zetOp(waarden('cat', ws).filter(function (y) { return y === f ? !on : X.op.indexOf(y) >= 0; })) }; })),
-hint: X.op.length ? 'Alleen op deze categorieën, als die les kracht/skill heeft. ' + uitT : 'Elke les met kracht/skill telt, ongeacht de categorie.',
+op: [{ label: 'Alle met trainingsblok', cls: 'ch' + (X.op.length ? '' : ' on'), on: !X.op.length, go: () => zetOp([]) }].concat(catIds(ws).map(function (f) { var on = X.op.indexOf(f) >= 0; return { label: catT(f), cls: on ? 'ch on' : 'ch', on: on, go: () => zetOp(catIds(ws).filter(function (y) { return y === f ? !on : X.op.indexOf(y) >= 0; })) }; })),
+hint: X.op.length ? 'Alleen op deze categorieën, als die les een trainingsblok heeft. ' + uitT : 'Elke les met trainingsblok telt, ongeacht de categorie.',
 liften: (X.op.length > 1 ? X.op : ['']).map(function (f) {
 var t = f ? catT(f) : '', nu = f || X.op.length ? liftVan(f || X.op[0]) : alleLift;
 return veld('l' + f, nu.join(', '), function (n) {
