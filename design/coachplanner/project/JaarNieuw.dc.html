@@ -378,15 +378,16 @@ else if (state === 'voorstel') { cells.push({ bg: 'color-mix(in srgb, ' + col + 
 else { cells.push({ bg: 'transparent', sh: 'inset 0 0 0 1.5px ' + col, ev: false }); lines.push({ d: DG[i], t: labels[i] + ', empty' }); }
 }
 var dicht = zicht && !isPub(n), o = dicht ? null : occ[n], bar = 'display: none', mark = false, blok = '', blokCol = 'var(--tx2)', blokLine = dicht ? 'Not published' : 'No cycle';
-if (o && o.gap) { bar = 'top: 0; bottom: 0; background: repeating-linear-gradient(var(--tx3) 0 3px, transparent 3px 6px)'; blok = 'skipped' + (o.why ? ', ' + o.why.name : ''); blokCol = 'var(--tx3)'; blokLine = o.x.n + ', week skipped' + (o.why ? ' (' + o.why.name + ')' : ''); }
+if (o && o.gap) { bar = 'top: 0; bottom: 0; background: repeating-linear-gradient(var(--tx3) 0 3px, transparent 3px 6px)'; blok = 'skipped'; blokCol = 'var(--tx3)'; blokLine = o.x.n + ', week skipped' + (o.why ? ' (' + o.why.name + ')' : ''); }
 else if (o) {
 var first = o.i === 1, lastW = o.i === o.need, shift = endOf(L, o.x) - o.x.z;
 bar = (first ? 'top: 4px; ' : 'top: 0; ') + (lastW ? 'bottom: 4px; ' : 'bottom: 0; ') + 'border-radius: ' + (first ? '2px 2px ' : '0 0 ') + (lastW ? '2px 2px' : '0 0');
 var tst = testVan(o.x, o.i);
 mark = !!tst;
-blok = first ? o.x.n : lastW && shift ? (tst || 'end') + ', ' + shift + (shift === 1 ? ' week' : ' weeks') + ' later' : lastW ? tst : '';
+// The label is one word or the cycle name; why a week was skipped and how far the cycle moved are in the hover.
+blok = first ? o.x.n : lastW ? tst : '';
 blokCol = first ? 'var(--tx2)' : 'var(--tx3)';
-blokLine = o.x.n + ', week ' + o.i + ' of ' + o.need + (tst ? ', ' + tst : '');
+blokLine = o.x.n + ', week ' + o.i + ' of ' + o.need + (tst ? ', ' + tst : '') + (lastW && shift ? ', ' + shift + (shift === 1 ? ' week' : ' weeks') + ' later than planned' : '');
 }
 var oo = occ[n], cyc = !oo ? '' : oo.gap ? oo.x.n + ', skipped' : oo.x.n + ', week ' + oo.i + ' of ' + oo.need;
 exr.forEach(function (r) { r.push(cyc); }); bladen.push({ wk: n, rijen: exr });

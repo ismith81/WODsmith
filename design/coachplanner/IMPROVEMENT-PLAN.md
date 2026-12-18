@@ -143,6 +143,7 @@ The example is the canvas "Week screen in Material 3 look" (https://claude.ai/ar
 - **Removed:** 18 December 2026, by owner decision. **Fill empty weeks** is gone from the year view and **Fill empty classes** is gone from the week view. The coach asks for a suggestion per class with **New suggestion**.
 - **Removed:** 18 December 2026, by owner decision. The legend behind the info button is gone from the year view, and the week view has none. The owner does not know yet whether and how the legend should grow. Until then only the hover on a week names what each square means, so the change above still stands.
 - **Removed:** 18 December 2026, by owner decision. A week row in the year view has no menu. A click on the row opens the week. The coach skips a cycle week in the week, with **Skip week** on the cycle part, and the year view draws the result. With the menu went **Count as cycle week anyway** for a closed day on a cycle class. The week view has no replacement for it yet.
+- **Built:** 18 December 2026, by owner decision. The cycle column shows short labels: the cycle name in its first week, **test** or **retest** where the coach wrote one, and **skipped** in a skipped week. Why a week was skipped and how many weeks later a cycle ends are in the hover on the week. All labels fit at 1440 px.
 
 ### 8. Narrow screens
 
