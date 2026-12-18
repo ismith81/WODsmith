@@ -26,7 +26,9 @@ body{margin:0}
 .seg{display:flex;border:1px solid var(--ln2);border-radius:20px;overflow:hidden}.seg :is(button,a){flex:1 1 0;height:38px;padding:0 8px;display:inline-flex;align-items:center;justify-content:center;gap:4px;border:0;background:transparent;color:var(--tx);font:500 14px/20px Roboto,system-ui,sans-serif;cursor:pointer;white-space:nowrap}.seg :is(button,a)+:is(button,a){border-left:1px solid var(--ln2)}.seg :is(button,a):hover{background:var(--hv)}.seg :is(button,a).on{background:var(--sc);color:var(--onsc);box-shadow:inset 0 0 0 2px var(--pr)}
 .seg>:first-child{border-radius:19px 0 0 19px}.seg>:last-child{border-radius:0 19px 19px 0}
 .tabs{display:flex;gap:4px;margin-right:8px}.app .tabs a{position:relative;height:40px;padding:0 12px;display:inline-flex;align-items:center;border-radius:8px;font:500 14px/20px Roboto,system-ui,sans-serif;color:var(--tx2);text-decoration:none}.app .tabs a:hover{background:var(--hv)}.app .tabs a.on{color:var(--pr)}.tabs a.on::after{content:"";position:absolute;left:12px;right:12px;bottom:0;height:3px;border-radius:3px 3px 0 0;background:var(--pr)}.app .seg :is(button,a):focus-visible{outline-offset:-2px}
-.vet{font-weight:500}.cm{width:8px;height:8px;border-radius:2px;display:inline-block;flex-shrink:0}.q{text-decoration:underline dotted var(--tx3) 1.5px;text-underline-offset:3px;cursor:pointer}.q:hover{color:var(--tx2)}.wb{padding:10px 10px 8px;display:flex;flex-direction:column;gap:8px}.wb+.wb{border-top:1px solid var(--ln)}
+.vet{font-weight:500}.schuin{font-style:italic}.door{text-decoration:line-through}
+.edbox{border:1px solid var(--ln2);border-radius:4px}.edbox:focus-within{border-color:var(--fc);box-shadow:0 0 0 1px var(--fc)}.edbox .ed{border:0;border-radius:4px 4px 0 0}.edbox .ed:focus{outline:none}
+.obar{display:flex;flex-wrap:wrap;align-items:center;gap:0;padding:2px;border-top:1px solid var(--ln);border-radius:0 0 4px 4px;background:var(--sf2)}.obar .ib{width:28px;height:28px}.cm{width:8px;height:8px;border-radius:2px;display:inline-block;flex-shrink:0}.q{text-decoration:underline dotted var(--tx3) 1.5px;text-underline-offset:3px;cursor:pointer}.q:hover{color:var(--tx2)}.wb{padding:10px 10px 8px;display:flex;flex-direction:column;gap:8px}.wb+.wb{border-top:1px solid var(--ln)}
 .pr{display:grid;grid-template-columns:112px minmax(0,1fr);gap:8px;align-items:center;font-size:14px;line-height:20px;min-height:32px}.pr>span:first-child,.pr>label{color:var(--tx3)}
 .pv{justify-self:start;max-width:100%;height:28px;padding:0 6px;margin-left:-6px;border:0;border-radius:8px;background:transparent;color:var(--tx);font:400 14px Roboto,system-ui,sans-serif;cursor:pointer;text-align:left}.pv:hover{background:var(--hv)}
 .fld{height:40px;width:100%;box-sizing:border-box;border:1px solid var(--ln2);border-radius:4px;background:transparent;color:var(--tx);font:400 14px/20px Roboto,system-ui,sans-serif;padding:0 12px}.fld option{background:var(--sf2);color:var(--tx)}
@@ -167,13 +169,9 @@ h1{margin:0;font-size:22px;line-height:28px;font-weight:400}h2{margin:0;font-siz
 <sc-if value="{{q.ownOpen}}" hint-placeholder-val="{{ false }}"><p class="wod own"><sc-for list="{{q.ownLines}}" as="l" hint-placeholder-count="4"><span style="display: block"><sc-for list="{{l.segs}}" as="g" hint-placeholder-count="1"><span class="{{g.cls}}">{{g.t}}</span></sc-for></span></sc-for></p><div class="src" style="margin-top: 4px">Discard puts this one back.</div></sc-if></sc-if>
 </div></sc-if>
 <sc-if value="{{q.isEd}}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-direction: column; gap: 4px">
-<label><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">{{q.edLabel}}</span><textarea class="ed" ref="{{q.af}}" rows="{{q.rows}}" placeholder="{{q.placeholder}}" value="{{q.draft}}" onChange="{{q.setDraft}}" onKeyDown="{{q.key}}" onFocus="{{q.focus}}" onBlur="{{q.blur}}"></textarea></label>
+<div class="edbox"><label><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">{{q.edLabel}}</span><textarea class="ed" ref="{{q.af}}" rows="{{q.rows}}" placeholder="{{q.placeholder}}" value="{{q.draft}}" onChange="{{q.setDraft}}" onKeyDown="{{q.key}}" onFocus="{{q.focus}}" onBlur="{{q.blur}}"></textarea></label><div class="obar" role="toolbar" aria-label="Format" onMouseDown="{{q.hold}}"><button class="ib" aria-label="Bold" title="Bold (Ctrl+B)" onClick="{{q.ops.vet}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 12h9a4 4 0 0 1 0 8H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h7a4 4 0 0 1 0 8"/></svg></button><button class="ib" aria-label="Italic" title="Italic (Ctrl+I)" onClick="{{q.ops.schuin}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" x2="10" y1="4" y2="4"/><line x1="14" x2="5" y1="20" y2="20"/><line x1="15" x2="9" y1="4" y2="20"/></svg></button><button class="ib" aria-label="Strikethrough" title="Strikethrough" onClick="{{q.ops.door}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 4H9a3 3 0 0 0-2.83 4"/><path d="M14 12a4 4 0 0 1 0 8H6"/><line x1="4" x2="20" y1="12" y2="12"/></svg></button><button class="ib" aria-label="Bulleted list" title="Bulleted list" onClick="{{q.ops.bol}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h.01"/><path d="M3 18h.01"/><path d="M3 6h.01"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M8 6h13"/></svg></button><button class="ib" aria-label="Numbered list" title="Numbered list" onClick="{{q.ops.num}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 12h11"/><path d="M10 18h11"/><path d="M10 6h11"/><path d="M4 10h2"/><path d="M4 6h1v4"/><path d="M6 18H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg></button><sc-if value="{{q.kanVoor}}" hint-placeholder-val="{{ true }}"><button class="{{q.regenIb}}" aria-label="New suggestion" title="New suggestion" aria-disabled="{{q.regenDis}}" onClick="{{q.regen}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg></button><button class="{{q.pickIb}}" aria-label="Pick a workout" title="Pick a workout" aria-disabled="{{q.pickDis}}" onClick="{{q.togglePick}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 6 4 14"/><path d="M12 6v14"/><path d="M8 8v12"/><path d="M4 4v16"/></svg></button></sc-if></div></div>
 <sc-if value="{{q.hasSug}}" hint-placeholder-val="{{ false }}"><div role="group" aria-label="Movements from your list" style="display: flex; flex-direction: column"><sc-for list="{{q.sugs}}" as="n" hint-placeholder-count="2"><button class="mi" style="height: 28px; padding: 0 8px" onMouseDown="{{n.hold}}" onClick="{{n.go}}"><span style="flex: 1 1 auto">{{n.naam}}</span><sc-if value="{{n.eerste}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: var(--tx3)">Tab</span></sc-if></button></sc-for></div></sc-if>
 <sc-if value="{{q.hasEdNote}}" hint-placeholder-val="{{ false }}"><div class="src">{{q.edNote}}</div></sc-if>
-<span style="display: flex; gap: 2px; margin-left: -6px" onMouseDown="{{q.hold}}"><sc-if value="{{q.kanVoor}}" hint-placeholder-val="{{ true }}">
-<button class="{{q.regenIb}}" aria-label="New suggestion" title="New suggestion" aria-disabled="{{q.regenDis}}" onClick="{{q.regen}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg></button>
-<button class="{{q.pickIb}}" aria-label="Pick a workout" title="Pick a workout" aria-disabled="{{q.pickDis}}" onClick="{{q.togglePick}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 6 4 14"/><path d="M12 6v14"/><path d="M8 8v12"/><path d="M4 4v16"/></svg></button>
-</sc-if><sc-if value="{{q.isTyp}}" hint-placeholder-val="{{ false }}"><button class="ib" style="width: 28px; height: 28px; font-weight: 700" aria-label="Bold" title="Bold (Ctrl+B)" onMouseDown="{{q.hold}}" onClick="{{q.vet}}">B</button></sc-if></span>
 </div></sc-if>
 </div>
 <button class="ib pm" style="width: 24px; height: 24px" aria-label="{{q.menuLabel}}" title="Actions" aria-haspopup="menu" aria-expanded="{{q.menuOpen}}" onClick="{{q.toggleMenu}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></button>
@@ -352,9 +350,10 @@ var tijdFor = function (f) { return TYPEN.filter(function (x) { return x.telt &&
 var MAX_KEER = 2;
 
 // The coach's movements and how the coach writes them. Case, hyphens, spaces and plurals are normalised, so only real variants need an alias.
-// Row: [name, equipment, classes (r = regular, 5 = 50+, p = Powerlift, or Oly in the OLY group, o = Ouder & kind), substitute 50+, on, times in the 48 schedules, spelling, variants]
+// Row: [name, equipment, classes (r = regular, 5 = 50+, p = Powerlift, y = Oly, o = Ouder & kind), substitute 50+, on, times in the 48 schedules, spelling, variants]
+// Movements in CrossFit's three modalities: weightlifting, gymnastics and monostructural.
 var MOVES = [
-['LBS', [
+['Weightlifting', [
 ['back squat', 'barbell, rack', 'r5p', 'box squat', 1, 57, 'backsquat', ''],
 ['front squat', 'barbell, rack', 'rp', 'goblet squat', 1, 41, 'front squats', ''],
 ['deadlift', 'barbell', 'r5p', 'KB deadlift', 1, 103, 'deadlifts', 'DL'],
@@ -365,19 +364,11 @@ var MOVES = [
 ['goblet squat', 'kettlebell', 'r5', '', 1, 19, 'goblet squats', 'DB goblet squat|KB goblet squat'],
 ['cyclist squat', 'barbell', 'r5p', 'goblet squat', 1, 16, 'cyclist squats', 'goblet cyclist squat|barbell cyclist squat|KB cyclist squat'],
 ['DB squat', 'dumbbells', 'r5', 'goblet squat', 1, 3, 'DB squats', 'DB FR squat'],
-['air squats', 'none', 'r5o', '', 1, 45, 'air squats', 'bw squat|bodyweight squat'],
-['jumping squats', 'none', 'o', 'air squats', 1, 6, 'jumping squats', ''],
 ['split squats', 'dumbbells', 'rpo', 'lunges', 1, 13, 'split squats', 'bulgarian split squat|bulg split squat|elevated split squat'],
 ['wallballs', 'medball', 'r5', 'medball squat', 1, 100, 'wallballs', 'WB|wall ball shot'],
-['lunges', 'none', 'r5po', 'step ups', 1, 23, 'lunges', 'bw lunge|walking lunge|samson lunge|static lunge'],
-['jumping lunges', 'none', 'ro', 'lunges', 1, 3, 'jumping lunges', ''],
 ['DB lunges', 'dumbbells', 'r', 'lunges', 1, 18, 'DB lunges', 'OH DB lunge|walking OH DB lunge|goblet lunge|DB FR lunge|OH KB lunge'],
 ['plate OH lunges', 'plate', 'r5o', 'lunges', 1, 9, 'plate OH lunges', 'OH plate lunge|medball lunge'],
 ['barbell lunges', 'barbell', 'r', 'lunges', 1, 4, 'barbell lunges', 'back rack lunge|FR lunge|front rack lunge|reverse barbell lunge'],
-['box step ups', 'box', 'r5', '', 1, 15, 'box step ups', 'step up|DB step up|DB box step up'],
-['hip thrusters', 'bench', 'rp', '', 1, 6, 'hip thrusters', 'single leg hip thruster']
-]],
-['UBS', [
 ['bench press', 'barbell, bench', 'r5p', 'DB bench press', 1, 64, 'bench press', 'bench'],
 ['DB bench press', 'dumbbells, bench', 'rp', '', 1, 23, 'DB bench press', 'DB bench|incline DB bench|incline DB bench press|DB incline bench press|close grip DB bench|close grip incline DB bench|DB floor press|incline alt bench press|incline single arm bench press'],
 ['strict press', 'barbell, rack', 'r5p', 'DB press', 1, 24, 'strict press', 'shoulder press'],
@@ -385,35 +376,39 @@ var MOVES = [
 ['push press', 'barbell', 'r5p', 'DB push press', 1, 20, 'push press', 'BTN push press|BTN snatch grip push press'],
 ['DB push press', 'dumbbells', 'r5', '', 1, 18, 'DB push press', 'KB push press'],
 ['incline DB row', 'dumbbells, bench', 'r5p', '', 1, 20, 'incline DB row', 'DB row|3 point row|bent over row|gorilla row|landmine row'],
-['push ups', 'none', 'r5', 'box push ups', 1, 89, 'push ups', 'HRPU|hand release push up|HR push up|box push up|kiddy bar push up|yoga push up|DB push up|knee push up'],
-['ring dips', 'rings', 'p', '', 1, 4, 'ring dips', ''],
 ['DB fly', 'dumbbells, bench', 'p', '', 1, 6, 'DB fly', 'reverse fly|incline reverse fly'],
 ['DB side raises', 'dumbbells', 'p', '', 1, 6, 'DB side raises', 'side raise|seated side raise'],
 ['french press', 'dumbbells', 'p', '', 1, 8, 'french press', 'DB french press|skullcrusher|DB skullcrusher'],
-['curls', 'barbell', 'p', '', 1, 2, 'curls', 'barbell curl']
-]],
-['OLY', [
-['clean & jerk', 'barbell', 'rp', 'DB clean & jerk', 1, 72, 'clean & jerks', 'C&J|hang clean & jerk|hang C&J|squat clean & jerk|power clean & jerk|hang power clean & jerk'],
+['curls', 'barbell', 'p', '', 1, 2, 'curls', 'barbell curl'],
+['clean & jerk', 'barbell', 'ry', 'DB clean & jerk', 1, 72, 'clean & jerks', 'C&J|hang clean & jerk|hang C&J|squat clean & jerk|power clean & jerk|hang power clean & jerk'],
 ['DB clean & jerk', 'dumbbells', 'r5o', '', 1, 36, 'DB C&J', 'DB C&J|DB hang C&J|DB hang clean & jerk'],
-['snatch', 'barbell', 'rp', 'DB snatch', 1, 76, 'snatches', 'squat snatch|hang snatch|hang squat snatch|hang sq snatch'],
-['power snatch', 'barbell', 'rp', 'DB snatch', 1, 47, 'power snatches', 'p snatch|hang power snatch|low hang power snatch|muscle snatch'],
+['snatch', 'barbell', 'ry', 'DB snatch', 1, 76, 'snatches', 'squat snatch|hang snatch|hang squat snatch|hang sq snatch'],
+['power snatch', 'barbell', 'ry', 'DB snatch', 1, 47, 'power snatches', 'p snatch|hang power snatch|low hang power snatch|muscle snatch'],
 ['DB snatch', 'dumbbell', 'r5', '', 1, 66, 'DB snatches', 'hang DB snatch|DB hang snatch|KB snatch'],
-['power clean', 'barbell', 'rp', 'DB clean', 1, 38, 'power cleans', 'p clean|hang power clean|H.P clean|muscle clean'],
-['squat clean', 'barbell', 'rp', 'DB clean', 1, 34, 'squat cleans', 'clean|SQ clean|SQ CL|hang clean|hang squat clean|tall clean'],
+['power clean', 'barbell', 'ry', 'DB clean', 1, 38, 'power cleans', 'p clean|hang power clean|H.P clean|muscle clean'],
+['squat clean', 'barbell', 'ry', 'DB clean', 1, 34, 'squat cleans', 'clean|SQ clean|SQ CL|hang clean|hang squat clean|tall clean'],
 ['DB clean', 'dumbbells', 'r5', '', 1, 12, 'DB cleans', 'DB hang clean|H DB clean|DB squat clean|DB sq clean|DB hang power clean|KB clean|KB squat clean|medball clean'],
-['push jerk', 'barbell', 'rp', 'DB push press', 1, 31, 'push jerks', 'jerk|split jerk|DB push jerk'],
+['push jerk', 'barbell', 'ry', 'DB push press', 1, 31, 'push jerks', 'jerk|split jerk|DB push jerk'],
 ['thrusters', 'barbell', 'r', 'DB thrusters', 1, 39, 'thrusters', ''],
 ['DB thrusters', 'dumbbells', 'r5o', '', 1, 12, 'DB thrusters', 'thruster DB|PVC thruster'],
-['oh squat', 'barbell', 'rp', 'goblet squat', 1, 19, 'oh squats', 'overhead squat|OHS|OH SQ'],
-['snatch balance', 'barbell', 'p', '', 1, 6, 'snatch balance', ''],
-['snatch pull', 'barbell', 'rp', '', 1, 23, 'snatch pull', 'snatch grip deadlift|snatch deadlift|high pull'],
-['clean pull', 'barbell', 'p', '', 1, 14, 'clean pull', 'clean deadlift'],
+['oh squat', 'barbell', 'ry', 'goblet squat', 1, 19, 'oh squats', 'overhead squat|OHS|OH SQ'],
+['snatch balance', 'barbell', 'y', '', 1, 6, 'snatch balance', ''],
+['snatch pull', 'barbell', 'ry', '', 1, 23, 'snatch pull', 'snatch grip deadlift|snatch deadlift|high pull'],
+['clean pull', 'barbell', 'y', '', 1, 14, 'clean pull', 'clean deadlift'],
 ['SDHP', 'barbell', 'r', 'KB swings', 1, 9, 'SDHP', 'sumo deadlift high pull'],
 ['KB swings', 'kettlebell', 'r5', '', 1, 84, 'KB swings', 'USA KB swing|KB swing USA|russian KB swing|american KB swing|kettlebell swing'],
 ['devil press', 'dumbbells', 'r', 'DB push press', 1, 15, 'devil presses', 'DB devil press'],
 ['plate G2OH', 'plate', 'r5o', '', 1, 11, 'plate G2OH', 'G2OH|plate GR2OH|plate g20h|plate ground 2 overhead']
 ]],
-['GYM', [
+['Gymnastics', [
+['air squats', 'none', 'r5o', '', 1, 45, 'air squats', 'bw squat|bodyweight squat'],
+['jumping squats', 'none', 'o', 'air squats', 1, 6, 'jumping squats', ''],
+['lunges', 'none', 'r5po', 'step ups', 1, 23, 'lunges', 'bw lunge|walking lunge|samson lunge|static lunge'],
+['jumping lunges', 'none', 'ro', 'lunges', 1, 3, 'jumping lunges', ''],
+['box step ups', 'box', 'r5', '', 1, 15, 'box step ups', 'step up|DB step up|DB box step up'],
+['hip thrusters', 'bench', 'rp', '', 1, 6, 'hip thrusters', 'single leg hip thruster'],
+['push ups', 'none', 'r5', 'box push ups', 1, 89, 'push ups', 'HRPU|hand release push up|HR push up|box push up|kiddy bar push up|yoga push up|DB push up|knee push up'],
+['ring dips', 'rings', 'p', '', 1, 4, 'ring dips', ''],
 ['pull ups', 'rig', 'r5', 'jumping pull ups', 1, 88, 'pull ups', 'PU|chin up|negative pull up|negative'],
 ['jumping pull ups', 'rig', '5', '', 1, 16, 'jumping pull ups', ''],
 ['chest 2 bar pull ups', 'rig', 'r', 'ring rows', 1, 13, 'chest 2 bar pull ups', 'C2B|Ch2B|chest 2 bar|C2B pull up|Ch2B pull up'],
@@ -444,7 +439,7 @@ var MOVES = [
 ['leg throws', 'none', 'o', '', 1, 6, 'leg throws', ''],
 ['dead hang', 'rig', 'o', '', 1, 5, 'deadhang', '']
 ]],
-['Conditioning', [
+['Monostructural', [
 ['run', 'none', 'r5', 'row', 1, 61, 'run', 'sprint|hardlopen'],
 ['shuttle sprints', 'none', 'r5', 'row', 1, 18, 'shuttle sprints', 'shuttle run'],
 ['row', 'rower', 'r5', '', 1, 116, 'row', 'rower|roeien'],
@@ -494,9 +489,9 @@ var fillish = function (w) { return /^\d/.test(w) || !!FILL[w] || (w.length > 4 
 // ken = what the coach already answered: key -> movement name, or false for plain text.
 // Returns the pieces worth knowing about: { s, e, naam } counts, { s, e, vraag, key, near, has } does not.
 var recog = function (line, ken) {
-// The bold marks count as a space, so every position stays the same.
+// The marks of bold, italic and struck text count as a space, so every position stays the same.
 var out = [], off = 0;
-line.replace(/\*/g, ' ').split(/[,+:;]/).forEach(function (part) {
+line.replace(/[*_~]/g, ' ').split(/[,+:;]/).forEach(function (part) {
 var T = toks(part), hits = [], i = 0, j, k;
 while (i < T.length) {
 for (j = Math.min(T.length, i + 9), k = ''; j > i; j--) {
@@ -537,39 +532,53 @@ var schrijf = function (naam) { return ROW[naam] ? ROW[naam][6] : naam; };
 var swapIn = function (text, ken, test, to) {
 return text.split('\n').map(function (l) { recog(l, ken).filter(test).reverse().forEach(function (x) {
 // A piece that holds one bold mark gets it back, before or after the new name.
-var los = l.slice(x.s, x.e).split('**').length % 2 === 0, dicht = l.slice(0, x.s).split('**').length % 2 === 0;
+var los = l.slice(x.s, x.e).split('**').length % 2 === 0, dicht = l.slice(0, x.s).split('**').length % 2 === 0; // shortcut: only a bold mark is carried over, not italic or struck.
 l = l.slice(0, x.s) + (los && !dicht ? '**' : '') + to + (los && dicht ? '**' : '') + l.slice(x.e);
 }); return l; }).join('\n');
 };
-// Bold is the only markup: **text**, within one line. A single star stays a star.
-var VET = /\*\*([^\s*](?:[^*]*[^\s*])?)\*\*/g;
+// The markup the coach can type: **bold**, _italic_ and ~~struck~~, each within one line. A single star stays a star.
+// shortcut: marks do not nest, **_x_** shows the inner marks; nesting needs a real parser.
+var MARK = /\*\*([^\s*](?:[^*]*[^\s*])?)\*\*|~~([^\s~](?:[^~]*[^\s~])?)~~|_([^\s_](?:[^_]*[^\s_])?)_/g;
+var markVan = function (m) { return m.slice(0, 2) === '**' ? [2, 'vet'] : m.slice(0, 2) === '~~' ? [2, 'door'] : [1, 'schuin']; };
+// A line that starts with "- " shows a dot, as a list. A numbered line stays as typed.
+var bol = function (out) { if (out[0] && /^\s*- /.test(out[0].t)) out[0] = Object.assign({}, out[0], { t: out[0].t.replace(/^(\s*)- /, '$1• ') }); return out; };
 var vetRuns = function (line) {
-var out = [], at = 0; line.replace(VET, function (m, t, i) { if (i > at) out.push({ t: line.slice(at, i) }); out.push({ t: t, b: 1 }); at = i + m.length; return m; });
+var out = [], at = 0; line.replace(MARK, function (m, x, y, z, i) { if (i > at) out.push({ t: line.slice(at, i) }); var k = markVan(m)[1]; out.push({ t: x || y || z, b: k === 'vet' ? 1 : 0, cls: k }); at = i + m.length; return m; });
 if (at < line.length || !out.length) out.push({ t: line.slice(at) }); return out;
 };
-var vetSegs = function (line) { return { segs: vetRuns(line || ' ').map(function (r) { return { t: r.t, cls: r.b ? 'vet' : '' }; }) }; };
-// WhatsApp writes bold with one star.
-var voorApp = function (text) { return text.replace(VET, '*$1*'); };
-// Ctrl+B or the B button: bold on or off for the selection, or for the word at the caret. Several lines each get their own marks.
-var zetVet = function (text, s, e) {
+var vetSegs = function (line) { return { segs: bol(vetRuns(line || ' ').map(function (r) { return { t: r.t, cls: r.cls || '' }; })) }; };
+// WhatsApp writes bold with one star and struck text with one tilde.
+var voorApp = function (text) { return text.replace(MARK, function (m, x, y, z) { return x ? '*' + x + '*' : y ? '~' + y + '~' : '_' + z + '_'; }); };
+// A mark button or its shortcut: the mark on or off for the selection, or for the word at the caret. Several lines each get their own marks.
+var zetMark = function (text, s, e, m) {
+var n = m.length, esc = m.replace(/[*~]/g, '\\$&'), heel = new RegExp('^\\s*' + esc + '[^' + esc.slice(0, n === 1 ? 1 : 2) + ']+' + esc + '\\s*$');
 if (s === e) { while (s && /\S/.test(text[s - 1])) s--; while (e < text.length && /\S/.test(text[e])) e++; }
 while (s < e && /\s/.test(text[s])) s++; while (e > s && /\s/.test(text[e - 1])) e--;
-if (s === e) return { text: text.slice(0, s) + '****' + text.slice(s), s: s + 2, e: s + 2 };
-if (text.slice(s - 2, s) === '**' && text.slice(e, e + 2) === '**') { s -= 2; e += 2; }
-var L = text.slice(s, e).split('\n'), vol = function (l) { return !l.trim() || /^\s*\*\*[^*]+\*\*\s*$/.test(l); }, uit = L.every(vol);
-var nieuw = L.map(function (l) { var k = l.split('**').join(''); return uit || !k.trim() ? k : k.replace(/^(\s*)(.*?)(\s*)$/, '$1**$2**$3'); }).join('\n'), rand = uit || L.length > 1 ? 0 : 2;
+if (s === e) return { text: text.slice(0, s) + m + m + text.slice(s), s: s + n, e: s + n };
+if (text.slice(s - n, s) === m && text.slice(e, e + n) === m) { s -= n; e += n; }
+var L = text.slice(s, e).split('\n'), vol = function (l) { return !l.trim() || heel.test(l); }, uit = L.every(vol);
+var nieuw = L.map(function (l) { var k = l.split(m).join(''); return uit || !k.trim() ? k : k.replace(/^(\s*)(.*?)(\s*)$/, function (x, a, b, c) { return a + m + b + m + c; }); }).join('\n'), rand = uit || L.length > 1 ? 0 : n;
 return { text: text.slice(0, s) + nieuw + text.slice(e), s: s + rand, e: s + nieuw.length - rand };
+};
+var zetVet = function (text, s, e) { return zetMark(text, s, e, '**'); };
+// The list buttons put "- " or "1. ", "2. " in front of every line of the selection, or take it off when every line has it.
+var LIJST = { bol: /^\s*[-•]\s+/, num: /^\s*\d+[.)]\s+/ };
+var zetLijst = function (text, s, e, soort) {
+var a = text.lastIndexOf('\n', s - 1) + 1, z = text.indexOf('\n', e > s && text[e - 1] === '\n' ? e - 1 : e); if (z < 0) z = text.length;
+var L = text.slice(a, z).split('\n'), uit = L.every(function (l) { return !l.trim() || LIJST[soort].test(l); }), i = 0;
+var nieuw = L.map(function (l) { var k = l.replace(LIJST.bol, '').replace(LIJST.num, ''); if (uit || (!k.trim() && L.length > 1)) return k; i++; return (soort === 'bol' ? '- ' : i + '. ') + k; }).join('\n');
+return { text: text.slice(0, a) + nieuw + text.slice(z), s: L.length > 1 ? a : a + nieuw.length, e: a + nieuw.length };
 };
 var segsOf = function (line, ken, cls, ask) {
 var out = [], stil = function () {}, van = 0, knip = [];
-line.replace(VET, function (m, t, i) { knip.push([i, i + m.length]); return m; });
-// Cuts a piece at the bold marks, and leaves the marks out.
+line.replace(MARK, function (m, x, y, z, i) { var k = markVan(m); knip.push([i, i + m.length, k[0], k[1]]); return m; });
+// Cuts a piece at the marks, and leaves the marks out.
 var duw = function (tot, c, go) {
-knip.concat([[tot, tot]]).forEach(function (b) {
-if (b[0] >= van && b[0] < tot) { if (b[0] > van) out.push({ t: line.slice(van, b[0]), cls: c, go: go }); van = b[0] + 2; }
-if (b[0] < van && b[1] > van && b[1] - 2 <= tot && b[1] > b[0]) { if (b[1] - 2 > van) out.push({ t: line.slice(van, b[1] - 2), cls: (c + ' vet').trim(), go: go }); van = b[1]; }
+knip.concat([[tot, tot, 0, '']]).forEach(function (b) {
+if (b[0] >= van && b[0] < tot) { if (b[0] > van) out.push({ t: line.slice(van, b[0]), cls: c, go: go }); van = b[0] + b[2]; }
+if (b[0] < van && b[1] > van && b[1] - b[2] <= tot && b[1] > b[0]) { if (b[1] - b[2] > van) out.push({ t: line.slice(van, b[1] - b[2]), cls: (c + ' ' + b[3]).trim(), go: go }); van = b[1]; }
 });
-if (tot > van) { var in1 = knip.some(function (b) { return b[0] < van && b[1] > van; }); out.push({ t: line.slice(van, tot), cls: (c + (in1 ? ' vet' : '')).trim(), go: go }); van = tot; }
+if (tot > van) { var in1 = knip.filter(function (b) { return b[0] < van && b[1] > van; })[0]; out.push({ t: line.slice(van, tot), cls: (c + (in1 ? ' ' + in1[3] : '')).trim(), go: go }); van = tot; }
 };
 recog(line, ken).forEach(function (x) {
 var c = cls(x); if (!c) return;
@@ -577,7 +586,7 @@ if (x.s > van) duw(x.s, '', stil);
 duw(x.e, c, x.vraag ? ask(x) : stil);
 });
 duw(line.length, '', stil); if (!out.length) out.push({ t: ' ', cls: '', go: stil });
-return { segs: out };
+return { segs: bol(out) };
 };
 // Completes the words before the caret, only at the end of a line and only from the coach's own list.
 var sugsOf = function (text, pos, ken) {
@@ -603,11 +612,14 @@ var noFocus = function (el) { if (el) el.removeAttribute('data-open'); };
 // Typing help for one textarea. write(text) stores it; the caret goes back behind the inserted name.
 var typeHelp = function (text, pos, ken, write, stop) {
 var sugs = sugsOf(text, pos, ken);
-var vet = function (el) { if (!el || !el.setSelectionRange) return; var g = zetVet(text, el.selectionStart, el.selectionEnd); write(g.text); setTimeout(function () { el.focus(); el.setSelectionRange(g.s, g.e); }, 0); };
+var doe = function (f, el) { if (!el || !el.setSelectionRange) return; var g = f(text, el.selectionStart, el.selectionEnd); write(g.text); setTimeout(function () { el.focus(); el.setSelectionRange(g.s, g.e); }, 0); };
+var schuinF = function (t, s, e) { return zetMark(t, s, e, '_'); }, vet = function (el) { doe(zetVet, el); }, schuin = function (el) { doe(schuinF, el); };
+var knop = function (f) { return function () { doe(f, typeof document !== 'undefined' ? document.activeElement : null); }; };
 var take = function (g) { var el = typeof document !== 'undefined' ? document.activeElement : null; write(g.text); if (el && el.setSelectionRange) setTimeout(function () { el.setSelectionRange(g.pos, g.pos); }, 0); };
 return { hasSug: sugs.length > 0, sugs: sugs.map(function (g, i) { return { naam: g.naam, eerste: i === 0, hold: function (e) { if (e && e.preventDefault) e.preventDefault(); }, go: function () { take(g); } }; }),
 hold: function (e) { if (e && e.preventDefault) e.preventDefault(); }, vet: function () { vet(document.activeElement); },
-key: function (e) { if ((e.ctrlKey || e.metaKey) && !e.altKey && (e.key === 'b' || e.key === 'B')) { e.preventDefault(); return vet(e.target); } if (!sugs.length) return; if (e.key === 'Tab' && !e.shiftKey) { e.preventDefault(); take(sugs[0]); } else if (e.key === 'Escape') stop(); } };
+ops: { vet: knop(zetVet), schuin: knop(schuinF), door: knop(function (t, s, e) { return zetMark(t, s, e, '~~'); }), bol: knop(function (t, s, e) { return zetLijst(t, s, e, 'bol'); }), num: knop(function (t, s, e) { return zetLijst(t, s, e, 'num'); }) },
+key: function (e) { if ((e.ctrlKey || e.metaKey) && !e.altKey && (e.key === 'b' || e.key === 'B')) { e.preventDefault(); return vet(e.target); } if ((e.ctrlKey || e.metaKey) && !e.altKey && (e.key === 'i' || e.key === 'I')) { e.preventDefault(); return schuin(e.target); } if (!sugs.length) return; if (e.key === 'Tab' && !e.shiftKey) { e.preventDefault(); take(sugs[0]); } else if (e.key === 'Escape') stop(); } };
 };
 // The question about one unknown piece. Every answer is stored in ken and then holds everywhere.
 var askOf = function (x, ken, act, keys, fix) {
@@ -1237,7 +1249,7 @@ toggleOwn: () => set({ own: put(open, id, open[id] ? undefined : true) }), ownCl
 accept: q ? accept : () => {},
 regen: dis.regen ? () => {} : () => set({ p: put(p, id, { i: nextI(pt) }), editing: null, menu: null }),
 reject: () => set({ p: put(p, id, undefined), last: q && q.i != null ? put(last, id, q.i) : last, menu: null }),
-isEd: ed || leeg, isLeeg: leeg && !ed, isTyp: ed, kanVoor: leeg, vet: help.vet, hold: help.hold, draft: cu.text, rows: Math.max(3, cu.text.split('\n').length + (ed ? 1 : 0)), edLabel: lbl,
+isEd: ed || leeg, isLeeg: leeg && !ed, isTyp: ed, kanVoor: leeg, vet: help.vet, hold: help.hold, ops: help.ops, draft: cu.text, rows: Math.max(3, cu.text.split('\n').length + (ed ? 1 : 0)), edLabel: lbl,
 placeholder: isBlok(pt) ? 'Type your own part…' : pt.slot === 'deel' || pt.slot === 'kracht' ? 'Type a part…' : pt.les ? 'Type the class…' : 'Type a workout…',
 hasEdNote: ed && !!KEEP[cu.bron], edNote: (cu.bron === 'eigen' ? 'This day only. ' + cu.naam + ' in Workouts stays the same.' : cu.bron === 'moment' ? 'This week only. ' + cu.naam + ' stays an event.' : 'This week only. If you type another movement, the cycle skips this week.'),
 setDraft: (e) => write(e.target.value, e.target.selectionStart), hasSug: help.hasSug, sugs: help.sugs, key: help.key,
@@ -1420,7 +1432,7 @@ v.pubText = !snap ? 'Not published' : pubAnders ? 'Changes not published' : 'Pub
 v.publiceer = () => act('Week ' + wk + ' published for the coaches', { pub: put0(pub, wk, snapNu) }, ['pub']);
 v.pubLeeg = zicht && !snap; v.pubHeeft = zicht && !!snap; v.pubNote = pubAnders ? 'This is what the coaches see. Your changes since then are not in it.' : 'This is what the coaches see.';
 v.pubDagen = !zicht || !snap ? [] : snap.map(function (d) {
-var blok = function (x) { return { kop: x.kop, col: 'var(--' + x.kl + ')', l: x.l.map(function (y) { return { t: y.t.replace(/\*\*/g, ''), st: y.b ? 'font-weight: 500' : 'min-height: 20px' }; }) }; };
+var blok = function (x) { return { kop: x.kop, col: 'var(--' + x.kl + ')', l: x.l.map(function (y) { return { t: y.t.replace(MARK, '$1$2$3'), st: y.b ? 'font-weight: 500' : 'min-height: 20px' }; }) }; };
 return { kort: d.kort, blokken: [{ kop: d.kop, kl: d.kl, l: d.l }].concat(Object.keys(d.rij).map(function (r) { return d.rij[r]; })).filter(function (x) { return x.l.length; }).map(blok) };
 });
 v.exProps = false; v.exLeeg = false; v.exPropText = ''; v.exLeegText = '';
@@ -1430,7 +1442,7 @@ var exP = inEx.filter(function (q) { return !!p[q.id]; }), exL = inEx.filter(fun
 v.exProps = exP.length > 0; v.exPropText = cap(rijtje(exP)) + (exP.length === 1 ? ' is still a suggestion and does not go along.' : ' are still suggestions and do not go along.'); v.exLeeg = exL.length > 0; v.exLeegText = 'Still empty: ' + rijtje(exL) + '.';
 }
 var exBron = function () {
-var exDagen = dagenVoor(), plat = function (l) { return l.map(function (y) { return y.t.replace(/\*\*/g, ''); }).join('\n'); };
+var exDagen = dagenVoor(), plat = function (l) { return l.map(function (y) { return y.t.replace(MARK, '$1$2$3'); }).join('\n'); };
 return { titel: 'Export week ' + wk, naam: 'week-' + wk, kop: ['Day', 'Class', 'Workout'], teken: function (el) { tekenWeek(el, 'Week ' + wk, datumJaar(wk), exDagen); },
 bladen: [{ wk: wk, rijen: exDagen.reduce(function (a, d) { return a.concat([{ kop: d.kop, l: d.l }].concat(Object.keys(d.rij).map(function (r) { return d.rij[r]; })).filter(function (x) { return x.l.length; }).map(function (x) { return [d.titel.split(' ')[0], x.kop, plat(x.l)]; })); }, []) }] };
 };

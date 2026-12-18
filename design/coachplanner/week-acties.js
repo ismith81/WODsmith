@@ -87,7 +87,7 @@ v.pubText = !snap ? 'Not published' : pubAnders ? 'Changes not published' : 'Pub
 v.publiceer = () => act('Week ' + wk + ' published for the coaches', { pub: put0(pub, wk, snapNu) }, ['pub']);
 v.pubLeeg = zicht && !snap; v.pubHeeft = zicht && !!snap; v.pubNote = pubAnders ? 'This is what the coaches see. Your changes since then are not in it.' : 'This is what the coaches see.';
 v.pubDagen = !zicht || !snap ? [] : snap.map(function (d) {
-var blok = function (x) { return { kop: x.kop, col: 'var(--' + x.kl + ')', l: x.l.map(function (y) { return { t: y.t.replace(/\*\*/g, ''), st: y.b ? 'font-weight: 500' : 'min-height: 20px' }; }) }; };
+var blok = function (x) { return { kop: x.kop, col: 'var(--' + x.kl + ')', l: x.l.map(function (y) { return { t: y.t.replace(MARK, '$1$2$3'), st: y.b ? 'font-weight: 500' : 'min-height: 20px' }; }) }; };
 return { kort: d.kort, blokken: [{ kop: d.kop, kl: d.kl, l: d.l }].concat(Object.keys(d.rij).map(function (r) { return d.rij[r]; })).filter(function (x) { return x.l.length; }).map(blok) };
 });
 v.exProps = false; v.exLeeg = false; v.exPropText = ''; v.exLeegText = '';
@@ -97,7 +97,7 @@ var exP = inEx.filter(function (q) { return !!p[q.id]; }), exL = inEx.filter(fun
 v.exProps = exP.length > 0; v.exPropText = cap(rijtje(exP)) + (exP.length === 1 ? ' is still a suggestion and does not go along.' : ' are still suggestions and do not go along.'); v.exLeeg = exL.length > 0; v.exLeegText = 'Still empty: ' + rijtje(exL) + '.';
 }
 var exBron = function () {
-var exDagen = dagenVoor(), plat = function (l) { return l.map(function (y) { return y.t.replace(/\*\*/g, ''); }).join('\n'); };
+var exDagen = dagenVoor(), plat = function (l) { return l.map(function (y) { return y.t.replace(MARK, '$1$2$3'); }).join('\n'); };
 return { titel: 'Export week ' + wk, naam: 'week-' + wk, kop: ['Day', 'Class', 'Workout'], teken: function (el) { tekenWeek(el, 'Week ' + wk, datumJaar(wk), exDagen); },
 bladen: [{ wk: wk, rijen: exDagen.reduce(function (a, d) { return a.concat([{ kop: d.kop, l: d.l }].concat(Object.keys(d.rij).map(function (r) { return d.rij[r]; })).filter(function (x) { return x.l.length; }).map(function (x) { return [d.titel.split(' ')[0], x.kop, plat(x.l)]; })); }, []) }] };
 };

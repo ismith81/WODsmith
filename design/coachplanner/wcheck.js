@@ -332,7 +332,7 @@ r().acceptAll(); assert.ok(r().expOpen && !r().exProps && /Tuesday,8–15 GYM/.t
   // While the coach types in a part, the movements of the week stand next to it: yellow on one day, red from the limit of two on.
   fresh(); const bm = (n) => r().bewGroepen.flatMap((g) => g.items).find((x) => x.naam === n);
   assert.deepStrictEqual([r().bewOpen, r().bewGroepen.length], [false, 0], 'only while typing');
-  ID('za.wod').edit(); assert.deepStrictEqual([r().bewOpen, r().bewGroepen.map((g) => g.naam)], [true, ['LBS', 'UBS', 'OLY', 'GYM', 'Conditioning']]);
+  ID('za.wod').edit(); assert.deepStrictEqual([r().bewOpen, r().bewGroepen.map((g) => g.naam)], [true, ['Weightlifting', 'Gymnastics', 'Monostructural']]);
   assert.deepStrictEqual([bm('burpees').cls, bm('push ups').cls, bm('push ups').n, bm('push ups').uitleg], ['bm', 'bm vol', 3, 'Monday, Thursday and Sunday']);
   assert.ok(!bm('rope climb'), 'a movement switched off in Movements is not listed');
   ID('za.wod').setDraft({ target: { value: '20 burpees', selectionStart: 10 } }); assert.deepStrictEqual([bm('burpees').cls, bm('burpees').n], ['bm een', 1], 'yellow while typing');
@@ -467,9 +467,9 @@ console.log('week checks passed');
 }
 {
   const o = new (load('BewegingenNieuw.dc.html').C)(); const R = () => o.renderVals();
-  assert.deepStrictEqual(R().groups.map((g) => g.cat), ['LBS'], 'opens on one category');
-  R().cats.find((c) => c.label === 'Conditioning').go();
-  const row = () => R().groups.find((g) => g.cat === 'Conditioning').rows.find((x) => x.naam === 'row');
+  assert.deepStrictEqual([R().groups.map((g) => g.cat), R().cats.map((c) => c.label)], [['Weightlifting'], ['All', 'Weightlifting', 'Gymnastics', 'Monostructural']], 'opens on one of the three CrossFit modalities');
+  R().cats.find((c) => c.label === 'Monostructural').go();
+  const row = () => R().groups.find((g) => g.cat === 'Monostructural').rows.find((x) => x.naam === 'row');
   row().flip();
   assert.strictEqual(row().on, false);
   assert.strictEqual(R().undoText, 'Row is off. In week 20 it is on Wednesday and Sunday, you get a notice there.');
@@ -674,10 +674,14 @@ console.log('jaar checks passed');
   D('wo').lessen[0].kopie(); r().setNaar({ target: { value: '29' } }); assert.strictEqual(r().kopLabel, 'Copy 1 class'); r().kopieer(); assert.deepStrictEqual(D('wo').lessen.slice(0, 2).map((q) => text(q).split('\n')[0]), ['Skill: box jumps', '3 x 5 min amrap']); r().undo(); assert.strictEqual(state(D('wo').lessen[0]), 'leeg'); assert.strictEqual(D('wo').lessen.length, 2); naarWeek(20); assert.strictEqual(D('wo').lessen.length, 3, 'the source keeps its parts');
 
   // Bold: recognition looks through it, a fix keeps it, Ctrl+B switches it.
-  const M = new Function(fs.readFileSync(__dirname + '/moves-logic.js', 'utf8') + ';return { segsOf, zetVet, swapIn, movesIn, asksIn, voorApp };')(), seg = (l) => M.segsOf(l, {}, (x) => (x.vraag ? 'q' : 'u'), () => () => {}).segs.map((g) => g.t + (g.cls ? '<' + g.cls + '>' : '')).join('|');
+  const M = new Function(fs.readFileSync(__dirname + '/moves-logic.js', 'utf8') + ';return { segsOf, zetVet, zetMark, zetLijst, swapIn, movesIn, asksIn, voorApp };')(), seg = (l) => M.segsOf(l, {}, (x) => (x.vraag ? 'q' : 'u'), () => () => {}).segs.map((g) => g.t + (g.cls ? '<' + g.cls + '>' : '')).join('|');
   for (const [l, w] of [['**Skill**', 'Skill<vet>'], ['10 **push ups** rustig', '10 |push ups<q vet>| rustig<q>'], ['**10 push ups**', '10 <vet>|push ups<u vet>'], ['5 * 5 **', '5 * 5 **'], ['a **b c** d **e**', 'a |b c<vet>| d |e<vet>'], ['', ' ']]) assert.strictEqual(seg(l), w, l);
   assert.deepStrictEqual([M.movesIn('**20 Push-ups**', {}), M.asksIn('20 **burpess 2 target**', {})[0].vraag, M.swapIn('**10 trusters** nu\n10 **trusters**', {}, (x) => x.vraag, 'thrusters')], [['push ups'], 'burpess 2 target', '**10 thrusters**\n10 **thrusters**']);
   for (const [t, s, e, w] of [['Skill nu', 0, 5, '**Skill** nu'], ['**Skill** nu', 2, 7, 'Skill nu'], ['**Skill** nu', 0, 9, 'Skill nu'], ['Skill nu', 2, 2, '**Skill** nu'], ['een\n\ntwee', 0, 9, '**een**\n\n**twee**'], ['**een**\n**twee**', 0, 16, 'een\ntwee']]) assert.strictEqual(M.zetVet(t, s, e).text, w);
+  // Italic, struck and lists: the same toggles as bold, shown without the marks, read as movements, and written for WhatsApp.
+  assert.deepStrictEqual([M.zetMark('20 burpees', 3, 10, '_').text, M.zetMark('20 _burpees_', 4, 11, '_').text, M.zetMark('a b', 0, 3, '~~').text], ['20 _burpees_', '20 burpees', '~~a b~~']);
+  assert.deepStrictEqual([M.zetLijst('a\nb\nc', 0, 5, 'num').text, M.zetLijst('1. a\n2. b', 0, 9, 'num').text, M.zetLijst('1. a\nb', 0, 6, 'bol').text, M.zetLijst('x', 1, 1, 'bol')], ['1. a\n2. b\n3. c', 'a\nb', '- a\n- b', { text: '- x', s: 3, e: 3 }]);
+  assert.deepStrictEqual([seg('- _20 burpees_'), seg('~~run~~ row'), M.movesIn('_20 burpees_\n~~400 m run~~', {}), M.voorApp('**A** _b_ ~~c~~')], ['• |20 <schuin>|burpees<u schuin>', 'run<u door>| |row<u>', ['burpees', 'run'], '*A* _b_ ~c~']);
   fresh(); ID('wo.wod').edit(); let stop = 0; ID('wo.wod').key({ key: 'b', ctrlKey: true, preventDefault() { stop++; }, target: { selectionStart: 0, selectionEnd: 15, setSelectionRange() {}, focus() {} } }); assert.deepStrictEqual([stop, ID('wo.wod').draft.split('\n')[0]], [1, '**3 x 8 min amrap**']);
 
   // A proposal stays within the limit when it can.

@@ -17,6 +17,11 @@ const P = {
   week: '<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/>',
   jaar: '<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M3 10h18"/><path d="M8 2v4"/><path d="M17 14h-6"/><path d="M13 18H7"/><path d="M7 14h.01"/><path d="M17 18h.01"/>',
   opzet: '<path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/>',
+  bold: '<path d="M6 12h9a4 4 0 0 1 0 8H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h7a4 4 0 0 1 0 8"/>',
+  italic: '<line x1="19" x2="10" y1="4" y2="4"/><line x1="14" x2="5" y1="20" y2="20"/><line x1="15" x2="9" y1="4" y2="20"/>',
+  strike: '<path d="M16 4H9a3 3 0 0 0-2.83 4"/><path d="M14 12a4 4 0 0 1 0 8H6"/><line x1="4" x2="20" y1="12" y2="12"/>',
+  list: '<path d="M3 12h.01"/><path d="M3 18h.01"/><path d="M3 6h.01"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M8 6h13"/>',
+  listnum: '<path d="M10 12h11"/><path d="M10 18h11"/><path d="M10 6h11"/><path d="M4 10h2"/><path d="M4 6h1v4"/><path d="M6 18H4c0-1 2-2 2-3s-1-1.5-2-1"/>',
   lib: '<path d="m16 6 4 14"/><path d="M12 6v14"/><path d="M8 8v12"/><path d="M4 4v16"/>',
   dumbbell: '<path d="M14.4 14.4 9.6 9.6"/><path d="M18.657 21.485a2 2 0 1 1-2.829-2.828l-1.767 1.768a2 2 0 1 1-2.829-2.829l6.364-6.364a2 2 0 1 1 2.829 2.829l-1.768 1.767a2 2 0 1 1 2.828 2.829z"/><path d="m21.5 21.5-1.4-1.4"/><path d="M3.9 3.9 2.5 2.5"/><path d="M6.404 12.768a2 2 0 1 1-2.829-2.829l1.768-1.767a2 2 0 1 1-2.828-2.829l2.828-2.828a2 2 0 1 1 2.829 2.828l1.767-1.768a2 2 0 1 1 2.829 2.829z"/>',
   sparkle: '<path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/>',
@@ -50,7 +55,9 @@ const CSS = `body{margin:0}
 .seg{display:flex;border:1px solid var(--ln2);border-radius:20px;overflow:hidden}.seg :is(button,a){flex:1 1 0;height:38px;padding:0 8px;display:inline-flex;align-items:center;justify-content:center;gap:4px;border:0;background:transparent;color:var(--tx);font:500 14px/20px Roboto,system-ui,sans-serif;cursor:pointer;white-space:nowrap}.seg :is(button,a)+:is(button,a){border-left:1px solid var(--ln2)}.seg :is(button,a):hover{background:var(--hv)}.seg :is(button,a).on{background:var(--sc);color:var(--onsc);box-shadow:inset 0 0 0 2px var(--pr)}
 .seg>:first-child{border-radius:19px 0 0 19px}.seg>:last-child{border-radius:0 19px 19px 0}
 .tabs{display:flex;gap:4px;margin-right:8px}.app .tabs a{position:relative;height:40px;padding:0 12px;display:inline-flex;align-items:center;border-radius:8px;font:500 14px/20px Roboto,system-ui,sans-serif;color:var(--tx2);text-decoration:none}.app .tabs a:hover{background:var(--hv)}.app .tabs a.on{color:var(--pr)}.tabs a.on::after{content:"";position:absolute;left:12px;right:12px;bottom:0;height:3px;border-radius:3px 3px 0 0;background:var(--pr)}.app .seg :is(button,a):focus-visible{outline-offset:-2px}
-.vet{font-weight:500}.cm{width:8px;height:8px;border-radius:2px;display:inline-block;flex-shrink:0}.q{text-decoration:underline dotted var(--tx3) 1.5px;text-underline-offset:3px;cursor:pointer}.q:hover{color:var(--tx2)}.wb{padding:10px 10px 8px;display:flex;flex-direction:column;gap:8px}.wb+.wb{border-top:1px solid var(--ln)}
+.vet{font-weight:500}.schuin{font-style:italic}.door{text-decoration:line-through}
+.edbox{border:1px solid var(--ln2);border-radius:4px}.edbox:focus-within{border-color:var(--fc);box-shadow:0 0 0 1px var(--fc)}.edbox .ed{border:0;border-radius:4px 4px 0 0}.edbox .ed:focus{outline:none}
+.obar{display:flex;flex-wrap:wrap;align-items:center;gap:0;padding:2px;border-top:1px solid var(--ln);border-radius:0 0 4px 4px;background:var(--sf2)}.obar .ib{width:28px;height:28px}.cm{width:8px;height:8px;border-radius:2px;display:inline-block;flex-shrink:0}.q{text-decoration:underline dotted var(--tx3) 1.5px;text-underline-offset:3px;cursor:pointer}.q:hover{color:var(--tx2)}.wb{padding:10px 10px 8px;display:flex;flex-direction:column;gap:8px}.wb+.wb{border-top:1px solid var(--ln)}
 .pr{display:grid;grid-template-columns:112px minmax(0,1fr);gap:8px;align-items:center;font-size:14px;line-height:20px;min-height:32px}.pr>span:first-child,.pr>label{color:var(--tx3)}
 .pv{justify-self:start;max-width:100%;height:28px;padding:0 6px;margin-left:-6px;border:0;border-radius:8px;background:transparent;color:var(--tx);font:400 14px Roboto,system-ui,sans-serif;cursor:pointer;text-align:left}.pv:hover{background:var(--hv)}
 .fld{height:40px;width:100%;box-sizing:border-box;border:1px solid var(--ln2);border-radius:4px;background:transparent;color:var(--tx);font:400 14px/20px Roboto,system-ui,sans-serif;padding:0 12px}.fld option{background:var(--sf2);color:var(--tx)}
@@ -147,7 +154,9 @@ const askBox = (o) => `<div class="wb">
 const sugList = (o) => { const p = o ? o + '.' : ''; return `<sc-if value="{{${p}hasSug}}" hint-placeholder-val="{{ false }}"><div role="group" aria-label="Movements from your list" style="display: flex; flex-direction: column"><sc-for list="{{${p}sugs}}" as="n" hint-placeholder-count="2"><button class="mi" style="height: 28px; padding: 0 8px" onMouseDown="{{n.hold}}" onClick="{{n.go}}"><span style="flex: 1 1 auto">{{n.naam}}</span><sc-if value="{{n.eerste}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: var(--tx3)">Tab</span></sc-if></button></sc-for></div></sc-if>`; };
 
 // Bold is the only markup a coach gets. The mouse must not take the focus, or the selection is gone.
-const vetKnop = (o) => { const p = o ? o + '.' : ''; return `<button class="ib" style="width: 28px; height: 28px; font-weight: 700" aria-label="Bold" title="Bold (Ctrl+B)" onMouseDown="{{${p}hold}}" onClick="{{${p}vet}}">B</button>`; };
+// The bar under a workout field: bold, italic, struck, a list with dots or numbers, and what the page adds after them. The buttons keep the focus in the field.
+const OPMAAK = [['vet', 'Bold', 'Ctrl+B', 'bold'], ['schuin', 'Italic', 'Ctrl+I', 'italic'], ['door', 'Strikethrough', '', 'strike'], ['bol', 'Bulleted list', '', 'list'], ['num', 'Numbered list', '', 'listnum']];
+const opmaakBalk = (o, extra) => { const p = o ? o + '.' : ''; return `<div class="obar" role="toolbar" aria-label="Format" onMouseDown="{{${p}hold}}">${OPMAAK.map(([k, t, sk, ic]) => `<button class="ib" aria-label="${t}" title="${t}${sk ? ' (' + sk + ')' : ''}" onClick="{{${p}ops.${k}}}">${I(ic, 16)}</button>`).join('')}${extra || ''}</div>`; };
 
 const page = (file, title, minH, extraCss, body, logic) => {
   const html = `<!doctype html>
@@ -633,8 +642,7 @@ ${setupNav('WodsNieuw')}
 </div>
 <div style="border-top: 1px solid var(--ln); padding-top: 16px; display: flex; flex-direction: column; gap: 8px">
 <sc-if value="{{editing}}" hint-placeholder-val="{{ false }}">
-<label><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Workout text</span><textarea class="ed" rows="14" ref="{{textRef}}" value="{{cur.text}}" onChange="{{setText}}" onKeyDown="{{key}}" onFocus="{{textOn}}" onBlur="{{textOff}}"></textarea></label>
-<div style="margin-left: -8px">${vetKnop('')}</div>
+<div class="edbox"><label><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Workout text</span><textarea class="ed" rows="14" ref="{{textRef}}" value="{{cur.text}}" onChange="{{setText}}" onKeyDown="{{key}}" onFocus="{{textOn}}" onBlur="{{textOff}}"></textarea></label>${opmaakBalk('')}</div>
 ${sugList('')}
 </sc-if>
 <sc-if value="{{viewing}}" hint-placeholder-val="{{ true }}">
@@ -675,7 +683,7 @@ var ken = s.ken || {}, TK = ['texts', 'ken'];
 var write = function (t, pos) { var o = Object.assign({}, texts); o[sel] = t; set({ texts: o, tpos: pos }); };
 var seg = function (line) { return segsOf(line, ken, function (x) { return x.vraag ? 'q' : ''; }, function () { return function () {}; }); };
 var help = typeHelp(text, s.edit ? s.tpos : null, ken, function (t) { write(t, null); }, function () { set({ tpos: null }); });
-v.textRef = focusOnce; v.hasSug = help.hasSug; v.sugs = help.sugs; v.key = help.key; v.vet = help.vet; v.hold = help.hold;
+v.textRef = focusOnce; v.hasSug = help.hasSug; v.sugs = help.sugs; v.key = help.key; v.vet = help.vet; v.hold = help.hold; v.ops = help.ops;
 v.asks = s.edit ? [] : asksIn(text, ken).map(function (x) { return askOf(x, ken, act, TK, function (to) { var o = Object.assign({}, texts); o[sel] = swapIn(text, ken, function (y) { return y.key === x.key; }, to); act('“' + x.vraag + '” is now ' + to, { texts: o }, TK); }); });
 v.hasAsks = v.asks.length > 0;
 var nm = names[sel] != null ? names[sel] : w.naam;
@@ -729,7 +737,7 @@ ${setupNav('BewegingenNieuw')}
 <div style="display: flex; align-items: center; gap: 8px"><h2>{{p.title}}</h2><button class="ib" style="margin-left: auto" aria-label="Close" onClick="{{closePanel}}">${I('x')}</button></div>
 <div style="display: flex; flex-direction: column; gap: 6px">
 <div class="pr"><label for="f-naam">Name</label><input id="f-naam" class="fld" type="text" value="{{p.naam}}" onChange="{{p.setNaam}}" onFocus="{{p.on}}" onBlur="{{p.off}}"></div>
-<div class="pr"><label for="f-cat">Category</label><select id="f-cat" class="fld" value="{{p.cat}}" onChange="{{p.setCat}}"><option>LBS</option><option>UBS</option><option>OLY</option><option>GYM</option><option>Conditioning</option></select></div>
+<div class="pr"><label for="f-cat">Category</label><select id="f-cat" class="fld" value="{{p.cat}}" onChange="{{p.setCat}}"><option>Weightlifting</option><option>Gymnastics</option><option>Monostructural</option></select></div>
 <div class="pr"><label for="f-mat">Equipment</label><input id="f-mat" class="fld" type="text" value="{{p.mat}}" onChange="{{p.setMat}}" onFocus="{{p.on}}" onBlur="{{p.off}}"></div>
 <div class="pr"><label for="f-lijkt">Similar to</label><select id="f-lijkt" class="fld" value="{{p.lijkt}}" onChange="{{p.setLijkt}}"><sc-for list="{{allNames}}" as="o" hint-placeholder-count="6"><option>{{o}}</option></sc-for></select></div>
 <div class="pr"><label for="f-verv">Substitute 50+</label><input id="f-verv" class="fld" type="text" value="{{p.verv}}" onChange="{{p.setVerv}}" onFocus="{{p.on}}" onBlur="{{p.off}}"></div>
@@ -752,15 +760,15 @@ ${setupNav('BewegingenNieuw')}
 </div>`,
   `${MOVES}
 var R = 'Regular', F = '50+', PL = 'Powerlift', OL = 'Oly', OK = 'Ouder & kind';
-var LES = { r: R, '5': F, o: OK };
-var D = MOVES.map(function (g) { return [g[0], g[1].map(function (r) { return [r[0], r[1], r[2].split('').map(function (x) { return x === 'p' ? (g[0] === 'OLY' ? OL : PL) : LES[x]; }), r[3], r[4]]; })]; });
+var LES = { r: R, '5': F, p: PL, y: OL, o: OK };
+var D = MOVES.map(function (g) { return [g[0], g[1].map(function (r) { return [r[0], r[1], r[2].split('').map(function (x) { return LES[x]; }), r[3], r[4]]; })]; });
 var USES = { row: 'Wednesday and Sunday', run: 'Monday and Thursday', 'pull ups': 'Thursday', 'burpee box jumps': 'Sunday', 'clean & jerk': 'Sunday', 'DB clean & jerk': 'Monday' };
 var off = s.off || {}, q = (s.q || '').toLowerCase(), ed = s.ed || {}, m = s.m == null ? null : s.m;
 var isOn = function (r) { return off[r[0]] == null ? !!r[4] : !off[r[0]]; };
 var total = 0, active = 0, all = [];
 D.forEach(function (g) { g[1].forEach(function (r) { total++; if (isOn(r)) active++; all.push(r[0]); }); });
 v.count = active + ' of ' + total + ' on';
-var f = s.f || 'LBS';
+var f = s.f || 'Weightlifting';
 v.cats = ['All'].concat(D.map(function (g) { return g[0]; })).map(function (x) { return { label: x, cls: !q && f === x ? 'on' : '', go: () => set({ f: x, q: '' }) }; });
 v.q = s.q || ''; v.setQ = (e) => set({ q: e.target.value });
 var ook = function (n) { var e = ed[n]; return e && e.ook ? e.ook : ROW[n] ? variants(ROW[n]) : []; };
@@ -774,9 +782,9 @@ flip: () => { var o = Object.assign({}, off); o[r[0]] = on; var u = USES[r[0]]; 
 return { cat: g[0], n: rows.length, rows: rows };
 }).filter(function (g) { return g.rows.length; });
 v.allNames = all;
-var found = null, fcat = 'LBS';
+var found = null, fcat = 'Weightlifting';
 D.forEach(function (g) { g[1].forEach(function (r) { if (r[0] === m) { found = r; fcat = g[0]; } }); });
-var base = found ? { naam: found[0], cat: fcat, mat: found[1], lijkt: found[0], verv: found[3], les: found[2] } : { naam: '', cat: 'OLY', mat: '', lijkt: 'power clean', verv: '', les: [R] };
+var base = found ? { naam: found[0], cat: fcat, mat: found[1], lijkt: found[0], verv: found[3], les: found[2] } : { naam: '', cat: 'Weightlifting', mat: '', lijkt: 'power clean', verv: '', les: [R] };
 var e = ed[m] || {};
 var val = function (k) { return e[k] != null ? e[k] : base[k]; };
 var setF = function (k) { return (ev) => { var o = Object.assign({}, ed); o[m] = Object.assign({}, e); o[m][k] = ev.target.value; set({ ed: o }); }; };
@@ -800,4 +808,4 @@ setNaam: setF('naam'), setCat: setF('cat'), setMat: setF('mat'), setLijkt: setF(
 lessen: [R, F, PL, OL, OK].map(function (n) { var on = les.indexOf(n) >= 0; return { naam: n, on: on, flip: () => { var o = Object.assign({}, ed); o[m] = Object.assign({}, e, { les: on ? les.filter(function (x) { return x !== n; }) : les.concat([n]) }); act((val('naam') || 'Movement') + (on ? ' no longer in ' : ' now also in ') + n, { ed: o }, ['ed']); } }; }) };`);
 
 console.log('built');
-module.exports = { viewTabs, SUB, pubStatus, rechts, exportDlg, DLGCSS, kiezer, KIESCSS, page, I, P, askBox, sugList, vetKnop };
+module.exports = { viewTabs, SUB, pubStatus, rechts, exportDlg, DLGCSS, kiezer, KIESCSS, page, I, P, askBox, sugList, opmaakBalk };

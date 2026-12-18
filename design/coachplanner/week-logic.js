@@ -367,7 +367,7 @@ toggleOwn: () => set({ own: put(open, id, open[id] ? undefined : true) }), ownCl
 accept: q ? accept : () => {},
 regen: dis.regen ? () => {} : () => set({ p: put(p, id, { i: nextI(pt) }), editing: null, menu: null }),
 reject: () => set({ p: put(p, id, undefined), last: q && q.i != null ? put(last, id, q.i) : last, menu: null }),
-isEd: ed || leeg, isLeeg: leeg && !ed, isTyp: ed, kanVoor: leeg, vet: help.vet, hold: help.hold, draft: cu.text, rows: Math.max(3, cu.text.split('\n').length + (ed ? 1 : 0)), edLabel: lbl,
+isEd: ed || leeg, isLeeg: leeg && !ed, isTyp: ed, kanVoor: leeg, vet: help.vet, hold: help.hold, ops: help.ops, draft: cu.text, rows: Math.max(3, cu.text.split('\n').length + (ed ? 1 : 0)), edLabel: lbl,
 placeholder: isBlok(pt) ? 'Type your own part…' : pt.slot === 'deel' || pt.slot === 'kracht' ? 'Type a part…' : pt.les ? 'Type the class…' : 'Type a workout…',
 hasEdNote: ed && !!KEEP[cu.bron], edNote: (cu.bron === 'eigen' ? 'This day only. ' + cu.naam + ' in Workouts stays the same.' : cu.bron === 'moment' ? 'This week only. ' + cu.naam + ' stays an event.' : 'This week only. If you type another movement, the cycle skips this week.'),
 setDraft: (e) => write(e.target.value, e.target.selectionStart), hasSug: help.hasSug, sugs: help.sugs, key: help.key,

@@ -1,7 +1,8 @@
 // The coach's movements and how the coach writes them. Case, hyphens, spaces and plurals are normalised, so only real variants need an alias.
-// Row: [name, equipment, classes (r = regular, 5 = 50+, p = Powerlift, or Oly in the OLY group, o = Ouder & kind), substitute 50+, on, times in the 48 schedules, spelling, variants]
+// Row: [name, equipment, classes (r = regular, 5 = 50+, p = Powerlift, y = Oly, o = Ouder & kind), substitute 50+, on, times in the 48 schedules, spelling, variants]
+// Movements in CrossFit's three modalities: weightlifting, gymnastics and monostructural.
 var MOVES = [
-['LBS', [
+['Weightlifting', [
 ['back squat', 'barbell, rack', 'r5p', 'box squat', 1, 57, 'backsquat', ''],
 ['front squat', 'barbell, rack', 'rp', 'goblet squat', 1, 41, 'front squats', ''],
 ['deadlift', 'barbell', 'r5p', 'KB deadlift', 1, 103, 'deadlifts', 'DL'],
@@ -12,19 +13,11 @@ var MOVES = [
 ['goblet squat', 'kettlebell', 'r5', '', 1, 19, 'goblet squats', 'DB goblet squat|KB goblet squat'],
 ['cyclist squat', 'barbell', 'r5p', 'goblet squat', 1, 16, 'cyclist squats', 'goblet cyclist squat|barbell cyclist squat|KB cyclist squat'],
 ['DB squat', 'dumbbells', 'r5', 'goblet squat', 1, 3, 'DB squats', 'DB FR squat'],
-['air squats', 'none', 'r5o', '', 1, 45, 'air squats', 'bw squat|bodyweight squat'],
-['jumping squats', 'none', 'o', 'air squats', 1, 6, 'jumping squats', ''],
 ['split squats', 'dumbbells', 'rpo', 'lunges', 1, 13, 'split squats', 'bulgarian split squat|bulg split squat|elevated split squat'],
 ['wallballs', 'medball', 'r5', 'medball squat', 1, 100, 'wallballs', 'WB|wall ball shot'],
-['lunges', 'none', 'r5po', 'step ups', 1, 23, 'lunges', 'bw lunge|walking lunge|samson lunge|static lunge'],
-['jumping lunges', 'none', 'ro', 'lunges', 1, 3, 'jumping lunges', ''],
 ['DB lunges', 'dumbbells', 'r', 'lunges', 1, 18, 'DB lunges', 'OH DB lunge|walking OH DB lunge|goblet lunge|DB FR lunge|OH KB lunge'],
 ['plate OH lunges', 'plate', 'r5o', 'lunges', 1, 9, 'plate OH lunges', 'OH plate lunge|medball lunge'],
 ['barbell lunges', 'barbell', 'r', 'lunges', 1, 4, 'barbell lunges', 'back rack lunge|FR lunge|front rack lunge|reverse barbell lunge'],
-['box step ups', 'box', 'r5', '', 1, 15, 'box step ups', 'step up|DB step up|DB box step up'],
-['hip thrusters', 'bench', 'rp', '', 1, 6, 'hip thrusters', 'single leg hip thruster']
-]],
-['UBS', [
 ['bench press', 'barbell, bench', 'r5p', 'DB bench press', 1, 64, 'bench press', 'bench'],
 ['DB bench press', 'dumbbells, bench', 'rp', '', 1, 23, 'DB bench press', 'DB bench|incline DB bench|incline DB bench press|DB incline bench press|close grip DB bench|close grip incline DB bench|DB floor press|incline alt bench press|incline single arm bench press'],
 ['strict press', 'barbell, rack', 'r5p', 'DB press', 1, 24, 'strict press', 'shoulder press'],
@@ -32,35 +25,39 @@ var MOVES = [
 ['push press', 'barbell', 'r5p', 'DB push press', 1, 20, 'push press', 'BTN push press|BTN snatch grip push press'],
 ['DB push press', 'dumbbells', 'r5', '', 1, 18, 'DB push press', 'KB push press'],
 ['incline DB row', 'dumbbells, bench', 'r5p', '', 1, 20, 'incline DB row', 'DB row|3 point row|bent over row|gorilla row|landmine row'],
-['push ups', 'none', 'r5', 'box push ups', 1, 89, 'push ups', 'HRPU|hand release push up|HR push up|box push up|kiddy bar push up|yoga push up|DB push up|knee push up'],
-['ring dips', 'rings', 'p', '', 1, 4, 'ring dips', ''],
 ['DB fly', 'dumbbells, bench', 'p', '', 1, 6, 'DB fly', 'reverse fly|incline reverse fly'],
 ['DB side raises', 'dumbbells', 'p', '', 1, 6, 'DB side raises', 'side raise|seated side raise'],
 ['french press', 'dumbbells', 'p', '', 1, 8, 'french press', 'DB french press|skullcrusher|DB skullcrusher'],
-['curls', 'barbell', 'p', '', 1, 2, 'curls', 'barbell curl']
-]],
-['OLY', [
-['clean & jerk', 'barbell', 'rp', 'DB clean & jerk', 1, 72, 'clean & jerks', 'C&J|hang clean & jerk|hang C&J|squat clean & jerk|power clean & jerk|hang power clean & jerk'],
+['curls', 'barbell', 'p', '', 1, 2, 'curls', 'barbell curl'],
+['clean & jerk', 'barbell', 'ry', 'DB clean & jerk', 1, 72, 'clean & jerks', 'C&J|hang clean & jerk|hang C&J|squat clean & jerk|power clean & jerk|hang power clean & jerk'],
 ['DB clean & jerk', 'dumbbells', 'r5o', '', 1, 36, 'DB C&J', 'DB C&J|DB hang C&J|DB hang clean & jerk'],
-['snatch', 'barbell', 'rp', 'DB snatch', 1, 76, 'snatches', 'squat snatch|hang snatch|hang squat snatch|hang sq snatch'],
-['power snatch', 'barbell', 'rp', 'DB snatch', 1, 47, 'power snatches', 'p snatch|hang power snatch|low hang power snatch|muscle snatch'],
+['snatch', 'barbell', 'ry', 'DB snatch', 1, 76, 'snatches', 'squat snatch|hang snatch|hang squat snatch|hang sq snatch'],
+['power snatch', 'barbell', 'ry', 'DB snatch', 1, 47, 'power snatches', 'p snatch|hang power snatch|low hang power snatch|muscle snatch'],
 ['DB snatch', 'dumbbell', 'r5', '', 1, 66, 'DB snatches', 'hang DB snatch|DB hang snatch|KB snatch'],
-['power clean', 'barbell', 'rp', 'DB clean', 1, 38, 'power cleans', 'p clean|hang power clean|H.P clean|muscle clean'],
-['squat clean', 'barbell', 'rp', 'DB clean', 1, 34, 'squat cleans', 'clean|SQ clean|SQ CL|hang clean|hang squat clean|tall clean'],
+['power clean', 'barbell', 'ry', 'DB clean', 1, 38, 'power cleans', 'p clean|hang power clean|H.P clean|muscle clean'],
+['squat clean', 'barbell', 'ry', 'DB clean', 1, 34, 'squat cleans', 'clean|SQ clean|SQ CL|hang clean|hang squat clean|tall clean'],
 ['DB clean', 'dumbbells', 'r5', '', 1, 12, 'DB cleans', 'DB hang clean|H DB clean|DB squat clean|DB sq clean|DB hang power clean|KB clean|KB squat clean|medball clean'],
-['push jerk', 'barbell', 'rp', 'DB push press', 1, 31, 'push jerks', 'jerk|split jerk|DB push jerk'],
+['push jerk', 'barbell', 'ry', 'DB push press', 1, 31, 'push jerks', 'jerk|split jerk|DB push jerk'],
 ['thrusters', 'barbell', 'r', 'DB thrusters', 1, 39, 'thrusters', ''],
 ['DB thrusters', 'dumbbells', 'r5o', '', 1, 12, 'DB thrusters', 'thruster DB|PVC thruster'],
-['oh squat', 'barbell', 'rp', 'goblet squat', 1, 19, 'oh squats', 'overhead squat|OHS|OH SQ'],
-['snatch balance', 'barbell', 'p', '', 1, 6, 'snatch balance', ''],
-['snatch pull', 'barbell', 'rp', '', 1, 23, 'snatch pull', 'snatch grip deadlift|snatch deadlift|high pull'],
-['clean pull', 'barbell', 'p', '', 1, 14, 'clean pull', 'clean deadlift'],
+['oh squat', 'barbell', 'ry', 'goblet squat', 1, 19, 'oh squats', 'overhead squat|OHS|OH SQ'],
+['snatch balance', 'barbell', 'y', '', 1, 6, 'snatch balance', ''],
+['snatch pull', 'barbell', 'ry', '', 1, 23, 'snatch pull', 'snatch grip deadlift|snatch deadlift|high pull'],
+['clean pull', 'barbell', 'y', '', 1, 14, 'clean pull', 'clean deadlift'],
 ['SDHP', 'barbell', 'r', 'KB swings', 1, 9, 'SDHP', 'sumo deadlift high pull'],
 ['KB swings', 'kettlebell', 'r5', '', 1, 84, 'KB swings', 'USA KB swing|KB swing USA|russian KB swing|american KB swing|kettlebell swing'],
 ['devil press', 'dumbbells', 'r', 'DB push press', 1, 15, 'devil presses', 'DB devil press'],
 ['plate G2OH', 'plate', 'r5o', '', 1, 11, 'plate G2OH', 'G2OH|plate GR2OH|plate g20h|plate ground 2 overhead']
 ]],
-['GYM', [
+['Gymnastics', [
+['air squats', 'none', 'r5o', '', 1, 45, 'air squats', 'bw squat|bodyweight squat'],
+['jumping squats', 'none', 'o', 'air squats', 1, 6, 'jumping squats', ''],
+['lunges', 'none', 'r5po', 'step ups', 1, 23, 'lunges', 'bw lunge|walking lunge|samson lunge|static lunge'],
+['jumping lunges', 'none', 'ro', 'lunges', 1, 3, 'jumping lunges', ''],
+['box step ups', 'box', 'r5', '', 1, 15, 'box step ups', 'step up|DB step up|DB box step up'],
+['hip thrusters', 'bench', 'rp', '', 1, 6, 'hip thrusters', 'single leg hip thruster'],
+['push ups', 'none', 'r5', 'box push ups', 1, 89, 'push ups', 'HRPU|hand release push up|HR push up|box push up|kiddy bar push up|yoga push up|DB push up|knee push up'],
+['ring dips', 'rings', 'p', '', 1, 4, 'ring dips', ''],
 ['pull ups', 'rig', 'r5', 'jumping pull ups', 1, 88, 'pull ups', 'PU|chin up|negative pull up|negative'],
 ['jumping pull ups', 'rig', '5', '', 1, 16, 'jumping pull ups', ''],
 ['chest 2 bar pull ups', 'rig', 'r', 'ring rows', 1, 13, 'chest 2 bar pull ups', 'C2B|Ch2B|chest 2 bar|C2B pull up|Ch2B pull up'],
@@ -91,7 +88,7 @@ var MOVES = [
 ['leg throws', 'none', 'o', '', 1, 6, 'leg throws', ''],
 ['dead hang', 'rig', 'o', '', 1, 5, 'deadhang', '']
 ]],
-['Conditioning', [
+['Monostructural', [
 ['run', 'none', 'r5', 'row', 1, 61, 'run', 'sprint|hardlopen'],
 ['shuttle sprints', 'none', 'r5', 'row', 1, 18, 'shuttle sprints', 'shuttle run'],
 ['row', 'rower', 'r5', '', 1, 116, 'row', 'rower|roeien'],
@@ -141,9 +138,9 @@ var fillish = function (w) { return /^\d/.test(w) || !!FILL[w] || (w.length > 4 
 // ken = what the coach already answered: key -> movement name, or false for plain text.
 // Returns the pieces worth knowing about: { s, e, naam } counts, { s, e, vraag, key, near, has } does not.
 var recog = function (line, ken) {
-// The bold marks count as a space, so every position stays the same.
+// The marks of bold, italic and struck text count as a space, so every position stays the same.
 var out = [], off = 0;
-line.replace(/\*/g, ' ').split(/[,+:;]/).forEach(function (part) {
+line.replace(/[*_~]/g, ' ').split(/[,+:;]/).forEach(function (part) {
 var T = toks(part), hits = [], i = 0, j, k;
 while (i < T.length) {
 for (j = Math.min(T.length, i + 9), k = ''; j > i; j--) {
@@ -184,39 +181,53 @@ var schrijf = function (naam) { return ROW[naam] ? ROW[naam][6] : naam; };
 var swapIn = function (text, ken, test, to) {
 return text.split('\n').map(function (l) { recog(l, ken).filter(test).reverse().forEach(function (x) {
 // A piece that holds one bold mark gets it back, before or after the new name.
-var los = l.slice(x.s, x.e).split('**').length % 2 === 0, dicht = l.slice(0, x.s).split('**').length % 2 === 0;
+var los = l.slice(x.s, x.e).split('**').length % 2 === 0, dicht = l.slice(0, x.s).split('**').length % 2 === 0; // shortcut: only a bold mark is carried over, not italic or struck.
 l = l.slice(0, x.s) + (los && !dicht ? '**' : '') + to + (los && dicht ? '**' : '') + l.slice(x.e);
 }); return l; }).join('\n');
 };
-// Bold is the only markup: **text**, within one line. A single star stays a star.
-var VET = /\*\*([^\s*](?:[^*]*[^\s*])?)\*\*/g;
+// The markup the coach can type: **bold**, _italic_ and ~~struck~~, each within one line. A single star stays a star.
+// shortcut: marks do not nest, **_x_** shows the inner marks; nesting needs a real parser.
+var MARK = /\*\*([^\s*](?:[^*]*[^\s*])?)\*\*|~~([^\s~](?:[^~]*[^\s~])?)~~|_([^\s_](?:[^_]*[^\s_])?)_/g;
+var markVan = function (m) { return m.slice(0, 2) === '**' ? [2, 'vet'] : m.slice(0, 2) === '~~' ? [2, 'door'] : [1, 'schuin']; };
+// A line that starts with "- " shows a dot, as a list. A numbered line stays as typed.
+var bol = function (out) { if (out[0] && /^\s*- /.test(out[0].t)) out[0] = Object.assign({}, out[0], { t: out[0].t.replace(/^(\s*)- /, '$1• ') }); return out; };
 var vetRuns = function (line) {
-var out = [], at = 0; line.replace(VET, function (m, t, i) { if (i > at) out.push({ t: line.slice(at, i) }); out.push({ t: t, b: 1 }); at = i + m.length; return m; });
+var out = [], at = 0; line.replace(MARK, function (m, x, y, z, i) { if (i > at) out.push({ t: line.slice(at, i) }); var k = markVan(m)[1]; out.push({ t: x || y || z, b: k === 'vet' ? 1 : 0, cls: k }); at = i + m.length; return m; });
 if (at < line.length || !out.length) out.push({ t: line.slice(at) }); return out;
 };
-var vetSegs = function (line) { return { segs: vetRuns(line || ' ').map(function (r) { return { t: r.t, cls: r.b ? 'vet' : '' }; }) }; };
-// WhatsApp writes bold with one star.
-var voorApp = function (text) { return text.replace(VET, '*$1*'); };
-// Ctrl+B or the B button: bold on or off for the selection, or for the word at the caret. Several lines each get their own marks.
-var zetVet = function (text, s, e) {
+var vetSegs = function (line) { return { segs: bol(vetRuns(line || ' ').map(function (r) { return { t: r.t, cls: r.cls || '' }; })) }; };
+// WhatsApp writes bold with one star and struck text with one tilde.
+var voorApp = function (text) { return text.replace(MARK, function (m, x, y, z) { return x ? '*' + x + '*' : y ? '~' + y + '~' : '_' + z + '_'; }); };
+// A mark button or its shortcut: the mark on or off for the selection, or for the word at the caret. Several lines each get their own marks.
+var zetMark = function (text, s, e, m) {
+var n = m.length, esc = m.replace(/[*~]/g, '\\$&'), heel = new RegExp('^\\s*' + esc + '[^' + esc.slice(0, n === 1 ? 1 : 2) + ']+' + esc + '\\s*$');
 if (s === e) { while (s && /\S/.test(text[s - 1])) s--; while (e < text.length && /\S/.test(text[e])) e++; }
 while (s < e && /\s/.test(text[s])) s++; while (e > s && /\s/.test(text[e - 1])) e--;
-if (s === e) return { text: text.slice(0, s) + '****' + text.slice(s), s: s + 2, e: s + 2 };
-if (text.slice(s - 2, s) === '**' && text.slice(e, e + 2) === '**') { s -= 2; e += 2; }
-var L = text.slice(s, e).split('\n'), vol = function (l) { return !l.trim() || /^\s*\*\*[^*]+\*\*\s*$/.test(l); }, uit = L.every(vol);
-var nieuw = L.map(function (l) { var k = l.split('**').join(''); return uit || !k.trim() ? k : k.replace(/^(\s*)(.*?)(\s*)$/, '$1**$2**$3'); }).join('\n'), rand = uit || L.length > 1 ? 0 : 2;
+if (s === e) return { text: text.slice(0, s) + m + m + text.slice(s), s: s + n, e: s + n };
+if (text.slice(s - n, s) === m && text.slice(e, e + n) === m) { s -= n; e += n; }
+var L = text.slice(s, e).split('\n'), vol = function (l) { return !l.trim() || heel.test(l); }, uit = L.every(vol);
+var nieuw = L.map(function (l) { var k = l.split(m).join(''); return uit || !k.trim() ? k : k.replace(/^(\s*)(.*?)(\s*)$/, function (x, a, b, c) { return a + m + b + m + c; }); }).join('\n'), rand = uit || L.length > 1 ? 0 : n;
 return { text: text.slice(0, s) + nieuw + text.slice(e), s: s + rand, e: s + nieuw.length - rand };
+};
+var zetVet = function (text, s, e) { return zetMark(text, s, e, '**'); };
+// The list buttons put "- " or "1. ", "2. " in front of every line of the selection, or take it off when every line has it.
+var LIJST = { bol: /^\s*[-•]\s+/, num: /^\s*\d+[.)]\s+/ };
+var zetLijst = function (text, s, e, soort) {
+var a = text.lastIndexOf('\n', s - 1) + 1, z = text.indexOf('\n', e > s && text[e - 1] === '\n' ? e - 1 : e); if (z < 0) z = text.length;
+var L = text.slice(a, z).split('\n'), uit = L.every(function (l) { return !l.trim() || LIJST[soort].test(l); }), i = 0;
+var nieuw = L.map(function (l) { var k = l.replace(LIJST.bol, '').replace(LIJST.num, ''); if (uit || (!k.trim() && L.length > 1)) return k; i++; return (soort === 'bol' ? '- ' : i + '. ') + k; }).join('\n');
+return { text: text.slice(0, a) + nieuw + text.slice(z), s: L.length > 1 ? a : a + nieuw.length, e: a + nieuw.length };
 };
 var segsOf = function (line, ken, cls, ask) {
 var out = [], stil = function () {}, van = 0, knip = [];
-line.replace(VET, function (m, t, i) { knip.push([i, i + m.length]); return m; });
-// Cuts a piece at the bold marks, and leaves the marks out.
+line.replace(MARK, function (m, x, y, z, i) { var k = markVan(m); knip.push([i, i + m.length, k[0], k[1]]); return m; });
+// Cuts a piece at the marks, and leaves the marks out.
 var duw = function (tot, c, go) {
-knip.concat([[tot, tot]]).forEach(function (b) {
-if (b[0] >= van && b[0] < tot) { if (b[0] > van) out.push({ t: line.slice(van, b[0]), cls: c, go: go }); van = b[0] + 2; }
-if (b[0] < van && b[1] > van && b[1] - 2 <= tot && b[1] > b[0]) { if (b[1] - 2 > van) out.push({ t: line.slice(van, b[1] - 2), cls: (c + ' vet').trim(), go: go }); van = b[1]; }
+knip.concat([[tot, tot, 0, '']]).forEach(function (b) {
+if (b[0] >= van && b[0] < tot) { if (b[0] > van) out.push({ t: line.slice(van, b[0]), cls: c, go: go }); van = b[0] + b[2]; }
+if (b[0] < van && b[1] > van && b[1] - b[2] <= tot && b[1] > b[0]) { if (b[1] - b[2] > van) out.push({ t: line.slice(van, b[1] - b[2]), cls: (c + ' ' + b[3]).trim(), go: go }); van = b[1]; }
 });
-if (tot > van) { var in1 = knip.some(function (b) { return b[0] < van && b[1] > van; }); out.push({ t: line.slice(van, tot), cls: (c + (in1 ? ' vet' : '')).trim(), go: go }); van = tot; }
+if (tot > van) { var in1 = knip.filter(function (b) { return b[0] < van && b[1] > van; })[0]; out.push({ t: line.slice(van, tot), cls: (c + (in1 ? ' ' + in1[3] : '')).trim(), go: go }); van = tot; }
 };
 recog(line, ken).forEach(function (x) {
 var c = cls(x); if (!c) return;
@@ -224,7 +235,7 @@ if (x.s > van) duw(x.s, '', stil);
 duw(x.e, c, x.vraag ? ask(x) : stil);
 });
 duw(line.length, '', stil); if (!out.length) out.push({ t: ' ', cls: '', go: stil });
-return { segs: out };
+return { segs: bol(out) };
 };
 // Completes the words before the caret, only at the end of a line and only from the coach's own list.
 var sugsOf = function (text, pos, ken) {
@@ -250,11 +261,14 @@ var noFocus = function (el) { if (el) el.removeAttribute('data-open'); };
 // Typing help for one textarea. write(text) stores it; the caret goes back behind the inserted name.
 var typeHelp = function (text, pos, ken, write, stop) {
 var sugs = sugsOf(text, pos, ken);
-var vet = function (el) { if (!el || !el.setSelectionRange) return; var g = zetVet(text, el.selectionStart, el.selectionEnd); write(g.text); setTimeout(function () { el.focus(); el.setSelectionRange(g.s, g.e); }, 0); };
+var doe = function (f, el) { if (!el || !el.setSelectionRange) return; var g = f(text, el.selectionStart, el.selectionEnd); write(g.text); setTimeout(function () { el.focus(); el.setSelectionRange(g.s, g.e); }, 0); };
+var schuinF = function (t, s, e) { return zetMark(t, s, e, '_'); }, vet = function (el) { doe(zetVet, el); }, schuin = function (el) { doe(schuinF, el); };
+var knop = function (f) { return function () { doe(f, typeof document !== 'undefined' ? document.activeElement : null); }; };
 var take = function (g) { var el = typeof document !== 'undefined' ? document.activeElement : null; write(g.text); if (el && el.setSelectionRange) setTimeout(function () { el.setSelectionRange(g.pos, g.pos); }, 0); };
 return { hasSug: sugs.length > 0, sugs: sugs.map(function (g, i) { return { naam: g.naam, eerste: i === 0, hold: function (e) { if (e && e.preventDefault) e.preventDefault(); }, go: function () { take(g); } }; }),
 hold: function (e) { if (e && e.preventDefault) e.preventDefault(); }, vet: function () { vet(document.activeElement); },
-key: function (e) { if ((e.ctrlKey || e.metaKey) && !e.altKey && (e.key === 'b' || e.key === 'B')) { e.preventDefault(); return vet(e.target); } if (!sugs.length) return; if (e.key === 'Tab' && !e.shiftKey) { e.preventDefault(); take(sugs[0]); } else if (e.key === 'Escape') stop(); } };
+ops: { vet: knop(zetVet), schuin: knop(schuinF), door: knop(function (t, s, e) { return zetMark(t, s, e, '~~'); }), bol: knop(function (t, s, e) { return zetLijst(t, s, e, 'bol'); }), num: knop(function (t, s, e) { return zetLijst(t, s, e, 'num'); }) },
+key: function (e) { if ((e.ctrlKey || e.metaKey) && !e.altKey && (e.key === 'b' || e.key === 'B')) { e.preventDefault(); return vet(e.target); } if ((e.ctrlKey || e.metaKey) && !e.altKey && (e.key === 'i' || e.key === 'I')) { e.preventDefault(); return schuin(e.target); } if (!sugs.length) return; if (e.key === 'Tab' && !e.shiftKey) { e.preventDefault(); take(sugs[0]); } else if (e.key === 'Escape') stop(); } };
 };
 // The question about one unknown piece. Every answer is stored in ken and then holds everywhere.
 var askOf = function (x, ken, act, keys, fix) {

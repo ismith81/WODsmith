@@ -1,7 +1,7 @@
 // Builds WeekNieuw from one model: the week is rows of places, a place holds one lesson, and a lesson has a type and one or more parts. Every row has the same markup and the same actions.
 const fs = require('fs');
 const path = require('path');
-const { viewTabs, SUB, pubStatus, rechts, exportDlg, DLGCSS, kiezer, KIESCSS, page, I, P, askBox, sugList, vetKnop } = require('./build.js');
+const { viewTabs, SUB, pubStatus, rechts, exportDlg, DLGCSS, kiezer, KIESCSS, page, I, P, askBox, sugList, opmaakBalk } = require('./build.js');
 
 Object.assign(P, {
   pencil: '<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/>',
@@ -48,13 +48,9 @@ const part = `<div class="{{q.partCls}}" draggable="{{q.deelSleep}}" onDragStart
 <sc-if value="{{q.ownOpen}}" hint-placeholder-val="{{ false }}"><p class="wod own"><sc-for list="{{q.ownLines}}" as="l" hint-placeholder-count="4"><span style="display: block"><sc-for list="{{l.segs}}" as="g" hint-placeholder-count="1"><span class="{{g.cls}}">{{g.t}}</span></sc-for></span></sc-for></p><div class="src" style="margin-top: 4px">Discard puts this one back.</div></sc-if></sc-if>
 </div></sc-if>
 <sc-if value="{{q.isEd}}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-direction: column; gap: 4px">
-<label><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">{{q.edLabel}}</span><textarea class="ed" ref="{{q.af}}" rows="{{q.rows}}" placeholder="{{q.placeholder}}" value="{{q.draft}}" onChange="{{q.setDraft}}" onKeyDown="{{q.key}}" onFocus="{{q.focus}}" onBlur="{{q.blur}}"></textarea></label>
+<div class="edbox"><label><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">{{q.edLabel}}</span><textarea class="ed" ref="{{q.af}}" rows="{{q.rows}}" placeholder="{{q.placeholder}}" value="{{q.draft}}" onChange="{{q.setDraft}}" onKeyDown="{{q.key}}" onFocus="{{q.focus}}" onBlur="{{q.blur}}"></textarea></label>${opmaakBalk('q', `<sc-if value="{{q.kanVoor}}" hint-placeholder-val="{{ true }}"><button class="{{q.regenIb}}" aria-label="New suggestion" title="New suggestion" aria-disabled="{{q.regenDis}}" onClick="{{q.regen}}">${I('sparkle', 16)}</button><button class="{{q.pickIb}}" aria-label="Pick a workout" title="Pick a workout" aria-disabled="{{q.pickDis}}" onClick="{{q.togglePick}}">${I('lib', 16)}</button></sc-if>`)}</div>
 ${sugList('q')}
 <sc-if value="{{q.hasEdNote}}" hint-placeholder-val="{{ false }}"><div class="src">{{q.edNote}}</div></sc-if>
-<span style="display: flex; gap: 2px; margin-left: -6px" onMouseDown="{{q.hold}}"><sc-if value="{{q.kanVoor}}" hint-placeholder-val="{{ true }}">
-<button class="{{q.regenIb}}" aria-label="New suggestion" title="New suggestion" aria-disabled="{{q.regenDis}}" onClick="{{q.regen}}">${I('sparkle')}</button>
-<button class="{{q.pickIb}}" aria-label="Pick a workout" title="Pick a workout" aria-disabled="{{q.pickDis}}" onClick="{{q.togglePick}}">${I('lib')}</button>
-</sc-if><sc-if value="{{q.isTyp}}" hint-placeholder-val="{{ false }}">${vetKnop('q')}</sc-if></span>
 </div></sc-if>
 </div>
 <button class="ib pm" style="width: 24px; height: 24px" aria-label="{{q.menuLabel}}" title="Actions" aria-haspopup="menu" aria-expanded="{{q.menuOpen}}" onClick="{{q.toggleMenu}}">${I('more', 14)}</button>
