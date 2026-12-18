@@ -250,8 +250,17 @@ ${viewTabs(true)}
 ${pubStatus}
 ${rechts}
 </div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
+<a class="ch" href="OpzetNieuw.dc.html#cycles">{{cycChip}}</a>
+<a class="ch" href="OpzetNieuw.dc.html#rotation">Rotation of 12 weeks</a>
+<sc-if value="{{over}}" hint-placeholder-val="{{ false }}">
+<div style="position: relative">
+<button class="ch" aria-expanded="{{attOpen}}" onClick="{{toggleAtt}}"><span class="bdg">{{attN}}</span>Notices</button>
+<sc-if value="{{attOpen}}" hint-placeholder-val="{{ false }}"><div class="pop" style="left: 0; right: auto; width: 320px; padding: 12px; font-size: 14px; line-height: 20px; color: var(--tx2)">{{overText}}</div></sc-if>
+</div>
+</sc-if>
+</div>
 <sc-if value="{{toonPub}}" hint-placeholder-val="{{ false }}"><div class="hint">This is what the coaches see. A week that is not published is empty.</div></sc-if>
-<sc-if value="{{over}}" hint-placeholder-val="{{ false }}"><div style="display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--tx2)"><span class="dot"></span>{{overText}}</div></sc-if>
 <div style="background: var(--sf); border-radius: 12px; padding: 8px; display: flex; flex-wrap: wrap; gap: 8px 24px">
 <sc-for list="{{cols}}" as="col" hint-placeholder-count="3">
 <div style="flex: 1 1 340px; min-width: 0; display: flex; flex-direction: column">
@@ -300,6 +309,7 @@ var L = layout(skip, force), occ = L.occ;
 var endOf = function (lay, x) { return lay.blocks.filter(function (b) { return b.x === x; })[0].nz; };
 var late = L.blocks.filter(function (b) { return b.nz > 53; });
 v.over = late.length > 0; v.overText = late.map(function (b) { return b.x.n + ' now runs to week ' + wkNr(b.nz); }).join(', ') + ', after the end of the year. Put a skipped week back or shorten a cycle in Setup.';
+v.attN = late.length; v.attOpen = menu === 'att'; v.toggleAtt = toggle('att'); v.cycChip = L.blocks.length + ' cycles in 2026';
 var hov = s.hov == null ? null : s.hov;
 // What a lesson of the week rhythm holds. A closed day and a moment are fixed, whatever is filled in around them.
 var staat = function (n, i) { var k = n + '-' + i; return DI[k] || EV[k] ? 'vast' : (n === NU ? WEEK20[i] : n <= 22 ? 'vast' : n <= 28 ? 'voorstel' : 'leeg'); };

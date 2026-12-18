@@ -485,6 +485,7 @@ console.log('week checks passed');
   assert.strictEqual(W(53).noBlock, true, 'no block in week 53');
   for (const n of [20, 21, 25, 30]) { W(n).skip(); }
   assert.strictEqual(R().over, true); assert.ok(R().overText.startsWith('Pull-up cycle now runs to week 2 of 2027'));
+  assert.deepStrictEqual([R().cycChip, R().attN, R().attOpen], ['5 cycles in 2026', 1, false]); R().toggleAtt(); assert.strictEqual(R().attOpen, true, 'the notice opens from the chip');
   {
   // A cycle with two classes a week takes the first two with room, never INT. The class the coach picked himself in week 20 wins.
   const B = new Function(fs.readFileSync(__dirname + '/plan-logic.js', 'utf8') + fs.readFileSync(__dirname + '/blok-logic.js', 'utf8') + ';return { BL, blokDagen, tplOf, typeVan, metKracht, DG };')(), pu = B.BL.find((x) => x.n === 'Pull-up cycle');
