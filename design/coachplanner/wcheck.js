@@ -452,7 +452,21 @@ console.log('week checks passed');
   // Every lesson type shows a description: from its category and the strength switch, or the coach's own.
   o.state = {}; const TY = (n) => R().typen.find((x) => x.naam === n); assert.ok(R().typen.every((x) => x.uitToon && x.uitPh)); assert.strictEqual(TY('8–15 OLY').uitPh, 'Clean, jerk and snatch.');
   TY('8–15 OLY').setUit({ target: { value: ' Techniek eerst ' } }); TY('8–15 OLY').uitKlaar(); assert.strictEqual(TY('8–15 OLY').uitNu, 'Techniek eerst'); assert.strictEqual(TY('8–15 OLY').uitleg, 'Techniek eerst'); assert.strictEqual(R().undoText, 'Description of 8–15 OLY changed'); R().undo(); assert.strictEqual(TY('8–15 OLY').uitNu, ''); o.state = {};
-  console.log('opzet checks passed');
+  {
+  // Setup headers: a count beside the title of a list, one filled New button on the right; the running cycle in Rotation is plain text.
+  const E = new (load('OpzetNieuw.dc.html').C)(), V = () => E.renderVals(), ob = load('OpzetNieuw.dc.html').body, val = (x) => ({ target: { value: x } });
+  assert.deepStrictEqual([V().typSub, V().blokSub, V().evSub], ['20 classes', '5 cycles', '8 events']);
+  assert.ok(['New class', 'New cycle', 'New event'].every((t) => new RegExp('class="b p"[^>]*>[^<]*<svg[\\s\\S]{0,400}?' + t).test(ob)), 'every New button is filled');
+  assert.ok(!ob.includes('{{naarBlok}}') && ob.includes('They signal, they never block'), 'Rotation shows the running cycle as text, Rules explains itself');
+  // Events: edit and delete per row; a workout with a yearly date comes from Workouts and is read-only here.
+  assert.deepStrictEqual(V().vanWods.map((y) => y.wanneer + ' ' + y.wat), ['1 September Woodline 9 jaarswod', '22 September Jeroen BDay wod', '5 December Pietenwod', '24 December Kerst WOD']);
+  assert.deepStrictEqual(V().events.map((x) => x.naam), ['Ascension Day', 'Open, three Fridays', 'Public holidays', 'Week 30 to 33']);
+  V().events[0].pick(); V().events[0].setWat(val('Murph light')); assert.deepStrictEqual([V().events[0].open, V().events[0].watT], [true, 'Murph light']);
+  V().events[2].weg(); assert.deepStrictEqual([V().undoText, V().events.length], ['Public holidays deleted', 3]); V().undo(); assert.strictEqual(V().events.length, 4);
+  V().nieuwEvent(); assert.deepStrictEqual([V().events.length, V().events[4].open], [5, true]); V().events[4].sluit(); assert.strictEqual(V().events.length, 4, 'a new event without a day is dropped');
+  V().nieuwEvent(); V().events[4].setWanneer(val('1 May')); V().events[4].setSoort(val('Closed')); V().events[4].sluit(); assert.deepStrictEqual([V().events[4].naam, V().events[4].soort, V().evSub], ['1 May', 'Closed', '9 events']);
+}
+console.log('opzet checks passed');
 }
 {
   const o = new (load('WodsNieuw.dc.html').C)(); const R = () => o.renderVals(), wb = load('WodsNieuw.dc.html').body, val = (x) => ({ target: { value: x } });

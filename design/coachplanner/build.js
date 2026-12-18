@@ -40,12 +40,13 @@ const I = (n, sz = 16) => `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24"
 
 // Colour roles of Material 3. In the scheme: --bg surface, --sf surface container, --sf2 surface container high, --ln outline variant, --ln2 outline, --tx on surface, --tx2 and --tx3 on surface variant, --hv hover layer, --fc and --btn primary, --btx on primary, --pc and --onpc primary container, --sc and --onsc secondary container, --inv and --oninv inverse surface, --scr scrim.
 // Fixed, outside the scheme: --pr and --prbg for a suggestion, --at and --atd for a notice, --kort to --k10 for the classes.
+// --kt is the tint of a class head in the week: 50% in light keeps dark text at 4.5:1 or more for every class colour, dark stays at 32% because more tint lowers the contrast of light text.
 const CSS = `body{margin:0}
-.lt{--bg:#F9F9FF;--sf:#EDEDF4;--sf2:#E7E8EE;--ln:#C4C6D0;--ln2:#74777F;--tx:#191C20;--tx2:#44474E;--tx3:#44474E;--fc:#415F91;--btn:#415F91;--btx:#FFFFFF;--pc:#D6E3FF;--onpc:#284777;--sc:#DAE2F9;--onsc:#3E4759;--inv:#2E3036;--oninv:#F0F0F7;--scr:rgba(0,0,0,.32);--hv:color-mix(in srgb,var(--tx) 8%,transparent);--sh:0 1px 2px rgba(0,0,0,.3),0 2px 6px 2px rgba(0,0,0,.15);--pr:#284777;--prbg:#D6E3FF;--at:#A04A08;--gl:#FFE08B;--ongl:#241A00;--rd:#FFDAD6;--onrd:#410002;--atd:#F59E0B;--kort:#22A55A;--lang:#C026D3;--int:#0891B2;--wk:#71717A;--k5:#2563EB;--k6:#DC2626;--k7:#854D0E;--k8:#EC4899;--k9:#14532D;--k10:#18181B}
-.dk{color-scheme: dark; --bg:#111318;--sf:#1D2024;--sf2:#282A2F;--ln:#44474E;--ln2:#8E9099;--tx:#E2E2E9;--tx2:#C4C6D0;--tx3:#C4C6D0;--fc:#AAC7FF;--btn:#AAC7FF;--btx:#0A305F;--pc:#284777;--onpc:#D6E3FF;--sc:#3E4759;--onsc:#DAE2F9;--inv:#E2E2E9;--oninv:#2E3036;--scr:rgba(0,0,0,.5);--hv:color-mix(in srgb,var(--tx) 8%,transparent);--sh:0 1px 2px rgba(0,0,0,.3),0 2px 6px 2px rgba(0,0,0,.15);--pr:#D6E3FF;--prbg:#284777;--at:#FBBF24;--gl:#574500;--ongl:#FFE08B;--rd:#93000A;--onrd:#FFDAD6;--atd:#FBBF24;--kort:#4ADE80;--lang:#E879F9;--int:#22D3EE;--wk:#A1A1AA;--k5:#60A5FA;--k6:#F87171;--k7:#B4762F;--k8:#FBCFE8;--k9:#15803D;--k10:#FFFFFF}
+.lt{--bg:#F9F9FF;--sf:#EDEDF4;--sf2:#E7E8EE;--ln:#C4C6D0;--ln2:#74777F;--tx:#191C20;--tx2:#44474E;--tx3:#44474E;--fc:#415F91;--btn:#415F91;--btx:#FFFFFF;--pc:#D6E3FF;--onpc:#284777;--sc:#DAE2F9;--onsc:#3E4759;--inv:#2E3036;--oninv:#F0F0F7;--scr:rgba(0,0,0,.32);--hv:color-mix(in srgb,var(--tx) 8%,transparent);--sh:0 1px 2px rgba(0,0,0,.3),0 2px 6px 2px rgba(0,0,0,.15);--pr:#284777;--prbg:#D6E3FF;--at:#A04A08;--kt:50%;--gl:#FFE08B;--ongl:#241A00;--rd:#FFDAD6;--onrd:#410002;--atd:#F59E0B;--kort:#22A55A;--lang:#C026D3;--int:#0891B2;--wk:#71717A;--k5:#2563EB;--k6:#DC2626;--k7:#854D0E;--k8:#EC4899;--k9:#14532D;--k10:#18181B}
+.dk{color-scheme: dark; --bg:#111318;--sf:#1D2024;--sf2:#282A2F;--ln:#44474E;--ln2:#8E9099;--tx:#E2E2E9;--tx2:#C4C6D0;--tx3:#C4C6D0;--fc:#AAC7FF;--btn:#AAC7FF;--btx:#0A305F;--pc:#284777;--onpc:#D6E3FF;--sc:#3E4759;--onsc:#DAE2F9;--inv:#E2E2E9;--oninv:#2E3036;--scr:rgba(0,0,0,.5);--hv:color-mix(in srgb,var(--tx) 8%,transparent);--sh:0 1px 2px rgba(0,0,0,.3),0 2px 6px 2px rgba(0,0,0,.15);--pr:#D6E3FF;--prbg:#284777;--at:#FBBF24;--kt:32%;--gl:#574500;--ongl:#FFE08B;--rd:#93000A;--onrd:#FFDAD6;--atd:#FBBF24;--kort:#4ADE80;--lang:#E879F9;--int:#22D3EE;--wk:#A1A1AA;--k5:#60A5FA;--k6:#F87171;--k7:#B4762F;--k8:#FBCFE8;--k9:#15803D;--k10:#FFFFFF}
 .app{display:flex;align-items:flex-start;background:var(--bg);color:var(--tx);font:400 14px/20px Roboto,system-ui,sans-serif;min-height:{{MINH}}px;font-variant-numeric:tabular-nums}.app a{color:var(--tx2);text-decoration:none}.app a:hover{color:var(--tx)}
 .pg{flex:1 1 0;min-width:0}.rail{flex:0 0 80px;position:sticky;top:0;z-index:21;display:flex;flex-direction:column;align-items:center;gap:12px;padding:12px 0}.app .rail a{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:64px;border-radius:16px;font:500 12px/16px Roboto,system-ui,sans-serif;color:var(--tx2)}.rail a span{display:flex;width:56px;height:32px;border-radius:16px;align-items:center;justify-content:center}.rail a:hover span{background:var(--hv)}.app .rail a.on{color:var(--tx)}.rail a.on span{background:var(--sc);color:var(--onsc)}.rail .pop{top:0;left:calc(100% + 4px);right:auto}
-.brand{width:40px;height:40px;border-radius:12px;background:var(--pc);color:var(--onpc);display:flex;align-items:center;justify-content:center;font:500 16px/24px Roboto,system-ui,sans-serif;margin-bottom:4px}
+.brand{width:40px;height:40px;border-radius:12px;overflow:hidden;background:var(--pc);color:var(--onpc);display:flex;align-items:center;justify-content:center;font:500 16px/24px Roboto,system-ui,sans-serif;margin-bottom:4px}
 @media (max-width:700px){.app{flex-wrap:wrap}.pg{flex-basis:100%}.rail{position:static;flex:1 1 100%;flex-direction:row;justify-content:space-around;padding:8px}.brand{display:none}.rail .pop{top:calc(100% + 4px);left:auto;right:0}}
 .ib{width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:20px;background:transparent;color:var(--tx2);cursor:pointer;flex-shrink:0}.ib:hover{background:var(--hv);color:var(--tx)}
 .b{height:40px;padding:0 16px;display:inline-flex;align-items:center;gap:8px;border:1px solid var(--ln2);border-radius:20px;background:transparent;color:var(--btn);font:500 14px/20px Roboto,system-ui,sans-serif;cursor:pointer;white-space:nowrap}.b:hover{background:var(--hv)}.b.p{background:var(--btn);border-color:var(--btn);color:var(--btx)}.b.p:hover{background:color-mix(in srgb,var(--btx) 8%,var(--btn))}.b.g{border-color:transparent;padding:0 12px}
@@ -96,7 +97,7 @@ ${file === 'OpzetNieuw' ? '<sc-for list="{{secs}}" as="x" hint-placeholder-count
 ${[['WodsNieuw', 'Workouts'], ['BewegingenNieuw', 'Movements']].map(([f, l]) => f === file ? `<a class="sn on" aria-current="page">${l}</a>` : `<a class="sn" href="${f}.dc.html">${l}</a>`).join('\n')}
 </nav>`;
 const header = (active) => `<nav class="rail" aria-label="Main menu">
-<div class="brand" role="img" aria-label="WODsmith"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(-45 12 12)" fill="currentColor"><path d="M4.4 4.2 6.2 2.4h11.6l1.8 1.8v4.6l-1.8 1.8H6.2L4.4 8.8Z"/><rect x="10.5" y="9" width="3" height="13" rx="1.5"/></g><g fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M14.6 2.6c2.2-.6 4.4-.5 6.4.3"/><path d="M15.6 4.6c1.4-.3 2.8-.2 4 .3"/><path d="M2.6 14.8c.5 2.4 1.9 4.4 4.1 5.8"/><path d="M4.4 14.6c.4 1.5 1.2 2.7 2.4 3.6"/></g></svg></div>
+<div class="brand"><img src="logo.png" alt="WODsmith" width="40" height="40" style="display: block"></div>
 ${TABS.map(([ic, f, l]) => `<a${f === (RAIL[active] || active) ? ' class="on" aria-current="page"' : ''} href="${f}.dc.html"><span>${I(ic, 20)}</span>${l}</a>`).join('\n')}
 <div style="position: relative">
 <button class="ib" aria-label="Menu" aria-expanded="{{appOpen}}" onClick="{{toggleApp}}">${I('more', 20)}</button>
@@ -226,6 +227,7 @@ return {};
 
 const PLAN = fs.readFileSync(path.join(__dirname, 'plan-logic.js'), 'utf8');
 const MOVES = fs.readFileSync(path.join(__dirname, 'moves-logic.js'), 'utf8');
+const [WODSDATA, EVENTS] = ['workouts-data.js', 'events-scherm.js'].map((f) => fs.readFileSync(path.join(__dirname, f), 'utf8'));
 const RITME = ['ritme-logic.js', 'ritme-scherm.js'].map((f) => fs.readFileSync(path.join(__dirname, f), 'utf8')).join('\n');
 const [BLOK, BLOKKEN, LESSEN, TEKEN, EXPORT] = ['blok-logic.js', 'blok-scherm.js', 'spec-scherm.js', 'teken.js', 'export-logic.js'].map((f) => fs.readFileSync(path.join(__dirname, f), 'utf8'));
 
@@ -406,11 +408,11 @@ const catRij = `<tr><th scope="row"><span style="font-weight: 500">{{x.kortT}}</
 ${bewerkCel('Category', `<div style="display: grid; grid-template-columns: minmax(0, 1fr) 88px; gap: 8px"><label class="lb">Name<input class="fld" value="{{x.v.naam.w}}" onChange="{{x.v.naam.zet}}" onBlur="{{x.v.naam.uit}}" onKeyDown="{{x.v.naam.key}}"></label><label class="lb">Abbreviation<input class="fld" value="{{x.v.kort.w}}" onChange="{{x.v.kort.zet}}" onBlur="{{x.v.kort.uit}}" onKeyDown="{{x.v.kort.key}}"></label></div>
 <sc-if value="{{x.hint}}" hint-placeholder-val="{{ false }}"><div class="hint" role="status" style="color: var(--at)">{{x.hint}}</div></sc-if>
 <label class="lb">Description<textarea class="fld" style="height: 56px; padding: 6px 8px; line-height: 20px; resize: none" value="{{x.v.uit.w}}" onChange="{{x.v.uit.zet}}" onBlur="{{x.v.uit.uit}}" onKeyDown="{{x.v.uit.key}}"></textarea></label>`)}</tr>`;
-const nieuwKnop = (o, tekst) => `<div style="position: relative; align-self: flex-start"><button class="b" aria-expanded="{{${o}.open}}" onClick="{{${o}.toggle}}">${I('plus', 14)}${tekst}</button>
-<sc-if value="{{${o}.open}}" hint-placeholder-val="{{ false }}"><div class="pop" style="top: auto; bottom: calc(100% + 4px); left: 0; right: auto; width: 260px; padding: 12px; gap: 8px"><label class="lb">Name<input class="fld" ref="{{${o}.ref}}" value="{{${o}.naam}}" onChange="{{${o}.set}}" onKeyDown="{{${o}.key}}"></label><div class="hint" role="status">{{${o}.hint}}</div><button class="b" style="align-self: flex-start" onClick="{{${o}.voeg}}">Add</button></div></sc-if></div>`;
+const nieuwKnop = (o, tekst, kop) => `<div style="position: relative; align-self: flex-start${kop ? '; margin-left: auto' : ''}"><button class="${kop ? 'b p' : 'b'}" aria-expanded="{{${o}.open}}" onClick="{{${o}.toggle}}">${I('plus', 14)}${tekst}</button>
+<sc-if value="{{${o}.open}}" hint-placeholder-val="{{ false }}"><div class="pop" style="${kop ? 'top: calc(100% + 4px); right: 0; left: auto' : 'top: auto; bottom: calc(100% + 4px); left: 0; right: auto'}; width: 260px; padding: 12px; gap: 8px"><label class="lb">Name<input class="fld" ref="{{${o}.ref}}" value="{{${o}.naam}}" onChange="{{${o}.set}}" onKeyDown="{{${o}.key}}"></label><div class="hint" role="status">{{${o}.hint}}</div><button class="b" style="align-self: flex-start" onClick="{{${o}.voeg}}">Add</button></div></sc-if></div>`;
 const opties = (l) => `<sc-for list="{{${l}}}" as="o" hint-placeholder-count="16"><option>{{o.v}}</option></sc-for>`;
-const sectionHead = (title, sub, btn) => `<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-height: 32px">
-<h1>${title}</h1>${sub ? `<span style="color: var(--tx3); font-size: 14px">${sub}</span>` : ''}${btn ? `<button class="b" style="margin-left: auto">${I('plus', 14)}${btn}</button>` : ''}
+const sectionHead = (title, sub, btn, klik) => `<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-height: 32px">
+<h1>${title}</h1>${sub ? `<span style="color: var(--tx3); font-size: 14px">${sub}</span>` : ''}${btn ? `<button class="b p" style="margin-left: auto" onClick="${klik}">${I('plus', 14)}${btn}</button>` : ''}
 </div>`;
 page('OpzetNieuw', 'Setup', 900,
   `.cell{width:100%;height:32px;display:flex;align-items:center;gap:6px;padding:0 8px;border:0;border-radius:8px;background:transparent;color:var(--tx);font:400 14px Roboto,system-ui,sans-serif;cursor:pointer;text-align:left;white-space:nowrap;overflow:hidden}.cell:hover{background:var(--hv)}.cell.on{background:var(--hv);box-shadow:inset 0 0 0 1.5px var(--fc)}
@@ -425,19 +427,25 @@ tr[draggable="true"]{cursor:grab}tr.weg{opacity:.45}tr.voor>*{box-shadow:inset 0
 ${setupNav('OpzetNieuw')}
 <main style="flex: 999 1 640px; min-width: 0; padding: 16px 24px 40px; display: flex; flex-direction: column; gap: 16px">
 <sc-if value="{{secMomenten}}" hint-placeholder-val="{{ true }}">
-${sectionHead('Events', 'Come before the rotation', 'New event')}
-<div style="background: var(--sf); border-radius: 12px; overflow-x: auto">
-<table class="t" style="min-width: 680px">
-<thead><tr><th scope="col" style="width: 26%">When</th><th scope="col" style="width: 20%">Kind</th><th scope="col" style="width: 32%">Workout</th><th scope="col" style="width: 22%">Repeats</th></tr></thead>
+${sectionHead('Events', '{{evSub}}', 'New event', '{{nieuwEvent}}')}
+<div class="mxw" style="background: var(--sf); border-radius: 12px">
+<table class="t tv" style="min-width: 640px">
+<thead><tr><th scope="col" style="width: 26%">When</th><th scope="col" style="width: 18%">Kind</th><th scope="col" style="width: 30%">Workout or note</th><th scope="col" style="width: 16%">Repeats</th><th scope="col" style="width: 10%"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Actions</span></th></tr></thead>
 <tbody>
-${[['Ascension Day', 'Saved workout', 'MURPH', 'Every year'], ['24 December', 'Saved workout', 'Kerst WOD', 'Every year'], ['5 December', 'Saved workout', 'Pietenwod', 'Every year'], ['1 September', 'Saved workout', 'Anniversary workout', 'Every year'], ['Open, three Fridays', 'Keep class open', 'Follows after the announcement', 'Every year'], ['Public holidays', 'Closed', '', 'Every year'], ['Week 30 to 33', 'Holiday schedule', 'No Powerlift and Oly', '2026 only']].map(tr).join('\n')}
+<sc-for list="{{events}}" as="x" hint-placeholder-count="4"><tr class="{{x.cls}}"><th scope="row" style="font-weight: 500">{{x.naam}}</th><td>{{x.soort}}</td><td>{{x.watT}}</td><td>{{x.herhaal}}</td>
+${bewerkCel('Event', `<label class="lb">When<input class="fld" value="{{x.wanneer}}" placeholder="For example Ascension Day or 1 May" onChange="{{x.setWanneer}}"></label>
+<label class="lb">Kind<select class="fld" value="{{x.soort}}" onChange="{{x.setSoort}}"><sc-for list="{{x.soorten}}" as="o" hint-placeholder-count="4"><option>{{o.v}}</option></sc-for></select></label>
+<label class="lb">Workout or note<input class="fld" value="{{x.wat}}" onChange="{{x.setWat}}"></label>
+<label class="lb">Repeats<select class="fld" value="{{x.herhaal}}" onChange="{{x.setHerhaal}}"><option>Every year</option><option>This year only</option></select></label>`)}</tr></sc-for>
+<sc-for list="{{vanWods}}" as="y" hint-placeholder-count="4"><tr style="color: var(--tx2)"><th scope="row" style="font-weight: 500; color: var(--tx2)">{{y.wanneer}}</th><td>From Workouts</td><td>{{y.wat}}</td><td>Every year</td><td style="text-align: right"><a class="ib" style="width: 28px; height: 28px" href="WodsNieuw.dc.html" aria-label="{{y.label}}" title="{{y.label}}">${I('pen', 14)}</a></td></tr></sc-for>
 </tbody>
 </table>
 </div>
+<div class="hint">A workout that comes back on a fixed day, such as a birthday, you set in Workouts. It shows here in grey. A day that moves, such as Ascension Day, is an event.</div>
 </sc-if>
 <sc-if value="{{secBlokken}}" hint-placeholder-val="{{ false }}">
-<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-height: 32px"><h1>Cycles</h1><span style="color: var(--tx3); font-size: 14px">Strength or skill, one after another, in the classes with room for one</span>
-<div style="position: relative; margin-left: auto"><button class="b" aria-expanded="{{nb.open}}" onClick="{{nb.toggle}}">${I('plus', 14)}New cycle</button>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-height: 32px"><h1>Cycles</h1><span style="color: var(--tx3); font-size: 14px">{{blokSub}}</span>
+<div style="position: relative; margin-left: auto"><button class="b p" aria-expanded="{{nb.open}}" onClick="{{nb.toggle}}">${I('plus', 14)}New cycle</button>
 <sc-if value="{{nb.open}}" hint-placeholder-val="{{ false }}"><div class="pop" role="group" aria-label="New cycle" style="width: 320px; box-sizing: border-box; padding: 12px; gap: 10px">
 <label class="lb">Name<input class="fld" placeholder="{{nb.ph}}" value="{{nb.naam}}" onChange="{{nb.setNaam}}" onKeyDown="{{nb.key}}"></label>
 <label class="lb">Start with<select class="fld" value="{{nb.van}}" onChange="{{nb.setVan}}"><sc-for list="{{nb.bron}}" as="o" hint-placeholder-count="6"><option value="{{o.v}}">{{o.t}}</option></sc-for></select></label>
@@ -477,14 +485,13 @@ ${[['Ascension Day', 'Saved workout', 'MURPH', 'Every year'], ['24 December', 'S
 </div>
 </sc-if>
 <sc-if value="{{secTypen}}" hint-placeholder-val="{{ false }}">
-<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-height: 32px"><h1>Classes</h1><span style="color: var(--tx3); font-size: 14px">{{typSub}}</span></div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-height: 32px"><h1>Classes</h1><span style="color: var(--tx3); font-size: 14px">{{typSub}}</span>${nieuwKnop('nw', 'New class', true)}</div>
 <div class="mxw" style="background: var(--sf); border-radius: 12px">
 <table class="t tv" style="min-width: 640px">
 <thead><tr>${[['Class', 20], ['Category', 12], ['Time', 10], ['Follows rules', 12], ['Description', 37], ['<br>', 9]].map(([n, b]) => `<th scope="col" style="width: ${b}%; white-space: nowrap">${n}</th>`).join('')}</tr></thead>
 <tbody><sc-for list="{{typen}}" as="x" hint-placeholder-count="20">${typRij}</sc-for></tbody>
 </table>
 </div>
-${nieuwKnop('nw', 'New class')}
 <div class="hint">Drag a row to set the order. Every menu shows them in that order. You pick the day of a class in Rotation, and for one week in the week itself. A cycle can land in a class with a short workout. You set how short in Cycles. Another category, time or switch counts from week 21. What you already wrote stays.</div>
 <div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin-top: 8px"><h2>Categories</h2><span class="hint">The focus of a class</span></div>
 <div class="mxw" style="background: var(--sf); border-radius: 12px">
@@ -496,7 +503,7 @@ ${nieuwKnop('nw', 'New class')}
 ${nieuwKnop('nc', 'New category')}
 </sc-if>
 <sc-if value="{{secRitme}}" hint-placeholder-val="{{ false }}">
-<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-height: 32px"><h1>Rotation</h1><span style="color: var(--tx3); font-size: 14px">Which class on which day</span><button class="ch" style="margin-left: auto" onClick="{{naarBlok}}">{{nuBlok}}</button></div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-height: 32px"><h1>Rotation</h1><span style="color: var(--tx3); font-size: 14px">Which class on which day</span><span style="margin-left: auto; font-size: 14px; color: var(--tx2)">{{nuBlok}}</span></div>
 <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px"><h2>Class 1</h2><span class="hint">{{ritmeSub}}</span>
 <div style="margin-left: auto; display: flex; gap: 8px"><div style="position: relative"><button class="b" aria-expanded="{{beginOpen}}" onClick="{{beginToggle}}">Start over</button>
 <sc-if value="{{beginOpen}}" hint-placeholder-val="{{ false }}"><div class="pop" style="width: 270px"><sc-for list="{{begin}}" as="o" hint-placeholder-count="3"><button class="mi" style="height: auto; padding: 6px 10px" onClick="{{o.go}}"><span><span style="display: block">{{o.label}}</span><span class="hint" style="display: block">{{o.sub}}</span></span></button></sc-for></div></sc-if></div></div></div>
@@ -569,7 +576,7 @@ ${nieuwKnop('nc', 'New category')}
 <div class="hint">{{balTekst}}</div>
 </sc-if>
 <sc-if value="{{secRegels}}" hint-placeholder-val="{{ false }}">
-${sectionHead('Rules', 'Block nothing', '')}
+${sectionHead('Rules', 'They signal, they never block', '')}
 <div style="background: var(--sf); border-radius: 12px; padding: 0 16px">
 <sc-for list="{{rules}}" as="r" hint-placeholder-count="4">
 <div class="rule"><span style="flex: 1 1 auto; min-width: 0; color: {{r.col}}">{{r.a}}<sc-if value="{{r.hasNum}}" hint-placeholder-val="{{ false }}"><input class="num" type="text" inputmode="numeric" value="{{r.num}}" onChange="{{r.setNum}}" onFocus="{{r.numOn}}" onBlur="{{r.numOff}}" aria-label="Number"></sc-if>{{r.b}}</span><button class="{{r.sw}}" role="switch" aria-checked="{{r.aan}}" aria-label="{{r.label}}" onClick="{{r.flip}}"></button></div>
@@ -588,7 +595,9 @@ v.secs = SECS.map(function (x) { return { label: x[1], cls: sec === x[0] ? 'sn o
 v.secMomenten = sec === 'momenten'; v.secBlokken = sec === 'blokken'; v.secRitme = sec === 'ritme'; v.secTypen = sec === 'typen'; v.secRegels = sec === 'regels';
 ${BLOKKEN}
 ${RITME}
-${LESSEN}`);
+${LESSEN}
+${WODSDATA}
+${EVENTS}`);
 
 // ---------- Workouts ----------
 page('WodsNieuw', 'Workouts', 860,
@@ -646,19 +655,8 @@ ${sugList('')}
 </main>
 </div>`,
   `${MOVES}
-// A workout is a name, a text and free tags; some come back every year on a fixed day and month.
-var W = [
-{ naam: 'MURPH', tags: ['Hero', 'Chipper'], text: 'For time\\n1600 m run\\n100 pull ups\\n200 push ups\\n300 air squats\\n1600 m run' },
-{ naam: 'The Suus', tags: ['Hero', 'Chipper'], text: 'For time\\n400 m run\\n80 double unders\\n70 KB swings\\n60 wallballs\\n50 sit ups\\n40 burpees\\n30 clean & jerks\\n20 snatches\\n10 oh squats\\n400 m run' },
-{ naam: 'JADE', tags: ['Hero'], text: '5 RFT\\n20 jumping lunges\\n20 alt DB C&J\\n20 DB squats\\n20 (elevated) push ups\\ncashout: 11 x 250 m run\\nTC 40 min' },
-{ naam: 'The Nova', tags: ['Hero'], text: '20 min amrap\\n12 power cleans\\n9 pull ups\\n6 front squats\\n1 rope climb' },
-{ naam: 'Woodline 9 jaarswod', tags: ['Anniversary', 'Team'], jaar: { d: 1, m: 9 }, text: '9 rounds\\n3 min amrap\\n9 hang clean & jerks 70/55\\n9 chest 2 bar pull ups\\nmax wallballs\\n3 min rest' },
-{ naam: 'Jeroen BDay wod', tags: ['Birthday', 'Partner'], jaar: { d: 22, m: 9 }, text: 'Buddy wod, 6 rounds for time\\n24 plate G2OH\\n20 plate OH lunges\\n16 box jumps\\n200 m synch run\\n35 min cap' },
-{ naam: 'Optimus Prime', tags: ['Benchmark'], text: '8 rounds\\n10 deadlifts\\n8 hang power cleans\\n6 front squats\\n4 push jerks\\nRX 80/55\\n18 min time cap' },
-{ naam: 'Leaping fran', tags: ['Benchmark'], text: 'For time\\n60 double unders\\n21 thrusters\\n21 pull ups\\n60 double unders\\n15 thrusters\\n15 pull ups\\n60 double unders\\n9 thrusters\\n9 pull ups\\n15 min cap' },
-{ naam: 'Kerst WOD', tags: ['Holiday'], text: '' },
-{ naam: 'Pietenwod', tags: ['Holiday'], text: '' }
-];
+${WODSDATA}
+var W = WODS;
 var MAANDEN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 var ed = s.ed || {}, weg = s.weg || {}, extra = s.nieuw || [], q = (s.q || '').toLowerCase(), tag = s.tag || 'All';
 var put = function (o, k, val) { var n = Object.assign({}, o); n[k] = val; return n; };

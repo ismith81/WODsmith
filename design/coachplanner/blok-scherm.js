@@ -6,6 +6,7 @@ var BK = ['blokken', 'blk'], lay = layout([], []), en = function (l) { return l.
 var cur = lay.blocks.filter(function (b) { return b.x.id === s.blk; })[0] || lay.blocks.filter(function (b) { return b.nz >= NU; })[0] || lay.blocks[0], X = cur.x, bt = s.bt || {};
 // Done, running or still to come. The coach does not have to know which week it is.
 var nu = lay.occ[NU], staat = function (b) { return b.nz < NU ? 'done' : b.weken[0] > NU ? 'upcoming' : nu && nu.x === b.x && !nu.gap ? 'now in week ' + nu.i + ' of ' + nu.need : 'now, this week skipped'; };
+v.blokSub = lay.blocks.length + ' cycles';
 v.blocks = lay.blocks.map(function (b) { return { naam: b.x.n, weken: 'Week ' + wekenTekst(b.weken) + ', ' + staat(b), cls: b === cur ? 'li on' : 'li', pick: () => set({ blk: b.x.id, bt: null }) }; });
 // The other blocks that move to other weeks because of a change.
 var schuift = function (lijst, id) { return layout([], [], lijst).blocks.filter(function (b) { return b.x.id !== id && lay.blocks.some(function (o) { return o.x.id === b.x.id && (o.weken[0] !== b.weken[0] || o.nz !== b.nz); }); }); };
