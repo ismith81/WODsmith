@@ -118,9 +118,9 @@ ${TABS.map(([ic, f, l]) => `<a${f === (RAIL[active] || active) ? ' class="on" ar
 // base(st) and renderVals(st) take another state, so a page can run its own logic for another week.
 const BASE = `base(st) {
 var s = st || this.state || {};
-// The published weeks, the version on screen and the open week are what the screens share, so that Week and Year say the same.
+// The published weeks, the version on screen, the open week and the numbers in Rules are what the screens share, so that they say the same.
 // shortcut: the session storage of the browser tab, and no sharing where a frame blocks it; the planner reads both screens from its stored plan.
-var DEEL = ['pub', 'zicht', 'wk'], deel = {};
+var DEEL = ['pub', 'zicht', 'wk', 'nums'], deel = {};
 try { deel = JSON.parse(sessionStorage.getItem('coachplanner-deel')) || {}; } catch (e) {}
 s = Object.assign({}, deel, s);
 var set = (p) => { if (DEEL.some(function (k) { return k in p; })) { try { var g = {}; DEEL.forEach(function (k) { g[k] = k in p ? p[k] : s[k]; }); sessionStorage.setItem('coachplanner-deel', JSON.stringify(g)); } catch (e) {} } this.setState(p); };

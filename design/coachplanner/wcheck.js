@@ -325,14 +325,16 @@ r().acceptAll(); assert.ok(r().expOpen && !r().exProps && /Tuesday,8–15 GYM/.t
   } finally { delete globalThis.sessionStorage; fresh(); }
 }
 {
-  // While the coach types in a part, the movements of the week stand next to it: yellow on one day, red from the limit of two on.
+  // While the coach types in a part, the movements of the week stand next to it: yellow up to the maximum in Rules, red above it, as the notice.
   fresh(); const bm = (n) => r().bewGroepen.flatMap((g) => g.items).find((x) => x.naam === n);
   assert.deepStrictEqual([r().bewOpen, r().bewGroepen.length], [false, 0], 'only while typing');
   ID('za.wod').edit(); assert.deepStrictEqual([r().bewOpen, r().bewGroepen.map((g) => g.naam)], [true, ['Weightlifting', 'Gymnastics', 'Monostructural']]);
   assert.deepStrictEqual([bm('burpees').cls, bm('push ups').cls, bm('push ups').n, bm('push ups').uitleg], ['bm', 'bm vol', 3, 'Monday, Thursday and Sunday']);
   assert.ok(bm('rope climb') && bm('bar muscle ups'), 'every movement is listed');
   ID('za.wod').setDraft({ target: { value: '20 burpees', selectionStart: 10 } }); assert.deepStrictEqual([bm('burpees').cls, bm('burpees').n], ['bm een', 1], 'yellow while typing');
-  ID('di.wod').edit(); ID('di.wod').setDraft({ target: { value: '10 burpees\n10 burpees', selectionStart: 5 } }); assert.deepStrictEqual([bm('burpees').cls, bm('burpees').uitleg], ['bm vol', 'Tuesday and Saturday'], 'red on a second day, the same day counts once');
+  ID('di.wod').edit(); ID('di.wod').setDraft({ target: { value: '10 burpees\n10 burpees', selectionStart: 5 } }); assert.deepStrictEqual([bm('burpees').cls, bm('burpees').uitleg], ['bm een', 'Tuesday and Saturday'], 'still yellow on two days, the most the rule allows; the same day counts once');
+  ID('vr.wod').edit(); ID('vr.wod').setDraft({ target: { value: '30 burpees', selectionStart: 5 } }); assert.deepStrictEqual([bm('burpees').cls, r().warns.some((w) => w.title === 'Burpees are on 3 days')], ['bm vol', true], 'red on a third day, where the notice starts');
+  fresh(); inst.state = { nums: { max: '4' } }; ID('za.wod').edit(); assert.deepStrictEqual([bm('push ups').cls, r().warns.some((w) => /^Push ups/.test(w.title)), r().bewHint.startsWith('Yellow: in the week, at most 4 days')], ['bm een', false, true], 'the coach sets 4 in Rules: 3 days is fine');
   fresh();
 }
 console.log('week checks passed');

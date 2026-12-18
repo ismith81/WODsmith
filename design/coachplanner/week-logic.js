@@ -1,4 +1,6 @@
 var put0 = function (o, k, val) { var n = Object.assign({}, o); n[k] = val; return n; };
+// The coach's own maximum from Rules, else the default.
+var MAXW = parseInt((s.nums || {}).max, 10) || MAX_KEER;
 var cap = function (x) { return x.charAt(0).toUpperCase() + x.slice(1); };
 // Every week keeps its own state in s.weken; the open week lives in s itself, so an undo only touches the week on screen.
 var WK = ['c', 'p', 'plan', 'ign', 'last', 'les', 'delen'], K = WK.concat(['ken']), ken = s.ken || {}, wk = s.wk || NU;
@@ -81,7 +83,7 @@ var nextI = function (pt) {
 var q = p[pt.id], l = poolOf(pt), al = q ? l.indexOf(propText(pt)) : -1, nu = al >= 0 ? al : last[pt.id] != null ? last[pt.id] : -1, i, j;
 // Not the same text twice in one lesson.
 var dubbel = function (x) { return delenVan(lesKey(pt)).some(function (o) { return o !== pt && shown(o) === x; }); };
-for (j = 1; j < l.length + (nu < 0 ? 1 : 0); j++) { i = (nu + j) % l.length; if (dubbel(l[i])) continue; if (!deelTelt(pt) || movesIn(l[i], ken).every(function (n) { return DAYS.filter(function (d) { return d.k !== pt.k && movesOf(d.k, true).indexOf(n) >= 0; }).length < MAX_KEER; })) return i; }
+for (j = 1; j < l.length + (nu < 0 ? 1 : 0); j++) { i = (nu + j) % l.length; if (dubbel(l[i])) continue; if (!deelTelt(pt) || movesIn(l[i], ken).every(function (n) { return DAYS.filter(function (d) { return d.k !== pt.k && movesOf(d.k, true).indexOf(n) >= 0; }).length < MAXW; })) return i; }
 return (nu + 1) % l.length;
 };
 var vol = function (pt) { return !!curOf(pt).text || !!p[pt.id]; };
@@ -233,17 +235,17 @@ return patch;
 };
 var warns = [];
 
-// Rule 1: a movement at most MAX_KEER days a week. Only swaps that keep the reps sensible; otherwise ask for a whole new proposal.
+// Rule 1: a movement at most MAXW days a week. Only swaps that keep the reps sensible; otherwise ask for a whole new proposal.
 var SWAP = { 'push ups': 'ring rows', 'pull ups': 'ring rows', wallballs: 'goblet squat', 'box jumps': 'box step ups', run: 'row', row: 'ski' };
 var perDag = {}, teVaak = {};
 DAYS.forEach(function (d) { movesOf(d.k, true).forEach(function (n) { (perDag[n] = perDag[n] || []).push(d.k); }); });
 Object.keys(perDag).forEach(function (n) {
 var ks = perDag[n], key = 'max:' + n, o = {};
-if (ks.length <= MAX_KEER || ks.length <= (ign[key] || 0)) return;
+if (ks.length <= MAXW || ks.length <= (ign[key] || 0)) return;
 teVaak[n] = 1; o[key] = ks.length;
 var inWod = ks.filter(function (k) { return letter(deelMet(k, n)) === 'M'; }), vrij = inWod.filter(function (k) { return deelMet(k, n).les || !momentOn(k); });
-var k = (vrij.length ? vrij : inWod.length ? inWod : ks).slice(-1)[0], pt = deelMet(k, n), naar = SWAP[n], kan = naar && (perDag[naar] || []).length < MAX_KEER;
-warns.push({ k: k, title: cap(n) + (/s$/.test(n) && !/press$/.test(n) ? ' are' : ' is') + ' on ' + ks.length + ' days', text: cap(dagen(ks)) + '. Your rule is at most ' + MAX_KEER + '.',
+var k = (vrij.length ? vrij : inWod.length ? inWod : ks).slice(-1)[0], pt = deelMet(k, n), naar = SWAP[n], kan = naar && (perDag[naar] || []).length < MAXW;
+warns.push({ k: k, title: cap(n) + (/s$/.test(n) && !/press$/.test(n) ? ' are' : ' is') + ' on ' + ks.length + ' days', text: cap(dagen(ks)) + '. Your rule is at most ' + MAXW + '.',
 fixLabel: !inWod.length ? 'Edit ' + low(nameOf(pt)) : kan ? 'Suggest ' + schrijf(naar) + ' on ' + dayOf(k).dag : 'Get a suggestion for ' + dayOf(k).dag,
 fix: function () { return !inWod.length ? { editing: pt.id, af: pt.id, esnap: snapK() } : { p: put(p, pt.id, kan ? asProp(curOf(pt), swapIn(shown(pt), ken, function (x) { return x.naam === n; }, schrijf(naar))) : { i: nextI(pt) }) }; }, ign: o });
 });
@@ -439,11 +441,11 @@ var props = Object.keys(p);
 // Proposals never land in a lesson the coach has hidden.
 v.acceptAll = () => { var nc = Object.assign({}, c), nl = Object.assign({}, last); props.forEach(function (id) { var pt = partOf(id), q = p[id]; var x = q.as ? Object.assign({}, q.as) : { naam: '', text: propText(pt), bron: 'wodsmith' }; x.voor = typeVanDeel(pt); nc[id] = x; if (q.i != null) nl[id] = q.i; }); act(props.length === 1 ? '1 suggestion confirmed' : props.length + ' suggestions confirmed', { c: nc, p: {}, last: nl, menu: menu === 'export' ? menu : null }, K); };
 
-// While the coach types in a part, the movements of the week stand next to it: yellow on one day, red from the weekly limit on.
+// While the coach types in a part, the movements of the week stand next to it: yellow up to the maximum in Rules, red above it, where the notice starts too.
 // A movement counts once per day and a cycle does not count, as in rule 1. The coach can still type it; the colour only tells him.
 v.bewOpen = !!(editing && partOf(editing));
-v.bewHint = 'Yellow is on 1 day, red on ' + MAX_KEER + ' days or more, the most your rule allows. Cycles do not count.';
+v.bewHint = 'Yellow: in the week, at most ' + MAXW + (MAXW === 1 ? ' day' : ' days') + ' as your rule allows. Red: on more days. Cycles do not count.';
 v.bewGroepen = !v.bewOpen ? [] : MOVES.map(function (g) { return { naam: g[0], items: g[1].map(function (r) {
 var ks = perDag[r[0]] || [], n = ks.length;
-return { naam: r[0], n: n, heeft: n > 0, cls: n >= MAX_KEER ? 'bm vol' : n ? 'bm een' : 'bm', uitleg: n ? cap(dagen(ks)) : 'Not in this week yet' };
+return { naam: r[0], n: n, heeft: n > 0, cls: n > MAXW ? 'bm vol' : n ? 'bm een' : 'bm', uitleg: n ? cap(dagen(ks)) : 'Not in this week yet' };
 }) }; });
