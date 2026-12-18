@@ -29,7 +29,7 @@ var lesKey = function (pt) { return pt.van || (pt.les ? pt.id : pt.k); };
 var letter = function (pt) { return pt.slot === 'deel' ? pt.id : pt.slot === 'kracht' ? 'K' : 'M'; };
 var delenVan = function (key) { var dag = KS.indexOf(key) >= 0; return volgVan(key).map(function (x) { return partOf(x === 'K' ? key + '.kr' : x === 'M' ? key + (dag ? '.wod' : '') : x); }); };
 var c = s.c || {}, p = s.p || W.p, plan = s.plan || {}, ign = s.ign || {}, last = s.last || {}, open = s.own || {};
-var editing = s.editing || null, sel = s.sel == null ? null : s.sel, sleepLes = s.sleepLes || null, over = s.over || null, moveMode = s.moveMode || 'dag';
+var editing = s.editing || null, sleepLes = s.sleepLes || null, over = s.over || null, moveMode = s.moveMode || 'dag';
 var put = function (o, k, val) { var n = Object.assign({}, o); if (val === undefined) delete n[k]; else n[k] = val; return n; };
 var low = function (x) { return x.charAt(0).toLowerCase() + x.slice(1); };
 var dayOf = function (k) { return DAYS.filter(function (d) { return d.k === k; })[0]; };
@@ -298,7 +298,7 @@ fix: function () { return { p: put(p, q.id, asProp(cu, swapIn(cu.text, ken, func
 });
 });
 var nW = warns.length;
-warns = warns.map(function (w) { return { k: w.k, title: w.title, text: w.text, fixLabel: w.fixLabel,
+warns = warns.map(function (w) { return { k: w.k, title: w.title, text: w.text, fixLabel: w.fixLabel, ignKey: w.ign,
 fix: () => set(Object.assign(w.fix(), { menu: after(nW) })),
 ign: () => set({ ign: Object.assign({}, ign, w.ign), menu: after(nW) }) }; });
 
@@ -403,8 +403,7 @@ var kr = PARTS.some(function (q) { return q.k === k && isBlokVol(q); });
 var asks = []; PARTS.filter(function (q) { return q.k === k; }).forEach(function (q) { asks = asks.concat(asksOf(q)); });
 return {
 k: k, kort: d.kort, titel: d.titel, label: now, cm: typeCol(plan[k] || d.plan), pin: mo, noPin: !mo,
-kopCls: sel === i ? 'col sel' : 'col',
-pick: () => set({ sel: sel === i ? null : i, menu: null }),
+kopCls: 'col',
 warn: dw.length > 0, warns: dw, warnOpen: dw.length > 0 && menu === 'warn:' + k, toggleWarn: toggle('warn:' + k), popCls: i < 4 ? 'pop pl' : 'pop',
 dicht: isDicht(k), dichtNaam: d.dicht, open: () => act(cap(d.dag) + ' is open anyway', { plan: put(plan, k, d.plan) }, K),
 parts: isDicht(k) ? [] : mine,
@@ -447,10 +446,17 @@ keuze: keuzes('', LL.filter(function (y) { return y.k === k; }).map(function (y)
 v.dragEnd = () => set({ sleepDeel: null, opDeel: null, sleepLes: null, over: null });
 v.noteShow = !!s.note && !s.undo; v.noteText = s.note ? s.note.text : ''; v.closeNote = () => set({ note: null });
 
-v.warns = warns; v.attN = warns.length; v.hasBlokChip = !!blk; v.blokChip = blk ? (/cycle$/i.test(blokNaam) ? blokNaam : blokNaam + ' cycle') + ', week ' + blk.i + ' of ' + blk.need : ''; v.rotChip = 'Rotation week ' + tplNr(wk) + ' of 12'; v.attShow = warns.length > 0; v.attLabel = warns.length === 1 ? '1 notice' : warns.length + ' notices';
+v.warns = warns; v.attN = warns.length; v.hasBlokChip = !!blk; v.blokChip = blk ? (/cycle$/i.test(blokNaam) ? blokNaam : blokNaam + ' cycle') + ', week ' + blk.i + ' of ' + blk.need : ''; v.rotChip = 'Rotation week ' + tplNr(wk) + ' of 12'; v.attShow = warns.length > 0; v.attLeeg = !warns.length; v.attLeegText = 'No notices for this week.'; v.attLabel = warns.length ? 'Notices, ' + warns.length : 'Notices, none';
 v.attOpen = menu === 'att'; v.toggleAtt = toggle('att');
 var props = Object.keys(p);
 // Proposals never land in a lesson the coach has hidden.
 v.acceptAll = () => { var nc = Object.assign({}, c), nl = Object.assign({}, last); props.forEach(function (id) { var pt = partOf(id), q = p[id]; var x = q.as ? Object.assign({}, q.as) : { naam: '', text: propText(pt), bron: 'wodsmith' }; x.voor = typeVanDeel(pt); nc[id] = x; if (q.i != null) nl[id] = q.i; }); act(props.length === 1 ? '1 suggestion confirmed' : props.length + ' suggestions confirmed', { c: nc, p: {}, last: nl, menu: menu === 'export' ? menu : null }, K); };
 
-v.panelOpen = sel !== null; v.d = v.days[sel !== null ? sel : 0]; v.closePanel = () => set({ sel: null });
+// While the coach types in a part, the movements of the week stand next to it: yellow on one day, red from the weekly limit on.
+// A movement counts once per day and a cycle does not count, as in rule 1. The coach can still type it; the colour only tells him.
+v.bewOpen = !!(editing && partOf(editing));
+v.bewHint = 'Yellow is on 1 day, red on ' + MAX_KEER + ' days or more, the most your rule allows. Cycles do not count.';
+v.bewGroepen = !v.bewOpen ? [] : MOVES.map(function (g) { return { naam: g[0], items: g[1].filter(function (r) { return r[4]; }).map(function (r) {
+var ks = perDag[r[0]] || [], n = ks.length;
+return { naam: r[0], n: n, heeft: n > 0, cls: n >= MAX_KEER ? 'bm vol' : n ? 'bm een' : 'bm', uitleg: n ? cap(dagen(ks)) : 'Not in this week yet' };
+}) }; });

@@ -83,8 +83,9 @@ ${sep}<div class="mnote">{{q.moveNote}}</div><div class="mnote" style="padding-t
 </div></sc-if>
 </div>`;
 
-const css = `.col{position:relative;min-width:0;display:flex;flex-direction:column;padding:4px;border-radius:16px}.col.sel{box-shadow:inset 0 0 0 2px var(--fc)}
-.dh{flex:1 1 auto;min-width:0;height:32px;padding:0 4px 0 10px;border:0;background:transparent;color:var(--tx2);text-align:left;cursor:pointer;font:500 14px/20px Roboto,system-ui,sans-serif}.dh:hover{color:var(--tx)}.dc{display:inline-flex;color:var(--tx3)}
+const css = `.col{position:relative;min-width:0;display:flex;flex-direction:column;padding:4px;border-radius:16px}
+.bm{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 8px;border:1px solid var(--ln);border-radius:6px;font-size:12px;color:var(--tx2)}.bm.een{background:var(--gl);border-color:transparent;color:var(--ongl)}.bm.vol{background:var(--rd);border-color:transparent;color:var(--onrd)}
+.dh{flex:1 1 auto;min-width:0;height:32px;display:flex;align-items:center;padding:0 4px 0 10px;border:0;background:transparent;color:var(--tx2);text-align:left;font:500 14px/20px Roboto,system-ui,sans-serif}.dh:hover{color:var(--tx)}.dc{display:inline-flex;color:var(--tx3)}
 ${KIESCSS}
 .part{position:relative}.pm{position:absolute;top:-2px;right:-8px;background:var(--sf);box-shadow:0 0 0 2px var(--sf)}.pm:hover{background:color-mix(in srgb,var(--tx) 8%,var(--sf))}.part.prop .acts{margin-right:20px}.part.prop .pm{background:var(--prbg);box-shadow:none;top:2px;right:-4px}
 .yv{display:inline-flex;align-items:center;gap:4px;margin-top:6px;padding:0;border:0;background:transparent;color:var(--tx2);font:500 12px Roboto,system-ui,sans-serif;cursor:pointer}.yv:hover{color:var(--tx)}.own{color:var(--tx2);border-left:2px solid var(--ln2);padding-left:8px;margin-top:4px}
@@ -95,7 +96,7 @@ ${KIESCSS}
 .pm{opacity:0}.part:hover .pm,.part:focus-within .pm,.pm[aria-expanded="true"]{opacity:1}
 .wod{margin:0;white-space:pre-line;font-size:14px;line-height:20px}.nm{font-weight:500;font-size:14px}.src{font-size:12px;line-height:16px;color:var(--tx3)}
 .wt{display:block;width:calc(100% + 12px);margin:0 -6px;padding:2px 6px;border:0;border-radius:8px;background:transparent;color:var(--tx);font:400 14px/20px Roboto,system-ui,sans-serif;text-align:left;cursor:text}.wt:hover{background:var(--hv)}
-.pb{margin:0 -6px;padding:4px 6px 6px;border-radius:8px;background:var(--prbg);color:var(--pr)}.pb .acts{opacity:0;transition:opacity .12s}.part:hover .acts,.part:focus-within .acts,.col.sel .acts{opacity:1}
+.pb{margin:0 -6px;padding:4px 6px 6px;border-radius:8px;background:var(--prbg);color:var(--pr)}.pb .acts{opacity:0;transition:opacity .12s}.part:hover .acts,.part:focus-within .acts,.col.x .acts{opacity:1}
 @media (pointer:coarse){.pm,.pb .acts,.grip{opacity:1}.part .gp{opacity:0}.part{padding-right:24px}}
 .ed{display:block;width:100%;box-sizing:border-box;border:1px solid var(--ln2);border-radius:4px;background:transparent;color:var(--tx);resize:vertical;padding:6px 8px;font:400 14px/20px Roboto,system-ui,sans-serif}.ed::placeholder{color:var(--tx3)}
 .u{text-decoration:underline dotted var(--atd) 2px;text-underline-offset:3px}.dot{width:6px;height:6px;border-radius:50%;background:var(--atd);display:inline-block}
@@ -108,7 +109,7 @@ ${KIESCSS}
 // The same list of lesson types wherever the coach picks one.
 
 const koppen = `<sc-for list="{{days}}" as="c" hint-placeholder-count="7"><div class="{{c.kopCls}}" style="flex-direction: row; align-items: center; padding-right: 4px">
-<button class="dh" aria-label="{{c.titel}}, details" onClick="{{c.pick}}">{{c.kort}}</button>
+<span class="dh">{{c.kort}}</span>
 <sc-if value="{{c.warn}}" hint-placeholder-val="{{ false }}"><button class="ib" ${sm} aria-label="View notice" title="View notice" aria-expanded="{{c.warnOpen}}" onClick="{{c.toggleWarn}}"><span class="dot"></span></button></sc-if>
 <sc-if value="{{c.warnOpen}}" hint-placeholder-val="{{ false }}"><div class="{{c.popCls}}" style="top: 34px; width: 280px; padding: 4px"><sc-for list="{{c.warns}}" as="w" hint-placeholder-count="1">${warnBox('w')}</sc-for></div></sc-if>
 </div></sc-for>`;
@@ -171,16 +172,6 @@ ${rechts}
 <div style="${SUB}">
 <sc-if value="{{hasBlokChip}}" hint-placeholder-val="{{ true }}"><span style="display: inline-flex; gap: 8px"><span>{{blokChip}}</span><span aria-hidden="true" style="color: var(--tx3)">·</span></span></sc-if>
 <span>{{rotChip}}</span>
-<sc-if value="{{attShow}}" hint-placeholder-val="{{ true }}">
-<div style="position: relative">
-<button class="ch" aria-expanded="{{attOpen}}" onClick="{{toggleAtt}}"><span class="bdg">{{attN}}</span>Notices</button>
-<sc-if value="{{attOpen}}" hint-placeholder-val="{{ false }}">
-<div class="pop" style="left: 0; right: auto; width: 320px; padding: 4px">
-<sc-for list="{{warns}}" as="w" hint-placeholder-count="2">${warnBox('w')}</sc-for>
-</div>
-</sc-if>
-</div>
-</sc-if>
 </div>
 <sc-if value="{{toonPlan}}" hint-placeholder-val="{{ true }}">
 <div class="wks">
@@ -205,26 +196,28 @@ ${rijen}
 </div>
 </sc-if>
 </main>
-<sc-if value="{{panelOpen}}" hint-placeholder-val="{{ false }}">
-<aside aria-label="Details of the day" style="flex: 1 1 270px; min-width: 270px; align-self: stretch; background: var(--sf); border-left: 1px solid var(--ln); padding: 16px 20px; display: flex; flex-direction: column; gap: 16px; box-sizing: border-box">
-<div style="display: flex; align-items: center; gap: 8px">
-<h2>{{d.titel}}</h2>
-<button class="ib" style="margin-left: auto" aria-label="Close details" onClick="{{closePanel}}">${I('x')}</button>
-</div>
-<div style="display: flex; flex-direction: column">
-<div class="pr"><span>Type</span><span>{{d.dagtype}}</span></div>
-<sc-for list="{{d.all}}" as="q" hint-placeholder-count="2"><div class="pr"><span>{{q.label}}</span><span>{{q.status}}</span></div></sc-for>
-<div class="pr"><span>Cycle</span><span>{{d.blok}}</span></div>
-<div class="pr"><span>Movements</span><span>{{d.bew}}</span></div>
-<sc-if value="{{d.hasAsks}}" hint-placeholder-val="{{ false }}"><div class="pr"><span>Not counted</span><span>{{d.askText}}</span></div></sc-if>
-</div>
-<sc-if value="{{d.hasAsks}}" hint-placeholder-val="{{ false }}"><div style="border: 1px solid var(--ln); border-radius: 12px"><sc-for list="{{d.asks}}" as="a" hint-placeholder-count="1">${askBox('a')}</sc-for></div></sc-if>
-<div class="hint">Every class has its own ⋯ menu. Click the name of a class for another type, or drag the class to another place.</div>
+<sc-if value="{{bewOpen}}" hint-placeholder-val="{{ false }}">
+<aside aria-label="Movements this week" style="flex: 1 1 270px; min-width: 270px; max-width: 360px; align-self: stretch; background: var(--sf); border-left: 1px solid var(--ln); padding: 16px 20px; display: flex; flex-direction: column; gap: 16px; box-sizing: border-box">
+<div><h2>Movements this week</h2><div class="hint" style="margin-top: 4px">{{bewHint}}</div></div>
+<sc-for list="{{bewGroepen}}" as="g" hint-placeholder-count="5"><div>
+<div style="font-size: 12px; line-height: 16px; font-weight: 500; color: var(--tx3); margin-bottom: 6px">{{g.naam}}</div>
+<div style="display: flex; flex-wrap: wrap; gap: 4px"><sc-for list="{{g.items}}" as="m" hint-placeholder-count="12"><span class="{{m.cls}}" title="{{m.uitleg}}">{{m.naam}}<sc-if value="{{m.heeft}}" hint-placeholder-val="{{ false }}"><span style="font-weight: 500">{{m.n}}×</span></sc-if></span></sc-for></div>
+</div></sc-for>
 </aside>
 </sc-if>
 </div>
 <sc-if value="{{noteShow}}" hint-placeholder-val="{{ false }}"><div class="note" role="status">{{noteText}}<button class="ib" style="width: 28px; height: 28px" aria-label="Close message" onClick="{{closeNote}}">${I('x', 14)}</button></div></sc-if>
 ${dialogs}`;
 
-page('WeekNieuw', 'Schedule, week view', 1040, DLGCSS + css, body, ['plan-logic', 'moves-logic', 'blok-logic', 'week-data', 'teken', 'week-logic', 'week-acties', 'export-logic'].map((f) => fs.readFileSync(path.join(__dirname, f + '.js'), 'utf8')).join('\n'));
+page('WeekNieuw', 'Schedule, week view', 1040, DLGCSS + css, body, ['plan-logic', 'moves-logic', 'blok-logic', 'week-data', 'teken', 'week-logic', 'week-acties', 'bel-logic', 'export-logic'].map((f) => fs.readFileSync(path.join(__dirname, f + '.js'), 'utf8')).join('\n'));
+// The year does not hold the weeks' state, so it gets the notices of the sample weeks from the built week page.
+{
+  const DCLogic = class { constructor() { this.state = {}; this.props = {}; } setState(p) { this.state = Object.assign({}, this.state, p); } };
+  const src = fs.readFileSync(path.join(__dirname, 'project', 'WeekNieuw.dc.html'), 'utf8');
+  const C = new Function('DCLogic', 'window', src.slice(src.indexOf('class Component'), src.lastIndexOf('</script>')) + ';return Component;')(DCLogic, undefined);
+  const bel = new C().renderVals().bel.map((g) => ({ n: g.n, items: g.items.map((w) => ({ title: w.title, text: w.text })) }));
+  const jf = path.join(__dirname, 'project', 'JaarNieuw.dc.html'), jaar = fs.readFileSync(jf, 'utf8');
+  if (jaar.split('/*BEL*/').length !== 3) throw new Error('JaarNieuw.dc.html has no notices slot; run build.js first');
+  fs.writeFileSync(jf, jaar.replace(/\/\*BEL\*\/[\s\S]*?\/\*BEL\*\//, '/*BEL*/' + JSON.stringify(bel).replace(/</g, '\\u003c') + '/*BEL*/'));
+}
 console.log('week built');

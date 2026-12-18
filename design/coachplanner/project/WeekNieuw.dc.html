@@ -11,8 +11,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 body{margin:0}
-.lt{--bg:#F9F9FF;--sf:#EDEDF4;--sf2:#E7E8EE;--ln:#C4C6D0;--ln2:#74777F;--tx:#191C20;--tx2:#44474E;--tx3:#44474E;--fc:#415F91;--btn:#415F91;--btx:#FFFFFF;--pc:#D6E3FF;--onpc:#284777;--sc:#DAE2F9;--onsc:#3E4759;--inv:#2E3036;--oninv:#F0F0F7;--scr:rgba(0,0,0,.32);--hv:color-mix(in srgb,var(--tx) 8%,transparent);--sh:0 1px 2px rgba(0,0,0,.3),0 2px 6px 2px rgba(0,0,0,.15);--pr:#284777;--prbg:#D6E3FF;--at:#A04A08;--atd:#F59E0B;--kort:#22A55A;--lang:#C026D3;--int:#0891B2;--wk:#71717A;--k5:#2563EB;--k6:#DC2626;--k7:#854D0E;--k8:#EC4899;--k9:#14532D;--k10:#18181B}
-.dk{color-scheme: dark; --bg:#111318;--sf:#1D2024;--sf2:#282A2F;--ln:#44474E;--ln2:#8E9099;--tx:#E2E2E9;--tx2:#C4C6D0;--tx3:#C4C6D0;--fc:#AAC7FF;--btn:#AAC7FF;--btx:#0A305F;--pc:#284777;--onpc:#D6E3FF;--sc:#3E4759;--onsc:#DAE2F9;--inv:#E2E2E9;--oninv:#2E3036;--scr:rgba(0,0,0,.5);--hv:color-mix(in srgb,var(--tx) 8%,transparent);--sh:0 1px 2px rgba(0,0,0,.3),0 2px 6px 2px rgba(0,0,0,.15);--pr:#D6E3FF;--prbg:#284777;--at:#FBBF24;--atd:#FBBF24;--kort:#4ADE80;--lang:#E879F9;--int:#22D3EE;--wk:#A1A1AA;--k5:#60A5FA;--k6:#F87171;--k7:#B4762F;--k8:#FBCFE8;--k9:#15803D;--k10:#FFFFFF}
+.lt{--bg:#F9F9FF;--sf:#EDEDF4;--sf2:#E7E8EE;--ln:#C4C6D0;--ln2:#74777F;--tx:#191C20;--tx2:#44474E;--tx3:#44474E;--fc:#415F91;--btn:#415F91;--btx:#FFFFFF;--pc:#D6E3FF;--onpc:#284777;--sc:#DAE2F9;--onsc:#3E4759;--inv:#2E3036;--oninv:#F0F0F7;--scr:rgba(0,0,0,.32);--hv:color-mix(in srgb,var(--tx) 8%,transparent);--sh:0 1px 2px rgba(0,0,0,.3),0 2px 6px 2px rgba(0,0,0,.15);--pr:#284777;--prbg:#D6E3FF;--at:#A04A08;--gl:#FFE08B;--ongl:#241A00;--rd:#FFDAD6;--onrd:#410002;--atd:#F59E0B;--kort:#22A55A;--lang:#C026D3;--int:#0891B2;--wk:#71717A;--k5:#2563EB;--k6:#DC2626;--k7:#854D0E;--k8:#EC4899;--k9:#14532D;--k10:#18181B}
+.dk{color-scheme: dark; --bg:#111318;--sf:#1D2024;--sf2:#282A2F;--ln:#44474E;--ln2:#8E9099;--tx:#E2E2E9;--tx2:#C4C6D0;--tx3:#C4C6D0;--fc:#AAC7FF;--btn:#AAC7FF;--btx:#0A305F;--pc:#284777;--onpc:#D6E3FF;--sc:#3E4759;--onsc:#DAE2F9;--inv:#E2E2E9;--oninv:#2E3036;--scr:rgba(0,0,0,.5);--hv:color-mix(in srgb,var(--tx) 8%,transparent);--sh:0 1px 2px rgba(0,0,0,.3),0 2px 6px 2px rgba(0,0,0,.15);--pr:#D6E3FF;--prbg:#284777;--at:#FBBF24;--gl:#574500;--ongl:#FFE08B;--rd:#93000A;--onrd:#FFDAD6;--atd:#FBBF24;--kort:#4ADE80;--lang:#E879F9;--int:#22D3EE;--wk:#A1A1AA;--k5:#60A5FA;--k6:#F87171;--k7:#B4762F;--k8:#FBCFE8;--k9:#15803D;--k10:#FFFFFF}
 .app{display:flex;align-items:flex-start;background:var(--bg);color:var(--tx);font:400 14px/20px Roboto,system-ui,sans-serif;min-height:1040px;font-variant-numeric:tabular-nums}.app a{color:var(--tx2);text-decoration:none}.app a:hover{color:var(--tx)}
 .pg{flex:1 1 0;min-width:0}.rail{flex:0 0 80px;position:sticky;top:0;z-index:21;display:flex;flex-direction:column;align-items:center;gap:12px;padding:12px 0}.app .rail a{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:64px;border-radius:16px;font:500 12px/16px Roboto,system-ui,sans-serif;color:var(--tx2)}.rail a span{display:flex;width:56px;height:32px;border-radius:16px;align-items:center;justify-content:center}.rail a:hover span{background:var(--hv)}.app .rail a.on{color:var(--tx)}.rail a.on span{background:var(--sc);color:var(--onsc)}.rail .pop{top:0;left:calc(100% + 4px);right:auto}
 .brand{width:40px;height:40px;border-radius:12px;background:var(--pc);color:var(--onpc);display:flex;align-items:center;justify-content:center;font:500 16px/24px Roboto,system-ui,sans-serif;margin-bottom:4px}
@@ -38,8 +38,9 @@ body{margin:0}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:30;display:flex;align-items:center;gap:4px;max-width:calc(100% - 48px);padding:4px 4px 4px 14px;border-radius:4px;background:var(--inv);color:var(--oninv);font-size:14px;box-shadow:var(--sh)}.toast .b{border-color:transparent;background:transparent;color:var(--oninv);text-decoration:underline;text-underline-offset:3px}.toast .ib{color:var(--oninv)}.toast .ib:hover,.toast .b:hover{background:transparent;color:var(--oninv)}
 .ch{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border:1px solid var(--ln2);border-radius:8px;background:transparent;color:var(--tx);font:500 14px/20px Roboto,system-ui,sans-serif;cursor:pointer;white-space:nowrap}.ch:hover{background:var(--hv)}.ch.on{background:var(--sc);border-color:transparent;color:var(--onsc)}.app a.ch{color:var(--tx)}.bdg{min-width:16px;height:16px;box-sizing:border-box;border-radius:8px;padding:0 4px;background:var(--at);color:var(--bg);font:500 11px/16px Roboto,system-ui,sans-serif;text-align:center}
 h1{margin:0;font-size:22px;line-height:28px;font-weight:400}h2{margin:0;font-size:16px;line-height:24px;font-weight:500}p{margin:0}
-.dlgw{position:fixed;inset:0;z-index:25;display:flex;align-items:center;justify-content:center;padding:24px;background:var(--scr)}.dlg.pop{position:static;border-radius:28px;box-sizing:border-box;max-height:100%;overflow:auto;padding:24px;gap:16px;outline:none}.dlg.pop>*{flex-shrink:0}.dh2{display:flex;align-items:center;gap:8px}.msg{font-size:14px;color:var(--tx2)}.xc{display:block;width:100%;box-sizing:border-box;border:1px solid var(--ln2);border-radius:4px;background:transparent;color:var(--tx);resize:vertical;padding:8px;font:400 12px/18px ui-monospace,Consolas,monospace}.xl table{border-collapse:collapse;width:100%;font-size:14px;line-height:20px}.xl :is(th,td){border:1px solid var(--ln);padding:4px 8px;text-align:left;vertical-align:top;white-space:pre-line}.xl th{font-weight:500;color:var(--tx2);background:var(--sf2)}.xt{display:flex;flex-wrap:wrap;gap:2px;border-top:1px solid var(--ln2)}.xt span{padding:4px 12px;border-radius:0 0 6px 6px;font-size:12px;color:var(--tx2)}.xt .on{background:var(--sc);color:var(--onsc);font-weight:500}.col{position:relative;min-width:0;display:flex;flex-direction:column;padding:4px;border-radius:16px}.col.sel{box-shadow:inset 0 0 0 2px var(--fc)}
-.dh{flex:1 1 auto;min-width:0;height:32px;padding:0 4px 0 10px;border:0;background:transparent;color:var(--tx2);text-align:left;cursor:pointer;font:500 14px/20px Roboto,system-ui,sans-serif}.dh:hover{color:var(--tx)}.dc{display:inline-flex;color:var(--tx3)}
+.dlgw{position:fixed;inset:0;z-index:25;display:flex;align-items:center;justify-content:center;padding:24px;background:var(--scr)}.dlg.pop{position:static;border-radius:28px;box-sizing:border-box;max-height:100%;overflow:auto;padding:24px;gap:16px;outline:none}.dlg.pop>*{flex-shrink:0}.dh2{display:flex;align-items:center;gap:8px}.msg{font-size:14px;color:var(--tx2)}.xc{display:block;width:100%;box-sizing:border-box;border:1px solid var(--ln2);border-radius:4px;background:transparent;color:var(--tx);resize:vertical;padding:8px;font:400 12px/18px ui-monospace,Consolas,monospace}.xl table{border-collapse:collapse;width:100%;font-size:14px;line-height:20px}.xl :is(th,td){border:1px solid var(--ln);padding:4px 8px;text-align:left;vertical-align:top;white-space:pre-line}.xl th{font-weight:500;color:var(--tx2);background:var(--sf2)}.xt{display:flex;flex-wrap:wrap;gap:2px;border-top:1px solid var(--ln2)}.xt span{padding:4px 12px;border-radius:0 0 6px 6px;font-size:12px;color:var(--tx2)}.xt .on{background:var(--sc);color:var(--onsc);font-weight:500}.col{position:relative;min-width:0;display:flex;flex-direction:column;padding:4px;border-radius:16px}
+.bm{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 8px;border:1px solid var(--ln);border-radius:6px;font-size:12px;color:var(--tx2)}.bm.een{background:var(--gl);border-color:transparent;color:var(--ongl)}.bm.vol{background:var(--rd);border-color:transparent;color:var(--onrd)}
+.dh{flex:1 1 auto;min-width:0;height:32px;display:flex;align-items:center;padding:0 4px 0 10px;border:0;background:transparent;color:var(--tx2);text-align:left;font:500 14px/20px Roboto,system-ui,sans-serif}.dh:hover{color:var(--tx)}.dc{display:inline-flex;color:var(--tx3)}
 .tk{display:grid;grid-template-columns:1fr 1fr;gap:2px}.mi.on{background:var(--hv);font-weight:500}
 .part{position:relative}.pm{position:absolute;top:-2px;right:-8px;background:var(--sf);box-shadow:0 0 0 2px var(--sf)}.pm:hover{background:color-mix(in srgb,var(--tx) 8%,var(--sf))}.part.prop .acts{margin-right:20px}.part.prop .pm{background:var(--prbg);box-shadow:none;top:2px;right:-4px}
 .yv{display:inline-flex;align-items:center;gap:4px;margin-top:6px;padding:0;border:0;background:transparent;color:var(--tx2);font:500 12px Roboto,system-ui,sans-serif;cursor:pointer}.yv:hover{color:var(--tx)}.own{color:var(--tx2);border-left:2px solid var(--ln2);padding-left:8px;margin-top:4px}
@@ -50,7 +51,7 @@ h1{margin:0;font-size:22px;line-height:28px;font-weight:400}h2{margin:0;font-siz
 .pm{opacity:0}.part:hover .pm,.part:focus-within .pm,.pm[aria-expanded="true"]{opacity:1}
 .wod{margin:0;white-space:pre-line;font-size:14px;line-height:20px}.nm{font-weight:500;font-size:14px}.src{font-size:12px;line-height:16px;color:var(--tx3)}
 .wt{display:block;width:calc(100% + 12px);margin:0 -6px;padding:2px 6px;border:0;border-radius:8px;background:transparent;color:var(--tx);font:400 14px/20px Roboto,system-ui,sans-serif;text-align:left;cursor:text}.wt:hover{background:var(--hv)}
-.pb{margin:0 -6px;padding:4px 6px 6px;border-radius:8px;background:var(--prbg);color:var(--pr)}.pb .acts{opacity:0;transition:opacity .12s}.part:hover .acts,.part:focus-within .acts,.col.sel .acts{opacity:1}
+.pb{margin:0 -6px;padding:4px 6px 6px;border-radius:8px;background:var(--prbg);color:var(--pr)}.pb .acts{opacity:0;transition:opacity .12s}.part:hover .acts,.part:focus-within .acts,.col.x .acts{opacity:1}
 @media (pointer:coarse){.pm,.pb .acts,.grip{opacity:1}.part .gp{opacity:0}.part{padding-right:24px}}
 .ed{display:block;width:100%;box-sizing:border-box;border:1px solid var(--ln2);border-radius:4px;background:transparent;color:var(--tx);resize:vertical;padding:6px 8px;font:400 14px/20px Roboto,system-ui,sans-serif}.ed::placeholder{color:var(--tx3)}
 .u{text-decoration:underline dotted var(--atd) 2px;text-underline-offset:3px}.dot{width:6px;height:6px;border-radius:50%;background:var(--atd);display:inline-block}
@@ -99,32 +100,30 @@ h1{margin:0;font-size:22px;line-height:28px;font-weight:400}h2{margin:0;font-siz
 <div style="margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
 <sc-if value="{{pubKan}}" hint-placeholder-val="{{ true }}"><button class="b p" onClick="{{publiceer}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/></svg>{{pubKnop}}</button></sc-if>
 <div class="seg" role="group" aria-label="Version"><button class="{{segPlan}}" style="padding: 0 16px" aria-pressed="{{toonPlan}}" onClick="{{naarPlan}}">Planned</button><button class="{{segPub}}" style="padding: 0 16px" aria-pressed="{{toonPub}}" onClick="{{naarPub}}">Published</button></div>
+<div style="position: relative">
+<button class="ib" style="position: relative" aria-label="{{attLabel}}" title="Notices" aria-expanded="{{attOpen}}" onClick="{{toggleAtt}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><sc-if value="{{attShow}}" hint-placeholder-val="{{ true }}"><span class="bdg" aria-hidden="true" style="position: absolute; top: 4px; right: 2px">{{attN}}</span></sc-if></button>
+<sc-if value="{{attOpen}}" hint-placeholder-val="{{ false }}"><div class="pop" style="top: 44px; right: 0; left: auto; width: 360px; max-height: 560px; overflow: auto; padding: 4px">
+<sc-for list="{{bel}}" as="g" hint-placeholder-count="2"><div style="padding: 10px 10px 0; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--tx3)">{{g.kop}}</div>
+<sc-for list="{{g.items}}" as="w" hint-placeholder-count="2"><div class="wb">
+<div><div style="font-weight: 500">{{w.title}}</div><div style="color: var(--tx2); font-size: 14px">{{w.text}}</div></div>
+<div style="display: flex; flex-wrap: wrap; gap: 6px"><sc-if value="{{w.hasFix}}" hint-placeholder-val="{{ true }}"><button class="b" onClick="{{w.fix}}">{{w.fixLabel}}</button></sc-if><sc-if value="{{w.hasLink}}" hint-placeholder-val="{{ false }}"><a class="b" href="WeekNieuw.dc.html" onClick="{{w.fix}}">{{w.fixLabel}}</a></sc-if><sc-if value="{{w.hasIgn}}" hint-placeholder-val="{{ true }}"><button class="b g" onClick="{{w.ign}}">Ignore</button></sc-if></div>
+</div></sc-for></sc-for>
+<sc-if value="{{attLeeg}}" hint-placeholder-val="{{ false }}"><div style="padding: 8px 12px; font-size: 14px; color: var(--tx2)">{{attLeegText}}</div></sc-if>
+</div></sc-if>
+</div>
 <button class="ib" aria-label="Export" title="Export" onClick="{{openExp}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg></button>
 </div>
 </div>
-<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 34px; font-size: 14px; line-height: 20px; color: var(--tx2)">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 14px; line-height: 20px; color: var(--tx2)">
 <sc-if value="{{hasBlokChip}}" hint-placeholder-val="{{ true }}"><span style="display: inline-flex; gap: 8px"><span>{{blokChip}}</span><span aria-hidden="true" style="color: var(--tx3)">·</span></span></sc-if>
 <span>{{rotChip}}</span>
-<sc-if value="{{attShow}}" hint-placeholder-val="{{ true }}">
-<div style="position: relative">
-<button class="ch" aria-expanded="{{attOpen}}" onClick="{{toggleAtt}}"><span class="bdg">{{attN}}</span>Notices</button>
-<sc-if value="{{attOpen}}" hint-placeholder-val="{{ false }}">
-<div class="pop" style="left: 0; right: auto; width: 320px; padding: 4px">
-<sc-for list="{{warns}}" as="w" hint-placeholder-count="2"><div class="wb">
-<div><div style="font-weight: 500">{{w.title}}</div><div style="color: var(--tx2); font-size: 14px">{{w.text}}</div></div>
-<div style="display: flex; flex-wrap: wrap; gap: 6px"><button class="b" onClick="{{w.fix}}">{{w.fixLabel}}</button><button class="b g" onClick="{{w.ign}}">Ignore</button></div>
-</div></sc-for>
-</div>
-</sc-if>
-</div>
-</sc-if>
 </div>
 <sc-if value="{{toonPlan}}" hint-placeholder-val="{{ true }}">
 <div class="wks">
 <div style="min-width: 938px">
 <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr))">
 <sc-for list="{{days}}" as="c" hint-placeholder-count="7"><div class="{{c.kopCls}}" style="flex-direction: row; align-items: center; padding-right: 4px">
-<button class="dh" aria-label="{{c.titel}}, details" onClick="{{c.pick}}">{{c.kort}}</button>
+<span class="dh">{{c.kort}}</span>
 <sc-if value="{{c.warn}}" hint-placeholder-val="{{ false }}"><button class="ib" style="width: 28px; height: 28px" aria-label="View notice" title="View notice" aria-expanded="{{c.warnOpen}}" onClick="{{c.toggleWarn}}"><span class="dot"></span></button></sc-if>
 <sc-if value="{{c.warnOpen}}" hint-placeholder-val="{{ false }}"><div class="{{c.popCls}}" style="top: 34px; width: 280px; padding: 4px"><sc-for list="{{c.warns}}" as="w" hint-placeholder-count="1"><div class="wb">
 <div><div style="font-weight: 500">{{w.title}}</div><div style="color: var(--tx2); font-size: 14px">{{w.text}}</div></div>
@@ -235,26 +234,13 @@ h1{margin:0;font-size:22px;line-height:28px;font-weight:400}h2{margin:0;font-siz
 </div>
 </sc-if>
 </main>
-<sc-if value="{{panelOpen}}" hint-placeholder-val="{{ false }}">
-<aside aria-label="Details of the day" style="flex: 1 1 270px; min-width: 270px; align-self: stretch; background: var(--sf); border-left: 1px solid var(--ln); padding: 16px 20px; display: flex; flex-direction: column; gap: 16px; box-sizing: border-box">
-<div style="display: flex; align-items: center; gap: 8px">
-<h2>{{d.titel}}</h2>
-<button class="ib" style="margin-left: auto" aria-label="Close details" onClick="{{closePanel}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
-</div>
-<div style="display: flex; flex-direction: column">
-<div class="pr"><span>Type</span><span>{{d.dagtype}}</span></div>
-<sc-for list="{{d.all}}" as="q" hint-placeholder-count="2"><div class="pr"><span>{{q.label}}</span><span>{{q.status}}</span></div></sc-for>
-<div class="pr"><span>Cycle</span><span>{{d.blok}}</span></div>
-<div class="pr"><span>Movements</span><span>{{d.bew}}</span></div>
-<sc-if value="{{d.hasAsks}}" hint-placeholder-val="{{ false }}"><div class="pr"><span>Not counted</span><span>{{d.askText}}</span></div></sc-if>
-</div>
-<sc-if value="{{d.hasAsks}}" hint-placeholder-val="{{ false }}"><div style="border: 1px solid var(--ln); border-radius: 12px"><sc-for list="{{d.asks}}" as="a" hint-placeholder-count="1"><div class="wb">
-<div><div style="font-weight: 500">{{a.kop}}</div><div style="color: var(--tx2); font-size: 14px">{{a.text}}</div></div>
-<sc-if value="{{a.near}}" hint-placeholder-val="{{ false }}"><div><button class="b" onClick="{{a.fix}}">{{a.fixLabel}}</button></div></sc-if>
-<select class="fld" aria-label="Same as" value="" onChange="{{a.same}}"><option value="">Same as…</option><sc-for list="{{a.opts}}" as="n" hint-placeholder-count="4"><option value="{{n.v}}">{{n.v}}</option></sc-for></select>
-<div style="display: flex; flex-wrap: wrap; gap: 2px; margin-left: -10px"><button class="b g" onClick="{{a.nieuw}}">New movement</button><button class="b g" onClick="{{a.plat}}">Plain text</button></div>
-</div></sc-for></div></sc-if>
-<div class="hint">Every class has its own ⋯ menu. Click the name of a class for another type, or drag the class to another place.</div>
+<sc-if value="{{bewOpen}}" hint-placeholder-val="{{ false }}">
+<aside aria-label="Movements this week" style="flex: 1 1 270px; min-width: 270px; max-width: 360px; align-self: stretch; background: var(--sf); border-left: 1px solid var(--ln); padding: 16px 20px; display: flex; flex-direction: column; gap: 16px; box-sizing: border-box">
+<div><h2>Movements this week</h2><div class="hint" style="margin-top: 4px">{{bewHint}}</div></div>
+<sc-for list="{{bewGroepen}}" as="g" hint-placeholder-count="5"><div>
+<div style="font-size: 12px; line-height: 16px; font-weight: 500; color: var(--tx3); margin-bottom: 6px">{{g.naam}}</div>
+<div style="display: flex; flex-wrap: wrap; gap: 4px"><sc-for list="{{g.items}}" as="m" hint-placeholder-count="12"><span class="{{m.cls}}" title="{{m.uitleg}}">{{m.naam}}<sc-if value="{{m.heeft}}" hint-placeholder-val="{{ false }}"><span style="font-weight: 500">{{m.n}}×</span></sc-if></span></sc-for></div>
+</div></sc-for>
 </aside>
 </sc-if>
 </div>
@@ -288,11 +274,11 @@ h1{margin:0;font-size:22px;line-height:28px;font-weight:400}h2{margin:0;font-siz
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["licht","donker","systeem"],"default":"licht"},"$preview":{"width":1440,"height":1040}}'>
 class Component extends DCLogic {
-base() {
-var s = this.state || {};
-// The published weeks and the version on screen are what the screens share, so that Week and Year say the same.
+base(st) {
+var s = st || this.state || {};
+// The published weeks, the version on screen and the open week are what the screens share, so that Week and Year say the same.
 // shortcut: the session storage of the browser tab, and no sharing where a frame blocks it; the planner reads both screens from its stored plan.
-var DEEL = ['pub', 'zicht'], deel = {};
+var DEEL = ['pub', 'zicht', 'wk'], deel = {};
 try { deel = JSON.parse(sessionStorage.getItem('coachplanner-deel')) || {}; } catch (e) {}
 s = Object.assign({}, deel, s);
 var set = (p) => { if (DEEL.some(function (k) { return k in p; })) { try { var g = {}; DEEL.forEach(function (k) { g[k] = k in p ? p[k] : s[k]; }); sessionStorage.setItem('coachplanner-deel', JSON.stringify(g)); } catch (e) {} } this.setState(p); };
@@ -315,8 +301,8 @@ segLicht: theme === 'licht' ? 'on' : '', segDonker: theme === 'donker' ? 'on' : 
 setLicht: () => set({ theme: 'licht' }), setDonker: () => set({ theme: 'donker' }), setSys: () => set({ theme: 'systeem' })
 } };
 }
-renderVals() {
-var b = this.base(), s = b.s, set = b.set, menu = b.menu, toggle = b.toggle, act = b.act, editOn = b.editOn, editOff = b.editOff, v = b.v;
+renderVals(st) {
+var b = this.base(st), s = b.s, set = b.set, menu = b.menu, toggle = b.toggle, act = b.act, editOn = b.editOn, editOff = b.editOff, v = b.v;
 // Lesson types are the coach's own building blocks, in one list and in the coach's own order: name, time domain, category, colour and description. Every property but the name may be empty.
 // A block lands in a lesson when its workout is short enough, see ruimte. telt: the lesson counts in the balance and the rules. slot: the pool WODsmith proposes from, when it is not the category.
 var FOCUS_WEEK = ['LBS', 'UBS', 'GYM', 'OLY', 'INT'];
@@ -913,7 +899,7 @@ var lesKey = function (pt) { return pt.van || (pt.les ? pt.id : pt.k); };
 var letter = function (pt) { return pt.slot === 'deel' ? pt.id : pt.slot === 'kracht' ? 'K' : 'M'; };
 var delenVan = function (key) { var dag = KS.indexOf(key) >= 0; return volgVan(key).map(function (x) { return partOf(x === 'K' ? key + '.kr' : x === 'M' ? key + (dag ? '.wod' : '') : x); }); };
 var c = s.c || {}, p = s.p || W.p, plan = s.plan || {}, ign = s.ign || {}, last = s.last || {}, open = s.own || {};
-var editing = s.editing || null, sel = s.sel == null ? null : s.sel, sleepLes = s.sleepLes || null, over = s.over || null, moveMode = s.moveMode || 'dag';
+var editing = s.editing || null, sleepLes = s.sleepLes || null, over = s.over || null, moveMode = s.moveMode || 'dag';
 var put = function (o, k, val) { var n = Object.assign({}, o); if (val === undefined) delete n[k]; else n[k] = val; return n; };
 var low = function (x) { return x.charAt(0).toLowerCase() + x.slice(1); };
 var dayOf = function (k) { return DAYS.filter(function (d) { return d.k === k; })[0]; };
@@ -1182,7 +1168,7 @@ fix: function () { return { p: put(p, q.id, asProp(cu, swapIn(cu.text, ken, func
 });
 });
 var nW = warns.length;
-warns = warns.map(function (w) { return { k: w.k, title: w.title, text: w.text, fixLabel: w.fixLabel,
+warns = warns.map(function (w) { return { k: w.k, title: w.title, text: w.text, fixLabel: w.fixLabel, ignKey: w.ign,
 fix: () => set(Object.assign(w.fix(), { menu: after(nW) })),
 ign: () => set({ ign: Object.assign({}, ign, w.ign), menu: after(nW) }) }; });
 
@@ -1287,8 +1273,7 @@ var kr = PARTS.some(function (q) { return q.k === k && isBlokVol(q); });
 var asks = []; PARTS.filter(function (q) { return q.k === k; }).forEach(function (q) { asks = asks.concat(asksOf(q)); });
 return {
 k: k, kort: d.kort, titel: d.titel, label: now, cm: typeCol(plan[k] || d.plan), pin: mo, noPin: !mo,
-kopCls: sel === i ? 'col sel' : 'col',
-pick: () => set({ sel: sel === i ? null : i, menu: null }),
+kopCls: 'col',
 warn: dw.length > 0, warns: dw, warnOpen: dw.length > 0 && menu === 'warn:' + k, toggleWarn: toggle('warn:' + k), popCls: i < 4 ? 'pop pl' : 'pop',
 dicht: isDicht(k), dichtNaam: d.dicht, open: () => act(cap(d.dag) + ' is open anyway', { plan: put(plan, k, d.plan) }, K),
 parts: isDicht(k) ? [] : mine,
@@ -1331,13 +1316,20 @@ keuze: keuzes('', LL.filter(function (y) { return y.k === k; }).map(function (y)
 v.dragEnd = () => set({ sleepDeel: null, opDeel: null, sleepLes: null, over: null });
 v.noteShow = !!s.note && !s.undo; v.noteText = s.note ? s.note.text : ''; v.closeNote = () => set({ note: null });
 
-v.warns = warns; v.attN = warns.length; v.hasBlokChip = !!blk; v.blokChip = blk ? (/cycle$/i.test(blokNaam) ? blokNaam : blokNaam + ' cycle') + ', week ' + blk.i + ' of ' + blk.need : ''; v.rotChip = 'Rotation week ' + tplNr(wk) + ' of 12'; v.attShow = warns.length > 0; v.attLabel = warns.length === 1 ? '1 notice' : warns.length + ' notices';
+v.warns = warns; v.attN = warns.length; v.hasBlokChip = !!blk; v.blokChip = blk ? (/cycle$/i.test(blokNaam) ? blokNaam : blokNaam + ' cycle') + ', week ' + blk.i + ' of ' + blk.need : ''; v.rotChip = 'Rotation week ' + tplNr(wk) + ' of 12'; v.attShow = warns.length > 0; v.attLeeg = !warns.length; v.attLeegText = 'No notices for this week.'; v.attLabel = warns.length ? 'Notices, ' + warns.length : 'Notices, none';
 v.attOpen = menu === 'att'; v.toggleAtt = toggle('att');
 var props = Object.keys(p);
 // Proposals never land in a lesson the coach has hidden.
 v.acceptAll = () => { var nc = Object.assign({}, c), nl = Object.assign({}, last); props.forEach(function (id) { var pt = partOf(id), q = p[id]; var x = q.as ? Object.assign({}, q.as) : { naam: '', text: propText(pt), bron: 'wodsmith' }; x.voor = typeVanDeel(pt); nc[id] = x; if (q.i != null) nl[id] = q.i; }); act(props.length === 1 ? '1 suggestion confirmed' : props.length + ' suggestions confirmed', { c: nc, p: {}, last: nl, menu: menu === 'export' ? menu : null }, K); };
 
-v.panelOpen = sel !== null; v.d = v.days[sel !== null ? sel : 0]; v.closePanel = () => set({ sel: null });
+// While the coach types in a part, the movements of the week stand next to it: yellow on one day, red from the weekly limit on.
+// A movement counts once per day and a cycle does not count, as in rule 1. The coach can still type it; the colour only tells him.
+v.bewOpen = !!(editing && partOf(editing));
+v.bewHint = 'Yellow is on 1 day, red on ' + MAX_KEER + ' days or more, the most your rule allows. Cycles do not count.';
+v.bewGroepen = !v.bewOpen ? [] : MOVES.map(function (g) { return { naam: g[0], items: g[1].filter(function (r) { return r[4]; }).map(function (r) {
+var ks = perDag[r[0]] || [], n = ks.length;
+return { naam: r[0], n: n, heeft: n > 0, cls: n >= MAX_KEER ? 'bm vol' : n ? 'bm een' : 'bm', uitleg: n ? cap(dagen(ks)) : 'Not in this week yet' };
+}) }; });
 
 // Previous and next week, copy to another week, export. Runs after week-logic.js.
 var ga = function (n, extra) {
@@ -1442,6 +1434,29 @@ var exDagen = dagenVoor(), plat = function (l) { return l.map(function (y) { ret
 return { titel: 'Export week ' + wk, naam: 'week-' + wk, kop: ['Day', 'Class', 'Workout'], teken: function (el) { tekenWeek(el, 'Week ' + wk, datumJaar(wk), exDagen); },
 bladen: [{ wk: wk, rijen: exDagen.reduce(function (a, d) { return a.concat([{ kop: d.kop, l: d.l }].concat(Object.keys(d.rij).map(function (r) { return d.rij[r]; })).filter(function (x) { return x.l.length; }).map(function (x) { return [d.titel.split(' ')[0], x.kop, plat(x.l)]; })); }, []) }] };
 };
+
+// The bell collects the notices of the open week and of every week from now to the end of the year. Runs after week-acties.js.
+// Another week runs through this same logic with its own stored state. Its notices are kept until that week or the cycles change.
+var BEL = [];
+if (!s.alleen) {
+var belCache = this.belCache = this.belCache || {}, rond = JSON.stringify([jaar.skips, jaar.force, s.ken]);
+var groep = function (n, items) { if (items.length) BEL.push({ n: n, kop: 'Week ' + n + (n === NU ? ', this week' : ''), items: items }); };
+var hier = warns.map(function (w) { return { title: w.title, text: w.text, hasFix: !!w.fixLabel, fixLabel: w.fixLabel, fix: w.fix, hasLink: false, hasIgn: true, ign: w.ign }; });
+var elders = function (n, w) {
+return { title: w.title, text: w.text, hasFix: true, fixLabel: 'Open week ' + n, fix: () => ga(n), hasLink: false, hasIgn: true,
+ign: () => set({ weken: put0(weken, n, Object.assign({}, weken[n], { ign: Object.assign({}, (weken[n] || {}).ign, w.ignKey) })) }) };
+};
+if (wk < NU) groep(wk, hier);
+for (var n = NU; n <= LAATSTE; n++) {
+if (n === wk) { groep(n, hier); continue; }
+var doel = weken[n] || {}, st = { wk: n, weken: weken, ken: s.ken, alleen: true }, sleutel = JSON.stringify(doel) + rond;
+WK.forEach(function (x) { st[x] = doel[x]; });
+if (!belCache[n] || belCache[n].sleutel !== sleutel) belCache[n] = { sleutel: sleutel, l: this.renderVals(st).warns };
+groep(n, belCache[n].l.map(elders.bind(null, n)));
+}
+}
+var nBel = BEL.reduce(function (m, g) { return m + g.items.length; }, 0);
+v.bel = BEL; v.attN = nBel > 9 ? '9+' : nBel; v.attShow = nBel > 0; v.attLeeg = !nBel; v.attLeegText = 'No notices from this week to the end of the year.'; v.attLabel = nBel ? 'Notices, ' + nBel : 'Notices, none';
 
 // Export, the same window in Week and Year: an image, a CSV file, or an Excel file with one sheet per week.
 // The screen gives exBron: the title, the file name, the drawing, and one sheet per week.

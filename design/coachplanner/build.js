@@ -8,6 +8,7 @@ const P = {
   trash: '<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>',
   copy: '<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
   send: '<path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/>',
+  bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
   download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>',
   more: '<circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>',
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>',
@@ -34,8 +35,8 @@ const I = (n, sz = 16) => `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24"
 // Colour roles of Material 3. In the scheme: --bg surface, --sf surface container, --sf2 surface container high, --ln outline variant, --ln2 outline, --tx on surface, --tx2 and --tx3 on surface variant, --hv hover layer, --fc and --btn primary, --btx on primary, --pc and --onpc primary container, --sc and --onsc secondary container, --inv and --oninv inverse surface, --scr scrim.
 // Fixed, outside the scheme: --pr and --prbg for a suggestion, --at and --atd for a notice, --kort to --k10 for the classes.
 const CSS = `body{margin:0}
-.lt{--bg:#F9F9FF;--sf:#EDEDF4;--sf2:#E7E8EE;--ln:#C4C6D0;--ln2:#74777F;--tx:#191C20;--tx2:#44474E;--tx3:#44474E;--fc:#415F91;--btn:#415F91;--btx:#FFFFFF;--pc:#D6E3FF;--onpc:#284777;--sc:#DAE2F9;--onsc:#3E4759;--inv:#2E3036;--oninv:#F0F0F7;--scr:rgba(0,0,0,.32);--hv:color-mix(in srgb,var(--tx) 8%,transparent);--sh:0 1px 2px rgba(0,0,0,.3),0 2px 6px 2px rgba(0,0,0,.15);--pr:#284777;--prbg:#D6E3FF;--at:#A04A08;--atd:#F59E0B;--kort:#22A55A;--lang:#C026D3;--int:#0891B2;--wk:#71717A;--k5:#2563EB;--k6:#DC2626;--k7:#854D0E;--k8:#EC4899;--k9:#14532D;--k10:#18181B}
-.dk{color-scheme: dark; --bg:#111318;--sf:#1D2024;--sf2:#282A2F;--ln:#44474E;--ln2:#8E9099;--tx:#E2E2E9;--tx2:#C4C6D0;--tx3:#C4C6D0;--fc:#AAC7FF;--btn:#AAC7FF;--btx:#0A305F;--pc:#284777;--onpc:#D6E3FF;--sc:#3E4759;--onsc:#DAE2F9;--inv:#E2E2E9;--oninv:#2E3036;--scr:rgba(0,0,0,.5);--hv:color-mix(in srgb,var(--tx) 8%,transparent);--sh:0 1px 2px rgba(0,0,0,.3),0 2px 6px 2px rgba(0,0,0,.15);--pr:#D6E3FF;--prbg:#284777;--at:#FBBF24;--atd:#FBBF24;--kort:#4ADE80;--lang:#E879F9;--int:#22D3EE;--wk:#A1A1AA;--k5:#60A5FA;--k6:#F87171;--k7:#B4762F;--k8:#FBCFE8;--k9:#15803D;--k10:#FFFFFF}
+.lt{--bg:#F9F9FF;--sf:#EDEDF4;--sf2:#E7E8EE;--ln:#C4C6D0;--ln2:#74777F;--tx:#191C20;--tx2:#44474E;--tx3:#44474E;--fc:#415F91;--btn:#415F91;--btx:#FFFFFF;--pc:#D6E3FF;--onpc:#284777;--sc:#DAE2F9;--onsc:#3E4759;--inv:#2E3036;--oninv:#F0F0F7;--scr:rgba(0,0,0,.32);--hv:color-mix(in srgb,var(--tx) 8%,transparent);--sh:0 1px 2px rgba(0,0,0,.3),0 2px 6px 2px rgba(0,0,0,.15);--pr:#284777;--prbg:#D6E3FF;--at:#A04A08;--gl:#FFE08B;--ongl:#241A00;--rd:#FFDAD6;--onrd:#410002;--atd:#F59E0B;--kort:#22A55A;--lang:#C026D3;--int:#0891B2;--wk:#71717A;--k5:#2563EB;--k6:#DC2626;--k7:#854D0E;--k8:#EC4899;--k9:#14532D;--k10:#18181B}
+.dk{color-scheme: dark; --bg:#111318;--sf:#1D2024;--sf2:#282A2F;--ln:#44474E;--ln2:#8E9099;--tx:#E2E2E9;--tx2:#C4C6D0;--tx3:#C4C6D0;--fc:#AAC7FF;--btn:#AAC7FF;--btx:#0A305F;--pc:#284777;--onpc:#D6E3FF;--sc:#3E4759;--onsc:#DAE2F9;--inv:#E2E2E9;--oninv:#2E3036;--scr:rgba(0,0,0,.5);--hv:color-mix(in srgb,var(--tx) 8%,transparent);--sh:0 1px 2px rgba(0,0,0,.3),0 2px 6px 2px rgba(0,0,0,.15);--pr:#D6E3FF;--prbg:#284777;--at:#FBBF24;--gl:#574500;--ongl:#FFE08B;--rd:#93000A;--onrd:#FFDAD6;--atd:#FBBF24;--kort:#4ADE80;--lang:#E879F9;--int:#22D3EE;--wk:#A1A1AA;--k5:#60A5FA;--k6:#F87171;--k7:#B4762F;--k8:#FBCFE8;--k9:#15803D;--k10:#FFFFFF}
 .app{display:flex;align-items:flex-start;background:var(--bg);color:var(--tx);font:400 14px/20px Roboto,system-ui,sans-serif;min-height:{{MINH}}px;font-variant-numeric:tabular-nums}.app a{color:var(--tx2);text-decoration:none}.app a:hover{color:var(--tx)}
 .pg{flex:1 1 0;min-width:0}.rail{flex:0 0 80px;position:sticky;top:0;z-index:21;display:flex;flex-direction:column;align-items:center;gap:12px;padding:12px 0}.app .rail a{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:64px;border-radius:16px;font:500 12px/16px Roboto,system-ui,sans-serif;color:var(--tx2)}.rail a span{display:flex;width:56px;height:32px;border-radius:16px;align-items:center;justify-content:center}.rail a:hover span{background:var(--hv)}.app .rail a.on{color:var(--tx)}.rail a.on span{background:var(--sc);color:var(--onsc)}.rail .pop{top:0;left:calc(100% + 4px);right:auto}
 .brand{width:40px;height:40px;border-radius:12px;background:var(--pc);color:var(--onpc);display:flex;align-items:center;justify-content:center;font:500 16px/24px Roboto,system-ui,sans-serif;margin-bottom:4px}
@@ -75,8 +76,8 @@ const TABS = [['week', 'WeekNieuw', 'Schedule'], ['opzet', 'OpzetNieuw', 'Setup'
 const RAIL = { JaarNieuw: 'WeekNieuw', WodsNieuw: 'OpzetNieuw', BewegingenNieuw: 'OpzetNieuw' };
 // Week and Year are two views of the schedule: tabs on a fixed place, left of the title.
 const viewTabs = (jaar) => `<nav class="tabs" aria-label="View"><a${jaar ? ' href="WeekNieuw.dc.html"' : ' class="on" aria-current="page"'}>Week</a><a${jaar ? ' class="on" aria-current="page"' : ' href="JaarNieuw.dc.html"'}>Year</a></nav>`;
-// The line under the title: plain text that says where the week or year stands, with Notices as the only control. The height holds a chip, so the content starts at the same place in both views.
-const SUB = 'display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 34px; font-size: 14px; line-height: 20px; color: var(--tx2)';
+// The line under the title: plain text that says where the week or year stands. Notices stand in the first line, next to the status.
+const SUB = 'display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 14px; line-height: 20px; color: var(--tx2)';
 // One publish block for Week and Year: the status next to the title, and on the right the version on screen and the one filled button of the screen.
 const pubStatus = '<span role="status" style="font-size: 14px; color: var(--tx2)">{{pubText}}</span>';
 const pubBlok = `<sc-if value="{{pubKan}}" hint-placeholder-val="{{ true }}"><button class="b p" onClick="{{publiceer}}">${I('send', 14)}{{pubKnop}}</button></sc-if>
@@ -107,11 +108,12 @@ ${TABS.map(([ic, f, l]) => `<a${f === (RAIL[active] || active) ? ' class="on" ar
 </div>
 </nav>`;
 
-const BASE = `base() {
-var s = this.state || {};
-// The published weeks and the version on screen are what the screens share, so that Week and Year say the same.
+// base(st) and renderVals(st) take another state, so a page can run its own logic for another week.
+const BASE = `base(st) {
+var s = st || this.state || {};
+// The published weeks, the version on screen and the open week are what the screens share, so that Week and Year say the same.
 // shortcut: the session storage of the browser tab, and no sharing where a frame blocks it; the planner reads both screens from its stored plan.
-var DEEL = ['pub', 'zicht'], deel = {};
+var DEEL = ['pub', 'zicht', 'wk'], deel = {};
 try { deel = JSON.parse(sessionStorage.getItem('coachplanner-deel')) || {}; } catch (e) {}
 s = Object.assign({}, deel, s);
 var set = (p) => { if (DEEL.some(function (k) { return k in p; })) { try { var g = {}; DEEL.forEach(function (k) { g[k] = k in p ? p[k] : s[k]; }); sessionStorage.setItem('coachplanner-deel', JSON.stringify(g)); } catch (e) {} } this.setState(p); };
@@ -169,8 +171,8 @@ ${body}
 <script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["licht","donker","systeem"],"default":"licht"},"$preview":{"width":1440,"height":${minH}}}'>
 class Component extends DCLogic {
 ${BASE}
-renderVals() {
-var b = this.base(), s = b.s, set = b.set, menu = b.menu, toggle = b.toggle, act = b.act, editOn = b.editOn, editOff = b.editOff, v = b.v;
+renderVals(st) {
+var b = this.base(st), s = b.s, set = b.set, menu = b.menu, toggle = b.toggle, act = b.act, editOn = b.editOn, editOff = b.editOff, v = b.v;
 ${logic}
 return v;
 }
@@ -217,9 +219,23 @@ const MOVES = fs.readFileSync(path.join(__dirname, 'moves-logic.js'), 'utf8');
 const RITME = ['ritme-logic.js', 'ritme-scherm.js'].map((f) => fs.readFileSync(path.join(__dirname, f), 'utf8')).join('\n');
 const [BLOK, BLOKKEN, LESSEN, TEKEN, EXPORT] = ['blok-logic.js', 'blok-scherm.js', 'spec-scherm.js', 'teken.js', 'export-logic.js'].map((f) => fs.readFileSync(path.join(__dirname, f), 'utf8'));
 
-// The right side of the header is the same in Week and Year: Publish, the version and the export.
+// The notices of all weeks from now on, grouped per week. A notice of the open week has its own fix; another week opens that week.
+const belLijst = `<sc-for list="{{bel}}" as="g" hint-placeholder-count="2"><div style="padding: 10px 10px 0; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--tx3)">{{g.kop}}</div>
+<sc-for list="{{g.items}}" as="w" hint-placeholder-count="2"><div class="wb">
+<div><div style="font-weight: 500">{{w.title}}</div><div style="color: var(--tx2); font-size: 14px">{{w.text}}</div></div>
+<div style="display: flex; flex-wrap: wrap; gap: 6px"><sc-if value="{{w.hasFix}}" hint-placeholder-val="{{ true }}"><button class="b" onClick="{{w.fix}}">{{w.fixLabel}}</button></sc-if><sc-if value="{{w.hasLink}}" hint-placeholder-val="{{ false }}"><a class="b" href="WeekNieuw.dc.html" onClick="{{w.fix}}">{{w.fixLabel}}</a></sc-if><sc-if value="{{w.hasIgn}}" hint-placeholder-val="{{ true }}"><button class="b g" onClick="{{w.ign}}">Ignore</button></sc-if></div>
+</div></sc-for></sc-for>`;
+// The right side of the header is the same in Week and Year: Publish, the version, the notices and the export.
+// The bell carries the number of notices and opens the list.
 const rechts = `<div style="margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
 ${pubBlok}
+<div style="position: relative">
+<button class="ib" style="position: relative" aria-label="{{attLabel}}" title="Notices" aria-expanded="{{attOpen}}" onClick="{{toggleAtt}}">${I('bell')}<sc-if value="{{attShow}}" hint-placeholder-val="{{ true }}"><span class="bdg" aria-hidden="true" style="position: absolute; top: 4px; right: 2px">{{attN}}</span></sc-if></button>
+<sc-if value="{{attOpen}}" hint-placeholder-val="{{ false }}"><div class="pop" style="top: 44px; right: 0; left: auto; width: 360px; max-height: 560px; overflow: auto; padding: 4px">
+${belLijst}
+<sc-if value="{{attLeeg}}" hint-placeholder-val="{{ false }}"><div style="padding: 8px 12px; font-size: 14px; color: var(--tx2)">{{attLeegText}}</div></sc-if>
+</div></sc-if>
+</div>
 <button class="ib" aria-label="Export" title="Export" onClick="{{openExp}}">${I('download')}</button>
 </div>`;
 // One export window for Week and Year: an image, a CSV file, or an Excel file with one sheet per week.
@@ -254,12 +270,6 @@ ${rechts}
 </div>
 <div style="${SUB}">
 <span>{{cycChip}}</span><span aria-hidden="true" style="color: var(--tx3)">·</span><span>Rotation of 12 weeks</span>
-<sc-if value="{{over}}" hint-placeholder-val="{{ false }}">
-<div style="position: relative">
-<button class="ch" aria-expanded="{{attOpen}}" onClick="{{toggleAtt}}"><span class="bdg">{{attN}}</span>Notices</button>
-<sc-if value="{{attOpen}}" hint-placeholder-val="{{ false }}"><div class="pop" style="left: 0; right: auto; width: 320px; padding: 12px; font-size: 14px; line-height: 20px; color: var(--tx2)">{{overText}}</div></sc-if>
-</div>
-</sc-if>
 </div>
 <sc-if value="{{toonPub}}" hint-placeholder-val="{{ false }}"><div class="hint">This is what the coaches see. A week that is not published is empty.</div></sc-if>
 <div style="background: var(--sf); border-radius: 12px; padding: 8px; display: flex; flex-wrap: wrap; gap: 8px 24px">
@@ -272,7 +282,7 @@ ${rechts}
 </div>
 <sc-for list="{{col.weeks}}" as="w" hint-placeholder-count="18">
 <div style="position: relative" onMouseEnter="{{w.enter}}" onMouseLeave="{{w.leave}}">
-<a class="{{w.cls}}" href="WeekNieuw.dc.html" aria-label="{{w.aria}}">
+<a class="{{w.cls}}" href="WeekNieuw.dc.html" aria-label="{{w.aria}}" onClick="{{w.open}}">
 <span style="width: 72px; display: flex; gap: 8px; flex-shrink: 0"><span style="width: 18px; text-align: right; color: var(--tx3)">{{w.nr}}</span><span>{{w.date}}</span></span><span style="display: flex; gap: 4px" aria-hidden="true"><sc-for list="{{w.cells}}" as="c" hint-placeholder-count="7"><span class="sq" style="background: {{c.bg}}; box-shadow: {{c.sh}}"><sc-if value="{{c.ev}}" hint-placeholder-val="{{ false }}"><span class="evd"></span></sc-if></span></sc-for></span>
 <span class="bk" aria-hidden="true"><span class="bar" style="display: block; {{w.bar}}"></span><sc-if value="{{w.mark}}" hint-placeholder-val="{{ false }}"><span class="mk"></span></sc-if></span>
 <span style="min-width: 0; font-size: 12px; color: {{w.blokCol}}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 8px">{{w.blok}}</span>
@@ -299,7 +309,12 @@ var L = layout(skip, force), occ = L.occ;
 var endOf = function (lay, x) { return lay.blocks.filter(function (b) { return b.x === x; })[0].nz; };
 var late = L.blocks.filter(function (b) { return b.nz > 53; });
 v.over = late.length > 0; v.overText = late.map(function (b) { return b.x.n + ' now runs to week ' + wkNr(b.nz); }).join(', ') + ', after the end of the year. Put a skipped week back or shorten a cycle in Setup.';
-v.attN = late.length; v.attOpen = menu === 'att'; v.toggleAtt = toggle('att'); v.cycChip = L.blocks.length + ' cycles in 2026';
+// shortcut: the notices of the sample weeks, filled in by week.js when the design is built; the planner computes them from its stored plan, as the week does.
+var BELWEKEN = /*BEL*/[]/*BEL*/, BEL = [];
+if (v.over) BEL.push({ kop: 'The year', items: [{ title: 'A cycle runs past the end of the year', text: v.overText }] });
+BELWEKEN.forEach(function (g) { BEL.push({ kop: 'Week ' + g.n + (g.n === NU ? ', this week' : ''), items: g.items.map(function (w) { return { title: w.title, text: w.text, hasLink: true, fixLabel: 'Open week ' + g.n, fix: () => set({ wk: g.n }) }; }) }); });
+var nBel = BEL.reduce(function (m, g) { return m + g.items.length; }, 0);
+v.bel = BEL; v.attN = nBel > 9 ? '9+' : nBel; v.attShow = nBel > 0; v.attLeeg = !nBel; v.attLeegText = 'No notices from this week to the end of the year.'; v.attLabel = nBel ? 'Notices, ' + nBel : 'Notices, none'; v.attOpen = menu === 'att'; v.toggleAtt = toggle('att'); v.cycChip = L.blocks.length + ' cycles in 2026';
 var hov = s.hov == null ? null : s.hov;
 // What a lesson of the week rhythm holds. A closed day and a moment are fixed, whatever is filled in around them.
 var staat = function (n, i) { var k = n + '-' + i; return DI[k] || EV[k] ? 'vast' : (n === NU ? WEEK20[i] : n <= 22 ? 'vast' : n <= 28 ? 'voorstel' : 'leeg'); };
@@ -341,7 +356,7 @@ exr.forEach(function (r) { r.push(cyc); }); bladen.push({ wk: n, rijen: exr });
 weeks.push({
 nr: n, date: d.getDate() + ' ' + MND[d.getMonth()], cls: n === 20 ? 'wk nu' : 'wk', tk: tk, tb: { in: !!oo && !oo.gap, naam: oo && !oo.gap && oo.i === 1 ? oo.x.n : '' },
 aria: 'Open week ' + n + ', ' + d.getDate() + ' ' + MND[d.getMonth()] + (isPub(n) ? ', published' : zicht ? ', not published' : ''), pub: isPub(n),
-cells: cells, bar: bar, mark: mark, blok: blok, blokCol: blokCol, blokLine: blokLine, hov: hov === n,
+cells: cells, bar: bar, mark: mark, blok: blok, blokCol: blokCol, blokLine: blokLine, hov: hov === n, open: (function (k) { return () => set({ wk: k }); })(n),
 title: 'Week ' + n + ' \\u00b7 ' + d.getDate() + ' ' + MND[d.getMonth()] + ' \\u2013 ' + e.getDate() + ' ' + MND[e.getMonth()],
 lines: lines,
 enter: (function (k) { return () => set({ hov: k }); })(n), leave: () => set({ hov: null })

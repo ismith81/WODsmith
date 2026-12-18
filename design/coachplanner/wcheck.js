@@ -26,13 +26,18 @@ const text = (q) => q.lines.map((l) => l.segs.map((g) => g.t).join('')).join('\n
 
 const v0 = r();
 const names = (re) => [...new Set((body.match(re) || []).map((h) => h.replace(/[{}\s]/g, '').split('.')[1]))];
-const top = [...new Set((body.match(/\{\{\s*([\w.$]+)\s*\}\}/g) || []).map((h) => h.replace(/[{}\s]/g, '').split('.')[0]))].filter((h) => !['c', 'd', 'q', 'l', 'g', 'e', 'w', 'o', 'a', 'n', 'x', 'r', 'y', 'h', 'true', 'false'].includes(h));
+const top = [...new Set((body.match(/\{\{\s*([\w.$]+)\s*\}\}/g) || []).map((h) => h.replace(/[{}\s]/g, '').split('.')[0]))].filter((h) => !['c', 'd', 'q', 'l', 'g', 'e', 'w', 'o', 'a', 'n', 'x', 'r', 'y', 'h', 'm', 'true', 'false'].includes(h));
 assert.deepStrictEqual(top.filter((h) => !(h in v0)), [], 'top-level holes');
 for (const k of names(/\{\{\s*q\.\w+\s*\}\}/g)) assert.ok(k in v0.days[0].parts[0], 'part hole ' + k);
 for (const k of names(/\{\{\s*[cd]\.\w+\s*\}\}/g)) assert.ok(k in v0.days[0], 'day hole ' + k);
 for (const k of names(/\{\{\s*x\.\w+\s*\}\}/g)) assert.ok(k in v0.rijen[0].cellen[0], 'lesson cell hole ' + k);
 for (const k of names(/\{\{\s*h\.\w+\s*\}\}/g)) assert.ok(k in v0.rijen[0].cellen[0].heeft[0], 'lesson head hole ' + k);
-for (const k of names(/\{\{\s*w\.\w+\s*\}\}/g)) assert.ok(k in v0.warns[0], 'warn hole ' + k);
+for (const k of names(/\{\{\s*w\.\w+\s*\}\}/g)) assert.ok(k in v0.warns[0] || k in v0.bel[0].items[0], 'warn hole ' + k);
+// The bell collects the weeks from now on: week 20 with its own fixes, week 21 opens that week, and an ignore there reaches week 21 only.
+assert.deepStrictEqual(v0.bel.map((g) => g.kop + ': ' + g.items.length), ['Week 20, this week: 2', 'Week 21: 2']);
+assert.deepStrictEqual([v0.attN, v0.attLabel, v0.bel[0].items[0].fixLabel, v0.bel[1].items[0].fixLabel], [4, 'Notices, 4', 'Suggest ring rows on Sunday', 'Open week 21']);
+{ inst.state = {}; r().bel[1].items[0].ign(); const v1 = r(); assert.deepStrictEqual([v1.wk, v1.attN, v1.warns.length], [20, 3, 2], 'ignored in week 21 from week 20');
+  v1.bel[1].items[0].fix(); assert.deepStrictEqual([r().wk, r().warns.length, r().bel[0].kop], [21, 1, 'Week 20, this week'], 'opens week 21, which keeps its ignore'); fresh(); }
 
 assert.deepStrictEqual(v0.days.map((d) => d.parts.map(state).join('+')), ['vast', 'voorstel', 'vast', 'vast', 'vast+voorstel', 'leeg', 'vast'], 'start states');
 assert.strictEqual(v0.warns.length, 2, 'two warnings at start');
@@ -109,8 +114,8 @@ zetT('za', 'Buddy');
 assert.strictEqual(r().undoText, 'Saturday is now Buddy');
 assert.strictEqual(r().warns.find((w) => w.title === 'No long workout in the weekend').fixLabel, 'Make Saturday 25–45');
 ID('za.wod').regen(); ID('za.wod').accept();
-D('za').pick(); zetT('za', '25–45');
-assert.ok(r().panelOpen && r().d.label === '25–45', 'dagtype set from the panel'); D('za').pick();
+zetT('za', '25–45');
+assert.strictEqual(D('za').label, '25–45', 'dagtype set from the lesson');
 assert.ok(r().warns.some((w) => w.title === 'Saturday is 25–45' && w.text === 'The workout was made for Buddy.'), 'mismatch warning');
 r().undo();
 assert.ok(!r().warns.some((w) => w.title.startsWith('Saturday is')));
@@ -200,8 +205,7 @@ ID('za.wod').reject(); assert.ok(!ID('za.wod').isProp); ID('za.wod').regen();
 r().acceptAll();
 assert.strictEqual(r().undoText, '3 suggestions confirmed');
 assert.ok(r().days.every((d) => d.all.every((q) => !q.isProp)));
-D('zo').pick();
-assert.ok(r().panelOpen && r().d.titel === 'Sunday 17 May');
+assert.ok(!r().bewOpen && D('zo').titel === 'Sunday 17 May' && !('pick' in D('zo')), 'a day has no details panel');
 // The name of a lesson opens its menu: another type, swap, remove.
 fresh(); const wasMa = D('ma').label, wasDo = D('do').label, wasDi = D('di').label;
 lesOp(1, 'di').toggle(); assert.ok(lesOp(1, 'di').open && !lesOp(1, 'ma').open); lesOp(1, 'di').wissel(); assert.ok(ID('di.wod').moveOpen && !lesOp(1, 'di').open);
@@ -323,6 +327,17 @@ r().acceptAll(); assert.ok(r().expOpen && !r().exProps && /Tuesday,8–15 GYM/.t
     fresh(); naarWeek(21); assert.strictEqual(r().pubText, 'Published for the coaches', 'the week sees what Year published'); naarWeek(20);
     typ('wo.wod', 'New workout'); assert.strictEqual(r().pubText, 'Changes not published');
   } finally { delete globalThis.sessionStorage; fresh(); }
+}
+{
+  // While the coach types in a part, the movements of the week stand next to it: yellow on one day, red from the limit of two on.
+  fresh(); const bm = (n) => r().bewGroepen.flatMap((g) => g.items).find((x) => x.naam === n);
+  assert.deepStrictEqual([r().bewOpen, r().bewGroepen.length], [false, 0], 'only while typing');
+  ID('za.wod').edit(); assert.deepStrictEqual([r().bewOpen, r().bewGroepen.map((g) => g.naam)], [true, ['LBS', 'UBS', 'OLY', 'GYM', 'Conditioning']]);
+  assert.deepStrictEqual([bm('burpees').cls, bm('push ups').cls, bm('push ups').n, bm('push ups').uitleg], ['bm', 'bm vol', 3, 'Monday, Thursday and Sunday']);
+  assert.ok(!bm('rope climb'), 'a movement switched off in Movements is not listed');
+  ID('za.wod').setDraft({ target: { value: '20 burpees', selectionStart: 10 } }); assert.deepStrictEqual([bm('burpees').cls, bm('burpees').n], ['bm een', 1], 'yellow while typing');
+  ID('di.wod').edit(); ID('di.wod').setDraft({ target: { value: '10 burpees\n10 burpees', selectionStart: 5 } }); assert.deepStrictEqual([bm('burpees').cls, bm('burpees').uitleg], ['bm vol', 'Tuesday and Saturday'], 'red on a second day, the same day counts once');
+  fresh();
 }
 console.log('week checks passed');
 
@@ -481,7 +496,8 @@ console.log('week checks passed');
   assert.strictEqual(W(24).blok, ''); assert.deepStrictEqual([W(52).blok, W(52).blokLine.endsWith('2 weeks later than planned')], ['retest', true]); assert.strictEqual(R().over, false);
   o.state = { skip: [20, 21, 25, 30] };
   assert.strictEqual(R().over, true); assert.ok(R().overText.startsWith('Pull-up cycle now runs to week 2 of 2027'));
-  assert.deepStrictEqual([R().cycChip, R().attN, R().attOpen], ['5 cycles in 2026', 1, false]); R().toggleAtt(); assert.strictEqual(R().attOpen, true, 'the notice opens from the chip');
+  assert.deepStrictEqual([R().cycChip, R().attN, R().attOpen, R().bel.map((g) => g.kop)], ['5 cycles in 2026', 5, false, ['The year', 'Week 20, this week', 'Week 21']]); R().toggleAtt(); assert.deepStrictEqual([R().attOpen, R().attLabel, R().attLeeg], [true, 'Notices, 5', false], 'the notices open from the bell');
+  R().bel[2].items[0].fix(); assert.strictEqual(o.state.wk, 21, 'Open week 21 tells the week which week to open'); assert.ok(load('JaarNieuw.dc.html').body.includes('aria-label="{{attLabel}}" title="Notices"'), 'the bell is in the header');
   {
   // A cycle with two classes a week takes the first two with room, never INT. The class the coach picked himself in week 20 wins.
   const B = new Function(fs.readFileSync(__dirname + '/plan-logic.js', 'utf8') + fs.readFileSync(__dirname + '/blok-logic.js', 'utf8') + ';return { BL, blokDagen, tplOf, typeVan, metKracht, DG };')(), pu = B.BL.find((x) => x.n === 'Pull-up cycle');
