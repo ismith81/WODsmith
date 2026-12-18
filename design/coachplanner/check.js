@@ -17,7 +17,7 @@ v.cols[1].weeks[1].enter();v=r();console.log(' hover w20',v.cols[1].weeks[1].hov
 ({inst,r}=load('OpzetNieuw.dc.html'));v=r();console.log(' opzet secs',v.secs.map(x=>x.cls).join(','),v.secMomenten);
 v.secs.find(x=>x.label==='Rotation').go();v=r();v.rows[4].cells[5].pick();v=r();const c=v.rows[4].cells[5];console.log(' ritme open',c.open,c.label,c.side);
 v.secs.find(x=>x.label==='Cycles').go();v=r();v.blocks[2].pick();v=r();console.log(' blok',v.blk.naam,v.blk.rows.length);
-v.secs.find(x=>x.label==='Rules').go();v=r();v.rules[3].flip();v=r();console.log(' regel 4',v.rules[3].aan,v.rules[0].num);
+v.secs.find(x=>x.label==='Rules').go();v=r();v.rules[2].flip();v=r();console.log(' regel 3',v.rules[2].aan,v.rules[0].num);
 ({inst,r}=load('WodsNieuw.dc.html'));v=r();console.log(' wods items',v.items.length,'cur',v.cur.naam,'segs line2',JSON.stringify(v.cur.lines[2].segs));
 v.filters[2].go();v=r();console.log(' jubileum',v.items.map(i=>i.naam).join(','));v.items[0].pick();v=r();console.log(' sel',v.cur.naam,v.cur.lines[3].segs.map(g=>g.cls+':'+g.t).join('|'));
 v.filters[4].go();v=r();v.items[0].pick();v=r();console.log(' kerst noText',v.noText);
