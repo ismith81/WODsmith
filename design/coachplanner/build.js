@@ -704,7 +704,7 @@ v.wodOpen = menu === 'wod'; v.toggleWod = toggle('wod');`);
 const CATOPT = '<option>Weightlifting</option><option>Gymnastics</option><option>Monostructural</option>';
 const ookVeld = (o) => `<div class="lb" role="group" aria-label="Also written as">Also written as
 <div style="display: flex; flex-wrap: wrap; gap: 4px"><sc-for list="{{${o}.ook}}" as="a" hint-placeholder-count="2"><span class="al">{{a.t}}<button class="ib" style="width: 24px; height: 24px" aria-label="{{a.wegLabel}}" onClick="{{a.weg}}">${I('x', 12)}</button></span></sc-for></div>
-<div style="display: flex; gap: 6px"><input class="fld" aria-label="New spelling" placeholder="For example T2B" value="{{${o}.nv}}" onChange="{{${o}.setNv}}" onKeyDown="{{${o}.nvKey}}"><button class="b" onClick="{{${o}.addOok}}">Add</button></div>
+<div style="display: flex; gap: 6px"><input class="fld" aria-label="New spelling" placeholder="For example T2B" value="{{${o}.nv}}" onChange="{{${o}.setNv}}" onKeyDown="{{${o}.nvKey}}"><button class="ib" aria-label="Add spelling" title="Add spelling" onClick="{{${o}.addOok}}">${I('plus', 16)}</button></div>
 <sc-if value="{{${o}.hasFout}}" hint-placeholder-val="{{ false }}"><div role="alert" style="font-size: 12px; color: var(--at)">{{${o}.fout}}</div></sc-if>
 <div class="hint">Capitals, hyphens, spaces and plurals count by themselves.</div>
 </div>`;
@@ -717,7 +717,7 @@ ${setupNav('BewegingenNieuw')}
 <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px">
 <h1>Movements</h1>
 <span style="color: var(--tx3); font-size: 14px">{{count}}</span>
-<div class="seg" role="group" aria-label="Filter by category" style="flex: 0 1 460px"><sc-for list="{{cats}}" as="f" hint-placeholder-count="4"><button class="{{f.cls}}" onClick="{{f.go}}">{{f.label}}</button></sc-for></div>
+<div class="seg" role="group" aria-label="Filter by category" style="flex: 0 1 460px; max-width: 100%; overflow-x: auto; scrollbar-width: none"><sc-for list="{{cats}}" as="f" hint-placeholder-count="4"><button class="{{f.cls}}" onClick="{{f.go}}">{{f.label}}</button></sc-for></div>
 <div style="margin-left: auto; display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
 <label style="position: relative; display: block; width: 220px"><span style="position: absolute; left: 8px; top: 8px; color: var(--tx3); display: flex">${I('search')}</span><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Search a movement</span><input class="fld" type="search" placeholder="Search" value="{{q}}" onChange="{{setQ}}" style="padding-left: 30px"></label>
 <div style="position: relative"><button class="b p" aria-expanded="{{nb.open}}" onClick="{{nb.toggle}}">${I('plus', 14)}New movement</button>
@@ -734,7 +734,7 @@ ${ookVeld('nb')}
 <div style="display: flex; flex-direction: column; gap: 6px; margin-top: 8px">
 <h2>{{g.cat}} <span style="font-weight: 400; color: var(--tx3)">{{g.n}}</span></h2>
 <div style="background: var(--sf); border-radius: 12px; overflow-x: auto">
-<table class="t" style="min-width: 480px">
+<table class="t">
 <thead><tr><th scope="col" style="width: 36%">Movement</th><th scope="col" style="width: 52%">Also written as</th><th scope="col" style="width: 12%"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Actions</span></th></tr></thead>
 <tbody>
 <sc-for list="{{g.rows}}" as="x" hint-placeholder-count="8"><tr class="{{x.cls}}"><th scope="row" style="font-weight: 500">{{x.naam}}</th><td style="color: var(--tx2)">{{x.ookT}}</td>

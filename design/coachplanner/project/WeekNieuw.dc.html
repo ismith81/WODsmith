@@ -59,7 +59,7 @@ h1{margin:0;font-size:22px;line-height:28px;font-weight:400}h2{margin:0;font-siz
 .u{text-decoration:underline dotted var(--atd) 2px;text-underline-offset:3px}.dot{width:6px;height:6px;border-radius:50%;background:var(--atd);display:inline-block}
 .pl{left:6px;right:auto}.ib.off{color:var(--tx3);opacity:.5;cursor:default}.ib.off:hover{background:transparent}
 .mnote{padding:6px 10px 4px;font-size:12px;line-height:16px;color:var(--tx3)}.mh{padding:4px 10px 2px;font-size:12px;font-weight:500;color:var(--tx3)}
-.app{min-width:1068px}
+
 .ol{font-size:12px;font-weight:500;color:var(--tx3)}.kr4{display:grid;grid-template-columns:20px minmax(0,1.1fr) minmax(0,.8fr) minmax(0,1.6fr);gap:8px;align-items:center;min-height:30px;font-size:14px;cursor:pointer}.kr4+.kr4{border-top:1px solid var(--ln)}.kr4 input{margin:0;width:16px;height:16px;accent-color:var(--fc)}.lk{position:relative;display:flex;align-items:center;gap:6px;margin:-8px -10px -2px;padding:6px 10px;border-radius:12px 12px 0 0;background:color-mix(in srgb,var(--klr) 32%,var(--sf))}.lk[draggable="true"]{cursor:grab}.lk .grip{position:absolute;left:-1px;margin:0}.lb{display:inline-flex;align-items:center;gap:6px;margin:0 -6px;padding:3px 6px;border:0;border-radius:8px;background:transparent;color:var(--tx);font:500 14px/20px Roboto,system-ui,sans-serif;text-align:left;cursor:pointer}.lb:hover{background:var(--hv)}.plus{margin:0 0 0 -8px;height:32px;padding:0 12px 0 8px;border-radius:16px;color:var(--btn);font:500 14px/20px Roboto,system-ui,sans-serif}.plus:hover{color:var(--btn);background:var(--hv)}.dl1{align-self:flex-start}.chev{transition:transform .12s;display:inline-flex}.rot{transform:rotate(-90deg)}
 .lst{display:flex;flex-direction:column;gap:8px;padding:8px 10px}.lst:has(.lk){background:var(--sf);border-radius:12px}
 </style>
@@ -88,7 +88,7 @@ h1{margin:0;font-size:22px;line-height:28px;font-weight:400}h2{margin:0;font-siz
 </nav>
 <div class="pg">
 <div style="display: flex; flex-wrap: wrap; align-items: flex-start">
-<main style="flex: 999 1 988px; min-width: 988px; box-sizing: border-box; padding: 16px 16px 32px 8px; display: flex; flex-direction: column; gap: 12px">
+<main style="flex: 999 1 640px; min-width: 0; box-sizing: border-box; padding: 16px 16px 32px 8px; display: flex; flex-direction: column; gap: 12px">
 <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
 <nav class="tabs" aria-label="View"><a class="on" aria-current="page">Week</a><a href="JaarNieuw.dc.html">Year</a></nav>
 <div style="display: flex; align-items: center; gap: 4px">
@@ -122,7 +122,7 @@ h1{margin:0;font-size:22px;line-height:28px;font-weight:400}h2{margin:0;font-siz
 </div>
 <sc-if value="{{toonPlan}}" hint-placeholder-val="{{ true }}">
 <div class="wks">
-<div style="min-width: 938px">
+<div style="min-width: 840px">
 <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr))">
 <sc-for list="{{days}}" as="c" hint-placeholder-count="7"><div class="{{c.kopCls}}" style="flex-direction: row; align-items: center; padding-right: 4px">
 <span class="dh">{{c.kort}}</span>
@@ -223,7 +223,7 @@ h1{margin:0;font-size:22px;line-height:28px;font-weight:400}h2{margin:0;font-siz
 <sc-if value="{{pubHeeft}}" hint-placeholder-val="{{ false }}">
 <div class="hint">{{pubNote}}</div>
 <div class="wks">
-<div style="min-width: 938px; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); align-items: start">
+<div style="min-width: 840px; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); align-items: start">
 <sc-for list="{{pubDagen}}" as="g" hint-placeholder-count="7"><div class="col" style="gap: 8px"><div style="height: 32px; padding: 0 10px; font: 500 14px/32px Roboto, system-ui, sans-serif; color: var(--tx2)">{{g.kort}}</div>
 <sc-for list="{{g.blokken}}" as="y" hint-placeholder-count="1"><div class="lst" style="background: var(--sf); border-radius: 12px; gap: 4px"><div style="display: flex; align-items: center; gap: 6px; font-weight: 500"><span class="cm" style="background: {{y.col}}"></span>{{y.kop}}</div>
 <div style="font-size: 14px; line-height: 20px; overflow-wrap: anywhere"><sc-for list="{{y.l}}" as="l" hint-placeholder-count="4"><div style="{{l.st}}">{{l.t}}</div></sc-for></div></div></sc-for>

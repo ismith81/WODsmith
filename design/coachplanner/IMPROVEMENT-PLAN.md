@@ -156,6 +156,8 @@ The example is the canvas "Week screen in Material 3 look" (https://claude.ai/ar
 - **Done when:** Every screen works at a width of 390px without horizontal scroll.
 - **Size:** Large.
 
+- **Built:** 18 December 2026, after measuring at 1440, 1024, 768, and 390 pixels. The week had a fixed minimum width of 1068 pixels for the page and 988 for its main column, so below about 1100 pixels Publish, the bell, and the export fell off the right side. Both are gone, and the day columns need at least 840 pixels. The week now fits at 1024. Below that, the header wraps and only the days scroll sideways. On a phone the Movements filter scrolls within itself and the table text wraps. The button for a new spelling is a plus icon, so **Add** in the New movement window means the movement. Year, Setup, and Workouts already fitted at every width.
+
 ### 9. Edge cases
 
 - **Change:** A first start for a coach with no setup: three steps (class types, rotation, first cycle) with a starter set that the coach can change.
