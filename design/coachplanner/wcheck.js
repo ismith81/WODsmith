@@ -455,13 +455,30 @@ console.log('week checks passed');
   console.log('opzet checks passed');
 }
 {
-  const o = new (load('WodsNieuw.dc.html').C)(); const R = () => o.renderVals();
-  R().startEdit(); R().textOn(); R().setText({ target: { value: 'For time\n100 burpees' } }); R().textOff();
-  assert.strictEqual(R().viewing, true, 'blur closes editor');
-  assert.strictEqual(R().undoText, 'Text of The Suus changed');
-  R().undo(); assert.ok(R().cur.text.startsWith('For time\n400 m run'));
-  assert.ok(R().cur.inNote.includes('that day gets a suggestion'));
-  R().del(); assert.ok(!R().items.some((i) => i.naam === 'The Suus')); R().undo(); assert.ok(R().items.some((i) => i.naam === 'The Suus'));
+  const o = new (load('WodsNieuw.dc.html').C)(); const R = () => o.renderVals(), wb = load('WodsNieuw.dc.html').body, val = (x) => ({ target: { value: x } });
+  const naamVan = () => R().items.map((x) => x.naam), kies = (n) => R().items.find((x) => x.naam === n).pick();
+  // A workout is a name, a text and free tags; the tags filter the list, a search finds a name.
+  assert.deepStrictEqual(R().filters.map((f) => f.label), ['All', 'Hero 4', 'Benchmark 2', 'Chipper 2', 'Holiday 2', 'Anniversary 1', 'Birthday 1'], 'one line: the most used tags first');
+  assert.deepStrictEqual([R().hasMeer, R().meer.map((t) => t.label)], [true, ['Anniversary', 'Benchmark', 'Birthday', 'Chipper', 'Hero', 'Holiday', 'Partner', 'Team']], 'every tag behind More tags');
+  R().toggleMeer(); R().meer.find((t) => t.label === 'Team').go(); assert.deepStrictEqual([R().meerOpen, R().filters.slice(-1)[0].label, R().filters.slice(-1)[0].on, R().items.map((x) => x.naam)], [false, 'Team 1', true, ['Woodline 9 jaarswod']], 'a tag from the menu joins the line'); R().filters[0].go();
+  R().setQ(val('birth')); assert.deepStrictEqual(R().items.map((x) => x.naam), ['Jeroen BDay wod'], 'the search finds a tag'); R().setQ(val(''));
+  assert.ok(['Place on a date', 'Make a 50+ version', 'Duplicate', '>Kind<', 'Scheduled'].every((t) => !wb.includes(t)), 'no date to place, no kind, no extra menu');
+  R().filters.find((f) => f.label === 'Birthday 1').go(); assert.deepStrictEqual([naamVan(), R().items[0].sub], [['Jeroen BDay wod'], 'Birthday, Partner · Every year on 22 September']); R().filters[0].go();
+  R().setQ(val('fran')); assert.deepStrictEqual(naamVan(), ['Leaping fran']); R().setQ(val(''));
+  // Edit is one session with one undo.
+  kies('The Suus'); assert.ok(R().viewing); R().startEdit(); assert.ok(R().editing); R().setText(val('For time\n100 burpees')); R().klaar();
+  assert.deepStrictEqual([R().viewing, R().undoText, R().cur.text], [true, 'The Suus changed', 'For time\n100 burpees']); R().undo(); assert.ok(R().cur.text.startsWith('For time\n400 m run'));
+  R().startEdit(); R().setNt(val('partner')); R().addTag(); assert.deepStrictEqual(R().cur.tags.map((t) => t.t), ['Hero', 'Chipper', 'Partner'], 'an existing tag keeps its spelling');
+  R().flipJaar(); R().setDag(val('24')); R().setMaand(val('12')); assert.deepStrictEqual([R().cur.jaarlijks, R().cur.jaarTekst], [true, 'Every year on 24 December']); R().klaar();
+  assert.strictEqual(R().items.find((x) => x.naam === 'The Suus').sub, 'Hero, Chipper, Partner · Every year on 24 December'); R().undo(); assert.strictEqual(R().items.find((x) => x.naam === 'The Suus').sub, 'Hero, Chipper');
+  // New workout: a name is needed; the open tag filter becomes its first tag.
+  R().filters.find((f) => f.label === 'Birthday 1').go(); R().nieuw(); assert.deepStrictEqual([R().editing, R().cur.naam, R().cur.tags.map((t) => t.t)], [true, '', ['Birthday']]);
+  R().klaar(); assert.ok(R().naamFout && R().editing, 'a workout needs a name'); R().setNaam(val('Ilse BDay wod')); R().flipJaar(); R().klaar();
+  assert.deepStrictEqual([R().undoText, naamVan(), R().filters[3].label], ['Ilse BDay wod added', ['Jeroen BDay wod', 'Ilse BDay wod'], 'Birthday 2']);
+  R().nieuw(); assert.strictEqual(naamVan().length, 3); R().items[0].pick(); assert.deepStrictEqual(naamVan(), ['Jeroen BDay wod', 'Ilse BDay wod'], 'a new workout without a name is dropped when left');
+  R().nieuw(); R().setNaam(val('Sam BDay wod')); R().items[0].pick(); assert.ok(naamVan().includes('Sam BDay wod') && R().viewing, 'one with a name stays without Done');
+  kies('Ilse BDay wod');
+  R().startEdit(); R().del(); assert.deepStrictEqual([R().undoText, naamVan()], ['Ilse BDay wod deleted', ['Jeroen BDay wod', 'Sam BDay wod']]); R().undo(); assert.ok(naamVan().includes('Ilse BDay wod'));
   console.log('wods checks passed');
 }
 {
@@ -584,7 +601,7 @@ console.log('jaar checks passed');
   // Workouts asks the same question.
   const w = new (load('WodsNieuw.dc.html').C)(), V = () => w.renderVals();
   V().items.forEach((it, i) => { V().items[i].pick(); assert.strictEqual(V().hasAsks, false, V().cur.naam); });
-  V().items[1].pick(); V().startEdit(); V().textOn(); V().setText({ target: { value: '21 trusters\n10 pull ups', selectionStart: 3 } }); V().textOff();
+  V().items[1].pick(); V().startEdit(); V().setText({ target: { value: '21 trusters\n10 pull ups', selectionStart: 3 } }); V().klaar();
   assert.strictEqual(V().asks[0].fixLabel, 'Correct to thrusters'); V().asks[0].fix(); assert.strictEqual(V().cur.text, '21 thrusters\n10 pull ups'); assert.strictEqual(V().hasAsks, false);
 
   // Movements: spellings per movement, each with one owner.
