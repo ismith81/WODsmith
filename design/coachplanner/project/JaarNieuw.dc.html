@@ -360,7 +360,7 @@ var endOf = function (lay, x) { return lay.blocks.filter(function (b) { return b
 var late = L.blocks.filter(function (b) { return b.nz > 53; });
 v.over = late.length > 0; v.overText = late.map(function (b) { return b.x.n + ' now runs to week ' + wkNr(b.nz); }).join(', ') + ', after the end of the year. Put a skipped week back or shorten a cycle in Setup.';
 // shortcut: the notices of the sample weeks, filled in by week.js when the design is built; the planner computes them from its stored plan, as the week does.
-var BELWEKEN = /*BEL*/[{"n":20,"items":[{"title":"Push ups are on 3 days","text":"Monday, Thursday and Sunday. Your rule is at most 2."},{"title":"Two long workouts on weekdays","text":"Monday and Thursday (MURPH). Your rule is one."}]},{"n":21,"items":[{"title":"Rope climb is off","text":"You switched off rope climb in Movements. Substitute: ring rows."},{"title":"Bar muscle ups is off","text":"You switched off bar muscle ups in Movements. Substitute: pull ups."}]}]/*BEL*/, BEL = [];
+var BELWEKEN = /*BEL*/[{"n":20,"items":[{"title":"Push ups are on 3 days","text":"Monday, Thursday and Sunday. Your rule is at most 2."},{"title":"Two long workouts on weekdays","text":"Monday and Thursday (MURPH). Your rule is one."}]}]/*BEL*/, BEL = [];
 if (v.over) BEL.push({ kop: 'The year', items: [{ title: 'A cycle runs past the end of the year', text: v.overText }] });
 BELWEKEN.forEach(function (g) { BEL.push({ kop: 'Week ' + g.n + (g.n === NU ? ', this week' : ''), items: g.items.map(function (w) { return { title: w.title, text: w.text, hasLink: true, fixLabel: 'Open week ' + g.n, fix: () => set({ wk: g.n }) }; }) }); });
 var nBel = BEL.reduce(function (m, g) { return m + g.items.length; }, 0);

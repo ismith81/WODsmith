@@ -34,9 +34,9 @@ for (const k of names(/\{\{\s*x\.\w+\s*\}\}/g)) assert.ok(k in v0.rijen[0].celle
 for (const k of names(/\{\{\s*h\.\w+\s*\}\}/g)) assert.ok(k in v0.rijen[0].cellen[0].heeft[0], 'lesson head hole ' + k);
 for (const k of names(/\{\{\s*w\.\w+\s*\}\}/g)) assert.ok(k in v0.warns[0] || k in v0.bel[0].items[0], 'warn hole ' + k);
 // The bell collects the weeks from now on: week 20 with its own fixes, week 21 opens that week, and an ignore there reaches week 21 only.
-assert.deepStrictEqual(v0.bel.map((g) => g.kop + ': ' + g.items.length), ['Week 20, this week: 2', 'Week 21: 2']);
-assert.deepStrictEqual([v0.attN, v0.attLabel, v0.bel[0].items[0].fixLabel, v0.bel[1].items[0].fixLabel], [4, 'Notices, 4', 'Suggest ring rows on Sunday', 'Open week 21']);
-{ inst.state = {}; r().bel[1].items[0].ign(); const v1 = r(); assert.deepStrictEqual([v1.wk, v1.attN, v1.warns.length], [20, 3, 2], 'ignored in week 21 from week 20');
+assert.deepStrictEqual([v0.bel.map((g) => g.kop + ': ' + g.items.length), v0.attN, v0.attLabel, v0.bel[0].items[0].fixLabel], [['Week 20, this week: 2'], 2, 'Notices, 2', 'Suggest ring rows on Sunday']);
+{ inst.state = { weken: { 21: { plan: { ma: '25–45' } } } }; const v2 = r(); assert.deepStrictEqual([v2.bel.map((g) => g.kop + ': ' + g.items.length), v2.attN, v2.bel[1].items[0].fixLabel], [['Week 20, this week: 2', 'Week 21: 2'], 4, 'Open week 21'], 'another week changed in this tab');
+  v2.bel[1].items[0].ign(); const v1 = r(); assert.deepStrictEqual([v1.wk, v1.attN, v1.warns.length], [20, 3, 2], 'ignored in week 21 from week 20');
   v1.bel[1].items[0].fix(); assert.deepStrictEqual([r().wk, r().warns.length, r().bel[0].kop], [21, 1, 'Week 20, this week'], 'opens week 21, which keeps its ignore'); fresh(); }
 
 assert.deepStrictEqual(v0.days.map((d) => d.parts.map(state).join('+')), ['vast', 'voorstel', 'vast', 'vast', 'vast+voorstel', 'leeg', 'vast'], 'start states');
@@ -186,11 +186,7 @@ assert.ok(ID('wo.wod').hasUnder && !ID('wo.wod').ownOpen);
 ID('wo.wod').toggleOwn(); assert.ok(ID('wo.wod').ownOpen && ID('wo.wod').ownText.startsWith('3 x 8 min amrap'));
 ID('wo.wod').reject();
 ID('za.wod').togglePick(); ID('za.wod').eigen.find((e) => e.naam === 'The Nova').go();
-const off = r().warns.find((w) => w.title === 'Rope climb is off');
-assert.ok(off && off.fixLabel === 'Suggest ring rows');
-off.fix();
-assert.ok(ID('za.wod').isProp && ID('za.wod').propText.endsWith('1 ring rows'));
-assert.ok(!r().warns.some((w) => w.title === 'Rope climb is off'));
+assert.ok(!r().warns.some((w) => / is off$/.test(w.title)), 'a movement cannot be switched off, so a saved workout with rope climb brings no notice');
 
 // Rule 5: words.
 fresh();
@@ -334,7 +330,7 @@ r().acceptAll(); assert.ok(r().expOpen && !r().exProps && /Tuesday,8–15 GYM/.t
   assert.deepStrictEqual([r().bewOpen, r().bewGroepen.length], [false, 0], 'only while typing');
   ID('za.wod').edit(); assert.deepStrictEqual([r().bewOpen, r().bewGroepen.map((g) => g.naam)], [true, ['Weightlifting', 'Gymnastics', 'Monostructural']]);
   assert.deepStrictEqual([bm('burpees').cls, bm('push ups').cls, bm('push ups').n, bm('push ups').uitleg], ['bm', 'bm vol', 3, 'Monday, Thursday and Sunday']);
-  assert.ok(!bm('rope climb'), 'a movement switched off in Movements is not listed');
+  assert.ok(bm('rope climb') && bm('bar muscle ups'), 'every movement is listed');
   ID('za.wod').setDraft({ target: { value: '20 burpees', selectionStart: 10 } }); assert.deepStrictEqual([bm('burpees').cls, bm('burpees').n], ['bm een', 1], 'yellow while typing');
   ID('di.wod').edit(); ID('di.wod').setDraft({ target: { value: '10 burpees\n10 burpees', selectionStart: 5 } }); assert.deepStrictEqual([bm('burpees').cls, bm('burpees').uitleg], ['bm vol', 'Tuesday and Saturday'], 'red on a second day, the same day counts once');
   fresh();
@@ -466,14 +462,23 @@ console.log('week checks passed');
   console.log('wods checks passed');
 }
 {
-  const o = new (load('BewegingenNieuw.dc.html').C)(); const R = () => o.renderVals();
-  assert.deepStrictEqual([R().groups.map((g) => g.cat), R().cats.map((c) => c.label)], [['Weightlifting'], ['All', 'Weightlifting', 'Gymnastics', 'Monostructural']], 'opens on one of the three CrossFit modalities');
-  R().cats.find((c) => c.label === 'Monostructural').go();
-  const row = () => R().groups.find((g) => g.cat === 'Monostructural').rows.find((x) => x.naam === 'row');
-  row().flip();
-  assert.strictEqual(row().on, false);
-  assert.strictEqual(R().undoText, 'Row is off. In week 20 it is on Wednesday and Sunday, you get a notice there.');
-  R().undo(); assert.strictEqual(row().on, true);
+  const o = new (load('BewegingenNieuw.dc.html').C)(); const R = () => o.renderVals(), bb = load('BewegingenNieuw.dc.html').body;
+  const rij = (n) => R().groups.flatMap((g) => g.rows).find((x) => x.naam === n), val = (x) => ({ target: { value: x } }), groep = (c) => R().groups.find((g) => g.cat === c).rows.map((x) => x.naam);
+  // A word list: name, category, other spellings. Sorted, edited with the pencil, nothing to switch off.
+  assert.deepStrictEqual([R().groups.map((g) => g.cat), R().cats.map((c) => c.label), R().count], [['Weightlifting', 'Gymnastics', 'Monostructural'], ['All', 'Weightlifting', 'Gymnastics', 'Monostructural'], '90 movements']);
+  assert.ok(['{{r.les}}', 'Equipment', 'Substitute', 'Similar to', 'role="switch"'].every((t) => !bb.includes(t)), 'only name, category and spellings');
+  assert.deepStrictEqual(groep('Monostructural'), ['assault bike', 'double unders', 'jumping jacks', 'row', 'run', 'shuttle sprints', 'singles', 'ski'], 'alphabetical');
+  assert.ok(groep('Weightlifting').slice(0, 3).join() === 'back squat,barbell lunges,bench press');
+  rij('row').pick(); assert.ok(rij('row').open && bb.includes('aria-label="Edit {{x.naam}}"'), 'the pencil opens the window');
+  rij('row').on(); rij('row').setNaam(val('rowing')); rij('rowing').off(); assert.deepStrictEqual([R().undoText, groep('Monostructural').includes('rowing')], ['Name changed to rowing', true]);
+  rij('rowing').setNaam(val('run')); assert.deepStrictEqual([rij('run') && R().groups.flatMap((g) => g.rows).filter((x) => x.naam === 'run').some((x) => x.hasNaamFout)], [true], 'a name that exists gets a warning');
+  o.state = {}; rij('row').pick(); rij('row').setCat(val('Gymnastics')); assert.deepStrictEqual([R().undoText, groep('Gymnastics').includes('row')], ['row is now in Gymnastics', true]); R().undo();
+  if (!rij('row').open) rij('row').pick(); o.setState({ nv: 'erg' }); rij('row').addOok(); assert.deepStrictEqual([R().undoText, rij('row').ookT], ['“erg” now counts as row', 'rower, roeien, erg']);
+  o.setState({ nv: 'T2B' }); rij('row').addOok(); assert.strictEqual(rij('row').fout, '“T2B” already belongs to toes 2 bar.');
+  rij('row').weg(); assert.ok(!rij('row') && R().count === '89 movements'); R().undo(); assert.ok(rij('row'));
+  o.state = {}; R().nb.toggle(); assert.ok(R().nb.open); R().nb.setNaam(val('sled push')); R().nb.setCat(val('Monostructural')); o.setState({ nv: 'prowler' }); R().nb.addOok(); R().nb.voeg();
+  assert.deepStrictEqual([R().undoText, R().nb.open, groep('Monostructural').includes('sled push'), rij('sled push').ookT, R().count], ['sled push added to Monostructural', false, true, 'prowler', '91 movements']);
+  R().nb.toggle(); R().nb.setNaam(val('Back Squat')); R().nb.voeg(); assert.strictEqual(R().nb.fout, 'Back Squat already exists as back squat.');
   console.log('bewegingen checks passed');
 }
 
@@ -496,8 +501,8 @@ console.log('week checks passed');
   assert.strictEqual(W(24).blok, ''); assert.deepStrictEqual([W(52).blok, W(52).blokLine.endsWith('2 weeks later than planned')], ['retest', true]); assert.strictEqual(R().over, false);
   o.state = { skip: [20, 21, 25, 30] };
   assert.strictEqual(R().over, true); assert.ok(R().overText.startsWith('Pull-up cycle now runs to week 2 of 2027'));
-  assert.deepStrictEqual([R().cycChip, R().attN, R().attOpen, R().bel.map((g) => g.kop)], ['5 cycles in 2026', 5, false, ['The year', 'Week 20, this week', 'Week 21']]); R().toggleAtt(); assert.deepStrictEqual([R().attOpen, R().attLabel, R().attLeeg], [true, 'Notices, 5', false], 'the notices open from the bell');
-  R().bel[2].items[0].fix(); assert.strictEqual(o.state.wk, 21, 'Open week 21 tells the week which week to open'); assert.ok(load('JaarNieuw.dc.html').body.includes('aria-label="{{attLabel}}" title="Notices"'), 'the bell is in the header');
+  assert.deepStrictEqual([R().cycChip, R().attN, R().attOpen, R().bel.map((g) => g.kop)], ['5 cycles in 2026', 3, false, ['The year', 'Week 20, this week']]); R().toggleAtt(); assert.deepStrictEqual([R().attOpen, R().attLabel, R().attLeeg], [true, 'Notices, 3', false], 'the notices open from the bell');
+  R().bel[1].items[0].fix(); assert.deepStrictEqual([R().bel[1].items[0].fixLabel, o.state.wk], ['Open week 20', 20], 'Open week 20 tells the week which week to open'); assert.ok(load('JaarNieuw.dc.html').body.includes('aria-label="{{attLabel}}" title="Notices"'), 'the bell is in the header');
   {
   // A cycle with two classes a week takes the first two with room, never INT. The class the coach picked himself in week 20 wins.
   const B = new Function(fs.readFileSync(__dirname + '/plan-logic.js', 'utf8') + fs.readFileSync(__dirname + '/blok-logic.js', 'utf8') + ';return { BL, blokDagen, tplOf, typeVan, metKracht, DG };')(), pu = B.BL.find((x) => x.n === 'Pull-up cycle');
@@ -581,11 +586,11 @@ console.log('jaar checks passed');
 
   // Movements: spellings per movement, each with one owner.
   const b = new (load('BewegingenNieuw.dc.html').C)(), B = () => b.renderVals(), rij = (n) => { B().cats[0].go(); for (const g of B().groups) for (const x of g.rows) if (x.naam === n) return x; };
-  rij('toes 2 bar').pick(); assert.deepStrictEqual(B().p.ook.map((x) => x.t), ['T2B', 'TTB']);
-  const voeg = (t) => { B().p.setNv({ target: { value: t } }); B().p.addOok(); };
-  voeg('toes to rig'); assert.ok(B().p.ook.some((x) => x.t === 'toes to rig')); assert.strictEqual(B().p.nv, '');
-  voeg('HRPU'); assert.strictEqual(B().p.fout, '“HRPU” already belongs to push ups.'); voeg('Toes-2-bar'); assert.strictEqual(B().p.fout, '“Toes-2-bar” already counts as toes 2 bar.');
-  B().p.ook[0].weg(); assert.ok(!B().p.ook.some((x) => x.t === 'T2B')); B().undo(); assert.ok(B().p.ook.some((x) => x.t === 'T2B'));
+  rij('toes 2 bar').pick(); const P = () => rij('toes 2 bar'); assert.deepStrictEqual(P().ook.map((x) => x.t), ['T2B', 'TTB']);
+  const voeg = (t) => { P().setNv({ target: { value: t } }); P().addOok(); };
+  voeg('toes to rig'); assert.ok(P().ook.some((x) => x.t === 'toes to rig')); assert.strictEqual(P().nv, '');
+  voeg('HRPU'); assert.strictEqual(P().fout, '“HRPU” already belongs to push ups.'); voeg('Toes-2-bar'); assert.strictEqual(P().fout, '“Toes-2-bar” already counts as toes 2 bar.');
+  P().ook[0].weg(); assert.ok(!P().ook.some((x) => x.t === 'T2B')); B().undo(); assert.ok(P().ook.some((x) => x.t === 'T2B'));
   B().setQ({ target: { value: 'hrpu' } }); assert.deepStrictEqual(B().groups.map((g) => g.rows.map((x) => x.naam)), [['push ups']]);
   console.log('recognition checks passed');
 }

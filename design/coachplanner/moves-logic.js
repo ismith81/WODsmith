@@ -1,5 +1,5 @@
 // The coach's movements and how the coach writes them. Case, hyphens, spaces and plurals are normalised, so only real variants need an alias.
-// Row: [name, equipment, classes (r = regular, 5 = 50+, p = Powerlift, y = Oly, o = Ouder & kind), substitute 50+, on, times in the 48 schedules, spelling, variants]
+// Row: [name, equipment, classes it stood in in the 48 schedules (r regular, 5 50+, p Powerlift, y Oly, o Ouder & kind; not used, kept so the columns keep their place), substitute 50+, on, times in the 48 schedules, spelling, variants]
 // Movements in CrossFit's three modalities: weightlifting, gymnastics and monostructural.
 var MOVES = [
 ['Weightlifting', [

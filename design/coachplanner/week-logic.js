@@ -1,7 +1,5 @@
 var put0 = function (o, k, val) { var n = Object.assign({}, o); n[k] = val; return n; };
 var cap = function (x) { return x.charAt(0).toUpperCase() + x.slice(1); };
-// Movements switched off on the Movements screen, with their replacement.
-var OFF = Object.keys(ROW).filter(function (n) { return !ROW[n][4]; }).map(function (n) { return [n, ROW[n][3]]; });
 // Every week keeps its own state in s.weken; the open week lives in s itself, so an undo only touches the week on screen.
 var WK = ['c', 'p', 'plan', 'ign', 'last', 'les', 'delen'], K = WK.concat(['ken']), ken = s.ken || {}, wk = s.wk || NU;
 var slice = function () { var o = {}; WK.forEach(function (x) { o[x] = s[x]; }); return o; };
@@ -286,17 +284,6 @@ warns.push({ k: q.k, title: plekNaam(l) + ' is ' + now, text: 'The workout was m
 fix: function () { return { p: put(p, q.id, { i: nextI(q) }) }; }, ign: o });
 }
 });
-PARTS.forEach(function (q) {
-var cu = curOf(q);
-if (!cu.text || p[q.id] || !visible(q)) return;
-OFF.forEach(function (m) {
-var key = 'off:' + q.id + ':' + m[0];
-if (movesIn(cu.text, ken).indexOf(m[0]) < 0 || ign[key]) return;
-var o = {}; o[key] = true;
-warns.push({ k: q.k, title: cap(m[0]) + ' is off', text: 'You switched off ' + m[0] + ' in Movements. Substitute: ' + m[1] + '.', fixLabel: 'Suggest ' + m[1],
-fix: function () { return { p: put(p, q.id, asProp(cu, swapIn(cu.text, ken, function (x) { return x.naam === m[0]; }, schrijf(m[1])))) }; }, ign: o });
-});
-});
 var nW = warns.length;
 warns = warns.map(function (w) { return { k: w.k, title: w.title, text: w.text, fixLabel: w.fixLabel, ignKey: w.ign,
 fix: () => set(Object.assign(w.fix(), { menu: after(nW) })),
@@ -456,7 +443,7 @@ v.acceptAll = () => { var nc = Object.assign({}, c), nl = Object.assign({}, last
 // A movement counts once per day and a cycle does not count, as in rule 1. The coach can still type it; the colour only tells him.
 v.bewOpen = !!(editing && partOf(editing));
 v.bewHint = 'Yellow is on 1 day, red on ' + MAX_KEER + ' days or more, the most your rule allows. Cycles do not count.';
-v.bewGroepen = !v.bewOpen ? [] : MOVES.map(function (g) { return { naam: g[0], items: g[1].filter(function (r) { return r[4]; }).map(function (r) {
+v.bewGroepen = !v.bewOpen ? [] : MOVES.map(function (g) { return { naam: g[0], items: g[1].map(function (r) {
 var ks = perDag[r[0]] || [], n = ks.length;
 return { naam: r[0], n: n, heeft: n > 0, cls: n >= MAX_KEER ? 'bm vol' : n ? 'bm een' : 'bm', uitleg: n ? cap(dagen(ks)) : 'Not in this week yet' };
 }) }; });

@@ -23,6 +23,5 @@ v.filters[2].go();v=r();console.log(' jubileum',v.items.map(i=>i.naam).join(',')
 v.filters[4].go();v=r();v.items[0].pick();v=r();console.log(' kerst noText',v.noText);
 ({inst,r}=load('BewegingenNieuw.dc.html'));v=r();console.log(' bew',v.count,v.groups.map(g=>g.cat+g.n).join(','));
 v.setQ({target:{value:'squat'}});v=r();console.log(' zoek squat',v.groups.map(g=>g.cat+':'+g.rows.map(x=>x.naam).join('+')).join(' '));
-v.groups[0].rows[0].pick();v=r();console.log(' panel',v.panelOpen,v.p.title,v.p.cat,v.p.lessen.map(l=>l.naam+'='+l.on).join(','));
-v.p.lessen[1].flip();v=r();console.log(' 50+ aan',v.p.lessen[1].on);v.groups[0].rows[0].flip();v=r();console.log(' uit',v.count,v.groups[0].rows[0].cls);
-v.newMove();v=r();console.log(' nieuw',v.p.title,v.p.cat,v.p.lijkt);
+v.groups[0].rows[0].pick();v=r();console.log(' open',v.groups[0].rows[0].naam,v.groups[0].rows[0].open,v.groups[0].rows[0].cat,v.groups[0].rows[0].ookT);
+v.nb.toggle();v=r();console.log(' nieuw',v.nb.open,v.nb.cat);
