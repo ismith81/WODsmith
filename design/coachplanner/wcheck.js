@@ -472,18 +472,14 @@ console.log('week checks passed');
   assert.strictEqual(W(23).blok, 'end, 1 week later');
   assert.strictEqual(W(24).blok, '8-8-8-8-8 to 2-2-2-2-2'); assert.ok(W(24).mark);
   assert.strictEqual(W(34).blok, 'retest, 1 week later'); assert.strictEqual(W(51).blok, 'retest, 1 week later');
-  W(22).toggleMenu(); assert.strictEqual(W(22).unskipLabel, 'Count as cycle week anyway');
-  W(22).unskip();
+  assert.ok(!('toggleMenu' in W(20)) && !load('JaarNieuw.dc.html').body.includes('Skip cycle week'), 'a week row has no menu, a click opens the week');
+  // The year only draws what the week decided: a skipped week, or a closed day counted as cycle week anyway.
+  o.state = { force: [22] };
   assert.strictEqual(W(22).blok, ''); assert.strictEqual(W(33).blok, 'retest'); assert.strictEqual(W(23).blok, '8-8-8-8-8 to 2-2-2-2-2');
-  R().undo(); assert.strictEqual(W(22).blok, 'skipped, Whit Monday');
-  W(20).toggleMenu(); assert.ok(W(20).menuOpen && W(20).canSkip);
-  W(20).skip();
-  assert.strictEqual(R().undoText, 'Week 20 skipped. Accessory now runs to week 24, the cycles after it move along.');
-  assert.strictEqual(W(20).blok, 'skipped'); assert.strictEqual(W(20).unskipLabel, 'Put cycle week back');
+  o.state = { skip: [20] };
+  assert.strictEqual(W(20).blok, 'skipped');
   assert.strictEqual(W(24).blok, 'end, 2 weeks later'); assert.strictEqual(W(52).blok, 'retest, 2 weeks later'); assert.strictEqual(R().over, false);
-  W(20).unskip(); assert.strictEqual(W(51).blok, 'retest, 1 week later');
-  assert.strictEqual(W(53).noBlock, true, 'no block in week 53');
-  for (const n of [20, 21, 25, 30]) { W(n).skip(); }
+  o.state = { skip: [20, 21, 25, 30] };
   assert.strictEqual(R().over, true); assert.ok(R().overText.startsWith('Pull-up cycle now runs to week 2 of 2027'));
   assert.deepStrictEqual([R().cycChip, R().attN, R().attOpen], ['5 cycles in 2026', 1, false]); R().toggleAtt(); assert.strictEqual(R().attOpen, true, 'the notice opens from the chip');
   {

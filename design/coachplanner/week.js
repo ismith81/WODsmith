@@ -1,7 +1,7 @@
 // Builds WeekNieuw from one model: the week is rows of places, a place holds one lesson, and a lesson has a type and one or more parts. Every row has the same markup and the same actions.
 const fs = require('fs');
 const path = require('path');
-const { viewTabs, pubStatus, rechts, exportDlg, DLGCSS, kiezer, KIESCSS, page, I, P, askBox, sugList, vetKnop } = require('./build.js');
+const { viewTabs, SUB, pubStatus, rechts, exportDlg, DLGCSS, kiezer, KIESCSS, page, I, P, askBox, sugList, vetKnop } = require('./build.js');
 
 Object.assign(P, {
   pencil: '<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/>',
@@ -168,9 +168,9 @@ ${pubStatus}
 <sc-if value="{{nietNu}}" hint-placeholder-val="{{ false }}"><button class="b g" onClick="{{naarNu}}">This week</button></sc-if>
 ${rechts}
 </div>
-<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
-<sc-if value="{{hasBlokChip}}" hint-placeholder-val="{{ true }}"><a class="ch" href="OpzetNieuw.dc.html#cycles">{{blokChip}}</a></sc-if>
-<a class="ch" href="OpzetNieuw.dc.html#rotation">{{rotChip}}</a>
+<div style="${SUB}">
+<sc-if value="{{hasBlokChip}}" hint-placeholder-val="{{ true }}"><span style="display: inline-flex; gap: 8px"><span>{{blokChip}}</span><span aria-hidden="true" style="color: var(--tx3)">·</span></span></sc-if>
+<span>{{rotChip}}</span>
 <sc-if value="{{attShow}}" hint-placeholder-val="{{ true }}">
 <div style="position: relative">
 <button class="ch" aria-expanded="{{attOpen}}" onClick="{{toggleAtt}}"><span class="bdg">{{attN}}</span>Notices</button>

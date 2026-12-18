@@ -41,7 +41,7 @@ h1{margin:0;font-size:22px;line-height:28px;font-weight:400}h2{margin:0;font-siz
 .dlgw{position:fixed;inset:0;z-index:25;display:flex;align-items:center;justify-content:center;padding:24px;background:var(--scr)}.dlg.pop{position:static;border-radius:28px;box-sizing:border-box;max-height:100%;overflow:auto;padding:24px;gap:16px;outline:none}.dlg.pop>*{flex-shrink:0}.dh2{display:flex;align-items:center;gap:8px}.msg{font-size:14px;color:var(--tx2)}.xc{display:block;width:100%;box-sizing:border-box;border:1px solid var(--ln2);border-radius:4px;background:transparent;color:var(--tx);resize:vertical;padding:8px;font:400 12px/18px ui-monospace,Consolas,monospace}.xl table{border-collapse:collapse;width:100%;font-size:14px;line-height:20px}.xl :is(th,td){border:1px solid var(--ln);padding:4px 8px;text-align:left;vertical-align:top;white-space:pre-line}.xl th{font-weight:500;color:var(--tx2);background:var(--sf2)}.xt{display:flex;flex-wrap:wrap;gap:2px;border-top:1px solid var(--ln2)}.xt span{padding:4px 12px;border-radius:0 0 6px 6px;font-size:12px;color:var(--tx2)}.xt .on{background:var(--sc);color:var(--onsc);font-weight:500}.wk{display:flex;align-items:center;gap:8px;height:28px;padding:0 8px;border-radius:8px;font-size:12px}.app a.wk{color:var(--tx)}.app a.wk:hover{background:var(--hv);color:var(--tx)}.app a.wk.nu{background:var(--sc);color:var(--onsc);font-weight:500}
 .sq{width:20px;height:20px;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;flex-shrink:0}.evd{width:6px;height:6px;border-radius:50%;background:var(--sf)}
 .bk{position:relative;width:6px;height:28px;margin-left:6px;flex-shrink:0}.bar{position:absolute;left:1px;width:4px;background:var(--tx3)}.mk{position:absolute;left:-2px;top:9px;width:10px;height:10px;border-radius:50%;background:var(--sf);box-shadow:inset 0 0 0 2px var(--tx3)}
-.rm{opacity:0}.app div:hover>.rm,.rm:focus-visible,.rm[aria-expanded="true"]{opacity:1}@media (pointer:coarse){.rm{opacity:1}}.dot{width:6px;height:6px;border-radius:50%;background:var(--atd);display:inline-block}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--atd);display:inline-block}
 </style>
 </helmet>
 <div class="{{rootCls}}" tabindex="-1" style="outline: none" onClick="{{rootClick}}" onKeyDown="{{rootKey}}">
@@ -78,9 +78,8 @@ h1{margin:0;font-size:22px;line-height:28px;font-weight:400}h2{margin:0;font-siz
 <button class="ib" aria-label="Export" title="Export" onClick="{{openExp}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg></button>
 </div>
 </div>
-<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
-<a class="ch" href="OpzetNieuw.dc.html#cycles">{{cycChip}}</a>
-<a class="ch" href="OpzetNieuw.dc.html#rotation">Rotation of 12 weeks</a>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 34px; font-size: 14px; line-height: 20px; color: var(--tx2)">
+<span>{{cycChip}}</span><span aria-hidden="true" style="color: var(--tx3)">·</span><span>Rotation of 12 weeks</span>
 <sc-if value="{{over}}" hint-placeholder-val="{{ false }}">
 <div style="position: relative">
 <button class="ch" aria-expanded="{{attOpen}}" onClick="{{toggleAtt}}"><span class="bdg">{{attN}}</span>Notices</button>
@@ -93,28 +92,17 @@ h1{margin:0;font-size:22px;line-height:28px;font-weight:400}h2{margin:0;font-siz
 <sc-for list="{{cols}}" as="col" hint-placeholder-count="3">
 <div style="flex: 1 1 340px; min-width: 0; display: flex; flex-direction: column">
 <div style="display: flex; align-items: center; gap: 8px; height: 28px; padding: 0 8px; font-size: 12px; font-weight: 500; color: var(--tx3)">
-<span style="width: 72px">Week</span><span style="width: 12px"></span>
+<span style="width: 72px">Week</span>
 <span style="display: flex; gap: 4px" aria-hidden="true"><span style="width: 20px; text-align: center">M</span><span style="width: 20px; text-align: center">T</span><span style="width: 20px; text-align: center">W</span><span style="width: 20px; text-align: center">T</span><span style="width: 20px; text-align: center">F</span><span style="width: 20px; text-align: center">S</span><span style="width: 20px; text-align: center">S</span></span>
 <span style="padding-left: 14px">Cycle</span>
 </div>
 <sc-for list="{{col.weeks}}" as="w" hint-placeholder-count="18">
 <div style="position: relative" onMouseEnter="{{w.enter}}" onMouseLeave="{{w.leave}}">
 <a class="{{w.cls}}" href="WeekNieuw.dc.html" aria-label="{{w.aria}}">
-<span style="width: 72px; display: flex; gap: 8px; flex-shrink: 0"><span style="width: 18px; text-align: right; color: var(--tx3)">{{w.nr}}</span><span>{{w.date}}</span></span>
-<span style="width: 12px; display: inline-flex; flex-shrink: 0; color: var(--tx3)" aria-hidden="true"><sc-if value="{{w.pub}}" hint-placeholder-val="{{ false }}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></sc-if></span>
-<span style="display: flex; gap: 4px" aria-hidden="true"><sc-for list="{{w.cells}}" as="c" hint-placeholder-count="7"><span class="sq" style="background: {{c.bg}}; box-shadow: {{c.sh}}"><sc-if value="{{c.ev}}" hint-placeholder-val="{{ false }}"><span class="evd"></span></sc-if></span></sc-for></span>
+<span style="width: 72px; display: flex; gap: 8px; flex-shrink: 0"><span style="width: 18px; text-align: right; color: var(--tx3)">{{w.nr}}</span><span>{{w.date}}</span></span><span style="display: flex; gap: 4px" aria-hidden="true"><sc-for list="{{w.cells}}" as="c" hint-placeholder-count="7"><span class="sq" style="background: {{c.bg}}; box-shadow: {{c.sh}}"><sc-if value="{{c.ev}}" hint-placeholder-val="{{ false }}"><span class="evd"></span></sc-if></span></sc-for></span>
 <span class="bk" aria-hidden="true"><span class="bar" style="display: block; {{w.bar}}"></span><sc-if value="{{w.mark}}" hint-placeholder-val="{{ false }}"><span class="mk"></span></sc-if></span>
-<span style="min-width: 0; font-size: 12px; color: {{w.blokCol}}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 28px">{{w.blok}}</span>
+<span style="min-width: 0; font-size: 12px; color: {{w.blokCol}}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 8px">{{w.blok}}</span>
 </a>
-<sc-if value="{{toonPlan}}" hint-placeholder-val="{{ true }}"><button class="ib rm" style="position: absolute; right: 2px; top: 0; width: 28px; height: 28px" aria-label="{{w.menuLabel}}" aria-expanded="{{w.menuOpen}}" onClick="{{w.toggleMenu}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></button></sc-if>
-<sc-if value="{{w.menuOpen}}" hint-placeholder-val="{{ false }}"><div class="pop" style="top: 30px; width: 260px">
-<sc-if value="{{w.canSkip}}" hint-placeholder-val="{{ false }}"><button class="mi" onClick="{{w.skip}}">Skip cycle week</button></sc-if>
-<sc-if value="{{w.skipped}}" hint-placeholder-val="{{ false }}"><button class="mi" onClick="{{w.unskip}}">{{w.unskipLabel}}</button></sc-if>
-<sc-if value="{{w.noBlock}}" hint-placeholder-val="{{ true }}"><button class="mi off" aria-disabled="true">Skip cycle week</button></sc-if>
-<a class="mi" href="WeekNieuw.dc.html">Open week</a>
-<div style="height: 1px; background: var(--ln); margin: 4px 0"></div>
-<div style="padding: 4px 10px 6px; font-size: 12px; line-height: 16px; color: var(--tx3)">{{w.menuNote}}</div>
-</div></sc-if>
 <sc-if value="{{w.hov}}" hint-placeholder-val="{{ false }}">
 <div class="pop" style="top: 100%; left: 80px; right: auto; width: 250px; padding: 10px 12px; gap: 2px; pointer-events: none">
 <div style="font-weight: 500; font-size: 14px">{{w.title}}</div>
@@ -402,18 +390,10 @@ blokLine = o.x.n + ', week ' + o.i + ' of ' + o.need + (tst ? ', ' + tst : '');
 }
 var oo = occ[n], cyc = !oo ? '' : oo.gap ? oo.x.n + ', skipped' : oo.x.n + ', week ' + oo.i + ' of ' + oo.need;
 exr.forEach(function (r) { r.push(cyc); }); bladen.push({ wk: n, rijen: exr });
-var inBlock = !!o && !o.gap, after = inBlock ? layout(skip.concat([n]), force) : null;
-var skipText = inBlock ? 'Week ' + n + ' skipped. ' + o.x.n + ' now runs to week ' + wkNr(endOf(after, o.x)) + (after.blocks.some(function (b, j) { return b.x !== o.x && b.nz !== L.blocks[j].nz; }) ? ', the cycles after it move along.' : '.') : '';
 weeks.push({
 nr: n, date: d.getDate() + ' ' + MND[d.getMonth()], cls: n === 20 ? 'wk nu' : 'wk', tk: tk, tb: { in: !!oo && !oo.gap, naam: oo && !oo.gap && oo.i === 1 ? oo.x.n : '' },
 aria: 'Open week ' + n + ', ' + d.getDate() + ' ' + MND[d.getMonth()] + (isPub(n) ? ', published' : zicht ? ', not published' : ''), pub: isPub(n),
-cells: cells, bar: bar, mark: mark, blok: blok, blokCol: blokCol, blokLine: blokLine, hov: hov === n && menu !== 'wk:' + n,
-menuLabel: 'Actions for week ' + n, menuOpen: menu === 'wk:' + n, toggleMenu: toggle('wk:' + n),
-canSkip: inBlock, skipped: !!o && !!o.gap, noBlock: !o,
-skip: (function (k, txt) { return () => act(txt, { skip: skip.concat([k]) }, ['skip', 'force']); })(n, skipText),
-unskipLabel: o && o.why ? 'Count as cycle week anyway' : 'Put cycle week back',
-unskip: (function (k, auto) { return () => act('Week ' + k + ' is a cycle week again', auto ? { force: force.concat([k]) } : { skip: skip.filter(function (x) { return x !== k; }) }, ['skip', 'force']); })(n, !!(o && o.why)),
-menuNote: inBlock ? 'The cycle moves up a week, including the ' + (testVan(o.x, o.need) || 'end') + '. Cycles after it move along if they would overlap.' : o && o.why ? o.why.name + ' falls on a class of this cycle (' + o.why.dag + '). That is why the cycle moves up.' : o ? 'If you put the week back, the cycle runs as planned again.' : 'No cycle runs in this week.',
+cells: cells, bar: bar, mark: mark, blok: blok, blokCol: blokCol, blokLine: blokLine, hov: hov === n,
 title: 'Week ' + n + ' \u00b7 ' + d.getDate() + ' ' + MND[d.getMonth()] + ' \u2013 ' + e.getDate() + ' ' + MND[e.getMonth()],
 lines: lines,
 enter: (function (k) { return () => set({ hov: k }); })(n), leave: () => set({ hov: null })

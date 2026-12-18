@@ -102,9 +102,9 @@ h1{margin:0;font-size:22px;line-height:28px;font-weight:400}h2{margin:0;font-siz
 <button class="ib" aria-label="Export" title="Export" onClick="{{openExp}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg></button>
 </div>
 </div>
-<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
-<sc-if value="{{hasBlokChip}}" hint-placeholder-val="{{ true }}"><a class="ch" href="OpzetNieuw.dc.html#cycles">{{blokChip}}</a></sc-if>
-<a class="ch" href="OpzetNieuw.dc.html#rotation">{{rotChip}}</a>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 34px; font-size: 14px; line-height: 20px; color: var(--tx2)">
+<sc-if value="{{hasBlokChip}}" hint-placeholder-val="{{ true }}"><span style="display: inline-flex; gap: 8px"><span>{{blokChip}}</span><span aria-hidden="true" style="color: var(--tx3)">·</span></span></sc-if>
+<span>{{rotChip}}</span>
 <sc-if value="{{attShow}}" hint-placeholder-val="{{ true }}">
 <div style="position: relative">
 <button class="ch" aria-expanded="{{attOpen}}" onClick="{{toggleAtt}}"><span class="bdg">{{attN}}</span>Notices</button>

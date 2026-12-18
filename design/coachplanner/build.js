@@ -75,6 +75,8 @@ const TABS = [['week', 'WeekNieuw', 'Schedule'], ['opzet', 'OpzetNieuw', 'Setup'
 const RAIL = { JaarNieuw: 'WeekNieuw', WodsNieuw: 'OpzetNieuw', BewegingenNieuw: 'OpzetNieuw' };
 // Week and Year are two views of the schedule: tabs on a fixed place, left of the title.
 const viewTabs = (jaar) => `<nav class="tabs" aria-label="View"><a${jaar ? ' href="WeekNieuw.dc.html"' : ' class="on" aria-current="page"'}>Week</a><a${jaar ? ' class="on" aria-current="page"' : ' href="JaarNieuw.dc.html"'}>Year</a></nav>`;
+// The line under the title: plain text that says where the week or year stands, with Notices as the only control. The height holds a chip, so the content starts at the same place in both views.
+const SUB = 'display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 34px; font-size: 14px; line-height: 20px; color: var(--tx2)';
 // One publish block for Week and Year: the status next to the title, and on the right the version on screen and the one filled button of the screen.
 const pubStatus = '<span role="status" style="font-size: 14px; color: var(--tx2)">{{pubText}}</span>';
 const pubBlok = `<sc-if value="{{pubKan}}" hint-placeholder-val="{{ true }}"><button class="b p" onClick="{{publiceer}}">${I('send', 14)}{{pubKnop}}</button></sc-if>
@@ -242,7 +244,7 @@ page('JaarNieuw', 'Year view', 820,
   `${DLGCSS}.wk{display:flex;align-items:center;gap:8px;height:28px;padding:0 8px;border-radius:8px;font-size:12px}.app a.wk{color:var(--tx)}.app a.wk:hover{background:var(--hv);color:var(--tx)}.app a.wk.nu{background:var(--sc);color:var(--onsc);font-weight:500}
 .sq{width:20px;height:20px;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;flex-shrink:0}.evd{width:6px;height:6px;border-radius:50%;background:var(--sf)}
 .bk{position:relative;width:6px;height:28px;margin-left:6px;flex-shrink:0}.bar{position:absolute;left:1px;width:4px;background:var(--tx3)}.mk{position:absolute;left:-2px;top:9px;width:10px;height:10px;border-radius:50%;background:var(--sf);box-shadow:inset 0 0 0 2px var(--tx3)}
-.rm{opacity:0}.app div:hover>.rm,.rm:focus-visible,.rm[aria-expanded="true"]{opacity:1}@media (pointer:coarse){.rm{opacity:1}}.dot{width:6px;height:6px;border-radius:50%;background:var(--atd);display:inline-block}`,
+.dot{width:6px;height:6px;border-radius:50%;background:var(--atd);display:inline-block}`,
   `<main style="box-sizing: border-box; padding: 16px 16px 32px 8px; display: flex; flex-direction: column; gap: 12px">
 <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
 ${viewTabs(true)}
@@ -250,9 +252,8 @@ ${viewTabs(true)}
 ${pubStatus}
 ${rechts}
 </div>
-<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
-<a class="ch" href="OpzetNieuw.dc.html#cycles">{{cycChip}}</a>
-<a class="ch" href="OpzetNieuw.dc.html#rotation">Rotation of 12 weeks</a>
+<div style="${SUB}">
+<span>{{cycChip}}</span><span aria-hidden="true" style="color: var(--tx3)">·</span><span>Rotation of 12 weeks</span>
 <sc-if value="{{over}}" hint-placeholder-val="{{ false }}">
 <div style="position: relative">
 <button class="ch" aria-expanded="{{attOpen}}" onClick="{{toggleAtt}}"><span class="bdg">{{attN}}</span>Notices</button>
@@ -265,28 +266,17 @@ ${rechts}
 <sc-for list="{{cols}}" as="col" hint-placeholder-count="3">
 <div style="flex: 1 1 340px; min-width: 0; display: flex; flex-direction: column">
 <div style="display: flex; align-items: center; gap: 8px; height: 28px; padding: 0 8px; font-size: 12px; font-weight: 500; color: var(--tx3)">
-<span style="width: 72px">Week</span><span style="width: 12px"></span>
+<span style="width: 72px">Week</span>
 <span style="display: flex; gap: 4px" aria-hidden="true"><span style="width: 20px; text-align: center">M</span><span style="width: 20px; text-align: center">T</span><span style="width: 20px; text-align: center">W</span><span style="width: 20px; text-align: center">T</span><span style="width: 20px; text-align: center">F</span><span style="width: 20px; text-align: center">S</span><span style="width: 20px; text-align: center">S</span></span>
 <span style="padding-left: 14px">Cycle</span>
 </div>
 <sc-for list="{{col.weeks}}" as="w" hint-placeholder-count="18">
 <div style="position: relative" onMouseEnter="{{w.enter}}" onMouseLeave="{{w.leave}}">
 <a class="{{w.cls}}" href="WeekNieuw.dc.html" aria-label="{{w.aria}}">
-<span style="width: 72px; display: flex; gap: 8px; flex-shrink: 0"><span style="width: 18px; text-align: right; color: var(--tx3)">{{w.nr}}</span><span>{{w.date}}</span></span>
-<span style="width: 12px; display: inline-flex; flex-shrink: 0; color: var(--tx3)" aria-hidden="true"><sc-if value="{{w.pub}}" hint-placeholder-val="{{ false }}">${I('check', 12)}</sc-if></span>
-<span style="display: flex; gap: 4px" aria-hidden="true"><sc-for list="{{w.cells}}" as="c" hint-placeholder-count="7"><span class="sq" style="background: {{c.bg}}; box-shadow: {{c.sh}}"><sc-if value="{{c.ev}}" hint-placeholder-val="{{ false }}"><span class="evd"></span></sc-if></span></sc-for></span>
+<span style="width: 72px; display: flex; gap: 8px; flex-shrink: 0"><span style="width: 18px; text-align: right; color: var(--tx3)">{{w.nr}}</span><span>{{w.date}}</span></span><span style="display: flex; gap: 4px" aria-hidden="true"><sc-for list="{{w.cells}}" as="c" hint-placeholder-count="7"><span class="sq" style="background: {{c.bg}}; box-shadow: {{c.sh}}"><sc-if value="{{c.ev}}" hint-placeholder-val="{{ false }}"><span class="evd"></span></sc-if></span></sc-for></span>
 <span class="bk" aria-hidden="true"><span class="bar" style="display: block; {{w.bar}}"></span><sc-if value="{{w.mark}}" hint-placeholder-val="{{ false }}"><span class="mk"></span></sc-if></span>
-<span style="min-width: 0; font-size: 12px; color: {{w.blokCol}}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 28px">{{w.blok}}</span>
+<span style="min-width: 0; font-size: 12px; color: {{w.blokCol}}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 8px">{{w.blok}}</span>
 </a>
-<sc-if value="{{toonPlan}}" hint-placeholder-val="{{ true }}"><button class="ib rm" style="position: absolute; right: 2px; top: 0; width: 28px; height: 28px" aria-label="{{w.menuLabel}}" aria-expanded="{{w.menuOpen}}" onClick="{{w.toggleMenu}}">${I('more', 14)}</button></sc-if>
-<sc-if value="{{w.menuOpen}}" hint-placeholder-val="{{ false }}"><div class="pop" style="top: 30px; width: 260px">
-<sc-if value="{{w.canSkip}}" hint-placeholder-val="{{ false }}"><button class="mi" onClick="{{w.skip}}">Skip cycle week</button></sc-if>
-<sc-if value="{{w.skipped}}" hint-placeholder-val="{{ false }}"><button class="mi" onClick="{{w.unskip}}">{{w.unskipLabel}}</button></sc-if>
-<sc-if value="{{w.noBlock}}" hint-placeholder-val="{{ true }}"><button class="mi off" aria-disabled="true">Skip cycle week</button></sc-if>
-<a class="mi" href="WeekNieuw.dc.html">Open week</a>
-<div style="height: 1px; background: var(--ln); margin: 4px 0"></div>
-<div style="padding: 4px 10px 6px; font-size: 12px; line-height: 16px; color: var(--tx3)">{{w.menuNote}}</div>
-</div></sc-if>
 <sc-if value="{{w.hov}}" hint-placeholder-val="{{ false }}">
 <div class="pop" style="top: 100%; left: 80px; right: auto; width: 250px; padding: 10px 12px; gap: 2px; pointer-events: none">
 <div style="font-weight: 500; font-size: 14px">{{w.title}}</div>
@@ -347,18 +337,10 @@ blokLine = o.x.n + ', week ' + o.i + ' of ' + o.need + (tst ? ', ' + tst : '');
 }
 var oo = occ[n], cyc = !oo ? '' : oo.gap ? oo.x.n + ', skipped' : oo.x.n + ', week ' + oo.i + ' of ' + oo.need;
 exr.forEach(function (r) { r.push(cyc); }); bladen.push({ wk: n, rijen: exr });
-var inBlock = !!o && !o.gap, after = inBlock ? layout(skip.concat([n]), force) : null;
-var skipText = inBlock ? 'Week ' + n + ' skipped. ' + o.x.n + ' now runs to week ' + wkNr(endOf(after, o.x)) + (after.blocks.some(function (b, j) { return b.x !== o.x && b.nz !== L.blocks[j].nz; }) ? ', the cycles after it move along.' : '.') : '';
 weeks.push({
 nr: n, date: d.getDate() + ' ' + MND[d.getMonth()], cls: n === 20 ? 'wk nu' : 'wk', tk: tk, tb: { in: !!oo && !oo.gap, naam: oo && !oo.gap && oo.i === 1 ? oo.x.n : '' },
 aria: 'Open week ' + n + ', ' + d.getDate() + ' ' + MND[d.getMonth()] + (isPub(n) ? ', published' : zicht ? ', not published' : ''), pub: isPub(n),
-cells: cells, bar: bar, mark: mark, blok: blok, blokCol: blokCol, blokLine: blokLine, hov: hov === n && menu !== 'wk:' + n,
-menuLabel: 'Actions for week ' + n, menuOpen: menu === 'wk:' + n, toggleMenu: toggle('wk:' + n),
-canSkip: inBlock, skipped: !!o && !!o.gap, noBlock: !o,
-skip: (function (k, txt) { return () => act(txt, { skip: skip.concat([k]) }, ['skip', 'force']); })(n, skipText),
-unskipLabel: o && o.why ? 'Count as cycle week anyway' : 'Put cycle week back',
-unskip: (function (k, auto) { return () => act('Week ' + k + ' is a cycle week again', auto ? { force: force.concat([k]) } : { skip: skip.filter(function (x) { return x !== k; }) }, ['skip', 'force']); })(n, !!(o && o.why)),
-menuNote: inBlock ? 'The cycle moves up a week, including the ' + (testVan(o.x, o.need) || 'end') + '. Cycles after it move along if they would overlap.' : o && o.why ? o.why.name + ' falls on a class of this cycle (' + o.why.dag + '). That is why the cycle moves up.' : o ? 'If you put the week back, the cycle runs as planned again.' : 'No cycle runs in this week.',
+cells: cells, bar: bar, mark: mark, blok: blok, blokCol: blokCol, blokLine: blokLine, hov: hov === n,
 title: 'Week ' + n + ' \\u00b7 ' + d.getDate() + ' ' + MND[d.getMonth()] + ' \\u2013 ' + e.getDate() + ' ' + MND[e.getMonth()],
 lines: lines,
 enter: (function (k) { return () => set({ hov: k }); })(n), leave: () => set({ hov: null })
@@ -463,7 +445,7 @@ ${[['Ascension Day', 'Saved workout', 'MURPH', 'Every year'], ['24 December', 'S
 </table>
 </div>
 <sc-if value="{{blk.open}}" hint-placeholder-val="{{ true }}"><button class="b g" style="align-self: flex-start; margin-left: -10px" onClick="{{blk.regel}}">${I('plus', 14)}Week</button></sc-if>
-<div class="hint">Each row is one week. Write a test or retest in the row of that week. Days are the classes of the cycle in that week. If you skip a cycle week in the week or the year, or a cycle day falls on a closed day, the cycle moves up a week. Cycles after it move along if they would overlap.</div>
+<div class="hint">Each row is one week. Write a test or retest in the row of that week. Days are the classes of the cycle in that week. If you skip a cycle week in the week, or a cycle day falls on a closed day, the cycle moves up a week. Cycles after it move along if they would overlap.</div>
 </div>
 </div>
 </sc-if>
@@ -802,4 +784,4 @@ setNaam: setF('naam'), setCat: setF('cat'), setMat: setF('mat'), setLijkt: setF(
 lessen: [R, F, PL, OL, OK].map(function (n) { var on = les.indexOf(n) >= 0; return { naam: n, on: on, flip: () => { var o = Object.assign({}, ed); o[m] = Object.assign({}, e, { les: on ? les.filter(function (x) { return x !== n; }) : les.concat([n]) }); act((val('naam') || 'Movement') + (on ? ' no longer in ' : ' now also in ') + n, { ed: o }, ['ed']); } }; }) };`);
 
 console.log('built');
-module.exports = { viewTabs, pubStatus, rechts, exportDlg, DLGCSS, kiezer, KIESCSS, page, I, P, askBox, sugList, vetKnop };
+module.exports = { viewTabs, SUB, pubStatus, rechts, exportDlg, DLGCSS, kiezer, KIESCSS, page, I, P, askBox, sugList, vetKnop };
