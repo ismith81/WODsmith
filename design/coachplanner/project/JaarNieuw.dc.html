@@ -1,151 +1,114 @@
 <!doctype html>
-<html lang="nl">
+<html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Jaarplanner, nieuwe stijl</title>
+<title>Year view</title>
 <script src="./support.js"></script>
 </head>
 <body>
 <x-dc>
 <helmet>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 body{margin:0}
-.lt{--bg:#F7F7F8;--sf:#FFFFFF;--ln:#E7E7EA;--ln2:#D4D4D8;--tx:#18181B;--tx2:#52525B;--tx3:#71717A;--hv:#F2F2F4;--fc:#2563EB;--pr:#4F46E5;--prbg:#F5F5FF;--at:#B45309;--atd:#F59E0B;--kort:#22A55A;--lang:#C026D3;--int:#0891B2;--wk:#71717A;--k5:#2563EB;--k6:#DC2626;--k7:#854D0E;--k8:#EC4899;--k9:#14532D;--k10:#18181B;--btn:#18181B;--btx:#FFFFFF;--sh:0 8px 24px rgba(0,0,0,.08),0 0 0 1px #E7E7EA}
-.dk{color-scheme: dark; --bg:#0F0F11;--sf:#17171A;--ln:#2A2A30;--ln2:#3A3A42;--tx:#EDEDEF;--tx2:#A1A1AA;--tx3:#8B8B94;--hv:#1F1F23;--fc:#60A5FA;--pr:#A5B4FC;--prbg:#1E1B3A;--at:#FBBF24;--atd:#FBBF24;--kort:#4ADE80;--lang:#E879F9;--int:#22D3EE;--wk:#A1A1AA;--k5:#60A5FA;--k6:#F87171;--k7:#B4762F;--k8:#FBCFE8;--k9:#15803D;--k10:#FFFFFF;--btn:#EDEDEF;--btx:#17171A;--sh:0 8px 24px rgba(0,0,0,.5),0 0 0 1px #2A2A30}
-.app{background:var(--bg);color:var(--tx);font:400 14px/20px Inter,system-ui,sans-serif;min-height:820px;font-variant-numeric:tabular-nums}.app a{color:var(--tx2);text-decoration:none}.app a:hover{color:var(--tx)}
-.tab{display:inline-flex;align-items:center;gap:6px;height:48px;padding:0 10px;font-weight:500;font-size:14px}.app a.tab.on{color:var(--tx);box-shadow:inset 0 -2px 0 var(--tx)}
-.ib{width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:6px;background:transparent;color:var(--tx2);cursor:pointer;flex-shrink:0}.ib:hover{background:var(--hv);color:var(--tx)}
-.b{height:32px;padding:0 10px;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--ln2);border-radius:6px;background:var(--sf);color:var(--tx);font:500 13px Inter,sans-serif;cursor:pointer;white-space:nowrap}.b:hover{background:var(--hv)}.b.p{background:var(--btn);border-color:var(--btn);color:var(--btx)}.b.g{border-color:transparent;background:transparent;color:var(--tx2)}.b.g:hover{background:var(--hv);color:var(--tx)}
+.lt{--bg:#F9F9FF;--sf:#EDEDF4;--sf2:#E7E8EE;--ln:#C4C6D0;--ln2:#74777F;--tx:#191C20;--tx2:#44474E;--tx3:#44474E;--fc:#415F91;--btn:#415F91;--btx:#FFFFFF;--pc:#D6E3FF;--onpc:#284777;--sc:#DAE2F9;--onsc:#3E4759;--inv:#2E3036;--oninv:#F0F0F7;--scr:rgba(0,0,0,.32);--hv:color-mix(in srgb,var(--tx) 8%,transparent);--sh:0 1px 2px rgba(0,0,0,.3),0 2px 6px 2px rgba(0,0,0,.15);--pr:#284777;--prbg:#D6E3FF;--at:#A04A08;--atd:#F59E0B;--kort:#22A55A;--lang:#C026D3;--int:#0891B2;--wk:#71717A;--k5:#2563EB;--k6:#DC2626;--k7:#854D0E;--k8:#EC4899;--k9:#14532D;--k10:#18181B}
+.dk{color-scheme: dark; --bg:#111318;--sf:#1D2024;--sf2:#282A2F;--ln:#44474E;--ln2:#8E9099;--tx:#E2E2E9;--tx2:#C4C6D0;--tx3:#C4C6D0;--fc:#AAC7FF;--btn:#AAC7FF;--btx:#0A305F;--pc:#284777;--onpc:#D6E3FF;--sc:#3E4759;--onsc:#DAE2F9;--inv:#E2E2E9;--oninv:#2E3036;--scr:rgba(0,0,0,.5);--hv:color-mix(in srgb,var(--tx) 8%,transparent);--sh:0 1px 2px rgba(0,0,0,.3),0 2px 6px 2px rgba(0,0,0,.15);--pr:#D6E3FF;--prbg:#284777;--at:#FBBF24;--atd:#FBBF24;--kort:#4ADE80;--lang:#E879F9;--int:#22D3EE;--wk:#A1A1AA;--k5:#60A5FA;--k6:#F87171;--k7:#B4762F;--k8:#FBCFE8;--k9:#15803D;--k10:#FFFFFF}
+.app{display:flex;align-items:flex-start;background:var(--bg);color:var(--tx);font:400 14px/20px Roboto,system-ui,sans-serif;min-height:820px;font-variant-numeric:tabular-nums}.app a{color:var(--tx2);text-decoration:none}.app a:hover{color:var(--tx)}
+.pg{flex:1 1 0;min-width:0}.rail{flex:0 0 80px;position:sticky;top:0;z-index:21;display:flex;flex-direction:column;align-items:center;gap:12px;padding:12px 0}.app .rail a{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:64px;border-radius:16px;font:500 12px/16px Roboto,system-ui,sans-serif;color:var(--tx2)}.rail a span{display:flex;width:56px;height:32px;border-radius:16px;align-items:center;justify-content:center}.rail a:hover span{background:var(--hv)}.app .rail a.on{color:var(--tx)}.rail a.on span{background:var(--sc);color:var(--onsc)}.rail .pop{top:0;left:calc(100% + 4px);right:auto}
+.brand{width:40px;height:40px;border-radius:12px;background:var(--pc);color:var(--onpc);display:flex;align-items:center;justify-content:center;font:500 16px/24px Roboto,system-ui,sans-serif;margin-bottom:4px}
+@media (max-width:700px){.app{flex-wrap:wrap}.pg{flex-basis:100%}.rail{position:static;flex:1 1 100%;flex-direction:row;justify-content:space-around;padding:8px}.brand{display:none}.rail .pop{top:calc(100% + 4px);left:auto;right:0}}
+.ib{width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:20px;background:transparent;color:var(--tx2);cursor:pointer;flex-shrink:0}.ib:hover{background:var(--hv);color:var(--tx)}
+.b{height:40px;padding:0 16px;display:inline-flex;align-items:center;gap:8px;border:1px solid var(--ln2);border-radius:20px;background:transparent;color:var(--btn);font:500 14px/20px Roboto,system-ui,sans-serif;cursor:pointer;white-space:nowrap}.b:hover{background:var(--hv)}.b.p{background:var(--btn);border-color:var(--btn);color:var(--btx)}.b.p:hover{background:color-mix(in srgb,var(--btx) 8%,var(--btn))}.b.g{border-color:transparent;padding:0 12px}
 @media (pointer:coarse){.ib,.b,.li,.sn,.cell{min-height:44px;min-width:44px}}
-.app button:focus-visible,.app a:focus-visible,.app input:focus-visible,.app select:focus-visible{outline:2px solid var(--fc);outline-offset:1px}
-.pop{position:absolute;top:calc(100% + 4px);right:0;z-index:20;background:var(--sf);border-radius:8px;box-shadow:var(--sh);padding:6px;display:flex;flex-direction:column;gap:2px}
-.mi{display:flex;align-items:center;gap:8px;width:100%;height:32px;padding:0 10px;border:0;border-radius:6px;background:transparent;color:var(--tx);font:400 13px Inter,sans-serif;text-align:left;cursor:pointer}.mi:hover{background:var(--hv)}
-.seg{display:flex;padding:2px;border-radius:6px;background:var(--hv)}.seg button{flex:1 1 0;height:28px;display:inline-flex;align-items:center;justify-content:center;gap:4px;border:0;border-radius:4px;background:transparent;color:var(--tx2);font:500 12px Inter,sans-serif;cursor:pointer;white-space:nowrap}.seg button.on{background:var(--sf);color:var(--tx);box-shadow:0 0 0 1px var(--ln)}
-.vet{font-weight:600}.cm{width:8px;height:8px;border-radius:2px;display:inline-block;flex-shrink:0}.q{text-decoration:underline dotted var(--tx3) 1.5px;text-underline-offset:3px;cursor:pointer}.q:hover{color:var(--tx2)}.wb{padding:10px 10px 8px;display:flex;flex-direction:column;gap:8px}.wb+.wb{border-top:1px solid var(--ln)}
-.pr{display:grid;grid-template-columns:112px minmax(0,1fr);gap:8px;align-items:center;font-size:13px;line-height:20px;min-height:32px}.pr>span:first-child,.pr>label{color:var(--tx3)}
-.pv{justify-self:start;max-width:100%;height:28px;padding:0 6px;margin-left:-6px;border:0;border-radius:6px;background:transparent;color:var(--tx);font:400 13px Inter,sans-serif;cursor:pointer;text-align:left}.pv:hover{background:var(--hv)}
-.fld{height:32px;width:100%;box-sizing:border-box;border:1px solid var(--ln2);border-radius:6px;background:var(--sf);color:var(--tx);font:400 13px Inter,sans-serif;padding:0 8px}
-.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;font-size:13px}.t th,.t td{text-align:left;font-weight:400;padding:0 12px;height:36px;border-bottom:1px solid var(--ln)}.t thead th{font-size:12px;font-weight:500;color:var(--tx3);height:32px}.t tbody tr:last-child th,.t tbody tr:last-child td{border-bottom:0}.t tbody tr:hover th,.t tbody tr:hover td{background:var(--hv)}
-.sw{position:relative;width:32px;height:18px;border:0;border-radius:9px;background:var(--ln2);cursor:pointer;flex-shrink:0;padding:0}.sw::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:var(--sf);transition:left .12s}.sw.on{background:var(--tx)}.sw.on::after{left:16px}
-.sn{display:flex;align-items:center;width:100%;height:32px;padding:0 10px;border:0;border-radius:6px;background:transparent;color:var(--tx2);font:400 13px Inter,sans-serif;text-align:left;cursor:pointer}.sn:hover{background:var(--hv);color:var(--tx)}.sn.on{background:var(--hv);color:var(--tx);font-weight:500}
-.li{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;width:100%;min-height:44px;padding:4px 10px;border:0;border-radius:6px;background:transparent;color:var(--tx);font:400 13px Inter,sans-serif;text-align:left;cursor:pointer}.li:hover{background:var(--hv)}.li.on{background:var(--hv)}.li.on .nm{font-weight:600}.li .sub{font-size:12px;color:var(--tx3)}
+.app button:focus-visible,.app a:focus-visible,.app input:focus-visible,.app select:focus-visible,.app textarea:focus-visible{outline:2px solid var(--fc);outline-offset:1px}
+.pop{position:absolute;top:calc(100% + 4px);right:0;z-index:20;background:var(--sf2);border-radius:4px;box-shadow:var(--sh);padding:6px;display:flex;flex-direction:column;gap:2px}
+.mi{display:flex;align-items:center;gap:8px;width:100%;height:32px;padding:0 10px;border:0;border-radius:8px;background:transparent;color:var(--tx);font:400 14px Roboto,system-ui,sans-serif;text-align:left;cursor:pointer}.mi:hover{background:var(--hv)}
+.seg{display:flex;border:1px solid var(--ln2);border-radius:20px;overflow:hidden}.seg :is(button,a){flex:1 1 0;height:38px;padding:0 8px;display:inline-flex;align-items:center;justify-content:center;gap:4px;border:0;background:transparent;color:var(--tx);font:500 14px/20px Roboto,system-ui,sans-serif;cursor:pointer;white-space:nowrap}.seg :is(button,a)+:is(button,a){border-left:1px solid var(--ln2)}.seg :is(button,a):hover{background:var(--hv)}.seg :is(button,a).on{background:var(--sc);color:var(--onsc);box-shadow:inset 0 0 0 2px var(--pr)}
+.seg>:first-child{border-radius:19px 0 0 19px}.seg>:last-child{border-radius:0 19px 19px 0}
+.tabs{display:flex;gap:4px;margin-right:8px}.app .tabs a{position:relative;height:40px;padding:0 12px;display:inline-flex;align-items:center;border-radius:8px;font:500 14px/20px Roboto,system-ui,sans-serif;color:var(--tx2);text-decoration:none}.app .tabs a:hover{background:var(--hv)}.app .tabs a.on{color:var(--pr)}.tabs a.on::after{content:"";position:absolute;left:12px;right:12px;bottom:0;height:3px;border-radius:3px 3px 0 0;background:var(--pr)}.app .seg :is(button,a):focus-visible{outline-offset:-2px}
+.vet{font-weight:500}.cm{width:8px;height:8px;border-radius:2px;display:inline-block;flex-shrink:0}.q{text-decoration:underline dotted var(--tx3) 1.5px;text-underline-offset:3px;cursor:pointer}.q:hover{color:var(--tx2)}.wb{padding:10px 10px 8px;display:flex;flex-direction:column;gap:8px}.wb+.wb{border-top:1px solid var(--ln)}
+.pr{display:grid;grid-template-columns:112px minmax(0,1fr);gap:8px;align-items:center;font-size:14px;line-height:20px;min-height:32px}.pr>span:first-child,.pr>label{color:var(--tx3)}
+.pv{justify-self:start;max-width:100%;height:28px;padding:0 6px;margin-left:-6px;border:0;border-radius:8px;background:transparent;color:var(--tx);font:400 14px Roboto,system-ui,sans-serif;cursor:pointer;text-align:left}.pv:hover{background:var(--hv)}
+.fld{height:40px;width:100%;box-sizing:border-box;border:1px solid var(--ln2);border-radius:4px;background:transparent;color:var(--tx);font:400 14px/20px Roboto,system-ui,sans-serif;padding:0 12px}.fld option{background:var(--sf2);color:var(--tx)}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;font-size:14px}.t th,.t td{text-align:left;font-weight:400;padding:0 12px;height:36px;border-bottom:1px solid var(--ln)}.t thead th{font-size:12px;font-weight:500;color:var(--tx3);height:32px}.t tbody tr:last-child th,.t tbody tr:last-child td{border-bottom:0}.t tbody tr:hover th,.t tbody tr:hover td{background:var(--hv)}
+.sw{position:relative;width:32px;height:18px;border:0;border-radius:9px;background:var(--ln2);cursor:pointer;flex-shrink:0;padding:0}.sw::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:var(--sf);transition:left .12s}.sw.on{background:var(--btn)}.sw.on::after{left:16px;background:var(--btx)}
+.sn{display:flex;align-items:center;box-sizing:border-box;width:100%;height:40px;padding:0 16px;border:0;border-radius:20px;background:transparent;color:var(--tx2);font:500 14px/20px Roboto,system-ui,sans-serif;text-align:left;cursor:pointer}.sn:hover{background:var(--hv);color:var(--tx)}.sn.on{background:var(--sc);color:var(--onsc)}
+.li{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;width:100%;min-height:44px;padding:4px 10px;border:0;border-radius:8px;background:transparent;color:var(--tx);font:400 14px Roboto,system-ui,sans-serif;text-align:left;cursor:pointer}.li:hover{background:var(--hv)}.li.on{background:var(--sc);color:var(--onsc)}.li.on .nm{font-weight:500}.li .sub{font-size:12px;color:var(--tx3)}
 .mi.off,.b.off{color:var(--tx3);cursor:default}.mi.off:hover,.b.off:hover{background:transparent}.hint{font-size:12px;line-height:16px;color:var(--tx3)}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:30;display:flex;align-items:center;gap:4px;max-width:calc(100% - 48px);padding:4px 4px 4px 14px;border-radius:8px;background:var(--btn);color:var(--btx);font-size:13px;box-shadow:var(--sh)}.toast .b{border-color:transparent;background:transparent;color:var(--btx);text-decoration:underline;text-underline-offset:3px}.toast .ib{color:var(--btx)}.toast .ib:hover,.toast .b:hover{background:transparent;color:var(--btx)}
-h1{margin:0;font-size:20px;line-height:28px;font-weight:600}h2{margin:0;font-size:15px;line-height:22px;font-weight:600}p{margin:0}
-.wk{display:flex;align-items:center;gap:8px;height:28px;padding:0 8px;border-radius:6px;font-size:12px}.app a.wk{color:var(--tx)}.app a.wk:hover{background:var(--hv);color:var(--tx)}.app a.wk.nu{background:var(--hv);font-weight:600}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:30;display:flex;align-items:center;gap:4px;max-width:calc(100% - 48px);padding:4px 4px 4px 14px;border-radius:4px;background:var(--inv);color:var(--oninv);font-size:14px;box-shadow:var(--sh)}.toast .b{border-color:transparent;background:transparent;color:var(--oninv);text-decoration:underline;text-underline-offset:3px}.toast .ib{color:var(--oninv)}.toast .ib:hover,.toast .b:hover{background:transparent;color:var(--oninv)}
+.ch{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border:1px solid var(--ln2);border-radius:8px;background:transparent;color:var(--tx);font:500 14px/20px Roboto,system-ui,sans-serif;cursor:pointer;white-space:nowrap}.ch:hover{background:var(--hv)}.ch.on{background:var(--sc);border-color:transparent;color:var(--onsc)}.app a.ch{color:var(--tx)}.bdg{min-width:16px;height:16px;box-sizing:border-box;border-radius:8px;padding:0 4px;background:var(--at);color:var(--bg);font:500 11px/16px Roboto,system-ui,sans-serif;text-align:center}
+h1{margin:0;font-size:22px;line-height:28px;font-weight:400}h2{margin:0;font-size:16px;line-height:24px;font-weight:500}p{margin:0}
+.dlgw{position:fixed;inset:0;z-index:25;display:flex;align-items:center;justify-content:center;padding:24px;background:var(--scr)}.dlg.pop{position:static;border-radius:28px;box-sizing:border-box;max-height:100%;overflow:auto;padding:24px;gap:16px;outline:none}.dlg.pop>*{flex-shrink:0}.dh2{display:flex;align-items:center;gap:8px}.msg{font-size:14px;color:var(--tx2)}.xc{display:block;width:100%;box-sizing:border-box;border:1px solid var(--ln2);border-radius:4px;background:transparent;color:var(--tx);resize:vertical;padding:8px;font:400 12px/18px ui-monospace,Consolas,monospace}.xl table{border-collapse:collapse;width:100%;font-size:14px;line-height:20px}.xl :is(th,td){border:1px solid var(--ln);padding:4px 8px;text-align:left;vertical-align:top;white-space:pre-line}.xl th{font-weight:500;color:var(--tx2);background:var(--sf2)}.xt{display:flex;flex-wrap:wrap;gap:2px;border-top:1px solid var(--ln2)}.xt span{padding:4px 12px;border-radius:0 0 6px 6px;font-size:12px;color:var(--tx2)}.xt .on{background:var(--sc);color:var(--onsc);font-weight:500}.wk{display:flex;align-items:center;gap:8px;height:28px;padding:0 8px;border-radius:8px;font-size:12px}.app a.wk{color:var(--tx)}.app a.wk:hover{background:var(--hv);color:var(--tx)}.app a.wk.nu{background:var(--sc);color:var(--onsc);font-weight:500}
 .sq{width:20px;height:20px;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;flex-shrink:0}.evd{width:6px;height:6px;border-radius:50%;background:var(--sf)}
 .bk{position:relative;width:6px;height:28px;margin-left:6px;flex-shrink:0}.bar{position:absolute;left:1px;width:4px;background:var(--tx3)}.mk{position:absolute;left:-2px;top:9px;width:10px;height:10px;border-radius:50%;background:var(--sf);box-shadow:inset 0 0 0 2px var(--tx3)}
-.vp{display:flex;align-items:center;gap:8px;min-height:40px;padding:0 6px;margin:0 -6px;border-radius:6px;font-size:13px}.vp:hover{background:var(--hv)}.vp input{width:16px;height:16px;margin:0;flex-shrink:0}
 .rm{opacity:0}.app div:hover>.rm,.rm:focus-visible,.rm[aria-expanded="true"]{opacity:1}@media (pointer:coarse){.rm{opacity:1}}.dot{width:6px;height:6px;border-radius:50%;background:var(--atd);display:inline-block}
 </style>
 </helmet>
 <div class="{{rootCls}}" tabindex="-1" style="outline: none" onClick="{{rootClick}}" onKeyDown="{{rootKey}}">
-<header style="height: 48px; padding: 0 16px; display: flex; align-items: center; gap: 24px; background: var(--sf); border-bottom: 1px solid var(--ln)">
-<strong style="font-size: 15px; font-weight: 600; letter-spacing: -0.01em">WODsmith</strong>
-<nav aria-label="Hoofdmenu" style="display: flex; gap: 2px; min-width: 0; overflow-x: auto">
-<a class="tab" href="WeekNieuw.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg>Week</a>
-<a class="tab on" href="JaarNieuw.dc.html" aria-current="page"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4"/><path d="M3 10h18"/><path d="M8 2v4"/><path d="M17 14h-6"/><path d="M13 18H7"/><path d="M7 14h.01"/><path d="M17 18h.01"/></svg>Jaar</a>
-<a class="tab" href="OpzetNieuw.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/></svg>Opzet</a>
-<a class="tab" href="WodsNieuw.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 6 4 14"/><path d="M12 6v14"/><path d="M8 8v12"/><path d="M4 4v16"/></svg>Eigen WODs</a>
-<a class="tab" href="BewegingenNieuw.dc.html"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.4 14.4 9.6 9.6"/><path d="M18.657 21.485a2 2 0 1 1-2.829-2.828l-1.767 1.768a2 2 0 1 1-2.829-2.829l6.364-6.364a2 2 0 1 1 2.829 2.829l-1.768 1.767a2 2 0 1 1 2.828 2.829z"/><path d="m21.5 21.5-1.4-1.4"/><path d="M3.9 3.9 2.5 2.5"/><path d="M6.404 12.768a2 2 0 1 1-2.829-2.829l1.768-1.767a2 2 0 1 1-2.828-2.829l2.828-2.828a2 2 0 1 1 2.829 2.828l1.767-1.768a2 2 0 1 1 2.829 2.829z"/></svg>Bewegingen</a>
-</nav>
-<div style="margin-left: auto; position: relative">
-<button class="ib" aria-label="Menu" aria-expanded="{{appOpen}}" onClick="{{toggleApp}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></button>
+<nav class="rail" aria-label="Main menu">
+<div class="brand" role="img" aria-label="WODsmith">W</div>
+<a class="on" aria-current="page" href="WeekNieuw.dc.html"><span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg></span>Schedule</a>
+<a href="OpzetNieuw.dc.html"><span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/></svg></span>Setup</a>
+<div style="position: relative">
+<button class="ib" aria-label="Menu" aria-expanded="{{appOpen}}" onClick="{{toggleApp}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></button>
 <sc-if value="{{appOpen}}" hint-placeholder-val="{{ false }}">
-<div class="pop" style="width: 248px">
-<button class="mi">Bewaar reservekopie</button>
+<div class="pop" style="width: 288px">
+<button class="mi">Back up</button>
 <div style="height: 1px; background: var(--ln); margin: 4px 0"></div>
-<div style="padding: 4px 10px 2px; font-size: 12px; font-weight: 500; color: var(--tx3)">Thema</div>
-<div class="seg" role="group" aria-label="Thema" style="margin: 0 4px 4px">
-<button class="{{segLicht}}" onClick="{{setLicht}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>Licht</button>
-<button class="{{segDonker}}" onClick="{{setDonker}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>Donker</button>
-<button class="{{segSys}}" onClick="{{setSys}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8M12 17v4"/></svg>Systeem</button>
+<div style="padding: 4px 10px 2px; font-size: 12px; font-weight: 500; color: var(--tx3)">Theme</div>
+<div class="seg" role="group" aria-label="Theme" style="margin: 0 4px 4px">
+<button class="{{segLicht}}" onClick="{{setLicht}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>Light</button>
+<button class="{{segDonker}}" onClick="{{setDonker}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>Dark</button>
+<button class="{{segSys}}" onClick="{{setSys}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8M12 17v4"/></svg>System</button>
 </div>
-<div style="padding: 4px 10px; font-size: 12px; color: var(--tx3)">Opgeslagen op dit apparaat</div>
+<div style="padding: 4px 10px; font-size: 12px; color: var(--tx3)">Saved on this device</div>
 </div>
 </sc-if>
 </div>
-</header>
-<main style="padding: 16px 24px 32px; display: flex; flex-direction: column; gap: 12px">
+</nav>
+<div class="pg">
+<main style="box-sizing: border-box; padding: 16px 16px 32px 8px; display: flex; flex-direction: column; gap: 12px">
 <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
+<nav class="tabs" aria-label="View"><a href="WeekNieuw.dc.html">Week</a><a class="on" aria-current="page">Year</a></nav>
 <h1>2026</h1>
-<span style="color: var(--tx3); font-size: 14px">{{vastText}}</span>
+<span role="status" style="font-size: 14px; color: var(--tx2)">{{pubText}}</span>
 <div style="margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
-<div style="position: relative">
-<button class="ib" aria-label="Uitleg kleuren" aria-expanded="{{infoOpen}}" onClick="{{toggleInfo}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></button>
-<sc-if value="{{infoOpen}}" hint-placeholder-val="{{ false }}">
-<div class="pop" style="width: 260px; padding: 12px; gap: 8px; font-size: 13px">
-<div style="display: flex; align-items: center; gap: 10px"><span class="sq" style="background: var(--kort)"></span>Vast</div>
-<div style="display: flex; align-items: center; gap: 10px"><span class="sq" style="background: color-mix(in srgb, var(--kort) 28%, transparent)"></span>Voorstel</div>
-<div style="display: flex; align-items: center; gap: 10px"><span class="sq" style="box-shadow: inset 0 0 0 1.5px var(--kort)"></span>Leeg vak uit het weekritme</div>
-<div style="display: flex; align-items: center; gap: 10px"><span class="sq" style="background: var(--int)"><span class="evd"></span></span>Moment</div>
-<div style="display: flex; align-items: center; gap: 10px"><span class="sq" style="background: repeating-linear-gradient(45deg, var(--ln2) 0 2px, transparent 2px 5px); box-shadow: inset 0 0 0 1px var(--ln2)"></span>Dicht</div>
-<div style="height: 1px; background: var(--ln); margin: 2px 0"></div>
-<div style="display: flex; align-items: baseline; gap: 10px"><span class="cm" style="background: var(--kort)"></span><span>Met trainingsblok<span class="hint" style="display: block">Je lopende blok komt in deze lessen.</span></span></div>
-<div style="display: flex; align-items: baseline; gap: 10px"><span class="cm" style="background: var(--int)"></span><span>0–3 INT<span class="hint" style="display: block"></span></span></div>
-<div style="display: flex; align-items: baseline; gap: 10px"><span class="cm" style="background: var(--lang)"></span><span>15–25 GYM, 15–25 OLY, 25–45 GYM, 25–45 OLY<span class="hint" style="display: block"></span></span></div>
-<div style="display: flex; align-items: baseline; gap: 10px"><span class="cm" style="background: var(--wk)"></span><span>15–25, 25–45, Buddy<span class="hint" style="display: block"></span></span></div>
-<div style="height: 1px; background: var(--ln); margin: 2px 0"></div>
-<div style="color: var(--tx2)">De grijze balk is een trainingsblok. Het rondje is de test of retest. Gestippeld is een overgeslagen week, door jou of door een gesloten blokdag. Het blok schuift dan op, met de blokken erna.</div>
-</div>
-</sc-if>
-</div>
-<div style="position: relative">
-<button class="b p" aria-expanded="{{vul.open}}" onClick="{{vul.toggle}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg>Vul lege weken</button>
-<sc-if value="{{vul.open}}" hint-placeholder-val="{{ false }}">
-<div class="pop" role="group" aria-label="Vul lege weken" style="width: 340px; box-sizing: border-box; padding: 12px; gap: 10px">
-<div style="display: flex; flex-direction: column">
-<sc-for list="{{vul.per}}" as="o" hint-placeholder-count="6"><label class="vp" style="{{o.st}}"><input type="checkbox" checked="{{o.on}}" onChange="{{o.flip}}"><span style="flex: 1 1 auto; min-width: 0">{{o.naam}}<span class="hint" style="display: block; font-weight: 400">{{o.weken}}</span></span><span style="color: {{o.col}}; font-size: 12px; white-space: nowrap">{{o.n}}</span></label></sc-for>
-</div>
-<div class="seg" role="group" aria-label="Wat vullen"><button class="{{vul.leegCls}}" aria-pressed="{{vul.leegOn}}" onClick="{{vul.leeg}}">Alleen lege lessen</button><button class="{{vul.ookCls}}" aria-pressed="{{vul.ookOn}}" onClick="{{vul.ook}}">Ook voorstellen opnieuw</button></div>
-<div role="status" style="font-size: 13px; line-height: 20px; color: var(--tx)">{{vul.tekst}}</div>
-<div class="hint">Je eigen WODs die passen gaan voor. Wat vast staat, momenten en gesloten dagen veranderen niet. Dit vult les 1 van elke dag. De andere lessen vul je in de week.</div>
-<button class="{{vul.cls}}" style="align-self: flex-end" aria-disabled="{{vul.dis}}" onClick="{{vul.doe}}">{{vul.knop}}</button>
-</div>
-</sc-if>
-</div>
-<div style="position: relative">
-<button class="ib" aria-label="Jaarmenu" aria-expanded="{{yearOpen}}" onClick="{{toggleYear}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></button>
-<sc-if value="{{yearOpen}}" hint-placeholder-val="{{ false }}">
-<div class="pop" style="width: 220px">
-<button class="mi">Kopieer uit 2025</button>
-<button class="{{alleCls}}" aria-disabled="{{alleDis}}" onClick="{{alleVast}}">{{vastLabel}}</button>
-<button class="{{alleCls}}" aria-disabled="{{alleDis}}" onClick="{{alleWeg}}">{{wegLabel}}</button>
-</div>
-</sc-if>
+<sc-if value="{{pubKan}}" hint-placeholder-val="{{ true }}"><button class="b p" onClick="{{publiceer}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/></svg>{{pubKnop}}</button></sc-if>
+<div class="seg" role="group" aria-label="Version"><button class="{{segPlan}}" style="padding: 0 16px" aria-pressed="{{toonPlan}}" onClick="{{naarPlan}}">Planned</button><button class="{{segPub}}" style="padding: 0 16px" aria-pressed="{{toonPub}}" onClick="{{naarPub}}">Published</button></div>
+<button class="ib" aria-label="Export" title="Export" onClick="{{openExp}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg></button>
 </div>
 </div>
-</div>
-<sc-if value="{{over}}" hint-placeholder-val="{{ false }}"><div style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--tx2)"><span class="dot"></span>{{overText}}</div></sc-if>
-<div style="background: var(--sf); border: 1px solid var(--ln); border-radius: 8px; padding: 8px; display: flex; flex-wrap: wrap; gap: 8px 24px">
+<sc-if value="{{toonPub}}" hint-placeholder-val="{{ false }}"><div class="hint">This is what the coaches see. A week that is not published is empty.</div></sc-if>
+<sc-if value="{{over}}" hint-placeholder-val="{{ false }}"><div style="display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--tx2)"><span class="dot"></span>{{overText}}</div></sc-if>
+<div style="background: var(--sf); border-radius: 12px; padding: 8px; display: flex; flex-wrap: wrap; gap: 8px 24px">
 <sc-for list="{{cols}}" as="col" hint-placeholder-count="3">
 <div style="flex: 1 1 340px; min-width: 0; display: flex; flex-direction: column">
 <div style="display: flex; align-items: center; gap: 8px; height: 28px; padding: 0 8px; font-size: 12px; font-weight: 500; color: var(--tx3)">
-<span style="width: 72px">Week</span>
-<span style="display: flex; gap: 4px" aria-hidden="true"><span style="width: 20px; text-align: center">M</span><span style="width: 20px; text-align: center">D</span><span style="width: 20px; text-align: center">W</span><span style="width: 20px; text-align: center">D</span><span style="width: 20px; text-align: center">V</span><span style="width: 20px; text-align: center">Z</span><span style="width: 20px; text-align: center">Z</span></span>
-<span style="padding-left: 14px">Blok</span>
+<span style="width: 72px">Week</span><span style="width: 12px"></span>
+<span style="display: flex; gap: 4px" aria-hidden="true"><span style="width: 20px; text-align: center">M</span><span style="width: 20px; text-align: center">T</span><span style="width: 20px; text-align: center">W</span><span style="width: 20px; text-align: center">T</span><span style="width: 20px; text-align: center">F</span><span style="width: 20px; text-align: center">S</span><span style="width: 20px; text-align: center">S</span></span>
+<span style="padding-left: 14px">Cycle</span>
 </div>
 <sc-for list="{{col.weeks}}" as="w" hint-placeholder-count="18">
 <div style="position: relative" onMouseEnter="{{w.enter}}" onMouseLeave="{{w.leave}}">
 <a class="{{w.cls}}" href="WeekNieuw.dc.html" aria-label="{{w.aria}}">
 <span style="width: 72px; display: flex; gap: 8px; flex-shrink: 0"><span style="width: 18px; text-align: right; color: var(--tx3)">{{w.nr}}</span><span>{{w.date}}</span></span>
+<span style="width: 12px; display: inline-flex; flex-shrink: 0; color: var(--tx3)" aria-hidden="true"><sc-if value="{{w.pub}}" hint-placeholder-val="{{ false }}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></sc-if></span>
 <span style="display: flex; gap: 4px" aria-hidden="true"><sc-for list="{{w.cells}}" as="c" hint-placeholder-count="7"><span class="sq" style="background: {{c.bg}}; box-shadow: {{c.sh}}"><sc-if value="{{c.ev}}" hint-placeholder-val="{{ false }}"><span class="evd"></span></sc-if></span></sc-for></span>
 <span class="bk" aria-hidden="true"><span class="bar" style="display: block; {{w.bar}}"></span><sc-if value="{{w.mark}}" hint-placeholder-val="{{ false }}"><span class="mk"></span></sc-if></span>
 <span style="min-width: 0; font-size: 12px; color: {{w.blokCol}}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 28px">{{w.blok}}</span>
 </a>
-<button class="ib rm" style="position: absolute; right: 2px; top: 0; width: 28px; height: 28px" aria-label="{{w.menuLabel}}" aria-expanded="{{w.menuOpen}}" onClick="{{w.toggleMenu}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></button>
+<sc-if value="{{toonPlan}}" hint-placeholder-val="{{ true }}"><button class="ib rm" style="position: absolute; right: 2px; top: 0; width: 28px; height: 28px" aria-label="{{w.menuLabel}}" aria-expanded="{{w.menuOpen}}" onClick="{{w.toggleMenu}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></button></sc-if>
 <sc-if value="{{w.menuOpen}}" hint-placeholder-val="{{ false }}"><div class="pop" style="top: 30px; width: 260px">
-<sc-if value="{{w.canSkip}}" hint-placeholder-val="{{ false }}"><button class="mi" onClick="{{w.skip}}">Sla blokweek over</button></sc-if>
+<sc-if value="{{w.canSkip}}" hint-placeholder-val="{{ false }}"><button class="mi" onClick="{{w.skip}}">Skip cycle week</button></sc-if>
 <sc-if value="{{w.skipped}}" hint-placeholder-val="{{ false }}"><button class="mi" onClick="{{w.unskip}}">{{w.unskipLabel}}</button></sc-if>
-<sc-if value="{{w.noBlock}}" hint-placeholder-val="{{ true }}"><button class="mi off" aria-disabled="true">Sla blokweek over</button></sc-if>
+<sc-if value="{{w.noBlock}}" hint-placeholder-val="{{ true }}"><button class="mi off" aria-disabled="true">Skip cycle week</button></sc-if>
 <a class="mi" href="WeekNieuw.dc.html">Open week</a>
 <div style="height: 1px; background: var(--ln); margin: 4px 0"></div>
 <div style="padding: 4px 10px 6px; font-size: 12px; line-height: 16px; color: var(--tx3)">{{w.menuNote}}</div>
 </div></sc-if>
 <sc-if value="{{w.hov}}" hint-placeholder-val="{{ false }}">
 <div class="pop" style="top: 100%; left: 80px; right: auto; width: 250px; padding: 10px 12px; gap: 2px; pointer-events: none">
-<div style="font-weight: 500; font-size: 13px">{{w.title}}</div>
+<div style="font-weight: 500; font-size: 14px">{{w.title}}</div>
 <div style="font-size: 12px; color: var(--tx3); margin-bottom: 4px">{{w.blokLine}}</div>
 <sc-for list="{{w.lines}}" as="l" hint-placeholder-count="7"><div style="display: flex; gap: 8px; font-size: 12px; line-height: 18px"><span style="width: 20px; color: var(--tx3)">{{l.d}}</span><span style="color: var(--tx2)">{{l.t}}</span></div></sc-for>
 </div>
@@ -156,14 +119,35 @@ h1{margin:0;font-size:20px;line-height:28px;font-weight:600}h2{margin:0;font-siz
 </sc-for>
 </div>
 </main>
-<sc-if value="{{undoShow}}" hint-placeholder-val="{{ false }}"><div class="toast" role="status">{{undoText}}<button class="b" onClick="{{undo}}">Ongedaan maken</button><button class="ib" style="width: 28px; height: 28px" aria-label="Sluit melding" onClick="{{closeUndo}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div></sc-if>
+<sc-if value="{{expOpen}}" hint-placeholder-val="{{ false }}"><div class="dlgw"><div class="dlg pop" role="dialog" aria-modal="true" aria-label="Export" tabindex="-1" ref="{{dlgRef}}" style="width: 1000px; max-width: 100%">
+<div class="dh2"><h2>{{exTitel}}</h2><button class="ib" style="margin-left: auto" aria-label="Close" onClick="{{sluit}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>
+<div class="seg" role="group" aria-label="Format" style="align-self: flex-start"><button style="padding: 0 16px" class="{{segBeeld}}" aria-pressed="{{exBeeld}}" onClick="{{naarBeeld}}">Image</button><button style="padding: 0 16px" class="{{segCsv}}" aria-pressed="{{exCsv}}" onClick="{{naarCsv}}">CSV</button><button style="padding: 0 16px" class="{{segXls}}" aria-pressed="{{exXls}}" onClick="{{naarXls}}">Excel</button></div>
+
+<sc-if value="{{exBeeld}}" hint-placeholder-val="{{ true }}"><canvas class="exc" ref="{{exRef}}" role="img" aria-label="Preview of the image" style="display: block; width: 100%; border: 1px solid var(--ln); border-radius: 8px; box-sizing: border-box"></canvas></sc-if>
+<sc-if value="{{exCsv}}" hint-placeholder-val="{{ false }}"><textarea class="xc" aria-label="The CSV file" rows="18" readOnly="{{exCsv}}" value="{{exText}}"></textarea></sc-if>
+<sc-if value="{{exXls}}" hint-placeholder-val="{{ false }}"><div class="xl" style="display: flex; flex-direction: column; gap: 8px">
+<div style="max-height: 420px; overflow: auto"><table><thead><tr><sc-for list="{{exKop}}" as="l" hint-placeholder-count="3"><th scope="col">{{l.t}}</th></sc-for></tr></thead>
+<tbody><sc-for list="{{exRijen}}" as="y" hint-placeholder-count="7"><tr><sc-for list="{{y.c}}" as="l" hint-placeholder-count="3"><td>{{l.t}}</td></sc-for></tr></sc-for></tbody></table></div>
+<div class="xt" role="list" aria-label="Sheets"><sc-for list="{{exBladen}}" as="e" hint-placeholder-count="1"><span class="{{e.cls}}" role="listitem">{{e.naam}}</span></sc-for></div>
+<div class="hint">{{exXlsNote}}</div>
+</div></sc-if>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px"><span class="msg" role="status" style="flex: 1 1 200px">{{exMsg}}</span><sc-if value="{{exBeeld}}" hint-placeholder-val="{{ true }}"><button class="b" onClick="{{exKopie}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>Copy image</button></sc-if><button class="b p" onClick="{{exDown}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>Download</button></div>
+</div></div></sc-if>
+<sc-if value="{{undoShow}}" hint-placeholder-val="{{ false }}"><div class="toast" role="status">{{undoText}}<button class="b" onClick="{{undo}}">Undo</button><button class="ib" style="width: 28px; height: 28px" aria-label="Close message" onClick="{{closeUndo}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div></sc-if>
+</div>
 </div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["licht","donker","systeem"],"default":"licht"},"$preview":{"width":1440,"height":820}}'>
 class Component extends DCLogic {
 base() {
 var s = this.state || {};
-var set = (p) => this.setState(p);
+// The published weeks and the version on screen are what the screens share, so that Week and Year say the same.
+// shortcut: the session storage of the browser tab, and no sharing where a frame blocks it; the planner reads both screens from its stored plan.
+var DEEL = ['pub', 'zicht'], deel = {};
+try { deel = JSON.parse(sessionStorage.getItem('coachplanner-deel')) || {}; } catch (e) {}
+s = Object.assign({}, deel, s);
+var set = (p) => { if (DEEL.some(function (k) { return k in p; })) { try { var g = {}; DEEL.forEach(function (k) { g[k] = k in p ? p[k] : s[k]; }); sessionStorage.setItem('coachplanner-deel', JSON.stringify(g)); } catch (e) {} } this.setState(p); };
+var zicht = s.zicht === 'pub';
 var theme = s.theme || this.props.theme || 'licht';
 var dark = theme === 'donker' || (theme === 'systeem' && typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
 var menu = s.menu || null;
@@ -176,6 +160,7 @@ return { s: s, set: set, menu: menu, toggle: toggle, act: act, editOn: editOn, e
 undoShow: !!s.undo, undoText: s.undo ? s.undo.text : '', undo: () => set(Object.assign({ undo: null }, s.undo ? s.undo.snap : {})), closeUndo: () => set({ undo: null }),
 // A menu closes with a click next to it or with Escape, on every screen.
 rootClick: (e) => { if (menu && !e.target.closest('button, a, select, .pop, .q, [role="button"]')) set({ menu: null }); }, rootKey: (e) => { if (menu && e.key === 'Escape') set({ menu: null }); },
+toonPlan: !zicht, toonPub: zicht, segPlan: zicht ? '' : 'on', segPub: zicht ? 'on' : '', naarPlan: () => set({ zicht: null, menu: null }), naarPub: () => set({ zicht: 'pub', menu: null, editing: null }),
 rootCls: 'app ' + (dark ? 'dk' : 'lt'), appOpen: menu === 'app', toggleApp: toggle('app'),
 segLicht: theme === 'licht' ? 'on' : '', segDonker: theme === 'donker' ? 'on' : '', segSys: theme === 'systeem' ? 'on' : '',
 setLicht: () => set({ theme: 'licht' }), setDonker: () => set({ theme: 'donker' }), setSys: () => set({ theme: 'systeem' })
@@ -184,47 +169,54 @@ setLicht: () => set({ theme: 'licht' }), setDonker: () => set({ theme: 'donker' 
 renderVals() {
 var b = this.base(), s = b.s, set = b.set, menu = b.menu, toggle = b.toggle, act = b.act, editOn = b.editOn, editOff = b.editOff, v = b.v;
 // Lesson types are the coach's own building blocks, in one list and in the coach's own order: name, time domain, category, colour and description. Every property but the name may be empty.
-// kr: the lesson has a strength or skill part, so blocks land there. telt: the lesson counts in the balance and the rules. slot: the pool WODsmith proposes from, when it is not the category.
+// A block lands in a lesson when its workout is short enough, see ruimte. telt: the lesson counts in the balance and the rules. slot: the pool WODsmith proposes from, when it is not the category.
 var FOCUS_WEEK = ['LBS', 'UBS', 'GYM', 'OLY', 'INT'];
-var TYPEN = [['0–3 INT', '0–3', 'INT', 'int', 'Korte stukken op hoog tempo, met rust ertussen.']].concat(['3–8', '8–15'].reduce(function (l, t) { return l.concat(['LBS', 'UBS', 'GYM', 'OLY'].map(function (f) { return [t + ' ' + f, t, f, 'kort', '']; })); }, []), ['15–25', '25–45'].reduce(function (l, t) { return l.concat(['GYM', 'OLY'].map(function (f) { return [t + ' ' + f, t, f, 'lang', '']; })); }, []), [['15–25', '15–25', '', 'wk', 'Een langere WOD in het weekend.'], ['25–45', '25–45', '', 'wk', 'Een langere WOD in het weekend.'], ['Buddy', '', '', 'wk', 'Een workout met een buddy.']]).map(function (x) { return { naam: x[0], tijd: x[1], cat: x[2], kl: x[3], uit: x[4], kr: x[3] === 'kort', telt: true }; })
-.concat([['50+', '50', 'WOD, soms met kracht', ''], ['Powerlift', 'pl', 'Eigen blokken met percentages', ''], ['Oly', 'oly', 'Eigen blokken met percentages', 'OLY'], ['Ouder & kind', 'ok', 'Warming-up, skill, WOD en game', '']].map(function (x) { return { naam: x[0], tijd: '', cat: x[3], kl: 'wk', uit: x[2], kr: false, telt: false, slot: x[1] }; }));
+var TYPEN = [['0–3 INT', '0–3', 'INT', 'int', 'Short pieces at a high pace, with rest in between.']].concat(['3–8', '8–15'].reduce(function (l, t) { return l.concat(['LBS', 'UBS', 'GYM', 'OLY'].map(function (f) { return [t + ' ' + f, t, f, 'kort', '']; })); }, []), ['15–25', '25–45'].reduce(function (l, t) { return l.concat(['GYM', 'OLY'].map(function (f) { return [t + ' ' + f, t, f, 'lang', '']; })); }, []), [['15–25', '15–25', '', 'wk', 'A longer workout in the weekend.'], ['25–45', '25–45', '', 'wk', 'A longer workout in the weekend.'], ['Buddy', '', '', 'wk', 'A workout with a buddy.']]).map(function (x) { return { naam: x[0], tijd: x[1], cat: x[2], kl: x[3], uit: x[4], telt: true }; })
+.concat([['50+', '50', 'Workout, sometimes with strength', ''], ['Powerlift', 'pl', 'Own cycles with percentages', ''], ['Oly', 'oly', 'Own cycles with percentages', 'OLY'], ['Ouder & kind', 'ok', 'Warm-up, skill, workout and game', '']].map(function (x) { return { naam: x[0], tijd: '', cat: x[3], kl: 'wk', uit: x[2], telt: false, slot: x[1] }; }));
 // A place in the first row that holds no lesson.
-var GEEN = 'Geen les';
+var GEEN = 'No class';
 // The lessons below the first row, the same every week: 'row,day'. id is the name of any lesson type; met is the one it takes turns with, week by week.
 var ROOSTER = { '2,0': { id: '50+' }, '3,0': { id: 'Powerlift', met: 'Oly' }, '2,2': { id: '50+' }, '3,2': { id: 'Oly', met: 'Powerlift' }, '2,4': { id: '50+' }, '2,5': { id: 'Ouder & kind' } };
 var typeVan = function (naam, lijst) { return (lijst || TYPEN).filter(function (x) { return x.naam === naam; })[0] || { naam: naam, tijd: '', cat: '', kl: 'wk', uit: '' }; };
 // The coach's own categories, each with a name, an abbreviation and a description. A type points at the id, so a rename breaks nothing.
-var CATS = [['LBS', 'Lower Body Strength', 'Squatten en tillen, kracht uit de benen.'], ['UBS', 'Upper Body Strength', 'Duwen en trekken met het bovenlijf.'], ['GYM', 'Gymnastics', 'Oefeningen met het eigen lichaamsgewicht.'], ['OLY', 'Olympic Weightlifting', 'Clean, jerk en snatch.'], ['INT', 'Interval Training', 'Werken aan je conditie.']].map(function (x) { return { id: x[0], naam: x[1], kort: x[0], uit: x[2] }; });
+var CATS = [['LBS', 'Lower Body Strength', 'Squats and lifts, strength from the legs.'], ['UBS', 'Upper Body Strength', 'Push and pull with the upper body.'], ['GYM', 'Gymnastics', 'Exercises with your own body weight.'], ['OLY', 'Olympic Weightlifting', 'Clean, jerk and snatch.'], ['INT', 'Interval Training', 'Work on your conditioning.']].map(function (x) { return { id: x[0], naam: x[1], kort: x[0], uit: x[2] }; });
 // The time domains that are always on offer. Another one exists as long as a type has it.
 var TIJDEN = ['0–3', '3–8', '8–15', '15–25', '25–45'];
-// Ten colours that stay apart in light and dark. Orange is for signals and purple for what WODsmith proposes, so they are not here.
-var PALET = [['kort', 'groen'], ['k9', 'donkergroen'], ['int', 'lichtblauw'], ['k5', 'blauw'], ['lang', 'magenta'], ['k8', 'roze'], ['k6', 'rood'], ['k7', 'bruin'], ['k10', 'zwart'], ['wk', 'grijs']];
+// Ten colours that stay apart in light and dark. Orange is for signals, so it is not here.
+var PALET = [['kort', 'green'], ['k9', 'dark green'], ['int', 'light blue'], ['k5', 'blue'], ['lang', 'magenta'], ['k8', 'pink'], ['k6', 'red'], ['k7', 'brown'], ['k10', 'black'], ['wk', 'grey']];
 var catIds = function (cs) { return (cs || CATS).map(function (x) { return x.id; }); };
 var catVanId = function (id, cs) { return (cs || CATS).filter(function (x) { return x.id === id; })[0] || { id: id, naam: id, kort: '', uit: '' }; };
 var toonCat = function (id, cs) { var x = catVanId(id, cs); return x.kort || x.naam; };
 // What a colour stands for: the lessons with a strength or skill part when it covers exactly those, otherwise the types that have it.
 var kleurUitleg = function (lijst) {
 return PALET.map(function (k) { return lijst.filter(function (t) { return t.kl === k[0]; }); }).filter(function (l) { return l.length; }).map(function (l) {
-var heel = l.every(function (t) { return t.kr; }) && lijst.every(function (t) { return !t.kr || t.kl === l[0].kl; });
-return { kl: l[0].kl, naam: heel ? 'Met trainingsblok' : l.map(function (t) { return t.naam; }).join(', '), uit: heel ? 'Je lopende blok komt in deze lessen.' : '' };
+var heel = l.every(function (t) { return krVan(t); }) && lijst.every(function (t) { return !krVan(t) || t.kl === l[0].kl; });
+return { kl: l[0].kl, naam: heel ? 'With cycle' : l.map(function (t) { return t.naam; }).join(', '), uit: heel ? 'Your running cycle goes into these classes.' : '' };
 });
 };
-// The description of a type: the coach's own, or else what its category and the switch say.
-var omschrijf = function (t, cs) { return [t.cat ? catVanId(t.cat, cs).uit : '', t.kr ? 'Met trainingsblok.' : ''].filter(Boolean).join(' '); };
+// The description of a type: the coach's own, or else what its category says.
+var omschrijf = function (t, cs) { return t.cat ? catVanId(t.cat, cs).uit : ''; };
 var uitlegVan = function (t, cs) { return t.uit || omschrijf(t, cs); };
 var typeCol = function (naam) { return 'var(--' + typeVan(naam).kl + ')'; };
 // Only a lesson that counts is in the rules and the balance, whatever row it stands on.
 var teltMee = function (naam) { return !!typeVan(naam).telt; };
-var metKracht = function (naam) { return !!typeVan(naam).kr; };
+// The coach's limit from Setup, Rules: a block fits next to a workout of at most this many minutes.
+var BLOK_MIN = 15;
+// A block on every lesson skips these categories. A block that names one runs there.
+var BLOK_NIET = ['INT'];
+// Room for a block: the lesson counts and the longest time of its workout is within the limit. '8–15' is 15.
+var ruimte = function (t, min) { var m = /(\d+)\s*$/.exec(t.tijd || ''); return !!t.telt && !!m && +m[1] <= (min == null ? BLOK_MIN : min); };
+var krVan = function (t, min) { return ruimte(t, min) && BLOK_NIET.indexOf(t.cat) < 0; };
+var metKracht = function (naam) { return krVan(typeVan(naam)); };
 var fitIn = function (list, x) { return list.indexOf(x) >= 0 ? x : list[0]; };
-var parsePlan = function (label) { if (label === 'Buddy') return { f: 'Buddy', t: 'Geen' }; if (label === GEEN || TYPEN.some(function (x) { return x.naam === label && !x.telt; })) return { f: 'Geen focus', t: 'Geen' }; var p = label.split(' '); return { f: p[1] || 'Geen focus', t: p[0] }; };
-var planLabel = function (f, t) { return f === 'Buddy' ? 'Buddy' : f === 'Geen focus' ? t : t + ' ' + f; };
+var parsePlan = function (label) { if (label === 'Buddy') return { f: 'Buddy', t: 'None' }; if (label === GEEN || TYPEN.some(function (x) { return x.naam === label && !x.telt; })) return { f: 'No focus', t: 'None' }; var p = label.split(' '); return { f: p[1] || 'No focus', t: p[0] }; };
+var planLabel = function (f, t) { return f === 'Buddy' ? 'Buddy' : f === 'No focus' ? t : t + ' ' + f; };
 // The time domains the coach has a type for in this category.
 var tijdFor = function (f) { return TYPEN.filter(function (x) { return x.telt && parsePlan(x.naam).f === f; }).map(function (x) { return x.tijd; }); };
-// The coach's limit from Opzet, Regels.
+// The coach's limit from Setup, Rules.
 var MAX_KEER = 2;
 
-// The year plan: template rotation, closed days and strength blocks. Jaar, Opzet and Week read the same data.
+// The year plan: template rotation, closed days and strength blocks. Year, Setup and Week read the same data.
 var T = [
 '3–8 LBS|8–15 UBS|15–25 OLY|8–15 GYM|0–3 INT|25–45|Buddy',
 '8–15 UBS|0–3 INT|8–15 LBS|25–45 GYM|3–8 OLY|Buddy|15–25',
@@ -244,29 +236,32 @@ var tplOf = function (n) { return T[(((n - 16) % 12) + 12) % 12]; };
 var WEEK20 = ['vast', 'voorstel', 'vast', 'vast', 'voorstel', 'leeg', 'vast'];
 // The week it is now in the sample.
 var NU = 20;
-var MND = ['jan', 'feb', 'mrt', 'apr', 'mei', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'];
-var DG = ['Ma', 'Di', 'Wo', 'Do', 'Vr', 'Za', 'Zo'];
-var DI = { '1-3': 'Nieuwjaar', '15-0': 'Paasmaandag', '18-0': 'Koningsdag', '22-0': 'Pinkstermaandag', '52-4': 'Eerste kerstdag', '52-5': 'Tweede kerstdag' };
+var MND = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+var DG = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+var DI = { '1-3': 'New Year’s Day', '15-0': 'Easter Monday', '18-0': 'King’s Day', '22-0': 'Whit Monday', '52-4': 'Christmas Day', '52-5': 'Boxing Day' };
 // Moments: name on the year screen, label on the day.
-var EV = { '9-4': ['Open 26.1', 'Open 26.1'], '10-4': ['Open 26.2', 'Open 26.2'], '11-4': ['Open 26.3', 'Open 26.3'], '20-3': ['MURPH', 'Hemelvaart'], '22-5': ['Box Throwdown', 'Box Throwdown'], '36-1': ['Woodline 9 jaarswod', 'Jubileum'], '49-5': ['Pietenwod', 'Pietenwod'], '52-3': ['Kerst WOD', 'Kerst WOD'] };
-// a and z are the planned weeks, t = has a test and retest, op = the categories it runs on (empty: every lesson with a strength or skill part), lift = the lifts that take turns, over those lessons or per category, uit = the category that takes over when that lesson has no strength or skill part. Rows: planned weeks, schema, load.
-var LIFT = { LBS: ['Back squat', 'Deadlift'], UBS: ['Bench press', 'Strict press'] };
+var EV = { '9-4': ['Open 26.1', 'Open 26.1'], '10-4': ['Open 26.2', 'Open 26.2'], '11-4': ['Open 26.3', 'Open 26.3'], '20-3': ['MURPH', 'Ascension Day'], '22-5': ['Box Throwdown', 'Box Throwdown'], '36-1': ['Woodline 9 jaarswod', 'Anniversary'], '49-5': ['Pietenwod', 'Pietenwod'], '52-3': ['Kerst WOD', 'Kerst WOD'] };
+// a and z are the planned weeks, per = the number of classes a week (0: every class with room), lift = the exercises that take turns over those classes. Rows: one per week, scheme and load.
+// The sample writes a run of equal weeks once, as [first week, last week, scheme, load].
 var BL = [
-{ a: 6, z: 15, n: '5x5 naar 5x2', t: 1, op: [], lift: ['Sumo deadlift', 'Front squat', 'Bench press'], rows: [[6, 6, '45 min to find a 1RM', 'Test: front squat, bench press, sumo deadlift'], [7, 7, '5 x 5', '60 / 65 / 70 / 70 / 70+ %'], [8, 8, '5 x 5', '65 / 70 / 75 / 75 / 75+ %'], [9, 9, '5 x 5', '70 / 75 / 80 / 80 / 80+ %'], [10, 11, '5 x 4', '75 / 80 / 85 / 85 / 85+ %'], [12, 13, '5 x 3', '80 / 85 / 90 / 90 / 90+ %'], [14, 14, '5 x 2', '85 / 90 / 95 / 95 / 95+ %'], [15, 15, '45 min to find a 1RM', 'Retest']] },
-{ a: 16, z: 22, n: 'Accessoire', t: 0, op: ['UBS'], lift: { UBS: ['Incline DB row'] }, rows: [[16, 22, 'incline DB row 5 x 8–12', '1 set every 2 min']] },
-{ a: 23, z: 33, n: '8-8-8-8-8 naar 2-2-2-2-2', t: 1, op: ['LBS', 'UBS'], lift: LIFT, rows: [[23, 23, '1k row for time', 'Test'], [24, 26, '8-8-8-8-8', 'Every 2 min'], [27, 28, '6-6-6-6-6', 'Every 2 min'], [29, 30, '4-4-4-4-4', 'Every 2 min'], [31, 32, '2-2-2-2-2', 'Every 2 min'], [33, 33, '1k row for time', 'Retest']] },
-{ a: 34, z: 43, n: 'Powerblock 5RM', t: 1, op: [], lift: ['Bench press', 'Deadlift', 'Back squat'], rows: [[34, 34, '45 min to find a 5RM', 'Test: backsquat, bench press, deadlift'], [35, 36, '4 x 5–6', 'Op of net onder 5RM'], [37, 38, '4 x 6–7', '5RM + 3 / 5 kg'], [39, 40, '4 x 7–8', '5RM + 3 / 5 kg'], [41, 42, '4 x 5–6', '5RM + 5 / 8 kg'], [43, 43, '5RM', 'Retest']] },
-{ a: 44, z: 50, n: 'Pull-up blok', t: 1, op: ['UBS', 'GYM'], uit: { GYM: 'INT' }, rows: [[44, 44, '5 sets max (banded) strict pull ups', 'Test, score is totaal'], [45, 46, '5 x 3–5 (banded) negatives', '1 set every 2 min'], [47, 48, '5 x 5–15 kipping pull ups of swings', '1 set every 2 min'], [49, 50, '10 min emom, 1–5 strict pull ups', 'Laatste week is de retest']] }
+{ a: 6, z: 15, n: '5x5 to 5x2', per: 0, lift: ['Sumo deadlift', 'Front squat', 'Bench press'], rows: [[6, 6, '45 min to find a 1RM', 'Test: front squat, bench press, sumo deadlift'], [7, 7, '5 x 5', '60 / 65 / 70 / 70 / 70+ %'], [8, 8, '5 x 5', '65 / 70 / 75 / 75 / 75+ %'], [9, 9, '5 x 5', '70 / 75 / 80 / 80 / 80+ %'], [10, 11, '5 x 4', '75 / 80 / 85 / 85 / 85+ %'], [12, 13, '5 x 3', '80 / 85 / 90 / 90 / 90+ %'], [14, 14, '5 x 2', '85 / 90 / 95 / 95 / 95+ %'], [15, 15, '45 min to find a 1RM', 'Retest']] },
+{ a: 16, z: 22, n: 'Accessory', per: 1, lift: ['Incline DB row'], rows: [[16, 22, 'incline DB row 5 x 8–12', '1 set every 2 min']] },
+{ a: 23, z: 33, n: '8-8-8-8-8 to 2-2-2-2-2', per: 2, lift: ['Back squat', 'Bench press', 'Deadlift', 'Strict press'], rows: [[23, 23, '1k row for time', 'Test'], [24, 26, '8-8-8-8-8', 'Every 2 min'], [27, 28, '6-6-6-6-6', 'Every 2 min'], [29, 30, '4-4-4-4-4', 'Every 2 min'], [31, 32, '2-2-2-2-2', 'Every 2 min'], [33, 33, '1k row for time', 'Retest']] },
+{ a: 34, z: 43, n: 'Powerblock 5RM', per: 0, lift: ['Bench press', 'Deadlift', 'Back squat'], rows: [[34, 34, '45 min to find a 5RM', 'Test: backsquat, bench press, deadlift'], [35, 36, '4 x 5–6', 'At or just under 5RM'], [37, 38, '4 x 6–7', '5RM + 3 / 5 kg'], [39, 40, '4 x 7–8', '5RM + 3 / 5 kg'], [41, 42, '4 x 5–6', '5RM + 5 / 8 kg'], [43, 43, '5RM', 'Retest']] },
+{ a: 44, z: 50, n: 'Pull-up cycle', per: 2, lift: [], rows: [[44, 44, '5 sets max (banded) strict pull ups', 'Test, score is the total'], [45, 46, '5 x 3–5 (banded) negatives', '1 set every 2 min'], [47, 48, '5 x 5–15 kipping pull ups or swings', '1 set every 2 min'], [49, 49, '10 min emom, 1–5 strict pull ups', ''], [50, 50, '10 min emom, 1–5 strict pull ups', 'Retest']] }
 ];
-BL.forEach(function (x, i) { x.id = i + 1; });
-// A closed day that falls on one of the block's training days skips that week, unless the coach counts it anyway.
+BL.forEach(function (x, i) { x.id = i + 1; x.rows = x.rows.reduce(function (l, r) { for (var w = r[0]; w <= r[1]; w++) l.push([r[2], r[3]]); return l; }, []); });
+// The coach marks a test week by starting the load with Test or Retest. Only the year screen draws it.
+var testVan = function (x, i) { var m = /^(test|retest)/i.exec(x.rows[i - 1][1]); return m ? m[1].toLowerCase() : ''; };
+// A cycle takes the first classes with room in the week, as many as it asks for. A closed day on one of them skips that week, unless the coach counts it anyway.
+// The classes the coach gave the cycle himself in a week. The sample has one: in week 20 he moved it to Friday, as in his own schedule.
+var ZELF = { 20: [4] };
 var blokDagen = function (x, w) {
-var t = tplOf(w).slice(0, 5), op = function (f) { for (var i = 0; i < 5; i++) if (typeVan(t[i]).cat === f) return i; return -1; };
-if (!x.op.length) return [0, 1, 2, 3, 4].filter(function (i) { return metKracht(t[i]); });
-return x.op.map(function (f) { var i = op(f); return i >= 0 && !metKracht(t[i]) ? (x.uit && x.uit[f] ? op(x.uit[f]) : f === 'INT' ? i : -1) : i; }).filter(function (i) { return i >= 0; }).sort();
+var t = tplOf(w).slice(0, 5), d = [0, 1, 2, 3, 4].filter(function (i) { return metKracht(t[i]); });
+return ZELF[w] || (x.per ? d.slice(0, x.per) : d);
 };
 var closedFor = function (x, w) {
-for (var i = 0; i < 5; i++) if (DI[w + '-' + i] && blokDagen(x, w).indexOf(i) >= 0) return { name: DI[w + '-' + i], dag: DG[i].toLowerCase() };
+for (var i = 0; i < 5; i++) if (DI[w + '-' + i] && blokDagen(x, w).indexOf(i) >= 0) return { name: DI[w + '-' + i], dag: DG[i] };
 return null;
 };
 // Blocks run in the order of the list. They share the strength slot, so a skipped week pushes the block and every block after it that would overlap.
@@ -278,11 +273,8 @@ end = w - 1; return { x: x, weken: weken, nz: end };
 });
 return { occ: occ, blocks: out };
 };
-// The same block from week a, with these rows. Rows hold planned weeks, so a new start or another length changes all of them.
-var metRijen = function (x, a, rows) {
-var w = a, r = rows.map(function (y) { var o = [w, w + y[1] - y[0], y[2], y[3]]; w = o[1] + 1; return o; });
-return Object.assign({}, x, { a: a, z: w - 1, rows: r });
-};
+// The same block from week a, with these rows. One row is one week, so the rows decide the length.
+var metRijen = function (x, a, rows) { return Object.assign({}, x, { a: a, z: a + rows.length - 1, rows: rows }); };
 // Where a block can start: a free week, or the first week of another block, which then moves along. The week after the last block is always in it.
 var startWeken = function (lijst, vanaf) {
 var lay = layout([], [], lijst), na = lay.blocks.reduce(function (m, b) { return Math.max(m, b.nz); }, vanaf - 1) + 1, l = [];
@@ -294,93 +286,161 @@ var i = layout([], [], lijst).blocks.filter(function (b) { return b.weken[0] < x
 return lijst.slice(0, i).concat([x], lijst.slice(i));
 };
 // Week 54 is week 1 of the next year.
-var wkNr = function (w) { return w > 53 ? w - 53 + ' van 2027' : '' + w; };
+var wkNr = function (w) { return w > 53 ? w - 53 + ' of 2027' : '' + w; };
 var wkDatum = function (w) { var d = new Date(2025, 11, 29 + (w - 1) * 7); return d.getDate() + ' ' + MND[d.getMonth()]; };
-// [16, 17, 18, 20] reads as "16 t/m 20, zonder 19".
+// [16, 17, 18, 20] reads as "16 to 20, without 19".
 var wekenTekst = function (l) {
 var a = l[0], z = l[l.length - 1], mis = [];
 for (var w = a; w <= z; w++) if (l.indexOf(w) < 0) mis.push(w);
-return a === z ? wkNr(a) : (a > 53 ? a - 53 : a) + (z === a + 1 ? ' en ' : ' t/m ' + (a < 54 && z > 53 ? 'week ' : '')) + wkNr(z) + (mis.length ? ', zonder ' + mis.join(' en ') : '');
+return a === z ? wkNr(a) : (a > 53 ? a - 53 : a) + (z === a + 1 ? ' and ' : ' to ' + (a < 54 && z > 53 ? 'week ' : '')) + wkNr(z) + (mis.length ? ', without ' + mis.join(' and ') : '');
+};
+
+// Draws the week for export, always in light colours: one column per day, one row per lesson, like the coach's own sheet.
+var focusDlg = function (el) { if (el && !el.getAttribute('data-open')) { el.setAttribute('data-open', '1'); el.focus(); } };
+var TEKENKL = { kort: '#15803D', lang: '#A21CAF', int: '#0E7490', wk: '#52525B', k5: '#1D4ED8', k6: '#B91C1C', k7: '#854D0E', k8: '#BE185D', k9: '#14532D', k10: '#18181B' };
+var tekenWeek = function (el, titel, datum, dagen) {
+var g = el.getContext && el.getContext('2d'); if (!g) return;
+var B = 1600, M = 32, KOL = (B - 2 * M) / 7, PAD = 10, RH = 20, F = 'px Roboto, Arial, sans-serif';
+var breek = function (l) { // wraps on words
+var uit = [[]], br = 0;
+(l.b ? [{ t: l.t, b: 1 }] : vetRuns(l.t)).forEach(function (r) { (r.t.match(/\S+|\s+/g) || []).forEach(function (w) {
+g.font = (r.b ? '600 ' : '400 ') + 14 + F; var m = g.measureText(w).width;
+if (br && br + m > KOL - 2 * PAD) { uit.push([]); br = 0; if (!w.trim()) return; }
+uit[uit.length - 1].push({ t: w, b: r.b, x: br }); br += m;
+}); });
+return uit;
+};
+var breekAlles = function (l) { return l.reduce(function (a, x) { return a.concat(breek(x)); }, []); };
+var nrs = []; dagen.forEach(function (d) { Object.keys(d.rij).forEach(function (r) { if (nrs.indexOf(+r) < 0) nrs.push(+r); }); }); nrs.sort(function (a, b) { return a - b; });
+var rijen = [dagen.map(function (d) { return !d.kop ? null : { kop: d.kop, kl: TEKENKL[d.kl], l: breekAlles(d.l) }; })].concat(nrs.map(function (r) { return dagen.map(function (d) { var x = d.rij[r]; return x ? { kop: x.kop, kl: TEKENKL[x.kl], l: breekAlles(x.l) } : null; }); }));
+var hoog = rijen.map(function (r) { return 28 + 8 + RH * Math.max.apply(null, r.map(function (x) { return x ? x.l.length : 0; })) + 12; });
+var H = M + 44 + 24 + hoog.reduce(function (a, b) { return a + b; }, 0) + M;
+el.width = B * 2; el.height = H * 2; g.scale(2, 2); g.fillStyle = '#FFFFFF'; g.fillRect(0, 0, B, H); g.textBaseline = 'middle';
+var schrijfop = function (t, x, y, f, k) { g.font = f + F; g.fillStyle = k; g.fillText(t, x, y); };
+schrijfop(titel, M, M + 14, '600 24', '#18181B'); var tw = g.measureText(titel).width; schrijfop(datum, M + tw + 12, M + 16, '400 16', '#52525B');
+var y = M + 44; dagen.forEach(function (d, i) { schrijfop(d.kort, M + i * KOL + PAD, y + 10, '600 13', '#52525B'); }); y += 24;
+var top = y;
+rijen.forEach(function (r, j) { r.forEach(function (x, i) {
+var X = M + i * KOL; if (!x) return;
+g.fillStyle = x.kl; g.fillRect(X, y, KOL, 28); schrijfop(x.kop, X + PAD, y + 15, '600 14', '#FFFFFF');
+x.l.forEach(function (l, n) { l.forEach(function (w) { schrijfop(w.t, X + PAD + w.x, y + 28 + 8 + RH * n + 10, (w.b ? '600' : '400') + ' 14', '#18181B'); }); });
+}); y += hoog[j]; });
+g.strokeStyle = '#D4D4D8'; g.lineWidth = 1; for (var i = 0; i <= 7; i++) { g.beginPath(); g.moveTo(M + i * KOL, top); g.lineTo(M + i * KOL, y); g.stroke(); }
+var yy = top; hoog.concat([0]).forEach(function (h) { g.beginPath(); g.moveTo(M, yy); g.lineTo(B - M, yy); g.stroke(); yy += h; });
+};
+// Draws the year for export, in the same light colours: three columns of weeks, one square per day and the cycle next to it.
+var tekenJaar = function (el, titel, weken) {
+var g = el.getContext && el.getContext('2d'); if (!g) return;
+var B = 1600, M = 32, RH = 28, N = Math.ceil(weken.length / 3), KOL = (B - 2 * M) / 3, H = M + 44 + 24 + N * RH + M, F = 'px Roboto, Arial, sans-serif';
+el.width = B * 2; el.height = H * 2; g.scale(2, 2); g.fillStyle = '#FFFFFF'; g.fillRect(0, 0, B, H); g.textBaseline = 'middle';
+var schrijfop = function (t, x, y, f, k) { g.font = f + F; g.fillStyle = k; g.fillText(t, x, y); };
+schrijfop(titel, M, M + 14, '600 24', '#18181B');
+weken.forEach(function (w, n) {
+var X = M + Math.floor(n / N) * KOL, y = M + 44 + 24 + (n % N) * RH;
+if (n % N === 0) ['M', 'T', 'W', 'T', 'F', 'S', 'S'].forEach(function (d, i) { schrijfop(d, X + 116 + i * 26, y - 14, '600 12', '#52525B'); });
+schrijfop(w.nr, X, y + 10, '400 14', '#52525B'); schrijfop(w.date, X + 34, y + 10, '400 14', '#18181B');
+w.tk.forEach(function (c, i) {
+var x = X + 110 + i * 26, k = TEKENKL[c.col] || TEKENKL.wk;
+if (c.st === 'leeg' || c.st === 'dicht') { g.strokeStyle = c.st === 'dicht' ? '#A1A1AA' : k; g.lineWidth = 1.5; g.strokeRect(x + 1, y + 1, 18, 18); if (c.st === 'dicht') { g.beginPath(); g.moveTo(x + 1, y + 19); g.lineTo(x + 19, y + 1); g.stroke(); } return; }
+g.globalAlpha = c.st === 'voorstel' ? 0.3 : 1; g.fillStyle = k; g.fillRect(x, y, 20, 20); g.globalAlpha = 1;
+if (c.st === 'moment') { g.fillStyle = '#FFFFFF'; g.beginPath(); g.arc(x + 10, y + 10, 3, 0, 7); g.fill(); }
+});
+if (w.tb.in) { g.fillStyle = '#71717A'; g.fillRect(X + 300, y - 4, 4, RH); }
+if (w.tb.naam) schrijfop(w.tb.naam, X + 312, y + 10, '400 14', '#18181B');
+});
 };
 
 var skip = s.skip || [], force = s.force || [];
 var L = layout(skip, force), occ = L.occ;
 var endOf = function (lay, x) { return lay.blocks.filter(function (b) { return b.x === x; })[0].nz; };
 var late = L.blocks.filter(function (b) { return b.nz > 53; });
-v.over = late.length > 0; v.overText = late.map(function (b) { return b.x.n + ' loopt nu tot week ' + wkNr(b.nz); }).join(', ') + ', na het einde van het jaar. Zet een overgeslagen week terug of kort een blok in bij Opzet.';
+v.over = late.length > 0; v.overText = late.map(function (b) { return b.x.n + ' now runs to week ' + wkNr(b.nz); }).join(', ') + ', after the end of the year. Put a skipped week back or shorten a cycle in Setup.';
 var hov = s.hov == null ? null : s.hov;
 // What a lesson of the week rhythm holds. A closed day and a moment are fixed, whatever is filled in around them.
-var vulling = s.vul || {}, staat = function (n, i) { var k = n + '-' + i; return DI[k] || EV[k] ? 'vast' : vulling[k] || (n === NU ? WEEK20[i] : n <= 22 ? 'vast' : n <= 28 ? 'voorstel' : 'leeg'); };
-var weeks = [], vast = 0;
+var staat = function (n, i) { var k = n + '-' + i; return DI[k] || EV[k] ? 'vast' : (n === NU ? WEEK20[i] : n <= 22 ? 'vast' : n <= 28 ? 'voorstel' : 'leeg'); };
+var weeks = [], vast = 0, bladen = [];
+// shortcut: the sample counts every week before now as published; read it from the published weeks once they are stored.
+// In the published version a week shows what the coaches see: nothing if it is not published, and no suggestion or empty class if it is.
+var pub = s.pub || {}, zicht = s.zicht === 'pub', isPub = function (n) { return n < NU || !!pub.alle || !!pub[n]; };
 for (var n = 1; n <= 53; n++) {
 var d = new Date(2025, 11, 29 + (n - 1) * 7), e = new Date(2025, 11, 29 + (n - 1) * 7 + 6);
 var labels = tplOf(n), dagen = labels.map(function (x, i) { return staat(n, i); });
 if (dagen.every(function (x) { return x === 'vast'; })) vast++;
-var cells = [], lines = [];
+var cells = [], lines = [], exr = [], tk = [];
 for (var i = 0; i < 7; i++) {
-var col = typeCol(labels[i]), state = dagen[i], key = n + '-' + i;
-if (DI[key]) { cells.push({ bg: 'repeating-linear-gradient(45deg, var(--ln2) 0 2px, transparent 2px 5px)', sh: 'inset 0 0 0 1px var(--ln2)', ev: false }); lines.push({ d: DG[i], t: 'Dicht, ' + DI[key] }); }
+var col = typeCol(labels[i]), state = dagen[i], key = n + '-' + i, dd = new Date(2025, 11, 29 + (n - 1) * 7 + i);
+// The export holds the planned year, whatever version is on screen.
+exr.push([DG[i] + ' ' + dd.getDate() + ' ' + MND[dd.getMonth()]].concat(DI[key] ? ['', 'Closed, ' + DI[key]] : EV[key] ? [EV[key][0], 'Event'] : [labels[i], state === 'vast' ? 'Confirmed' : state === 'voorstel' ? 'Suggestion' : 'Empty']));
+tk.push({ col: col.replace('var(--', '').replace(')', ''), st: DI[key] ? 'dicht' : EV[key] ? 'moment' : state });
+if (zicht && !(isPub(n) && (DI[key] || EV[key] || state === 'vast'))) { cells.push({ bg: 'transparent', sh: 'inset 0 0 0 1px var(--ln)', ev: false }); continue; }
+if (DI[key]) { cells.push({ bg: 'repeating-linear-gradient(45deg, var(--ln2) 0 2px, transparent 2px 5px)', sh: 'inset 0 0 0 1px var(--ln2)', ev: false }); lines.push({ d: DG[i], t: 'Closed, ' + DI[key] }); }
 else if (EV[key]) { cells.push({ bg: col, sh: 'none', ev: true }); lines.push({ d: DG[i], t: EV[key][0] }); }
 else if (state === 'vast') { cells.push({ bg: col, sh: 'none', ev: false }); lines.push({ d: DG[i], t: labels[i] }); }
-else if (state === 'voorstel') { cells.push({ bg: 'color-mix(in srgb, ' + col + ' 28%, transparent)', sh: 'none', ev: false }); lines.push({ d: DG[i], t: labels[i] + ', voorstel' }); }
-else { cells.push({ bg: 'transparent', sh: 'inset 0 0 0 1.5px ' + col, ev: false }); lines.push({ d: DG[i], t: labels[i] + ', leeg' }); }
+else if (state === 'voorstel') { cells.push({ bg: 'color-mix(in srgb, ' + col + ' 28%, transparent)', sh: 'none', ev: false }); lines.push({ d: DG[i], t: labels[i] + ', suggestion' }); }
+else { cells.push({ bg: 'transparent', sh: 'inset 0 0 0 1.5px ' + col, ev: false }); lines.push({ d: DG[i], t: labels[i] + ', empty' }); }
 }
-var o = occ[n], bar = 'display: none', mark = false, blok = '', blokCol = 'var(--tx2)', blokLine = 'Geen blok';
-if (o && o.gap) { bar = 'top: 0; bottom: 0; background: repeating-linear-gradient(var(--tx3) 0 3px, transparent 3px 6px)'; blok = 'overgeslagen' + (o.why ? ', ' + o.why.name : ''); blokCol = 'var(--tx3)'; blokLine = o.x.n + ', week overgeslagen' + (o.why ? ' (' + o.why.name + ')' : ''); }
+var dicht = zicht && !isPub(n), o = dicht ? null : occ[n], bar = 'display: none', mark = false, blok = '', blokCol = 'var(--tx2)', blokLine = dicht ? 'Not published' : 'No cycle';
+if (o && o.gap) { bar = 'top: 0; bottom: 0; background: repeating-linear-gradient(var(--tx3) 0 3px, transparent 3px 6px)'; blok = 'skipped' + (o.why ? ', ' + o.why.name : ''); blokCol = 'var(--tx3)'; blokLine = o.x.n + ', week skipped' + (o.why ? ' (' + o.why.name + ')' : ''); }
 else if (o) {
 var first = o.i === 1, lastW = o.i === o.need, shift = endOf(L, o.x) - o.x.z;
 bar = (first ? 'top: 4px; ' : 'top: 0; ') + (lastW ? 'bottom: 4px; ' : 'bottom: 0; ') + 'border-radius: ' + (first ? '2px 2px ' : '0 0 ') + (lastW ? '2px 2px' : '0 0');
-mark = !!o.x.t && (first || lastW);
-blok = first ? o.x.n : lastW && shift ? (o.x.t ? 'retest, ' : 'einde, ') + shift + (shift === 1 ? ' week' : ' weken') + ' later' : lastW && o.x.t ? 'retest' : '';
+var tst = testVan(o.x, o.i);
+mark = !!tst;
+blok = first ? o.x.n : lastW && shift ? (tst || 'end') + ', ' + shift + (shift === 1 ? ' week' : ' weeks') + ' later' : lastW ? tst : '';
 blokCol = first ? 'var(--tx2)' : 'var(--tx3)';
-blokLine = o.x.n + ', week ' + o.i + ' van ' + o.need + (o.x.t && first ? ', test' : o.x.t && lastW ? ', retest' : '');
+blokLine = o.x.n + ', week ' + o.i + ' of ' + o.need + (tst ? ', ' + tst : '');
 }
+var oo = occ[n], cyc = !oo ? '' : oo.gap ? oo.x.n + ', skipped' : oo.x.n + ', week ' + oo.i + ' of ' + oo.need;
+exr.forEach(function (r) { r.push(cyc); }); bladen.push({ wk: n, rijen: exr });
 var inBlock = !!o && !o.gap, after = inBlock ? layout(skip.concat([n]), force) : null;
-var skipText = inBlock ? 'Week ' + n + ' overgeslagen. ' + o.x.n + ' loopt nu tot week ' + wkNr(endOf(after, o.x)) + (after.blocks.some(function (b, j) { return b.x !== o.x && b.nz !== L.blocks[j].nz; }) ? ', de blokken erna schuiven mee.' : '.') : '';
+var skipText = inBlock ? 'Week ' + n + ' skipped. ' + o.x.n + ' now runs to week ' + wkNr(endOf(after, o.x)) + (after.blocks.some(function (b, j) { return b.x !== o.x && b.nz !== L.blocks[j].nz; }) ? ', the cycles after it move along.' : '.') : '';
 weeks.push({
-nr: n, date: d.getDate() + ' ' + MND[d.getMonth()], cls: n === 20 ? 'wk nu' : 'wk',
-aria: 'Open week ' + n + ', ' + d.getDate() + ' ' + MND[d.getMonth()],
+nr: n, date: d.getDate() + ' ' + MND[d.getMonth()], cls: n === 20 ? 'wk nu' : 'wk', tk: tk, tb: { in: !!oo && !oo.gap, naam: oo && !oo.gap && oo.i === 1 ? oo.x.n : '' },
+aria: 'Open week ' + n + ', ' + d.getDate() + ' ' + MND[d.getMonth()] + (isPub(n) ? ', published' : zicht ? ', not published' : ''), pub: isPub(n),
 cells: cells, bar: bar, mark: mark, blok: blok, blokCol: blokCol, blokLine: blokLine, hov: hov === n && menu !== 'wk:' + n,
-menuLabel: 'Acties voor week ' + n, menuOpen: menu === 'wk:' + n, toggleMenu: toggle('wk:' + n),
+menuLabel: 'Actions for week ' + n, menuOpen: menu === 'wk:' + n, toggleMenu: toggle('wk:' + n),
 canSkip: inBlock, skipped: !!o && !!o.gap, noBlock: !o,
 skip: (function (k, txt) { return () => act(txt, { skip: skip.concat([k]) }, ['skip', 'force']); })(n, skipText),
-unskipLabel: o && o.why ? 'Tel toch als blokweek' : 'Zet blokweek terug',
-unskip: (function (k, auto) { return () => act('Week ' + k + ' is weer een blokweek', auto ? { force: force.concat([k]) } : { skip: skip.filter(function (x) { return x !== k; }) }, ['skip', 'force']); })(n, !!(o && o.why)),
-menuNote: inBlock ? 'Het blok schuift een week op, inclusief ' + (o.x.t ? 'retest' : 'einde') + '. Blokken erna schuiven mee als ze anders overlappen.' : o && o.why ? o.why.name + ' valt op een les van dit blok (' + o.why.dag + '). Daarom schuift het blok op.' : o ? 'Zet je de week terug, dan loopt het blok weer zoals gepland.' : 'In deze week loopt geen blok.',
+unskipLabel: o && o.why ? 'Count as cycle week anyway' : 'Put cycle week back',
+unskip: (function (k, auto) { return () => act('Week ' + k + ' is a cycle week again', auto ? { force: force.concat([k]) } : { skip: skip.filter(function (x) { return x !== k; }) }, ['skip', 'force']); })(n, !!(o && o.why)),
+menuNote: inBlock ? 'The cycle moves up a week, including the ' + (testVan(o.x, o.need) || 'end') + '. Cycles after it move along if they would overlap.' : o && o.why ? o.why.name + ' falls on a class of this cycle (' + o.why.dag + '). That is why the cycle moves up.' : o ? 'If you put the week back, the cycle runs as planned again.' : 'No cycle runs in this week.',
 title: 'Week ' + n + ' \u00b7 ' + d.getDate() + ' ' + MND[d.getMonth()] + ' \u2013 ' + e.getDate() + ' ' + MND[e.getMonth()],
 lines: lines,
 enter: (function (k) { return () => set({ hov: k }); })(n), leave: () => set({ hov: null })
 });
 }
-v.vastText = vast + ' van 53 weken vast';
+// Publish all weeks is the same step as Publish in a week, for every week at once. A change after it waits in that week for Publish changes.
+var nPub = weeks.filter(function (w) { return w.pub; }).length;
+v.pubText = vast + ' of 53 weeks confirmed, ' + nPub + ' published'; v.pubKan = nPub < 53; v.pubKnop = 'Publish all weeks';
+v.publiceer = () => act('All 53 weeks published for the coaches', { pub: Object.assign({}, pub, { alle: true }) }, ['pub']);
 v.cols = [{ weeks: weeks.slice(0, 18) }, { weeks: weeks.slice(18, 36) }, { weeks: weeks.slice(36) }];
-// Fill weeks on the year screen. The coach picks blocks, the weeks without a block, or the rest of the year. The past stays as it is.
-(function () {
-var zoek = function (weken, wat) { var l = []; weken.forEach(function (w) { for (var i = 0; i < 7; i++) if (wat.indexOf(staat(w, i)) >= 0) l.push(w + '-' + i); }); return l; };
-var les = function (n) { return n === 1 ? '1 les' : n + ' lessen'; }, vst = function (n) { return n === 1 ? '1 voorstel' : n + ' voorstellen'; };
-var naar = function (l, w) { var o = Object.assign({}, vulling); l.forEach(function (k) { o[k] = w; }); return o; };
-var rest = [], ook = !!s.vulOok; for (var w = NU; w <= 53; w++) rest.push(w);
-var per = L.blocks.map(function (b) { return { id: b.x.id, naam: b.x.n, w: rest.filter(function (w) { return occ[w] && occ[w].x === b.x; }) }; }).concat([{ id: 'vrij', naam: 'Weken zonder blok', w: rest.filter(function (w) { return !occ[w]; }) }]).filter(function (x) { return x.w.length; });
-per.forEach(function (x) { x.l = zoek(x.w, ook ? ['leeg', 'voorstel'] : ['leeg']); });
-// Starts on the block that runs now, or else the first one with something to fill.
-var eerst = per.filter(function (x) { return x.l.length; })[0], kies = s.vulPer || (eerst ? [eerst.id] : []), gekozen = per.filter(function (x) { return kies.indexOf(x.id) >= 0; }), alles = gekozen.length === per.length;
-var doel = gekozen.reduce(function (l, x) { return l.concat(x.l); }, []), voorstel = zoek(rest, ['voorstel']), opnieuw = doel.filter(function (k) { return voorstel.indexOf(k) >= 0; }).length, nieuw = doel.length - opnieuw;
-var dw = gekozen.filter(function (x) { return x.l.length; }).reduce(function (l, x) { return l.concat(x.l.map(function (k) { return +k.split('-')[0]; })); }, []).sort(function (a, b) { return a - b; }), dz = dw[dw.length - 1];
-var rij = function (naam, weken, n, on, flip, st) { return { naam: naam, weken: 'Week ' + wekenTekst(weken), n: n ? les(n) : ook ? 'alles vast' : 'niets leeg', col: n ? 'var(--tx2)' : 'var(--tx3)', on: on, flip: flip, st: st || '' }; };
-v.vul = { open: menu === 'vul', toggle: () => set({ menu: menu === 'vul' ? null : 'vul', vulPer: null, vulOok: false }),
-per: per.map(function (x) { var on = kies.indexOf(x.id) >= 0; return rij(x.naam, x.w, x.l.length, on, () => set({ vulPer: on ? kies.filter(function (y) { return y !== x.id; }) : kies.concat([x.id]) })); }).concat([rij('De rest van 2026', rest, per.reduce(function (m, x) { return m + x.l.length; }, 0), alles, () => set({ vulPer: alles ? [] : per.map(function (x) { return x.id; }) }), 'font-weight: 500')]),
-leegCls: ook ? '' : 'on', leegOn: ook ? 'false' : 'true', leeg: () => set({ vulOok: false, vulPer: kies }), ookCls: ook ? 'on' : '', ookOn: ook ? 'true' : 'false', ook: () => set({ vulOok: true, vulPer: kies }),
-tekst: !gekozen.length ? 'Kies een of meer periodes.' : !doel.length ? (ook ? 'Hier staat alles vast.' : 'Hier is niets leeg.') : les(doel.length) + ' in week ' + dw[0] + (dz === dw[0] ? '' : ' t/m ' + dz) + (opnieuw ? ', waarvan ' + opnieuw + ' met al een voorstel' : '') + '. Alles komt erin als voorstel, jij zet het vast.',
-knop: doel.length ? 'Vul ' + les(doel.length) : 'Niets te vullen', cls: doel.length ? 'b p' : 'b off', dis: doel.length ? 'false' : 'true',
-doe: () => { if (doel.length) act((nieuw ? vst(nieuw) + ' toegevoegd' + (opnieuw ? ', ' + opnieuw + ' vernieuwd' : '') : vst(opnieuw) + ' vernieuwd'), { vul: naar(doel, 'voorstel') }, ['vul']); } };
-var n = voorstel.length, alle = n === 1 ? 'het voorstel' : 'alle ' + n + ' voorstellen';
-v.alleCls = n ? 'mi' : 'mi off'; v.alleDis = n ? 'false' : 'true'; v.vastLabel = n ? 'Zet ' + alle + ' vast' : 'Zet alle voorstellen vast'; v.wegLabel = n ? 'Verwerp ' + alle : 'Verwerp alle voorstellen';
-v.alleVast = () => { if (n) act(vst(n) + ' vastgezet', { vul: naar(voorstel, 'vast') }, ['vul']); };
-v.alleWeg = () => { if (n) act(vst(n) + ' verworpen', { vul: naar(voorstel, 'leeg') }, ['vul']); };
-})();
+var exBron = function () { return { titel: 'Export 2026', naam: 'year-2026', kop: ['Day', 'Class', 'Status', 'Cycle'], bladen: bladen, teken: function (el) { tekenJaar(el, '2026', weeks); } }; };
+// Export, the same window in Week and Year: an image, a CSV file, or an Excel file with one sheet per week.
+// The screen gives exBron: the title, the file name, the drawing, and one sheet per week.
+var ex = s.exp || {}, exVorm = ex.vorm || 'beeld', zetEx = function (o) { return () => set({ exp: Object.assign({ vorm: exVorm }, o, { msg: o.msg || '' }) }); };
+v.expOpen = menu === 'export'; v.openExp = () => set({ menu: 'export', exp: {} }); v.dlgRef = focusDlg; v.sluit = () => set({ menu: null });
+v.exBeeld = exVorm === 'beeld'; v.exCsv = exVorm === 'csv'; v.exXls = exVorm === 'xls';
+v.segBeeld = v.exBeeld ? 'on' : ''; v.segCsv = v.exCsv ? 'on' : ''; v.segXls = v.exXls ? 'on' : ''; v.naarBeeld = zetEx({ vorm: 'beeld' }); v.naarCsv = zetEx({ vorm: 'csv' }); v.naarXls = zetEx({ vorm: 'xls' });
+v.exMsg = ex.msg || ''; v.exTitel = ''; v.exText = ''; v.exKop = []; v.exRijen = []; v.exBladen = []; v.exXlsNote = ''; v.exRef = () => {}; v.exKopie = () => {}; v.exDown = () => {};
+if (v.expOpen) {
+var E = exBron(), nb = E.bladen.length, cel = function (t) { t = '' + t; return /[",\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
+var csv = [['Week'].concat(E.kop)].concat(E.bladen.reduce(function (a, b) { return a.concat(b.rijen.map(function (r) { return [b.wk].concat(r); })); }, [])).map(function (r) { return r.map(cel).join(','); }).join('\n');
+v.exTitel = E.titel; v.exText = csv;
+// The Excel preview shows the first sheet and names the others.
+v.exKop = E.kop.map(function (t) { return { t: t }; }); v.exRijen = E.bladen[0].rijen.map(function (r) { return { c: r.map(function (t) { return { t: t }; }) }; });
+v.exBladen = E.bladen.slice(0, 8).map(function (b, i) { return { naam: 'Week ' + b.wk, cls: i ? '' : 'on' }; }).concat(nb > 8 ? [{ naam: 'and ' + (nb - 8) + ' more', cls: '' }] : []);
+v.exXlsNote = nb === 1 ? 'One sheet, Week ' + E.bladen[0].wk + '.' : 'One sheet per week, ' + nb + ' sheets. This is the first one.';
+v.exRef = function (el) { if (el) E.teken(el); };
+var klaar = function (goed, fout, werk) { var ok = zetEx({ msg: goed }), nee = zetEx({ msg: fout }); try { werk().then(ok, nee); } catch (e) { nee(); } };
+var beeld = function () { return new Promise(function (ok) { document.querySelector('.exc').toBlob(ok, 'image/png'); }); };
+var bewaar = function (b, naam) { var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = naam; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000); };
+v.exKopie = () => klaar('Image copied. Paste it in your message.', 'Copying is blocked here. Right-click the image to copy it.', function () { return navigator.clipboard.write([new ClipboardItem({ 'image/png': beeld() })]); });
+// shortcut: the design writes no Excel file, because an xlsx file is a zip and the design has no library for it; write it when the planner is built.
+v.exDown = () => v.exXls ? zetEx({ msg: 'The design does not write the Excel file yet. ' + E.naam + '.xlsx gets ' + (nb === 1 ? 'one sheet.' : nb + ' sheets, one per week.') })()
+: v.exCsv ? klaar(E.naam + '.csv downloaded.', 'Downloading is blocked here. Click in the text and press Ctrl+A and Ctrl+C.', function () { bewaar(new Blob(['\ufeff' + csv], { type: 'text/csv' }), E.naam + '.csv'); return Promise.resolve(); })
+: klaar(E.naam + '.png downloaded.', 'Downloading is blocked here. Right-click the image to save it.', function () { return beeld().then(function (b) { bewaar(b, E.naam + '.png'); }); });
+}
 
-v.infoOpen = menu === 'info'; v.toggleInfo = toggle('info');
-v.yearOpen = menu === 'year'; v.toggleYear = toggle('year');
 return v;
 }
 }

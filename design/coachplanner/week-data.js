@@ -3,11 +3,11 @@ var EIGEN = [
 { naam: 'JADE', sub: 'Hero', text: '5 RFT\n20 jumping lunges\n20 alt DB C&J\n20 DB squats\n20 (elevated) push ups\ncashout: 11 x 250 m run\nTC 40 min' },
 { naam: 'The Suus', sub: 'Hero', text: 'For time\n400 m run\n80 double unders\n70 KB swings\n60 wallballs\n50 sit ups\n40 burpees\n30 clean & jerks\n20 snatches\n10 oh squats\n400 m run' },
 { naam: 'The Nova', sub: 'Hero', text: '20 min amrap\n12 power cleans\n9 pull ups\n6 front squats\n1 rope climb' },
-{ naam: 'Woodline 9 jaarswod', sub: 'Jubileum', text: '9 rounds\n3 min amrap\n9 hang clean & jerks 70/55\n9 chest 2 bar pull ups\nmax wallballs\n3 min rest' }
+{ naam: 'Woodline 9 jaarswod', sub: 'Anniversary', text: '9 rounds\n3 min amrap\n9 hang clean & jerks 70/55\n9 chest 2 bar pull ups\nmax wallballs\n3 min rest' }
 ];
 var EMPTY = { naam: '', text: '', bron: '' };
-var KS = ['ma', 'di', 'wo', 'do', 'vr', 'za', 'zo'], DAGEN = ['maandag', 'dinsdag', 'woensdag', 'donderdag', 'vrijdag', 'zaterdag', 'zondag'];
-var MAAND = ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december'];
+var KS = ['ma', 'di', 'wo', 'do', 'vr', 'za', 'zo'], DAGEN = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+var MAAND = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 // shortcut: the sample starts at week 19, the real planner has every week of the year.
 var EERSTE = 19, LAATSTE = 53;
 // Content of weeks that are done. A key is a day, or a day with .kr, .50, .pl, .oly or .ok.
@@ -63,35 +63,34 @@ zo: '20 min emom\n1. cal row\n2. burpees\n3. cal bike\n4. double unders\n5. rest
 'wo.50': '20 min amrap, buddy up\n20 cal row\n20 DB snatches\n20 goblet squats\n20 cal ski',
 'wo.oly': 'squat snatch 4 x 3\nback squat 3 x 3\nsnatch pull 3 x 3',
 'vr.50': 'incline DB row 4 x 8-12\n12 min amrap\n21 KB swings\n15 step ups\n9 thrusters',
-'za.ok': 'Box Throwdown, geen les'
+'za.ok': 'Box Throwdown, no class'
 }
 };
 // What stands on a moment. The text of a moment without one follows later.
-var MOMENTWOD = { '20-3': { naam: 'MURPH', text: '1600 m run\n100 pull ups\n200 push ups\n300 air squats\n1600 m run' }, '22-5': { naam: 'Box Throwdown', text: 'Wedstrijd, hele dag' }, '36-1': EIGEN[3] };
+var MOMENTWOD = { '20-3': { naam: 'MURPH', text: '1600 m run\n100 pull ups\n200 push ups\n300 air squats\n1600 m run' }, '22-5': { naam: 'Box Throwdown', text: 'Competition, all day' }, '36-1': EIGEN[3] };
 var maandagVan = function (n) { return new Date(2025, 11, 29 + (n - 1) * 7); };
-var datumVan = function (n) { var a = maandagVan(n), z = new Date(a.getFullYear(), a.getMonth(), a.getDate() + 6); return a.getDate() + (a.getMonth() === z.getMonth() ? '' : ' ' + MAAND[a.getMonth()]) + ' – ' + z.getDate() + ' ' + MAAND[z.getMonth()]; };
+var datumVan = function (n) { var a = maandagVan(n), z = new Date(a.getFullYear(), a.getMonth(), a.getDate() + 6); return a.getDate() + (a.getMonth() === z.getMonth() ? '–' : ' ' + MAAND[a.getMonth()] + ' – ') + z.getDate() + ' ' + MAAND[z.getMonth()]; };
 // With the year, also when the week runs into the next one.
 var datumJaar = function (n) { var a = maandagVan(n).getFullYear(), m = maandagVan(n), z = new Date(a, m.getMonth(), m.getDate() + 6).getFullYear(), t = datumVan(n); return (a === z ? t : t.replace(' –', ' ' + a + ' –')) + ' ' + z; };
 var tplNr = function (n) { return ((n - 16) % 12 + 12) % 12 + 1; };
-// The part a block puts on its j-th lesson of the week. A test stands on the first lesson only.
-var blokDeel = function (o, j, f) {
-var w = o.x.a + o.i - 1, r = o.x.rows.filter(function (x) { return w >= x[0] && w <= x[1]; })[0], L = o.x.lift || [], test = /^(Test|Retest)/.test(r[3]);
-var rij = L.length == null ? L[f] || Object.keys(L).reduce(function (l, k) { return l.concat(L[k]); }, []) : L, lift = rij.length ? rij[(o.i - 1 + (L.length ? j : 0)) % rij.length] : '';
-if (test) return j ? EMPTY : { naam: '', text: r[2] + (L.length ? '\n' + L.join('\n').toLowerCase() : ''), bron: 'blok' };
-return { naam: lift, text: r[2].replace(/^incline DB row /, '') + (/^Laatste/.test(r[3]) ? '' : ', ' + r[3]), bron: 'blok' };
+// The part a block puts on its j-th lesson of the week. A week the coach calls Test or Retest stands on the first lesson only.
+var blokDeel = function (o, j) {
+var r = o.x.rows[o.i - 1], L = o.x.lift || [];
+if (testVan(o.x, o.i)) return j ? EMPTY : { naam: '', text: r[0] + (L.length ? '\n' + L.join('\n').toLowerCase() : ''), bron: 'blok' };
+return { naam: L.length ? L[(o.i - 1 + j) % L.length] : '', text: r[0].replace(/^incline DB row /, '') + (r[1] ? ', ' + r[1] : ''), bron: 'blok' };
 };
 // occ is the block layout for the year, so a week skipped earlier changes this week too.
 var weekVan = function (n, occ) {
 var t = tplOf(n), a = maandagVan(n), inh = VAST[n] || {}, o = occ[n], blok = o && !o.gap ? o : null, bd = blok ? blokDagen(blok.x, n) : [];
 var days = KS.map(function (k, i) {
 var d = new Date(a.getFullYear(), a.getMonth(), a.getDate() + i), key = n + '-' + i;
-return { k: k, kort: cap(k) + ' ' + d.getDate(), dag: DAGEN[i], titel: cap(DAGEN[i]) + ' ' + d.getDate() + ' ' + MAAND[d.getMonth()], plan: t[i], weekend: i > 4, moment: DI[key] ? 'Dicht' : EV[key] ? EV[key][1] : '', dicht: DI[key] || '' };
+return { k: k, kort: DG[i] + ' ' + d.getDate(), dag: DAGEN[i], titel: cap(DAGEN[i]) + ' ' + d.getDate() + ' ' + MAAND[d.getMonth()], plan: t[i], weekend: i > 4, moment: DI[key] ? 'Closed' : EV[key] ? EV[key][1] : '', dicht: DI[key] || '' };
 });
 var maak = function (x, voor) { return !x ? EMPTY : x.naam ? { naam: x.naam, text: x.text, bron: 'eigen', voor: voor } : { naam: '', text: x, bron: 'getypt', voor: voor }; };
 var parts = [];
 days.forEach(function (d, i) {
 var m = MOMENTWOD[n + '-' + i], j = bd.indexOf(i);
-parts.push({ id: d.k + '.kr', k: d.k, slot: 'kracht', base: j >= 0 && !EV[n + '-' + i] ? blokDeel(blok, j, typeVan(d.plan).cat) : maak(inh[d.k + '.kr']) });
+parts.push({ id: d.k + '.kr', k: d.k, slot: 'kracht', base: j >= 0 && !EV[n + '-' + i] ? blokDeel(blok, j) : maak(inh[d.k + '.kr']) });
 parts.push({ id: d.k + '.wod', k: d.k, slot: 'wod', base: m ? { naam: m.naam, text: m.text, bron: 'moment', voor: d.moment } : maak(inh[d.k], d.plan) });
 });
 // Lessons that take turns change places every week. No Powerlift and Oly in the holiday weeks.

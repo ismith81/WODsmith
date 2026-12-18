@@ -1,5 +1,5 @@
 // The coach's movements and how the coach writes them. Case, hyphens, spaces and plurals are normalised, so only real variants need an alias.
-// Row: [naam, materiaal, lessen (r = Weekritme, 5 = 50+, p = Powerlift, or Oly in the OLY group, o = Ouder & kind), vervanger 50+, aan, keer in de 48 schema's, schrijfwijze, varianten]
+// Row: [name, equipment, classes (r = regular, 5 = 50+, p = Powerlift, or Oly in the OLY group, o = Ouder & kind), substitute 50+, on, times in the 48 schedules, spelling, variants]
 var MOVES = [
 ['LBS', [
 ['back squat', 'barbell, rack', 'r5p', 'box squat', 1, 57, 'backsquat', ''],
@@ -12,29 +12,29 @@ var MOVES = [
 ['goblet squat', 'kettlebell', 'r5', '', 1, 19, 'goblet squats', 'DB goblet squat|KB goblet squat'],
 ['cyclist squat', 'barbell', 'r5p', 'goblet squat', 1, 16, 'cyclist squats', 'goblet cyclist squat|barbell cyclist squat|KB cyclist squat'],
 ['DB squat', 'dumbbells', 'r5', 'goblet squat', 1, 3, 'DB squats', 'DB FR squat'],
-['air squats', 'geen', 'r5o', '', 1, 45, 'air squats', 'bw squat|bodyweight squat'],
-['jumping squats', 'geen', 'o', 'air squats', 1, 6, 'jumping squats', ''],
+['air squats', 'none', 'r5o', '', 1, 45, 'air squats', 'bw squat|bodyweight squat'],
+['jumping squats', 'none', 'o', 'air squats', 1, 6, 'jumping squats', ''],
 ['split squats', 'dumbbells', 'rpo', 'lunges', 1, 13, 'split squats', 'bulgarian split squat|bulg split squat|elevated split squat'],
 ['wallballs', 'medball', 'r5', 'medball squat', 1, 100, 'wallballs', 'WB|wall ball shot'],
-['lunges', 'geen', 'r5po', 'step ups', 1, 23, 'lunges', 'bw lunge|walking lunge|samson lunge|static lunge'],
-['jumping lunges', 'geen', 'ro', 'lunges', 1, 3, 'jumping lunges', ''],
+['lunges', 'none', 'r5po', 'step ups', 1, 23, 'lunges', 'bw lunge|walking lunge|samson lunge|static lunge'],
+['jumping lunges', 'none', 'ro', 'lunges', 1, 3, 'jumping lunges', ''],
 ['DB lunges', 'dumbbells', 'r', 'lunges', 1, 18, 'DB lunges', 'OH DB lunge|walking OH DB lunge|goblet lunge|DB FR lunge|OH KB lunge'],
-['plate OH lunges', 'schijf', 'r5o', 'lunges', 1, 9, 'plate OH lunges', 'OH plate lunge|medball lunge'],
+['plate OH lunges', 'plate', 'r5o', 'lunges', 1, 9, 'plate OH lunges', 'OH plate lunge|medball lunge'],
 ['barbell lunges', 'barbell', 'r', 'lunges', 1, 4, 'barbell lunges', 'back rack lunge|FR lunge|front rack lunge|reverse barbell lunge'],
 ['box step ups', 'box', 'r5', '', 1, 15, 'box step ups', 'step up|DB step up|DB box step up'],
-['hip thrusters', 'bank', 'rp', '', 1, 6, 'hip thrusters', 'single leg hip thruster']
+['hip thrusters', 'bench', 'rp', '', 1, 6, 'hip thrusters', 'single leg hip thruster']
 ]],
 ['UBS', [
-['bench press', 'barbell, bank', 'r5p', 'DB bench press', 1, 64, 'bench press', 'bench'],
-['DB bench press', 'dumbbells, bank', 'rp', '', 1, 23, 'DB bench press', 'DB bench|incline DB bench|incline DB bench press|DB incline bench press|close grip DB bench|close grip incline DB bench|DB floor press|incline alt bench press|incline single arm bench press'],
+['bench press', 'barbell, bench', 'r5p', 'DB bench press', 1, 64, 'bench press', 'bench'],
+['DB bench press', 'dumbbells, bench', 'rp', '', 1, 23, 'DB bench press', 'DB bench|incline DB bench|incline DB bench press|DB incline bench press|close grip DB bench|close grip incline DB bench|DB floor press|incline alt bench press|incline single arm bench press'],
 ['strict press', 'barbell, rack', 'r5p', 'DB press', 1, 24, 'strict press', 'shoulder press'],
 ['DB press', 'dumbbells', 'p', '', 1, 5, 'DB press', 'arnold press|DB arnold press|DB z press|z press'],
 ['push press', 'barbell', 'r5p', 'DB push press', 1, 20, 'push press', 'BTN push press|BTN snatch grip push press'],
 ['DB push press', 'dumbbells', 'r5', '', 1, 18, 'DB push press', 'KB push press'],
-['incline DB row', 'dumbbells, bank', 'r5p', '', 1, 20, 'incline DB row', 'DB row|3 point row|bent over row|gorilla row|landmine row'],
-['push ups', 'geen', 'r5', 'box push ups', 1, 89, 'push ups', 'HRPU|hand release push up|HR push up|box push up|kiddy bar push up|yoga push up|DB push up|knee push up'],
-['ring dips', 'ringen', 'p', '', 1, 4, 'ring dips', ''],
-['DB fly', 'dumbbells, bank', 'p', '', 1, 6, 'DB fly', 'reverse fly|incline reverse fly'],
+['incline DB row', 'dumbbells, bench', 'r5p', '', 1, 20, 'incline DB row', 'DB row|3 point row|bent over row|gorilla row|landmine row'],
+['push ups', 'none', 'r5', 'box push ups', 1, 89, 'push ups', 'HRPU|hand release push up|HR push up|box push up|kiddy bar push up|yoga push up|DB push up|knee push up'],
+['ring dips', 'rings', 'p', '', 1, 4, 'ring dips', ''],
+['DB fly', 'dumbbells, bench', 'p', '', 1, 6, 'DB fly', 'reverse fly|incline reverse fly'],
 ['DB side raises', 'dumbbells', 'p', '', 1, 6, 'DB side raises', 'side raise|seated side raise'],
 ['french press', 'dumbbells', 'p', '', 1, 8, 'french press', 'DB french press|skullcrusher|DB skullcrusher'],
 ['curls', 'barbell', 'p', '', 1, 2, 'curls', 'barbell curl']
@@ -58,7 +58,7 @@ var MOVES = [
 ['SDHP', 'barbell', 'r', 'KB swings', 1, 9, 'SDHP', 'sumo deadlift high pull'],
 ['KB swings', 'kettlebell', 'r5', '', 1, 84, 'KB swings', 'USA KB swing|KB swing USA|russian KB swing|american KB swing|kettlebell swing'],
 ['devil press', 'dumbbells', 'r', 'DB push press', 1, 15, 'devil presses', 'DB devil press'],
-['plate G2OH', 'schijf', 'r5o', '', 1, 11, 'plate G2OH', 'G2OH|plate GR2OH|plate g20h|plate ground 2 overhead']
+['plate G2OH', 'plate', 'r5o', '', 1, 11, 'plate G2OH', 'G2OH|plate GR2OH|plate g20h|plate ground 2 overhead']
 ]],
 ['GYM', [
 ['pull ups', 'rig', 'r5', 'jumping pull ups', 1, 88, 'pull ups', 'PU|chin up|negative pull up|negative'],
@@ -66,40 +66,40 @@ var MOVES = [
 ['chest 2 bar pull ups', 'rig', 'r', 'ring rows', 1, 13, 'chest 2 bar pull ups', 'C2B|Ch2B|chest 2 bar|C2B pull up|Ch2B pull up'],
 ['bar muscle ups', 'rig', 'r', 'pull ups', 0, 3, 'bar muscle ups', 'BMU|muscle up'],
 ['kipping swings', 'rig', 'r', '', 1, 9, 'kipping swings', 'swing|kip swing'],
-['ring rows', 'ringen', '5o', '', 1, 20, 'ring rows', 'kiddy bar row|bodyweight kiddy bar row'],
+['ring rows', 'rings', '5o', '', 1, 20, 'ring rows', 'kiddy bar row|bodyweight kiddy bar row'],
 ['toes 2 bar', 'rig', 'ro', 'knee raises', 1, 61, 'toes 2 bar', 'T2B|TTB'],
 ['knee raises', 'rig', 'r5o', '', 1, 33, 'knee raises', 'knees 2 elbow|K2E|leg raise|knee tuck|knee tuck hold'],
-['HSPU', 'muur', 'r', 'DB push press', 1, 57, 'HSPU', 'handstand push up|deficit HSPU'],
-['handstand hold', 'muur', 'o', '', 1, 3, 'handstand hold', 'headstand hold|HS hold'],
-['handstand walk', 'muur', 'r', '', 1, 1, 'handstand walk', 'HS walk'],
-['wallclimbs', 'muur', 'ro', 'ring rows', 1, 40, 'wallclimbs', 'wall walk'],
-['rope climb', 'touw', 'r', 'ring rows', 0, 16, 'rope climbs', ''],
+['HSPU', 'wall', 'r', 'DB push press', 1, 57, 'HSPU', 'handstand push up|deficit HSPU'],
+['handstand hold', 'wall', 'o', '', 1, 3, 'handstand hold', 'headstand hold|HS hold'],
+['handstand walk', 'wall', 'r', '', 1, 1, 'handstand walk', 'HS walk'],
+['wallclimbs', 'wall', 'ro', 'ring rows', 1, 40, 'wallclimbs', 'wall walk'],
+['rope climb', 'rope', 'r', 'ring rows', 0, 16, 'rope climbs', ''],
 ['box jumps', 'box', 'r5o', 'step ups', 1, 52, 'box jumps', ''],
 ['box jump overs', 'box', 'r', 'step ups', 1, 11, 'box jump overs', 'BJ over'],
-['plate jumps', 'schijf', '5o', '', 1, 9, 'plate jumps', ''],
-['burpees', 'geen', 'r5o', '', 1, 89, 'burpees', 'burp|reverse burpee|rev burpee|sh supp burpee|sh sup burpee|sh supp burp'],
+['plate jumps', 'plate', '5o', '', 1, 9, 'plate jumps', ''],
+['burpees', 'none', 'r5o', '', 1, 89, 'burpees', 'burp|reverse burpee|rev burpee|sh supp burpee|sh sup burpee|sh supp burp'],
 ['burpees over bar', 'barbell', 'r5o', 'burpees', 1, 43, 'burpees o bar', 'burpee bar|bar facing burpee|burp over bar|burpee over DB|burpee over row|burp over row|burpee over buddy'],
 ['burpees 2 target', 'rig', 'r5o', 'burpees', 1, 16, 'burpees 2 target', 'burpee 2 plate'],
 ['burpee box jumps', 'box', 'r', 'burpees', 1, 8, 'burpee box jumps', 'burpee box jump over'],
-['burpee broad jumps', 'geen', 'r', 'burpees', 1, 5, 'burpee broad jumps', ''],
+['burpee broad jumps', 'none', 'r', 'burpees', 1, 5, 'burpee broad jumps', ''],
 ['burpee pull ups', 'rig', 'r', 'burpees', 1, 3, 'burpee pull ups', ''],
-['sit ups', 'geen', 'r5o', '', 1, 47, 'sit ups', 'DB sit up|DB weighted sit up|medball sit up|high five sit up|zombie sit up'],
-['v ups', 'geen', 'r', 'sit ups', 1, 5, 'v ups', 'v tuck|v rock|v hold'],
-['plank', 'geen', 'o', '', 1, 3, 'plank', 'plank tuck|plank hold|hollow hold'],
-['shoulder taps', 'geen', 'o', '', 1, 5, 'shoulder taps', ''],
-['calf raises', 'geen', 'o', '', 1, 14, 'calf raises', 'toe touch'],
-['leg throws', 'geen', 'o', '', 1, 6, 'leg throws', ''],
+['sit ups', 'none', 'r5o', '', 1, 47, 'sit ups', 'DB sit up|DB weighted sit up|medball sit up|high five sit up|zombie sit up'],
+['v ups', 'none', 'r', 'sit ups', 1, 5, 'v ups', 'v tuck|v rock|v hold'],
+['plank', 'none', 'o', '', 1, 3, 'plank', 'plank tuck|plank hold|hollow hold'],
+['shoulder taps', 'none', 'o', '', 1, 5, 'shoulder taps', ''],
+['calf raises', 'none', 'o', '', 1, 14, 'calf raises', 'toe touch'],
+['leg throws', 'none', 'o', '', 1, 6, 'leg throws', ''],
 ['dead hang', 'rig', 'o', '', 1, 5, 'deadhang', '']
 ]],
 ['Conditioning', [
-['run', 'geen', 'r5', 'row', 1, 61, 'run', 'sprint|hardlopen'],
-['shuttle sprints', 'geen', 'r5', 'row', 1, 18, 'shuttle sprints', 'shuttle run'],
-['row', 'roeier', 'r5', '', 1, 116, 'row', 'rower|roeien'],
+['run', 'none', 'r5', 'row', 1, 61, 'run', 'sprint|hardlopen'],
+['shuttle sprints', 'none', 'r5', 'row', 1, 18, 'shuttle sprints', 'shuttle run'],
+['row', 'rower', 'r5', '', 1, 116, 'row', 'rower|roeien'],
 ['ski', 'skierg', 'r5o', '', 1, 33, 'ski', 'ski erg|skiing'],
 ['assault bike', 'bike', 'r5', '', 1, 45, 'assault bike', 'bike|assbike|echo bike|echo'],
-['double unders', 'springtouw', 'r', 'singles', 1, 71, 'double unders', 'DU'],
-['singles', 'springtouw', '5', '', 1, 11, 'singles', 'single under'],
-['jumping jacks', 'geen', 'o', '', 1, 5, 'jumping jacks', 'star jump']
+['double unders', 'jump rope', 'r', 'singles', 1, 71, 'double unders', 'DU'],
+['singles', 'jump rope', '5', '', 1, 11, 'singles', 'single under'],
+['jumping jacks', 'none', 'o', '', 1, 5, 'jumping jacks', 'star jump']
 ]]
 ];
 // Words around a movement that are not part of its name.
@@ -260,9 +260,9 @@ key: function (e) { if ((e.ctrlKey || e.metaKey) && !e.altKey && (e.key === 'b' 
 var askOf = function (x, ken, act, keys, fix) {
 var leer = function (val, text) { var o = Object.assign({}, ken); o[x.key] = val; act(text, { ken: o }, keys); };
 var q = '“' + x.vraag + '”', eerst = [x.near, x.has].filter(function (n, i, l) { return n && l.indexOf(n) === i; });
-return { key: x.key, kop: q, text: x.near ? 'Bedoel je ' + schrijf(x.near) + '? Zo telt het niet mee.' : 'Staat niet in je bewegingen en telt niet mee.',
-near: !!x.near, fixLabel: 'Verbeter naar ' + (x.near ? schrijf(x.near) : ''), fix: function () { fix(schrijf(x.near)); },
+return { key: x.key, kop: q, text: x.near ? 'Do you mean ' + schrijf(x.near) + '? This way it does not count.' : 'Not in your movements and does not count.',
+near: !!x.near, fixLabel: 'Correct to ' + (x.near ? schrijf(x.near) : ''), fix: function () { fix(schrijf(x.near)); },
 opts: eerst.concat(Object.keys(ROW).sort().filter(function (n) { return eerst.indexOf(n) < 0; })).map(function (n) { return { v: n }; }),
-same: function (e) { if (e.target.value) leer(e.target.value, q + ' telt voortaan als ' + e.target.value); },
-nieuw: function () { leer(x.vraag, q + ' staat nu bij je bewegingen'); }, plat: function () { leer(false, q + ' is voortaan gewoon tekst'); } };
+same: function (e) { if (e.target.value) leer(e.target.value, q + ' now counts as ' + e.target.value); },
+nieuw: function () { leer(x.vraag, q + ' is now in your movements'); }, plat: function () { leer(false, q + ' is plain text from now on'); } };
 };
