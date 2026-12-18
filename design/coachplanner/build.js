@@ -118,9 +118,9 @@ ${TABS.map(([ic, f, l]) => `<a${f === (RAIL[active] || active) ? ' class="on" ar
 // base(st) and renderVals(st) take another state, so a page can run its own logic for another week.
 const BASE = `base(st) {
 var s = st || this.state || {};
-// The published weeks, the version on screen, the open week and the numbers in Rules are what the screens share, so that they say the same.
+// The published weeks, the version on screen, the open week and the rules with their numbers are what the screens share, so that they say the same.
 // shortcut: the session storage of the browser tab, and no sharing where a frame blocks it; the planner reads both screens from its stored plan.
-var DEEL = ['pub', 'zicht', 'wk', 'nums'], deel = {};
+var DEEL = ['pub', 'zicht', 'wk', 'nums', 'rules'], deel = {};
 try { deel = JSON.parse(sessionStorage.getItem('coachplanner-deel')) || {}; } catch (e) {}
 s = Object.assign({}, deel, s);
 var set = (p) => { if (DEEL.some(function (k) { return k in p; })) { try { var g = {}; DEEL.forEach(function (k) { g[k] = k in p ? p[k] : s[k]; }); sessionStorage.setItem('coachplanner-deel', JSON.stringify(g)); } catch (e) {} } this.setState(p); };
@@ -446,6 +446,7 @@ ${[['Ascension Day', 'Saved workout', 'MURPH', 'Every year'], ['24 December', 'S
 <div role="status" style="font-size: 14px; line-height: 20px; color: var(--tx)">{{nb.tekst}}</div>
 <button class="b p" style="align-self: flex-end" onClick="{{nb.voeg}}">Add</button>
 </div></sc-if></div></div>
+<div class="rule" style="border: 0; border-radius: 12px; background: var(--sf); padding: 0 16px"><span style="flex: 1 1 auto; min-width: 0; color: {{ruimte.col}}">{{ruimte.a}}<input class="num" type="text" inputmode="numeric" value="{{ruimte.num}}" onChange="{{ruimte.setNum}}" onFocus="{{ruimte.numOn}}" onBlur="{{ruimte.numOff}}" aria-label="Minutes">{{ruimte.b}}</span><button class="{{ruimte.sw}}" role="switch" aria-checked="{{ruimte.aan}}" aria-label="{{ruimte.label}}" onClick="{{ruimte.flip}}"></button></div>
 <sc-if value="{{overBlok}}" hint-placeholder-val="{{ false }}"><div style="display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--tx2)"><span class="dot" style="flex-shrink: 0"></span><span>{{overBlokText}}</span></div></sc-if>
 <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start">
 <div style="flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 2px">
@@ -483,7 +484,7 @@ ${[['Ascension Day', 'Saved workout', 'MURPH', 'Every year'], ['24 December', 'S
 </table>
 </div>
 ${nieuwKnop('nw', 'New class')}
-<div class="hint">Drag a row to set the order. Every menu shows them in that order. You pick the day of a class in Rotation, and for one week in the week itself. A cycle can land in a class with a short workout. You set how short in Rules. Another category, time or switch counts from week 21. What you already wrote stays.</div>
+<div class="hint">Drag a row to set the order. Every menu shows them in that order. You pick the day of a class in Rotation, and for one week in the week itself. A cycle can land in a class with a short workout. You set how short in Cycles. Another category, time or switch counts from week 21. What you already wrote stays.</div>
 <div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin-top: 8px"><h2>Categories</h2><span class="hint">The focus of a class</span></div>
 <div class="mxw" style="background: var(--sf); border-radius: 12px">
 <table class="t tv" style="min-width: 640px">
@@ -573,10 +574,10 @@ ${nieuwKnop('nc', 'New category')}
 ${sectionHead('Rules', 'Block nothing', '')}
 <div style="background: var(--sf); border-radius: 12px; padding: 0 16px">
 <sc-for list="{{rules}}" as="r" hint-placeholder-count="4">
-<div class="rule"><span style="flex: 1 1 auto; min-width: 0; color: {{r.col}}">{{r.a}}<sc-if value="{{r.hasNum}}" hint-placeholder-val="{{ false }}"><input class="num" type="text" inputmode="numeric" value="{{r.num}}" onChange="{{r.setNum}}" onFocus="{{r.numOn}}" onBlur="{{r.numOff}}" aria-label="Number"></sc-if>{{r.b}}</span><div class="seg" role="group" aria-label="{{r.label}}" style="flex-shrink: 0"><sc-for list="{{r.st}}" as="o" hint-placeholder-count="3"><button style="padding: 0 10px" class="{{o.cls}}" aria-pressed="{{o.on}}" onClick="{{o.go}}">{{o.label}}</button></sc-for></div></div>
+<div class="rule"><span style="flex: 1 1 auto; min-width: 0; color: {{r.col}}">{{r.a}}<sc-if value="{{r.hasNum}}" hint-placeholder-val="{{ false }}"><input class="num" type="text" inputmode="numeric" value="{{r.num}}" onChange="{{r.setNum}}" onFocus="{{r.numOn}}" onBlur="{{r.numOff}}" aria-label="Number"></sc-if>{{r.b}}</span><button class="{{r.sw}}" role="switch" aria-checked="{{r.aan}}" aria-label="{{r.label}}" onClick="{{r.flip}}"></button></div>
 </sc-for>
 </div>
-<div class="hint">You see a signal in the week or in the balance of the rotation. With “Also in suggestions” WODsmith follows the rule when you ask for a suggestion. What you plan or type yourself always stays.</div>
+<div class="hint">A rule that is on gives a notice in the week and in the balance of the rotation, and WODsmith follows it when you ask for a suggestion. What you plan or type yourself always stays.</div>
 </sc-if>
 </main>
 </div>`,

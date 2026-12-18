@@ -22,11 +22,9 @@ h.forEach(function (x, i) { m = Math.max(m, (i + 1 < h.length ? h[i + 1] : h[0] 
 var PERMS = (function p(l) { return l.length < 2 ? [l] : l.reduce(function (o, x, i) { return o.concat(p(l.slice(0, i).concat(l.slice(i + 1))).map(function (r) { return [x].concat(r); })); }, []); })([0, 1, 2, 3, 4]);
 // Looks for a better order from Monday to Friday, week by week. The content of a week never changes, and every moved lesson must be worth it.
 var stelVoor = function (ritme, cat, kracht, opt) {
-var R = ritme.map(function (r) { return r.slice(); }), cats = [];
-R.forEach(function (r) { r.slice(0, 5).forEach(function (x) { if (cat(x) && cats.indexOf(cat(x)) < 0) cats.push(cat(x)); }); });
+var R = ritme.map(function (r) { return r.slice(); });
 var score = function () {
 var t = 0;
-if (opt.gat) [0, 1, 2, 3, 4].forEach(function (d) { cats.forEach(function (c) { var g = langstZonder(R, [d], function (x) { return cat(x) === c; }); t += g * g; }); });
 R.forEach(function (r, i) { for (var d = 0; d < 5; d++) { if (opt.wod && d < 4 && !kracht(r[d]) && !kracht(r[d + 1])) t += 150; if (r[d] !== ritme[i][d]) t += 4; } });
 return t;
 };

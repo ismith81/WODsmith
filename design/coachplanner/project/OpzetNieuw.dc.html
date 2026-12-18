@@ -111,6 +111,7 @@ tr[draggable="true"]{cursor:grab}tr.weg{opacity:.45}tr.voor>*{box-shadow:inset 0
 <div role="status" style="font-size: 14px; line-height: 20px; color: var(--tx)">{{nb.tekst}}</div>
 <button class="b p" style="align-self: flex-end" onClick="{{nb.voeg}}">Add</button>
 </div></sc-if></div></div>
+<div class="rule" style="border: 0; border-radius: 12px; background: var(--sf); padding: 0 16px"><span style="flex: 1 1 auto; min-width: 0; color: {{ruimte.col}}">{{ruimte.a}}<input class="num" type="text" inputmode="numeric" value="{{ruimte.num}}" onChange="{{ruimte.setNum}}" onFocus="{{ruimte.numOn}}" onBlur="{{ruimte.numOff}}" aria-label="Minutes">{{ruimte.b}}</span><button class="{{ruimte.sw}}" role="switch" aria-checked="{{ruimte.aan}}" aria-label="{{ruimte.label}}" onClick="{{ruimte.flip}}"></button></div>
 <sc-if value="{{overBlok}}" hint-placeholder-val="{{ false }}"><div style="display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--tx2)"><span class="dot" style="flex-shrink: 0"></span><span>{{overBlokText}}</span></div></sc-if>
 <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start">
 <div style="flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 2px">
@@ -161,7 +162,7 @@ tr[draggable="true"]{cursor:grab}tr.weg{opacity:.45}tr.voor>*{box-shadow:inset 0
 </div>
 <div style="position: relative; align-self: flex-start"><button class="b" aria-expanded="{{nw.open}}" onClick="{{nw.toggle}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>New class</button>
 <sc-if value="{{nw.open}}" hint-placeholder-val="{{ false }}"><div class="pop" style="top: auto; bottom: calc(100% + 4px); left: 0; right: auto; width: 260px; padding: 12px; gap: 8px"><label class="lb">Name<input class="fld" ref="{{nw.ref}}" value="{{nw.naam}}" onChange="{{nw.set}}" onKeyDown="{{nw.key}}"></label><div class="hint" role="status">{{nw.hint}}</div><button class="b" style="align-self: flex-start" onClick="{{nw.voeg}}">Add</button></div></sc-if></div>
-<div class="hint">Drag a row to set the order. Every menu shows them in that order. You pick the day of a class in Rotation, and for one week in the week itself. A cycle can land in a class with a short workout. You set how short in Rules. Another category, time or switch counts from week 21. What you already wrote stays.</div>
+<div class="hint">Drag a row to set the order. Every menu shows them in that order. You pick the day of a class in Rotation, and for one week in the week itself. A cycle can land in a class with a short workout. You set how short in Cycles. Another category, time or switch counts from week 21. What you already wrote stays.</div>
 <div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin-top: 8px"><h2>Categories</h2><span class="hint">The focus of a class</span></div>
 <div class="mxw" style="background: var(--sf); border-radius: 12px">
 <table class="t tv" style="min-width: 640px">
@@ -261,10 +262,10 @@ tr[draggable="true"]{cursor:grab}tr.weg{opacity:.45}tr.voor>*{box-shadow:inset 0
 </div>
 <div style="background: var(--sf); border-radius: 12px; padding: 0 16px">
 <sc-for list="{{rules}}" as="r" hint-placeholder-count="4">
-<div class="rule"><span style="flex: 1 1 auto; min-width: 0; color: {{r.col}}">{{r.a}}<sc-if value="{{r.hasNum}}" hint-placeholder-val="{{ false }}"><input class="num" type="text" inputmode="numeric" value="{{r.num}}" onChange="{{r.setNum}}" onFocus="{{r.numOn}}" onBlur="{{r.numOff}}" aria-label="Number"></sc-if>{{r.b}}</span><div class="seg" role="group" aria-label="{{r.label}}" style="flex-shrink: 0"><sc-for list="{{r.st}}" as="o" hint-placeholder-count="3"><button style="padding: 0 10px" class="{{o.cls}}" aria-pressed="{{o.on}}" onClick="{{o.go}}">{{o.label}}</button></sc-for></div></div>
+<div class="rule"><span style="flex: 1 1 auto; min-width: 0; color: {{r.col}}">{{r.a}}<sc-if value="{{r.hasNum}}" hint-placeholder-val="{{ false }}"><input class="num" type="text" inputmode="numeric" value="{{r.num}}" onChange="{{r.setNum}}" onFocus="{{r.numOn}}" onBlur="{{r.numOff}}" aria-label="Number"></sc-if>{{r.b}}</span><button class="{{r.sw}}" role="switch" aria-checked="{{r.aan}}" aria-label="{{r.label}}" onClick="{{r.flip}}"></button></div>
 </sc-for>
 </div>
-<div class="hint">You see a signal in the week or in the balance of the rotation. With “Also in suggestions” WODsmith follows the rule when you ask for a suggestion. What you plan or type yourself always stays.</div>
+<div class="hint">A rule that is on gives a notice in the week and in the balance of the rotation, and WODsmith follows it when you ask for a suggestion. What you plan or type yourself always stays.</div>
 </sc-if>
 </main>
 </div>
@@ -276,9 +277,9 @@ tr[draggable="true"]{cursor:grab}tr.weg{opacity:.45}tr.voor>*{box-shadow:inset 0
 class Component extends DCLogic {
 base(st) {
 var s = st || this.state || {};
-// The published weeks, the version on screen, the open week and the numbers in Rules are what the screens share, so that they say the same.
+// The published weeks, the version on screen, the open week and the rules with their numbers are what the screens share, so that they say the same.
 // shortcut: the session storage of the browser tab, and no sharing where a frame blocks it; the planner reads both screens from its stored plan.
-var DEEL = ['pub', 'zicht', 'wk', 'nums'], deel = {};
+var DEEL = ['pub', 'zicht', 'wk', 'nums', 'rules'], deel = {};
 try { deel = JSON.parse(sessionStorage.getItem('coachplanner-deel')) || {}; } catch (e) {}
 s = Object.assign({}, deel, s);
 var set = (p) => { if (DEEL.some(function (k) { return k in p; })) { try { var g = {}; DEEL.forEach(function (k) { g[k] = k in p ? p[k] : s[k]; }); sessionStorage.setItem('coachplanner-deel', JSON.stringify(g)); } catch (e) {} } this.setState(p); };
@@ -532,11 +533,9 @@ h.forEach(function (x, i) { m = Math.max(m, (i + 1 < h.length ? h[i + 1] : h[0] 
 var PERMS = (function p(l) { return l.length < 2 ? [l] : l.reduce(function (o, x, i) { return o.concat(p(l.slice(0, i).concat(l.slice(i + 1))).map(function (r) { return [x].concat(r); })); }, []); })([0, 1, 2, 3, 4]);
 // Looks for a better order from Monday to Friday, week by week. The content of a week never changes, and every moved lesson must be worth it.
 var stelVoor = function (ritme, cat, kracht, opt) {
-var R = ritme.map(function (r) { return r.slice(); }), cats = [];
-R.forEach(function (r) { r.slice(0, 5).forEach(function (x) { if (cat(x) && cats.indexOf(cat(x)) < 0) cats.push(cat(x)); }); });
+var R = ritme.map(function (r) { return r.slice(); });
 var score = function () {
 var t = 0;
-if (opt.gat) [0, 1, 2, 3, 4].forEach(function (d) { cats.forEach(function (c) { var g = langstZonder(R, [d], function (x) { return cat(x) === c; }); t += g * g; }); });
 R.forEach(function (r, i) { for (var d = 0; d < 5; d++) { if (opt.wod && d < 4 && !kracht(r[d]) && !kracht(r[d + 1])) t += 150; if (r[d] !== ritme[i][d]) t += 4; } });
 return t;
 };
@@ -636,19 +635,21 @@ over: (e) => { if (sleepTy < 0) return; e.preventDefault(); if (overTy !== i) se
 v.typSub = lt(typen.length);
 v.nw = nieuwVan('nt', bestaat, function (n) { act(n + ' added', { typen: typen.concat([{ naam: n, tijd: '', cat: '', kl: 'wk', uit: '', telt: true, nieuw: true }]), ntNaam: '', menu: 'be:' + typen.length }, RK); });
 
-// Rules: off, a signal, or also followed by what WODsmith proposes.
-var RULES = [['max', 'The same movement at most', ' times a week, cycles do not count', '' + MAX_KEER, 2], ['cat', 'Every category once from Monday to Friday', '', null, 2], ['lang', 'One long workout on weekdays and one in the weekend', '', null, 2], ['wod', 'No two days without a cycle next to each other', '', null, 2], ['ruimte', 'A cycle fits next to a workout of at most', ' minutes', '' + BLOK_MIN, 2], ['gat', 'A category stays away from a weekday no longer than', ' weeks', '8', 2], ['zwaar', 'No two days in a row with the same heavy movement', '', null, 0]];
-var ru = s.rules || {}, nums = s.nums || {}, STAND = ['Off', 'Signal', 'Also in suggestions'];
-var regelVan = function (id) { return RULES.filter(function (x) { return x[0] === id; })[0]; }, regel = function (id) { return ru[id] == null ? regelVan(id)[4] : ru[id]; }, numVan = function (x) { return nums[x[0]] == null ? x[3] : nums[x[0]]; };
-var gatMax = parseInt(numVan(regelVan('gat')), 10) || 8;
+// Rules: on or off. A rule that is on gives a notice and steers what WODsmith proposes.
+var RULES = [['max', 'The same movement at most', ' times a week, cycles do not count', '' + MAX_KEER, 2], ['cat', 'Every category once from Monday to Friday', '', null, 2], ['lang', 'One long workout on weekdays and one in the weekend', '', null, 2], ['wod', 'No two days without a cycle next to each other', '', null, 2]];
+// Where a cycle lands is a setting of Cycles, not a rule that checks the week; it keeps the same switch and number.
+var RUIMTE = ['ruimte', 'A cycle only lands next to a workout of at most', ' minutes', '' + BLOK_MIN, 2];
+var ru = s.rules || {}, nums = s.nums || {};
+var regelVan = function (id) { return RULES.concat([RUIMTE]).filter(function (x) { return x[0] === id; })[0]; }, regel = function (id) { return ru[id] == null ? regelVan(id)[4] > 0 : !!ru[id]; }, numVan = function (x) { return nums[x[0]] == null ? x[3] : nums[x[0]]; };
 // With the rule off the time does not count: every class with a time has room.
 var blokMin = regel('ruimte') ? parseInt(numVan(regelVan('ruimte')), 10) || BLOK_MIN : Infinity;
-v.rules = RULES.map(function (x) {
+var regelRij = function (x) {
 var st = regel(x[0]), nm = numVan(x), zin = x[1] + (nm ? ' ' + nm : '') + x[2];
 return { a: x[1], b: x[2], hasNum: x[3] != null, num: nm || '', stand: st, col: st ? 'var(--tx)' : 'var(--tx3)', label: zin,
 setNum: (e) => { var n = Object.assign({}, nums); n[x[0]] = e.target.value.replace(/[^0-9]/g, ''); set({ nums: n }); }, numOn: editOn('num', ['nums']), numOff: editOff('Rule changed to ' + nm + x[2].split(',')[0], ['nums']),
-st: STAND.map(function (w, j) { return { label: w, cls: st === j ? 'on' : '', on: st === j, go: () => { var o = Object.assign({}, ru); o[x[0]] = j; act(w + ': ' + zin.charAt(0).toLowerCase() + zin.slice(1), { rules: o }, ['rules']); } }; }) };
-});
+aan: st, sw: st ? 'sw on' : 'sw', flip: () => { var o = Object.assign({}, ru); o[x[0]] = !st; act((st ? 'Off: ' : 'On: ') + zin.charAt(0).toLowerCase() + zin.slice(1), { rules: o }, ['rules']); } };
+};
+v.rules = RULES.map(regelRij); v.ruimte = regelRij(RUIMTE);
 
 // The rhythm. Recipes are read from the weeks, so there is one source.
 var rec = recepten(ritme, rn), vs = s.vs || null, lang = ritme.length, nuRij = (20 - 16) % lang;
@@ -662,7 +663,7 @@ v.ritmeSub = lang === 1 ? 'Every week the same' : lang + ' weeks, starts in week
 // The rotation shows where a cycle can land. Which cycle runs depends on the week of the year, so only the running one is named.
 var nuB = layout([], [], s.blokken || BL).occ[NU], nuN = nuB ? (/cycle$/i.test(nuB.x.n) ? nuB.x.n : nuB.x.n + ' cycle') : '';
 v.nuBlok = !nuB ? 'Now: no cycle' : nuB.gap ? 'Now: ' + nuN + ', week skipped' : 'Now: ' + nuN + ', week ' + nuB.i + ' of ' + nuB.need; v.naarBlok = () => set({ sec: 'blokken', menu: null });
-v.krUitleg = blokMin === Infinity ? 'A cycle can land here. The rule on the time of a workout is off in Rules.' : 'A cycle can land here: the workout is at most ' + blokMin + ' minutes. You set that in Rules.';
+v.krUitleg = blokMin === Infinity ? 'A cycle can land here. The time of a workout does not count, as set in Cycles.' : 'A cycle can land here: the workout is at most ' + blokMin + ' minutes. You set that in Cycles.';
 v.recepten = rec.map(function (x) {
 var les = x.rij.slice().sort(function (a, b) { return volgNr[a] - volgNr[b]; });
 return { l: x.l, weken: lang === 1 ? 'Used in every week' : 'Used in week ' + x.weken.map(function (i) { return i + 1; }).join(', ').replace(/, ([^,]*)$/, ' and $1'),
@@ -710,22 +711,21 @@ var dagIx = bp === 'cat' && !alles.some(function (r) { return r[5].concat(r[6]).
 if (!lid.length) lid = [0];
 v.balOpts = ['cat', 'tijd'].map(function (p) { return { label: propNaam(p), cls: bp === p ? 'on' : '', on: bp === p, go: () => set({ balP: p }) }; }); v.balKop = propNaam(bp);
 v.balDagen = dagIx.map(function (d) { var on = lid.indexOf(d) >= 0; return { label: DN[d].slice(0, 3), cls: on ? 'on' : '', on: on, st: on ? 'color: var(--tx)' : '', go: () => { var n = on ? lid.filter(function (x) { return x !== d; }) : lid.concat([d]).sort(); if (n.length) set({ lid: n }); } }; });
-var zonder = function (R, dagen, w, p) { return langstZonder(R, dagen, function (l) { return heeft(l, p, w); }); }, seinGat = bp === 'cat' && regel('gat') > 0, erg = { g: -1 };
+var zonder = function (R, dagen, w, p) { return langstZonder(R, dagen, function (l) { return heeft(l, p, w); }); }, erg = { g: -1 };
 v.balans = bw.map(function (w) {
 var g = zonder(alles, lid, w, bp), nooit = !alles.some(function (r) { return lid.some(function (d) { return heeft(r[d], bp, w); }); }); if (g > erg.g) erg = { g: g, w: w, nooit: nooit };
-return { naam: toonP(w), titel: bp === 'cat' ? catVanId(w, ws).naam : w + ' minutes', gat: nooit ? 'never' : g ? keer(g) : 'every week', st: seinGat && (nooit || g > gatMax) ? 'color: var(--at); font-weight: 500' : '',
-cellen: dagIx.map(function (d) { var n = alles.filter(function (r) { return heeft(r[d], bp, w); }).length, z = zonder(alles, [d], w, bp); return { n: n + '×', st: seinGat && d < 5 && (!n || z > gatMax) ? 'color: var(--at); font-weight: 500' : lid.indexOf(d) >= 0 ? '' : 'color: var(--tx3)', titel: toonP(w) + ' on ' + DN[d] + ': ' + (n ? 'longest ' + keer(z) + ' without' : 'never') }; }) };
+return { naam: toonP(w), titel: bp === 'cat' ? catVanId(w, ws).naam : w + ' minutes', gat: nooit ? 'never' : g ? keer(g) : 'every week', st: '',
+cellen: dagIx.map(function (d) { var n = alles.filter(function (r) { return heeft(r[d], bp, w); }).length, z = zonder(alles, [d], w, bp); return { n: n + '×', st: lid.indexOf(d) >= 0 ? '' : 'color: var(--tx3)', titel: toonP(w) + ' on ' + DN[d] + ': ' + (n ? 'longest ' + keer(z) + ' without' : 'never') }; }) };
 });
 var lidT = 'A member who trains on ' + lid.map(function (d) { return DN[d]; }).join(', ').replace(/, ([^,]*)$/, ' and $1') + ' ';
-v.balTekst = (erg.g < 0 ? 'No class in the rotation has a ' + propNaam(bp).toLowerCase() + '.' : lidT + (erg.nooit ? 'never gets ' + toonP(erg.w) + '.' : erg.g ? 'misses ' + toonP(erg.w) + ' the longest: ' + keer(erg.g) + ' in a row.' : 'gets everything every week.')) + (seinGat && erg.g >= 0 ? ' Orange is away longer than ' + keer(gatMax) + '. You set that limit in Rules.' : '');
+v.balTekst = (erg.g < 0 ? 'No class in the rotation has a ' + propNaam(bp).toLowerCase() + '.' : lidT + (erg.nooit ? 'never gets ' + toonP(erg.w) + '.' : erg.g ? 'misses ' + toonP(erg.w) + ' the longest: ' + keer(erg.g) + ' in a row.' : 'gets everything every week.'));
 
-// WODsmith proposes another order, the coach takes it or leaves it. Only rules set to "Also in suggestions" count.
-var opt = { gat: regel('gat') === 2, wod: regel('wod') === 2 }, kan = opt.gat || opt.wod;
-var ergst = function (R) { R = breed(R); return [0, 1, 2, 3, 4].reduce(function (m, d) { return catIds(ws).reduce(function (k, w) { return R.some(function (r) { return r.slice(0, 5).some(function (l) { return heeft(l, 'cat', w); }); }) ? Math.max(k, zonder(R, [d], w, 'cat')) : k; }, m); }, 0); };
-v.vsCls = kan ? 'b' : 'b off'; v.vsDis = kan ? 'false' : 'true'; v.vsTitel = kan ? 'Spreads the same classes differently over Monday to Friday' : 'In Rules, set one of the rules about days to Also in suggestions';
+// WODsmith proposes another order, the coach takes it or leaves it. Only rules that are on count.
+var opt = { wod: regel('wod') }, kan = opt.wod;
+v.vsCls = kan ? 'b' : 'b off'; v.vsDis = kan ? 'false' : 'true'; v.vsTitel = kan ? 'Spreads the same classes differently over Monday to Friday' : 'In Rules, switch on the rule about days without a cycle';
 v.vsMaak = () => { if (!kan) return; var n = stelVoor(ritme, catVan, kracht, opt); set(JSON.stringify(n) === JSON.stringify(ritme) ? { vs: null, vsGeen: true, menu: null, undo: null } : { vs: n, vsGeen: false, menu: null, undo: null }); };
-var nV = vs ? vs.reduce(function (t, r, i) { return t + r.filter(function (x, j) { return x !== ritme[i][j]; }).length; }, 0) : 0, gA = vs ? ergst(ritme) : 0, gN = vs ? ergst(vs) : 0;
-v.vsAan = !!vs; v.vsTekst = !vs ? '' : nV + ' classes are on another day. The recipes stay the same.' + (gN < gA ? ' A category stays away from a fixed weekday at most ' + gN + ' weeks, now that is ' + gA + '.' : '');
+var nV = vs ? vs.reduce(function (t, r, i) { return t + r.filter(function (x, j) { return x !== ritme[i][j]; }).length; }, 0) : 0;
+v.vsAan = !!vs; v.vsTekst = !vs ? '' : nV + ' classes are on another day. The recipes stay the same.';
 v.vsLeeg = !!s.vsGeen && !vs && !s.undo; v.vsNeem = () => zetRitme('New order confirmed', vs); v.vsWeg = () => set({ vs: null });
 
 // The rows below the first one: the same every week, on a fixed day. Every lesson type can stand here.

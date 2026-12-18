@@ -83,19 +83,21 @@ over: (e) => { if (sleepTy < 0) return; e.preventDefault(); if (overTy !== i) se
 v.typSub = lt(typen.length);
 v.nw = nieuwVan('nt', bestaat, function (n) { act(n + ' added', { typen: typen.concat([{ naam: n, tijd: '', cat: '', kl: 'wk', uit: '', telt: true, nieuw: true }]), ntNaam: '', menu: 'be:' + typen.length }, RK); });
 
-// Rules: off, a signal, or also followed by what WODsmith proposes.
-var RULES = [['max', 'The same movement at most', ' times a week, cycles do not count', '' + MAX_KEER, 2], ['cat', 'Every category once from Monday to Friday', '', null, 2], ['lang', 'One long workout on weekdays and one in the weekend', '', null, 2], ['wod', 'No two days without a cycle next to each other', '', null, 2], ['ruimte', 'A cycle fits next to a workout of at most', ' minutes', '' + BLOK_MIN, 2], ['gat', 'A category stays away from a weekday no longer than', ' weeks', '8', 2], ['zwaar', 'No two days in a row with the same heavy movement', '', null, 0]];
-var ru = s.rules || {}, nums = s.nums || {}, STAND = ['Off', 'Signal', 'Also in suggestions'];
-var regelVan = function (id) { return RULES.filter(function (x) { return x[0] === id; })[0]; }, regel = function (id) { return ru[id] == null ? regelVan(id)[4] : ru[id]; }, numVan = function (x) { return nums[x[0]] == null ? x[3] : nums[x[0]]; };
-var gatMax = parseInt(numVan(regelVan('gat')), 10) || 8;
+// Rules: on or off. A rule that is on gives a notice and steers what WODsmith proposes.
+var RULES = [['max', 'The same movement at most', ' times a week, cycles do not count', '' + MAX_KEER, 2], ['cat', 'Every category once from Monday to Friday', '', null, 2], ['lang', 'One long workout on weekdays and one in the weekend', '', null, 2], ['wod', 'No two days without a cycle next to each other', '', null, 2]];
+// Where a cycle lands is a setting of Cycles, not a rule that checks the week; it keeps the same switch and number.
+var RUIMTE = ['ruimte', 'A cycle only lands next to a workout of at most', ' minutes', '' + BLOK_MIN, 2];
+var ru = s.rules || {}, nums = s.nums || {};
+var regelVan = function (id) { return RULES.concat([RUIMTE]).filter(function (x) { return x[0] === id; })[0]; }, regel = function (id) { return ru[id] == null ? regelVan(id)[4] > 0 : !!ru[id]; }, numVan = function (x) { return nums[x[0]] == null ? x[3] : nums[x[0]]; };
 // With the rule off the time does not count: every class with a time has room.
 var blokMin = regel('ruimte') ? parseInt(numVan(regelVan('ruimte')), 10) || BLOK_MIN : Infinity;
-v.rules = RULES.map(function (x) {
+var regelRij = function (x) {
 var st = regel(x[0]), nm = numVan(x), zin = x[1] + (nm ? ' ' + nm : '') + x[2];
 return { a: x[1], b: x[2], hasNum: x[3] != null, num: nm || '', stand: st, col: st ? 'var(--tx)' : 'var(--tx3)', label: zin,
 setNum: (e) => { var n = Object.assign({}, nums); n[x[0]] = e.target.value.replace(/[^0-9]/g, ''); set({ nums: n }); }, numOn: editOn('num', ['nums']), numOff: editOff('Rule changed to ' + nm + x[2].split(',')[0], ['nums']),
-st: STAND.map(function (w, j) { return { label: w, cls: st === j ? 'on' : '', on: st === j, go: () => { var o = Object.assign({}, ru); o[x[0]] = j; act(w + ': ' + zin.charAt(0).toLowerCase() + zin.slice(1), { rules: o }, ['rules']); } }; }) };
-});
+aan: st, sw: st ? 'sw on' : 'sw', flip: () => { var o = Object.assign({}, ru); o[x[0]] = !st; act((st ? 'Off: ' : 'On: ') + zin.charAt(0).toLowerCase() + zin.slice(1), { rules: o }, ['rules']); } };
+};
+v.rules = RULES.map(regelRij); v.ruimte = regelRij(RUIMTE);
 
 // The rhythm. Recipes are read from the weeks, so there is one source.
 var rec = recepten(ritme, rn), vs = s.vs || null, lang = ritme.length, nuRij = (20 - 16) % lang;
@@ -109,7 +111,7 @@ v.ritmeSub = lang === 1 ? 'Every week the same' : lang + ' weeks, starts in week
 // The rotation shows where a cycle can land. Which cycle runs depends on the week of the year, so only the running one is named.
 var nuB = layout([], [], s.blokken || BL).occ[NU], nuN = nuB ? (/cycle$/i.test(nuB.x.n) ? nuB.x.n : nuB.x.n + ' cycle') : '';
 v.nuBlok = !nuB ? 'Now: no cycle' : nuB.gap ? 'Now: ' + nuN + ', week skipped' : 'Now: ' + nuN + ', week ' + nuB.i + ' of ' + nuB.need; v.naarBlok = () => set({ sec: 'blokken', menu: null });
-v.krUitleg = blokMin === Infinity ? 'A cycle can land here. The rule on the time of a workout is off in Rules.' : 'A cycle can land here: the workout is at most ' + blokMin + ' minutes. You set that in Rules.';
+v.krUitleg = blokMin === Infinity ? 'A cycle can land here. The time of a workout does not count, as set in Cycles.' : 'A cycle can land here: the workout is at most ' + blokMin + ' minutes. You set that in Cycles.';
 v.recepten = rec.map(function (x) {
 var les = x.rij.slice().sort(function (a, b) { return volgNr[a] - volgNr[b]; });
 return { l: x.l, weken: lang === 1 ? 'Used in every week' : 'Used in week ' + x.weken.map(function (i) { return i + 1; }).join(', ').replace(/, ([^,]*)$/, ' and $1'),
@@ -157,20 +159,19 @@ var dagIx = bp === 'cat' && !alles.some(function (r) { return r[5].concat(r[6]).
 if (!lid.length) lid = [0];
 v.balOpts = ['cat', 'tijd'].map(function (p) { return { label: propNaam(p), cls: bp === p ? 'on' : '', on: bp === p, go: () => set({ balP: p }) }; }); v.balKop = propNaam(bp);
 v.balDagen = dagIx.map(function (d) { var on = lid.indexOf(d) >= 0; return { label: DN[d].slice(0, 3), cls: on ? 'on' : '', on: on, st: on ? 'color: var(--tx)' : '', go: () => { var n = on ? lid.filter(function (x) { return x !== d; }) : lid.concat([d]).sort(); if (n.length) set({ lid: n }); } }; });
-var zonder = function (R, dagen, w, p) { return langstZonder(R, dagen, function (l) { return heeft(l, p, w); }); }, seinGat = bp === 'cat' && regel('gat') > 0, erg = { g: -1 };
+var zonder = function (R, dagen, w, p) { return langstZonder(R, dagen, function (l) { return heeft(l, p, w); }); }, erg = { g: -1 };
 v.balans = bw.map(function (w) {
 var g = zonder(alles, lid, w, bp), nooit = !alles.some(function (r) { return lid.some(function (d) { return heeft(r[d], bp, w); }); }); if (g > erg.g) erg = { g: g, w: w, nooit: nooit };
-return { naam: toonP(w), titel: bp === 'cat' ? catVanId(w, ws).naam : w + ' minutes', gat: nooit ? 'never' : g ? keer(g) : 'every week', st: seinGat && (nooit || g > gatMax) ? 'color: var(--at); font-weight: 500' : '',
-cellen: dagIx.map(function (d) { var n = alles.filter(function (r) { return heeft(r[d], bp, w); }).length, z = zonder(alles, [d], w, bp); return { n: n + '×', st: seinGat && d < 5 && (!n || z > gatMax) ? 'color: var(--at); font-weight: 500' : lid.indexOf(d) >= 0 ? '' : 'color: var(--tx3)', titel: toonP(w) + ' on ' + DN[d] + ': ' + (n ? 'longest ' + keer(z) + ' without' : 'never') }; }) };
+return { naam: toonP(w), titel: bp === 'cat' ? catVanId(w, ws).naam : w + ' minutes', gat: nooit ? 'never' : g ? keer(g) : 'every week', st: '',
+cellen: dagIx.map(function (d) { var n = alles.filter(function (r) { return heeft(r[d], bp, w); }).length, z = zonder(alles, [d], w, bp); return { n: n + '×', st: lid.indexOf(d) >= 0 ? '' : 'color: var(--tx3)', titel: toonP(w) + ' on ' + DN[d] + ': ' + (n ? 'longest ' + keer(z) + ' without' : 'never') }; }) };
 });
 var lidT = 'A member who trains on ' + lid.map(function (d) { return DN[d]; }).join(', ').replace(/, ([^,]*)$/, ' and $1') + ' ';
-v.balTekst = (erg.g < 0 ? 'No class in the rotation has a ' + propNaam(bp).toLowerCase() + '.' : lidT + (erg.nooit ? 'never gets ' + toonP(erg.w) + '.' : erg.g ? 'misses ' + toonP(erg.w) + ' the longest: ' + keer(erg.g) + ' in a row.' : 'gets everything every week.')) + (seinGat && erg.g >= 0 ? ' Orange is away longer than ' + keer(gatMax) + '. You set that limit in Rules.' : '');
+v.balTekst = (erg.g < 0 ? 'No class in the rotation has a ' + propNaam(bp).toLowerCase() + '.' : lidT + (erg.nooit ? 'never gets ' + toonP(erg.w) + '.' : erg.g ? 'misses ' + toonP(erg.w) + ' the longest: ' + keer(erg.g) + ' in a row.' : 'gets everything every week.'));
 
-// WODsmith proposes another order, the coach takes it or leaves it. Only rules set to "Also in suggestions" count.
-var opt = { gat: regel('gat') === 2, wod: regel('wod') === 2 }, kan = opt.gat || opt.wod;
-var ergst = function (R) { R = breed(R); return [0, 1, 2, 3, 4].reduce(function (m, d) { return catIds(ws).reduce(function (k, w) { return R.some(function (r) { return r.slice(0, 5).some(function (l) { return heeft(l, 'cat', w); }); }) ? Math.max(k, zonder(R, [d], w, 'cat')) : k; }, m); }, 0); };
-v.vsCls = kan ? 'b' : 'b off'; v.vsDis = kan ? 'false' : 'true'; v.vsTitel = kan ? 'Spreads the same classes differently over Monday to Friday' : 'In Rules, set one of the rules about days to Also in suggestions';
+// WODsmith proposes another order, the coach takes it or leaves it. Only rules that are on count.
+var opt = { wod: regel('wod') }, kan = opt.wod;
+v.vsCls = kan ? 'b' : 'b off'; v.vsDis = kan ? 'false' : 'true'; v.vsTitel = kan ? 'Spreads the same classes differently over Monday to Friday' : 'In Rules, switch on the rule about days without a cycle';
 v.vsMaak = () => { if (!kan) return; var n = stelVoor(ritme, catVan, kracht, opt); set(JSON.stringify(n) === JSON.stringify(ritme) ? { vs: null, vsGeen: true, menu: null, undo: null } : { vs: n, vsGeen: false, menu: null, undo: null }); };
-var nV = vs ? vs.reduce(function (t, r, i) { return t + r.filter(function (x, j) { return x !== ritme[i][j]; }).length; }, 0) : 0, gA = vs ? ergst(ritme) : 0, gN = vs ? ergst(vs) : 0;
-v.vsAan = !!vs; v.vsTekst = !vs ? '' : nV + ' classes are on another day. The recipes stay the same.' + (gN < gA ? ' A category stays away from a fixed weekday at most ' + gN + ' weeks, now that is ' + gA + '.' : '');
+var nV = vs ? vs.reduce(function (t, r, i) { return t + r.filter(function (x, j) { return x !== ritme[i][j]; }).length; }, 0) : 0;
+v.vsAan = !!vs; v.vsTekst = !vs ? '' : nV + ' classes are on another day. The recipes stay the same.';
 v.vsLeeg = !!s.vsGeen && !vs && !s.undo; v.vsNeem = () => zetRitme('New order confirmed', vs); v.vsWeg = () => set({ vs: null });

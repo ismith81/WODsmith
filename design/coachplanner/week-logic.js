@@ -1,6 +1,6 @@
 var put0 = function (o, k, val) { var n = Object.assign({}, o); n[k] = val; return n; };
-// The coach's own maximum from Rules, else the default.
-var MAXW = parseInt((s.nums || {}).max, 10) || MAX_KEER;
+// The coach's own maximum from Rules, else the default, and whether a rule is on. Every rule the week checks starts on.
+var MAXW = parseInt((s.nums || {}).max, 10) || MAX_KEER, regelAan = function (id) { var r = (s.rules || {})[id]; return r == null || !!r; };
 var cap = function (x) { return x.charAt(0).toUpperCase() + x.slice(1); };
 // Every week keeps its own state in s.weken; the open week lives in s itself, so an undo only touches the week on screen.
 var WK = ['c', 'p', 'plan', 'ign', 'last', 'les', 'delen'], K = WK.concat(['ken']), ken = s.ken || {}, wk = s.wk || NU;
@@ -83,7 +83,7 @@ var nextI = function (pt) {
 var q = p[pt.id], l = poolOf(pt), al = q ? l.indexOf(propText(pt)) : -1, nu = al >= 0 ? al : last[pt.id] != null ? last[pt.id] : -1, i, j;
 // Not the same text twice in one lesson.
 var dubbel = function (x) { return delenVan(lesKey(pt)).some(function (o) { return o !== pt && shown(o) === x; }); };
-for (j = 1; j < l.length + (nu < 0 ? 1 : 0); j++) { i = (nu + j) % l.length; if (dubbel(l[i])) continue; if (!deelTelt(pt) || movesIn(l[i], ken).every(function (n) { return DAYS.filter(function (d) { return d.k !== pt.k && movesOf(d.k, true).indexOf(n) >= 0; }).length < MAXW; })) return i; }
+for (j = 1; j < l.length + (nu < 0 ? 1 : 0); j++) { i = (nu + j) % l.length; if (dubbel(l[i])) continue; if (!deelTelt(pt) || !regelAan('max') || movesIn(l[i], ken).every(function (n) { return DAYS.filter(function (d) { return d.k !== pt.k && movesOf(d.k, true).indexOf(n) >= 0; }).length < MAXW; })) return i; }
 return (nu + 1) % l.length;
 };
 var vol = function (pt) { return !!curOf(pt).text || !!p[pt.id]; };
@@ -241,7 +241,7 @@ var perDag = {}, teVaak = {};
 DAYS.forEach(function (d) { movesOf(d.k, true).forEach(function (n) { (perDag[n] = perDag[n] || []).push(d.k); }); });
 Object.keys(perDag).forEach(function (n) {
 var ks = perDag[n], key = 'max:' + n, o = {};
-if (ks.length <= MAXW || ks.length <= (ign[key] || 0)) return;
+if (!regelAan('max') || ks.length <= MAXW || ks.length <= (ign[key] || 0)) return;
 teVaak[n] = 1; o[key] = ks.length;
 var inWod = ks.filter(function (k) { return letter(deelMet(k, n)) === 'M'; }), vrij = inWod.filter(function (k) { return deelMet(k, n).les || !momentOn(k); });
 var k = (vrij.length ? vrij : inWod.length ? inWod : ks).slice(-1)[0], pt = deelMet(k, n), naar = SWAP[n], kan = naar && (perDag[naar] || []).length < MAXW;
@@ -258,7 +258,7 @@ var maakTekst = function (l, label) { return 'Make ' + (l.r === 1 ? '' : 'class 
 FOCUS_WEEK.forEach(function (f) {
 var ls = wodsIn(DW).filter(function (l) { return focusVan(l) === f; }), key = 'focus:' + f + ':' + ls.map(function (l) { return l.key; }).join(), o = {};
 var mist = FOCUS_WEEK.filter(function (m) { return !wodsIn(DW).some(function (l) { return focusVan(l) === m || (l.pin && parsePlan(dayOf(l.k).plan).f === m); }); });
-if (ls.length < 2 || !mist.length || ign[key]) return;
+if (!regelAan('cat') || ls.length < 2 || !mist.length || ign[key]) return;
 o[key] = true;
 var eigen = ls.filter(function (l) { return l.r > 1 || (plan[l.k] && parsePlan(dayOf(l.k).plan).f !== f); }), l = (eigen.length ? eigen : ls).slice(-1)[0], rp = dayOf(l.k).plan;
 var label = l.r === 1 && mist.indexOf(parsePlan(rp).f) >= 0 ? rp : planLabel(mist[0], fitIn(tijdFor(mist[0]), parsePlan(l.type).t));
@@ -269,7 +269,7 @@ warns.push({ k: l.k, title: f + ' is on ' + aantal(ls.length) + ' days', text: c
 var isLang = function (label) { var t = parsePlan(label).t; return t === '15–25' || t === '25–45'; };
 [[DW, 'on weekdays'], [WE, 'in the weekend']].forEach(function (g) {
 var L = wodsIn(g[0]).filter(function (l) { return l.pin ? curOf(wodVan(l)).naam === 'MURPH' : isLang(l.type); }), key = 'lang:' + g[1] + ':' + L.map(function (l) { return l.key; }).join(), o = {};
-if (L.length === 1 || ign[key] || (!L.length && g[0].some(function (d) { return momentOn(d.k) && isLang(d.plan); }))) return;
+if (!regelAan('lang') || L.length === 1 || ign[key] || (!L.length && g[0].some(function (d) { return momentOn(d.k) && isLang(d.plan); }))) return;
 o[key] = true;
 var vrij = L.filter(function (l) { return !l.pin; }), anders = vrij.filter(function (l) { return l.r > 1 || !isLang(dayOf(l.k).plan); }), dag = g[0].filter(function (x) { return isLang(x.plan) && !momentOn(x.k); })[0];
 var l = L.length ? (anders.length ? anders : vrij).slice(-1)[0] : dag && { key: dag.k, k: dag.k, r: 1, type: planOf(dag.k) };
@@ -444,8 +444,8 @@ v.acceptAll = () => { var nc = Object.assign({}, c), nl = Object.assign({}, last
 // While the coach types in a part, the movements of the week stand next to it: yellow up to the maximum in Rules, red above it, where the notice starts too.
 // A movement counts once per day and a cycle does not count, as in rule 1. The coach can still type it; the colour only tells him.
 v.bewOpen = !!(editing && partOf(editing));
-v.bewHint = 'Yellow: in the week, at most ' + MAXW + (MAXW === 1 ? ' day' : ' days') + ' as your rule allows. Red: on more days. Cycles do not count.';
+v.bewHint = regelAan('max') ? 'Yellow: in the week, at most ' + MAXW + (MAXW === 1 ? ' day' : ' days') + ' as your rule allows. Red: on more days. Cycles do not count.' : 'Yellow: in the week. Your rule for the same movement is off. Cycles do not count.';
 v.bewGroepen = !v.bewOpen ? [] : MOVES.map(function (g) { return { naam: g[0], items: g[1].map(function (r) {
 var ks = perDag[r[0]] || [], n = ks.length;
-return { naam: r[0], n: n, heeft: n > 0, cls: n > MAXW ? 'bm vol' : n ? 'bm een' : 'bm', uitleg: n ? cap(dagen(ks)) : 'Not in this week yet' };
+return { naam: r[0], n: n, heeft: n > 0, cls: n > MAXW && regelAan('max') ? 'bm vol' : n ? 'bm een' : 'bm', uitleg: n ? cap(dagen(ks)) : 'Not in this week yet' };
 }) }; });
