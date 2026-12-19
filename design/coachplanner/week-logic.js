@@ -13,7 +13,7 @@ var BLOK_OVER = '', blokOver = '';
 if (blk) {
 var voor = layout(jaar.skips.filter(function (x) { return x !== wk; }), jaar.force).blocks, na = layout(jaar.skips.filter(function (x) { return x !== wk; }).concat([wk]), jaar.force).blocks, bi = na.map(function (x) { return x.x; }).indexOf(blk.x);
 BLOK_OVER = 'Week ' + wk + ' skipped. ' + blokNaam + ' now runs to week ' + na[bi].nz + (na.some(function (x, j) { return j !== bi && x.nz !== voor[j].nz; }) ? ', the cycles after it move along.' : '.');
-blokOver = 'Cycle ' + blokNaam + ' skips week ' + wk + ' and moves up a week.';
+blokOver = 'Cycle ' + blokNaam + ' skips week ' + wk + ' and moves a week later.';
 }
 var les = s.les || LES;
 PARTS = PARTS.concat(les);
@@ -320,10 +320,10 @@ if (tag && cu.aang) tag += ', changed';
 var notes = [];
 if (cu.bron === 'eigen' && cu.text) notes.push(cu.naam + ' comes from Workouts. What you do here counts for this day only.');
 if (cu.bron === 'moment' && cu.text) notes.push(cu.naam + ' is an event. What you do here counts for this week only.');
-if (blok) notes.push('Comes from cycle ' + blokNaam + '. Edit counts for this week only. If you skip the week, the cycle moves up a week, with the cycles after it. You change the cycle itself in Setup.');
+if (blok) notes.push('Comes from cycle ' + blokNaam + '. Edit counts for this week only. If you skip the week, the cycle moves a week later, with the cycles after it. You change the cycle itself in Setup.');
 var mode = moveMode;
 var dis = { regen: !pool, pick: isBlok(pt), move: false, wis: leeg && !ed };
-var st = isProp ? 'Suggestion' + (cu.text ? ', your own version is below it' : '') : ed ? 'Being edited' : leeg ? (pt.base.bron === 'blok' && !cu.weg ? 'Week skipped, cycle moves up' : 'Empty')
+var st = isProp ? 'Suggestion' + (cu.text ? ', your own version is below it' : '') : ed ? 'Being edited' : leeg ? (pt.base.bron === 'blok' && !cu.weg ? 'Week skipped, cycle moves a week later' : 'Empty')
 : ({ getypt: 'Confirmed', wodsmith: 'Confirmed, from a suggestion', eigen: 'Saved workout ' + cu.naam, moment: 'Event ' + DAYS.filter(function (x) { return x.moment && partOf(x.k + '.wod').base.naam === cu.naam; }).map(function (x) { return x.moment; }).join(''), blok: 'Cycle ' + blokNaam }[cu.bron] || 'Confirmed') + (cu.aang ? ', changed' : '');
 var accept = function () {
 var nc = q.as ? Object.assign({}, q.as) : { naam: '', text: propText(pt), bron: 'wodsmith' };

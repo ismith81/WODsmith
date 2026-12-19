@@ -86,7 +86,7 @@ for (const id of ['ma.wod', 'di.wod', 'wo.wod', 'do.wod', 'vr.kr', 'vr.wod', 'zo
 assert.strictEqual(ID('za.wod').wisDis, 'true');
 assert.strictEqual(ID('vr.kr').wisLabel, 'Skip week'); assert.strictEqual(ID('wo.wod').wisLabel, 'Clear');
 ID('vr.kr').wis();
-assert.strictEqual(ID('vr.kr').status, 'Week skipped, cycle moves up');
+assert.strictEqual(ID('vr.kr').status, 'Week skipped, cycle moves a week later');
 assert.strictEqual(r().undoText, 'Week 20 skipped. Accessory now runs to week 24, the cycles after it move along.');
 r().undo();
 
@@ -256,7 +256,7 @@ fresh(); assert.strictEqual(ID('zo.wod').hasNaam, false); assert.ok(text(ID('zo.
 // Another movement over the block: own part, block skips the week. Other sets of the same movement: still the block.
 const overBlok = (t) => { fresh(); ID('vr.kr').edit(); ID('vr.kr').setDraft({ target: { value: t } }); ID('vr.kr').blur(); return ID('vr.kr'); };
 assert.deepStrictEqual([overBlok('kipping pull ups\n5 sets').hasNaam, ID('vr.kr').status, D('vr').blok, /incline/.test(D('vr').bew)], [false, 'Confirmed', 'Accessory, week skipped', false]);
-assert.ok(/moves up a week/.test(r().undoText)); r().undo(); assert.strictEqual(D('vr').blok, 'Accessory, week 5 of 7'); assert.strictEqual(ID('vr.kr').naam, 'Incline DB row');
+assert.ok(/moves a week later/.test(r().undoText)); r().undo(); assert.strictEqual(D('vr').blok, 'Accessory, week 5 of 7'); assert.strictEqual(ID('vr.kr').naam, 'Incline DB row');
 for (const t of ['4 x 6–8, 1 set every 3 min', 'incline DB row 4 x 6']) assert.deepStrictEqual([overBlok(t).naam, D('vr').blok], ['Incline DB row', 'Accessory, week 5 of 7'], t);
 // The same when the field is emptied first.
 const leegDan = (t) => { fresh(); ID('vr.kr').edit(); for (const y of ['', t]) ID('vr.kr').setDraft({ target: { value: y } }); ID('vr.kr').blur(); return [ID('vr.kr').naam, D('vr').blok, /Accessory/.test(r().undoText)]; };
@@ -769,7 +769,7 @@ console.log('jaar checks passed');
   r().days.forEach((d, i) => { if (!d.pin) assert.strictEqual(d.label, B.tplOf(20)[i]); });
   const jy = new (load('JaarNieuw.dc.html').C)(), oz = new (load('OpzetNieuw.dc.html').C)(); const J = jy.renderVals(), wk = J.cols.flatMap((c) => c.weeks);
   assert.deepStrictEqual([J.pubText, J.pubKan, J.pubKnop], ['21 of 53 weeks confirmed, 19 published', true, 'Publish all weeks']); assert.strictEqual(wk[19].lines[5].t, '25–45, empty');
-  oz.renderVals().blocks[2].pick(); const bl = oz.renderVals().blk; assert.strictEqual(bl.weken, 'Week 24 to 34 (11 weeks)'); assert.strictEqual(bl.gepland, 'Week 23 to 33. Moved up by Whit Monday in week 22.');
+  oz.renderVals().blocks[2].pick(); const bl = oz.renderVals().blk; assert.strictEqual(bl.weken, 'Week 24 to 34 (11 weeks)'); assert.strictEqual(bl.gepland, 'Week 23 to 33. Pushed back by Whit Monday in week 22.');
   assert.deepStrictEqual(bl.rows.map((x) => x.wk), ['24', '25', '26', '27', '28', '29', '30', '31', '32', '33', '34']);
   assert.ok(wk[23].blok.startsWith('8-8-8-8-8') && wk[33].blok.startsWith('retest'));
   oz.renderVals().blocks[1].pick(); assert.strictEqual(oz.renderVals().blk.weken, 'Week 16 to 23, without 22 (7 weeks)');
@@ -787,11 +787,15 @@ console.log('jaar checks passed');
   oz.state = {}; assert.deepStrictEqual(wk4(), oud);
   // Use again: a copy after the last cycle, in its own sheet. Starts in moves it before another cycle, which moves along.
   O().blocks[0].pick(); assert.ok(O().bk.open && O().blk.af); O().bk.opnieuw(); assert.deepStrictEqual([O().bk.titel, O().undoText], ['5x5 to 5x2 (2)', '5x5 to 5x2 (2) added in week 52 to week 8 of 2027']);
-  assert.ok(O().bk.starts.some((x) => x.t === 'Week 35, 24 Aug, before Powerblock 5RM')); assert.ok(!O().bk.starts.some((x) => +x.v <= 23 || (+x.v > 24 && +x.v < 35)), 'not inside a block, not in the past');
+  assert.deepStrictEqual(O().bk.starts.map((x) => x.t), ['Week 24, 8 Jun \u00b7 8-8-8-8-8 to 2-2-2-2-2, Powerblock 5RM and Pull-up cycle move along', 'Week 35, 24 Aug \u00b7 Powerblock 5RM and Pull-up cycle move along', 'Week 45, 2 Nov \u00b7 Pull-up cycle moves along', 'Week 52, 21 Dec', 'Week 53, 28 Dec'], 'each start says up front what moves along'); assert.ok(!O().bk.starts.some((x) => +x.v <= 23 || (+x.v > 24 && +x.v < 35)), 'not inside a block, not in the past');
   O().bk.setStart(val('35')); assert.strictEqual(O().undoText, '5x5 to 5x2 (2) now starts in week 35. Powerblock 5RM and Pull-up cycle move along'); assert.strictEqual(O().overBlokText, 'Powerblock 5RM and Pull-up cycle run on until week 8 of 2027.');
-  assert.deepStrictEqual(O().blk.rows.map((x) => x.wk), ['35', '36', '37', '38', '39', '40', '41', '42', '43', '44']); O().blocks[4].pick(); assert.strictEqual(O().blk.gepland, 'Week 34 to 43. Moved up by 5x5 to 5x2 (2).');
+  assert.deepStrictEqual(O().blk.rows.map((x) => x.wk), ['35', '36', '37', '38', '39', '40', '41', '42', '43', '44']); O().blocks[4].pick(); assert.strictEqual(O().blk.gepland, 'Week 34 to 43. Pushed back by 5x5 to 5x2 (2).');
   { const deel = ozb.slice(ozb.indexOf('{{secBlokken}}'), ozb.indexOf('{{secTypen}}')), heeft = (n, obj) => [...new Set((deel.match(new RegExp('\\{\\{' + n + '\\.\\w+', 'g')) || []).map((h) => h.split('.')[1]))].forEach((k) => assert.ok(k in obj, n + '.' + k));
     heeft('bk', O().bk); heeft('r', O().bk.rows[0]); heeft('x', O().blocks[0]); }
+  // Weeks first: the weeks that are over fold into one line, a done cycle reads as text with only Use again.
+  O().blocks[1].pick(); assert.deepStrictEqual([O().bk.kan, O().bk.kiesStart, O().bk.oudT, O().bk.rijen.map((x) => x.wk), O().bk.toonOud], [true, false, 'Week 16 to 19 are done', ['20', '21', '23'], false]); O().bk.flipOud(); assert.deepStrictEqual([O().bk.toonOud, O().bk.oudKnop, O().bk.oud.length], [true, 'Hide', 4]);
+  O().blocks[0].pick(); assert.deepStrictEqual([O().bk.kan, O().bk.af, O().bk.heeftOud, O().bk.perT], [false, true, false, 'Every class with room']); O().blocks[2].pick(); assert.deepStrictEqual([O().bk.heeftOud, O().bk.kiesStart, O().bk.perT], [false, true, '2 classes a week']);
+  assert.ok(!/ disabled=/.test(ozb.slice(ozb.indexOf('{{bk.open}}'), ozb.indexOf('{{secTypen}}'))), 'no field that looks editable but is not');
   // Delete sits at the bottom of the sheet, off with its reason while a cycle runs.
   O().blocks[1].pick(); assert.deepStrictEqual([O().bk.wegOff, O().bk.wegWaarom], ['off', 'This cycle already runs. Delete the weeks you do not want.']); O().blocks[2].pick(); assert.deepStrictEqual([O().bk.wegOff, O().bk.wegWaarom], ['', '']);
   // Move the copy behind everything: the others go back to their own weeks.

@@ -469,22 +469,30 @@ ${penCel}</tr></sc-for>
 </tbody>
 </table>
 </div>
-${zijPaneel('bk', `<label class="lb">Name<input class="fld" value="{{bk.naamVeld.w}}" disabled="{{bk.af}}" onChange="{{bk.naamVeld.zet}}" onBlur="{{bk.naamVeld.uit}}" onKeyDown="{{bk.naamVeld.key}}"></label>
-<sc-if value="{{bk.af}}" hint-placeholder-val="{{ false }}"><div class="hint">This cycle is done and no longer changes. With “Use again” you make a new cycle from it.</div></sc-if>
-<sc-if value="{{bk.kanOpnieuw}}" hint-placeholder-val="{{ true }}"><button class="b" style="align-self: flex-start" onClick="{{bk.opnieuw}}">${I('copy', 14)}Use again</button></sc-if>
-<label class="lb">Starts in<select class="fld" value="{{bk.start}}" disabled="{{bk.begonnen}}" onChange="{{bk.setStart}}"><sc-for list="{{bk.starts}}" as="o" hint-placeholder-count="10"><option value="{{o.v}}">{{o.t}}</option></sc-for></select></label>
+${zijPaneel('bk', `<sc-if value="{{bk.af}}" hint-placeholder-val="{{ false }}"><div class="hint">This cycle is done and no longer changes. With “Use again” you make a new cycle from it.</div>
+<button class="b" style="align-self: flex-start" onClick="{{bk.opnieuw}}">${I('copy', 14)}Use again</button>
+<div class="lb">Runs<span style="font-size: 14px; color: var(--tx)">{{bk.weken}}</span></div>
+<div class="lb">Classes a week<span style="font-size: 14px; color: var(--tx)">{{bk.perT}}</span></div>
+<div class="lb">Exercises<span style="font-size: 14px; color: var(--tx)">{{bk.lift.w}}</span></div>
+<div class="lb" role="group" aria-label="Weeks">Weeks<div style="display: flex; flex-direction: column; gap: 10px"><sc-for list="{{bk.rows}}" as="r" hint-placeholder-count="8"><div style="display: flex; flex-direction: column; gap: 2px; font-size: 14px; line-height: 20px"><div style="display: flex; align-items: baseline; gap: 8px"><span style="font-weight: 500">Week {{r.wk}}</span><span style="font-size: 12px; color: var(--tx2)">{{r.dagen}}</span></div><span>{{r.schema.w}}</span><span style="color: var(--tx2)">{{r.last.w}}</span></div></sc-for></div></div></sc-if>
+<sc-if value="{{bk.kan}}" hint-placeholder-val="{{ true }}"><label class="lb">Name<input class="fld" value="{{bk.naamVeld.w}}" onChange="{{bk.naamVeld.zet}}" onBlur="{{bk.naamVeld.uit}}" onKeyDown="{{bk.naamVeld.key}}"></label>
+<sc-if value="{{bk.kiesStart}}" hint-placeholder-val="{{ true }}"><label class="lb">Starts in<select class="fld" value="{{bk.start}}" onChange="{{bk.setStart}}"><sc-for list="{{bk.starts}}" as="o" hint-placeholder-count="10"><option value="{{o.v}}">{{o.t}}</option></sc-for></select></label></sc-if>
 <div class="lb">Runs<span style="font-size: 14px; color: var(--tx)">{{bk.weken}}</span></div>
 <sc-if value="{{bk.later}}" hint-placeholder-val="{{ false }}"><div class="lb">Planned<span style="font-size: 14px; color: var(--tx2)">{{bk.gepland}}</span></div></sc-if>
-<label class="lb">Classes a week<select class="fld" value="{{bk.per}}" disabled="{{bk.af}}" onChange="{{bk.setPer}}"><sc-for list="{{bk.perOpts}}" as="o" hint-placeholder-count="4"><option value="{{o.v}}">{{o.t}}</option></sc-for></select><span class="hint">{{bk.perHint}}</span></label>
-<label class="lb">Exercises<input class="fld" placeholder="As in the scheme" value="{{bk.lift.w}}" disabled="{{bk.af}}" onChange="{{bk.lift.zet}}" onBlur="{{bk.lift.uit}}" onKeyDown="{{bk.lift.key}}"><span class="hint">More than one? Put a comma between them and they take turns.</span></label>
 <div class="lb" role="group" aria-label="Weeks">Weeks
-<div style="display: flex; flex-direction: column; gap: 10px"><sc-for list="{{bk.rows}}" as="r" hint-placeholder-count="8"><div style="display: flex; flex-direction: column; gap: 4px">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<sc-if value="{{bk.heeftOud}}" hint-placeholder-val="{{ true }}"><div style="display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--tx2)"><span style="flex: 1 1 auto">{{bk.oudT}}</span><button class="b g" style="height: 32px" aria-expanded="{{bk.toonOud}}" onClick="{{bk.flipOud}}">{{bk.oudKnop}}</button></div>
+<sc-if value="{{bk.toonOud}}" hint-placeholder-val="{{ false }}"><sc-for list="{{bk.oud}}" as="r" hint-placeholder-count="4"><div style="display: flex; flex-direction: column; gap: 2px; font-size: 14px; line-height: 20px"><div style="display: flex; align-items: baseline; gap: 8px"><span style="font-weight: 500">Week {{r.wk}}</span><span style="font-size: 12px; color: var(--tx2)">{{r.dagen}}</span></div><span>{{r.schema.w}}</span><span style="color: var(--tx2)">{{r.last.w}}</span></div></sc-for></sc-if></sc-if>
+<sc-for list="{{bk.rijen}}" as="r" hint-placeholder-count="8"><div style="display: flex; flex-direction: column; gap: 4px">
 <div style="display: flex; align-items: center; gap: 8px; min-height: 28px; font-size: 14px; color: var(--tx)"><span style="font-weight: 500">Week {{r.wk}}</span><span style="flex: 1 1 auto; min-width: 0; font-size: 12px; color: var(--tx2)">{{r.dagen}}</span><button class="{{r.wegCls}}" style="width: 28px; height: 28px" aria-label="{{r.wegAria}}" title="{{r.wegTitel}}" aria-disabled="{{r.wegDis}}" onClick="{{r.weg}}">${I('x', 14)}</button></div>
-<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px"><input class="fld" aria-label="{{r.sAria}}" placeholder="Scheme, e.g. 5 x 5" title="{{r.schema.w}}" value="{{r.schema.w}}" disabled="{{r.af}}" onChange="{{r.schema.zet}}" onBlur="{{r.schema.uit}}" onKeyDown="{{r.schema.key}}"><input class="fld" aria-label="{{r.bAria}}" placeholder="Load, e.g. 70 %" title="{{r.last.w}}" value="{{r.last.w}}" disabled="{{r.af}}" onChange="{{r.last.zet}}" onBlur="{{r.last.uit}}" onKeyDown="{{r.last.key}}"></div>
-</div></sc-for></div>
-</div>
-<sc-if value="{{bk.kanWeek}}" hint-placeholder-val="{{ true }}"><button class="b g" style="align-self: flex-start; margin-left: -10px" onClick="{{bk.regel}}">${I('plus', 14)}Week</button></sc-if>
-<div class="hint">Write a test or retest in the week it happens. Days are the classes of the cycle in that week. If you skip a cycle week in the week, or a cycle day falls on a closed day, the cycle moves up a week. Cycles after it move along if they would overlap.</div>`, 'Delete cycle')}
+<div style="display: grid; grid-template-columns: 52px minmax(0, 1fr); align-items: center; gap: 4px 8px; font-size: 12px; color: var(--tx3)"><span aria-hidden="true">Scheme</span><input class="fld" aria-label="{{r.sAria}}" placeholder="E.g. 5 x 5" value="{{r.schema.w}}" onChange="{{r.schema.zet}}" onBlur="{{r.schema.uit}}" onKeyDown="{{r.schema.key}}"><span aria-hidden="true">Load</span><input class="fld" aria-label="{{r.bAria}}" placeholder="E.g. 70 %" value="{{r.last.w}}" onChange="{{r.last.zet}}" onBlur="{{r.last.uit}}" onKeyDown="{{r.last.key}}"></div>
+</div></sc-for>
+<button class="b g" style="align-self: flex-start; margin-left: -10px" onClick="{{bk.regel}}">${I('plus', 14)}Week</button>
+</div></div>
+<div class="hint">Write a test or retest in the week it happens. Days are the classes of the cycle in that week. If you skip a cycle week in the week, or a cycle day falls on a closed day, the cycle moves a week later. Cycles after it move along if they would overlap.</div>
+<label class="lb">Classes a week<select class="fld" value="{{bk.per}}" onChange="{{bk.setPer}}"><sc-for list="{{bk.perOpts}}" as="o" hint-placeholder-count="4"><option value="{{o.v}}">{{o.t}}</option></sc-for></select><span class="hint">{{bk.perHint}}</span></label>
+<label class="lb">Exercises<input class="fld" placeholder="As in the scheme" value="{{bk.lift.w}}" onChange="{{bk.lift.zet}}" onBlur="{{bk.lift.uit}}" onKeyDown="{{bk.lift.key}}"><span class="hint">More than one? Put a comma between them and they take turns.</span></label>
+<sc-if value="{{bk.kanOpnieuw}}" hint-placeholder-val="{{ true }}"><button class="b" style="align-self: flex-start" onClick="{{bk.opnieuw}}">${I('copy', 14)}Use again</button></sc-if></sc-if>`, 'Delete cycle')}
 </sc-if>
 <sc-if value="{{secTypen}}" hint-placeholder-val="{{ false }}">
 <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-height: 32px"><h1>Classes</h1><span style="color: var(--tx3); font-size: 14px">{{typSub}}</span><button class="b p" style="margin-left: auto" onClick="{{nieuwKlas}}">${I('plus', 14)}New class</button>${belKnop}</div>
