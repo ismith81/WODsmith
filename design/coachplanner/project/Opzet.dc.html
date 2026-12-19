@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Opzet: templates, regels, lessen, blokken en vaste momenten</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:#1a1d23;background:#f6f7f9}
+a{color:#1f3a8a}a:hover{color:#152a66}
+.nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:8px;text-decoration:none;color:#2b313b;font-weight:500;font-size:15px}
+.nav a.on{background:#1f3a8a;color:#fff}
+.btn{min-height:44px;padding:0 14px;border-radius:8px;border:1px solid #c5cbd5;background:#fff;color:#1a1d23;font:500 14px Inter,sans-serif;cursor:pointer}
+.btn.pri{background:#1f3a8a;border-color:#1f3a8a;color:#fff}
+.card{background:#fff;border:1px solid #d9dde4;border-radius:10px;padding:18px;display:flex;flex-direction:column;gap:14px}
+.chip{flex:1 1 0;min-width:0;padding:6px 8px;border-radius:6px;font-size:13px;font-weight:600;white-space:nowrap}
+.row{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 8px;border-radius:8px}
+.row.on{background:#dbe6ff}
+select,input[type=number]{min-height:44px;width:100%;box-sizing:border-box;border:1px solid #c5cbd5;border-radius:8px;padding:0 8px;font:400 14px Inter,sans-serif;background:#fff;color:#1a1d23}
+label{font-size:12px;font-weight:600;color:#414a57}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;font-size:14px}
+.t th,.t td{text-align:left;padding:10px 12px;border-bottom:1px solid #e2e5ea;vertical-align:top}
+.t thead th{font-size:12px;color:#414a57;background:#f1f3f6}
+.t tbody tr:last-child th,.t tbody tr:last-child td{border-bottom:none}
+h2{margin:0;font-size:18px}
+p{margin:0}
+</style>
+</helmet>
+<div style="display: flex; flex-direction: column">
+<header style="background: #fff; border-bottom: 1px solid #d9dde4; padding: 10px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 16px">
+<div style="font-weight: 700; font-size: 18px">WODsmith <span style="font-weight: 500; color: #5b6472">coachplanner</span></div>
+<nav class="nav" aria-label="Hoofdmenu" style="display: flex; flex-wrap: wrap; gap: 4px">
+<a href="Main.dc.html">Week</a>
+<a href="Jaar.dc.html">Jaar</a>
+<a class="on" href="Opzet.dc.html">Opzet</a>
+<a href="Wods.dc.html">Eigen WODs</a>
+<a href="Bewegingen.dc.html">Bewegingen</a>
+</nav>
+</header>
+<main style="padding: 20px 24px 40px; display: flex; flex-direction: column; gap: 18px; max-width: 1392px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h1 style="margin: 0; font-size: 24px">Opzet</h1>
+<p style="color: #414a57; font-size: 15px">Dit stel je één keer per jaar in. Een wijziging geldt vanaf de week die je kiest en raakt nooit een dag die al vast staat.</p>
+<nav class="nav" aria-label="Onderdelen van Opzet" style="display: flex; flex-wrap: wrap; gap: 4px; margin-left: -14px">
+<a href="#templates">Weektemplates</a>
+<a href="#regels">Mijn regels</a>
+<a href="#lessen">Lessen</a>
+<a href="#blokken">Krachtblokken</a>
+<a href="#momenten">Vaste momenten</a>
+</nav>
+</div>
+<section class="card" id="templates">
+<div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center">
+<h2>Weektemplates</h2>
+<span style="font-size: 14px; color: #414a57">Rotatie van 12 weken, begint in week 16</span>
+<div style="margin-left: auto; display: flex; flex-wrap: wrap; gap: 8px">
+<button class="btn">Laat WODsmith een rotatie voorstellen</button>
+<button class="btn">Nieuwe template</button>
+</div>
+</div>
+<div style="overflow-x: auto">
+<div style="min-width: 860px; display: flex; flex-direction: column; gap: 2px">
+<div class="row" style="min-height: 28px; font-size: 12px; font-weight: 600; color: #414a57">
+<span style="width: 28px"><br></span><span class="chip">Maandag</span><span class="chip">Dinsdag</span><span class="chip">Woensdag</span><span class="chip">Donderdag</span><span class="chip">Vrijdag</span><span class="chip">Zaterdag</span><span class="chip">Zondag</span><span style="width: 92px"><br></span>
+</div>
+<sc-for list="{{templates}}" as="t" hint-placeholder-count="12">
+<div class="{{t.cls}}">
+<strong style="width: 28px; font-size: 14px">{{t.nr}}</strong>
+<sc-for list="{{t.slots}}" as="s" hint-placeholder-count="7">
+<span class="chip" style="background: {{s.bg}}; color: {{s.fg}}">{{s.label}}</span>
+</sc-for>
+<button class="btn" style="width: 92px; padding: 0">Bewerk</button>
+</div>
+</sc-for>
+</div>
+</div>
+<div style="background: #f1f3f6; border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center">
+<strong style="font-size: 15px">Template 5 bewerken</strong>
+<span style="font-size: 14px; color: #414a57">Per dag kies je de focus, het tijdsdomein en de opbouw van de les.</span>
+<div style="margin-left: auto; display: flex; flex-wrap: wrap; gap: 8px">
+<button class="btn">Dupliceer</button>
+<button class="btn pri">Bewaar, geldt vanaf week 21</button>
+</div>
+</div>
+<div style="overflow-x: auto">
+<div style="min-width: 980px; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{days}}" as="d" hint-placeholder-count="7">
+<div style="background: #fff; border: 1px solid #d9dde4; border-radius: 8px; padding: 10px; display: flex; flex-direction: column; gap: 6px">
+<strong style="font-size: 14px">{{d.dag}}</strong>
+<label>Focus<select><option>{{d.focus}}</option></select></label>
+<label>Tijdsdomein<select><option>{{d.tijd}}</option></select></label>
+<label>Opbouw<select><option>{{d.opbouw}}</option></select></label>
+</div>
+</sc-for>
+</div>
+</div>
+</div>
+</section>
+<section class="card" id="regels">
+<h2>Mijn regels</h2>
+<p style="color: #414a57; font-size: 14px">Regels geven hints in de weekcheck. Ze blokkeren niets en je kunt ze per week negeren.</p>
+<div style="display: flex; flex-direction: column; gap: 4px; font-size: 15px">
+<label style="font-size: 15px; font-weight: 400; color: #1a1d23; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; min-height: 44px"><input type="checkbox" checked style="width: 20px; height: 20px">Dezelfde beweging hoogstens <input type="number" value="2" aria-label="Aantal keer per week" style="width: 64px"> keer per week</label>
+<label style="font-size: 15px; font-weight: 400; color: #1a1d23; display: flex; align-items: center; gap: 10px; min-height: 44px"><input type="checkbox" checked style="width: 20px; height: 20px">LBS, UBS, GYM, OLY en INT elk één keer van maandag tot en met vrijdag</label>
+<label style="font-size: 15px; font-weight: 400; color: #1a1d23; display: flex; align-items: center; gap: 10px; min-height: 44px"><input type="checkbox" checked style="width: 20px; height: 20px">Eén lang stuk doordeweeks en één in het weekend</label>
+<label style="font-size: 15px; font-weight: 400; color: #1a1d23; display: flex; align-items: center; gap: 10px; min-height: 44px"><input type="checkbox" style="width: 20px; height: 20px">Niet twee dagen achter elkaar dezelfde zware beweging</label>
+</div>
+</section>
+<section class="card" id="lessen">
+<div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center">
+<h2>Lessen</h2>
+<button class="btn" style="margin-left: auto">Nieuwe les</button>
+</div>
+<div style="overflow-x: auto">
+<table class="t" style="min-width: 760px">
+<thead><tr><th scope="col" style="width: 18%">Les</th><th scope="col" style="width: 16%">Dagen</th><th scope="col" style="width: 38%">Hoe de les gevuld wordt</th><th scope="col" style="width: 28%">Bewegingen</th></tr></thead>
+<tbody>
+<tr><th scope="row">Regulier</th><td>ma t/m zo</td><td>Weektemplate, krachtblokken en vaste momenten</td><td>Alle actieve bewegingen</td></tr>
+<tr><th scope="row">50+</th><td>ma, wo, vr</td><td>Afgeleid van de reguliere WOD met jouw vervanglijst, of eigen WOD</td><td>Eigen selectie met vervangers</td></tr>
+<tr><th scope="row">Powerlift / Oly</th><td>ma, wo</td><td>Eigen krachtblokken met percentages</td><td>Eigen selectie, vooral lifts en accessoires</td></tr>
+<tr><th scope="row">Ouder &amp; kind</th><td>za</td><td>Vaste opbouw: warming-up, skill, WOD, game</td><td>Eigen selectie en spellen</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+<section class="card" id="blokken">
+<div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center">
+<h2>Krachtblok: 5x5 naar 5x2</h2>
+<span style="font-size: 14px; color: #414a57">Regulier, op de LBS-dag en de UBS-dag, week 6 t/m 15</span>
+<div style="margin-left: auto; display: flex; flex-wrap: wrap; gap: 8px">
+<button class="btn">Kies ander blok</button>
+<button class="btn">Nieuw blok</button>
+</div>
+</div>
+<div style="overflow-x: auto">
+<table class="t" style="min-width: 720px">
+<thead><tr><th scope="col" style="width: 14%">Week</th><th scope="col" style="width: 22%">Schema</th><th scope="col" style="width: 34%">Percentage van 1RM</th><th scope="col" style="width: 30%">Soort</th></tr></thead>
+<tbody>
+<tr><th scope="row">6</th><td>45 min to find a 1RM</td><td><br></td><td>Test: front squat, bench press, sumo deadlift</td></tr>
+<tr><th scope="row">7</th><td>5 x 5</td><td>60 / 65 / 70 / 70 / 70+</td><td>Opbouw</td></tr>
+<tr><th scope="row">8</th><td>5 x 5</td><td>65 / 70 / 75 / 75 / 75+</td><td>Opbouw</td></tr>
+<tr><th scope="row">9</th><td>5 x 5</td><td>70 / 75 / 80 / 80 / 80+</td><td>Opbouw</td></tr>
+<tr><th scope="row">10 en 11</th><td>5 x 4</td><td>75 / 80 / 85 / 85 / 85+</td><td>Opbouw</td></tr>
+<tr><th scope="row">12 en 13</th><td>5 x 3</td><td>80 / 85 / 90 / 90 / 90+</td><td>Opbouw</td></tr>
+<tr><th scope="row">14</th><td>5 x 2</td><td>85 / 90 / 95 / 95 / 95+</td><td>Opbouw</td></tr>
+<tr><th scope="row">15</th><td>45 min to find a 1RM</td><td><br></td><td>Retest</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+<section class="card" id="momenten">
+<div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center">
+<h2>Vaste momenten</h2>
+<span style="font-size: 14px; color: #414a57">Deze gaan voor op het weektemplate.</span>
+<button class="btn" style="margin-left: auto">Nieuw vast moment</button>
+</div>
+<div style="overflow-x: auto">
+<table class="t" style="min-width: 760px">
+<thead><tr><th scope="col" style="width: 26%">Wanneer</th><th scope="col" style="width: 20%">Soort</th><th scope="col" style="width: 32%">WOD</th><th scope="col" style="width: 22%">Herhaalt</th></tr></thead>
+<tbody>
+<tr><th scope="row">Hemelvaart</th><td>Eigen WOD plaatsen</td><td>MURPH</td><td>Elk jaar, datum volgt vanzelf</td></tr>
+<tr><th scope="row">24 december</th><td>Eigen WOD plaatsen</td><td>Kerst WOD</td><td>Elk jaar</td></tr>
+<tr><th scope="row">5 december</th><td>Eigen WOD plaatsen</td><td>Pietenwod</td><td>Elk jaar</td></tr>
+<tr><th scope="row">1 september</th><td>Eigen WOD plaatsen</td><td>Jubileum WOD, elk jaar een nieuwe</td><td>Elk jaar</td></tr>
+<tr><th scope="row">Open, drie vrijdagen</th><td>Vak openhouden</td><td>Volgt na bekendmaking</td><td>Elk jaar, data invullen</td></tr>
+<tr><th scope="row">Feestdagen</th><td>Dicht</td><td><br></td><td>Elk jaar</td></tr>
+<tr><th scope="row">Week 30 t/m 33</th><td>Vakantierooster</td><td>Geen Powerlift / Oly</td><td>Alleen 2026</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2900}}'>
+class Component extends DCLogic {
+renderVals() {
+var K = { g: ['#d3f5db', '#0f4a23'], m: ['#eeb4ea', '#5c0f58'], c: ['#b8e8f5', '#0d4f5f'], x: ['#cfd4dc', '#20252d'] };
+var A = '25–45|Buddy', B = 'Buddy|15–25';
+var T = [
+['ggmgc', '3–8 LBS|8–15 UBS|15–25 OLY|8–15 GYM|0–3 INT|' + A],
+['gmgmg', '8–15 UBS|0–3 INT|8–15 LBS|25–45 GYM|3–8 OLY|' + B],
+['mgcgg', '15–25 GYM|8–15 LBS|0–3 INT|3–8 UBS|8–15 OLY|' + A],
+['gmggm', '3–8 OLY|0–3 INT|8–15 UBS|8–15 LBS|25–45 GYM|' + B],
+['mggmg', '15–25 OLY|8–15 GYM|3–8 LBS|0–3 INT|8–15 UBS|' + A],
+['gmggc', '8–15 LBS|25–45 GYM|8–15 UBS|3–8 OLY|0–3 INT|' + B],
+['gmmgg', '3–8 UBS|15–25 OLY|0–3 INT|8–15 LBS|8–15 GYM|' + A],
+['cggmg', '0–3 INT|8–15 LBS|8–15 UBS|25–45 GYM|3–8 OLY|' + B],
+['gmgcg', '8–15 GYM|15–25 OLY|3–8 LBS|0–3 INT|8–15 UBS|' + A],
+['mgmgg', '0–3 INT|8–15 LBS|25–45 GYM|8–15 UBS|3–8 OLY|' + B],
+['gcggm', '8–15 LBS|0–3 INT|8–15 UBS|3–8 GYM|15–25 OLY|' + A],
+['mggmg', '25–45 GYM|8–15 UBS|3–8 OLY|0–3 INT|8–15 LBS|' + B]
+];
+var templates = T.map(function (t, i) {
+var pat = t[0] + 'xx';
+return { nr: i + 1, cls: i === 4 ? 'row on' : 'row', slots: t[1].split('|').map(function (label, j) { return { label: label, bg: K[pat[j]][0], fg: K[pat[j]][1] }; }) };
+});
+var kw = 'Kracht + WOD', w = 'Alleen WOD';
+var days = [
+{ dag: 'Maandag', focus: 'OLY', tijd: '15–25 min', opbouw: w },
+{ dag: 'Dinsdag', focus: 'GYM', tijd: '8–15 min', opbouw: kw },
+{ dag: 'Woensdag', focus: 'LBS', tijd: '3–8 min', opbouw: kw },
+{ dag: 'Donderdag', focus: 'INT', tijd: '0–3 min', opbouw: 'Intervallen' },
+{ dag: 'Vrijdag', focus: 'UBS', tijd: '8–15 min', opbouw: kw },
+{ dag: 'Zaterdag', focus: 'Vrij', tijd: '25–45 min', opbouw: w },
+{ dag: 'Zondag', focus: 'Buddy', tijd: 'Vrij', opbouw: w }
+];
+return { templates: templates, days: days };
+}
+}
+</script>
+</body>
+</html>

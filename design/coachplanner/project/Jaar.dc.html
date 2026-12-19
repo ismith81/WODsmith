@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Jaarkalender</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:#1a1d23;background:#f6f7f9}
+a{color:#1f3a8a}a:hover{color:#152a66}
+.nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:8px;text-decoration:none;color:#2b313b;font-weight:500;font-size:15px}
+.nav a.on{background:#1f3a8a;color:#fff}
+.btn{min-height:44px;padding:0 14px;border-radius:8px;border:1px solid #c5cbd5;background:#fff;color:#1a1d23;font:500 14px Inter,sans-serif;cursor:pointer}
+.btn.pri{background:#1f3a8a;border-color:#1f3a8a;color:#fff}
+.wk{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 8px;border-radius:8px;text-decoration:none;color:#1a1d23;font-size:13px}
+.wk:hover{background:#e9edf5;color:#1a1d23}
+.wk.nu{background:#dbe6ff;font-weight:600}
+.sq{width:24px;height:24px;border-radius:5px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0}
+.lst{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px}
+.lst span{display:block;color:#5b6472}
+h2{margin:0;font-size:17px}
+</style>
+</helmet>
+<div style="display: flex; flex-direction: column">
+<header style="background: #fff; border-bottom: 1px solid #d9dde4; padding: 10px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 16px">
+<div style="font-weight: 700; font-size: 18px">WODsmith <span style="font-weight: 500; color: #5b6472">coachplanner</span></div>
+<nav class="nav" aria-label="Hoofdmenu" style="display: flex; flex-wrap: wrap; gap: 4px">
+<a href="Main.dc.html">Week</a>
+<a class="on" href="Jaar.dc.html">Jaar</a>
+<a href="Opzet.dc.html">Opzet</a>
+<a href="Wods.dc.html">Eigen WODs</a>
+<a href="Bewegingen.dc.html">Bewegingen</a>
+</nav>
+<div style="margin-left: auto; display: flex; flex-wrap: wrap; gap: 10px; align-items: center">
+<span style="font-size: 13px; color: #5b6472">Opgeslagen op dit apparaat</span>
+<button class="btn">Bewaar reservekopie</button>
+</div>
+</header>
+<main style="padding: 20px 24px 32px; display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+<section style="flex: 999 1 720px; min-width: 0; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center">
+<h1 style="margin: 0; font-size: 24px">Jaar 2026</h1>
+<span style="font-size: 14px; color: #414a57">22 van 53 weken staan helemaal vast</span>
+<div style="margin-left: auto; display: flex; flex-wrap: wrap; gap: 8px">
+<button class="btn">Kopieer uit 2025</button>
+<button class="btn pri">Vraag voorstel voor lege weken</button>
+</div>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; font-size: 13px; color: #414a57">
+<span style="display: flex; align-items: center; gap: 6px"><span class="sq" style="background: #7fd494"></span>Vast</span>
+<span style="display: flex; align-items: center; gap: 6px"><span class="sq" style="background: #eaf8ee; border: 2px dashed #1f7a3a"></span>Voorstel</span>
+<span style="display: flex; align-items: center; gap: 6px"><span class="sq" style="background: #fff; border: 1px solid #1f7a3a"></span>Leeg vak uit template</span>
+<span style="display: flex; align-items: center; gap: 6px"><span class="sq" style="background: #f5a623"></span>Vast moment</span>
+<span style="display: flex; align-items: center; gap: 6px"><span class="sq" style="background: #3f4753; color: #fff">&times;</span>Dicht</span>
+<span>Groen is 3&ndash;8 of 8&ndash;15, magenta is lang, cyaan is INT, grijs is weekend.</span>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 16px">
+<sc-for list="{{cols}}" as="col" hint-placeholder-count="3">
+<div style="flex: 1 1 320px; min-width: 0; background: #fff; border: 1px solid #d9dde4; border-radius: 10px; padding: 10px 8px; display: flex; flex-direction: column">
+<div style="display: flex; align-items: center; gap: 10px; padding: 0 8px 6px; font-size: 12px; font-weight: 600; color: #5b6472">
+<span style="width: 76px">Week</span>
+<span style="display: flex; gap: 3px"><span style="width: 24px; text-align: center">Ma</span><span style="width: 24px; text-align: center">Di</span><span style="width: 24px; text-align: center">Wo</span><span style="width: 24px; text-align: center">Do</span><span style="width: 24px; text-align: center">Vr</span><span style="width: 24px; text-align: center">Za</span><span style="width: 24px; text-align: center">Zo</span></span>
+<span>Blok</span>
+</div>
+<sc-for list="{{col.weeks}}" as="w" hint-placeholder-count="18">
+<a class="{{w.cls}}" href="Main.dc.html" aria-label="{{w.aria}}">
+<span style="width: 76px; flex-shrink: 0">{{w.label}}</span>
+<span style="display: flex; gap: 3px" aria-hidden="true">
+<sc-for list="{{w.cells}}" as="c" hint-placeholder-count="7">
+<span class="sq" style="background: {{c.bg}}; border: {{c.bd}}; color: #fff">{{c.t}}</span>
+</sc-for>
+</span>
+<span style="color: #5b6472; font-size: 12px; min-width: 0">{{w.blok}}</span>
+</a>
+</sc-for>
+</div>
+</sc-for>
+</div>
+</section>
+<aside style="flex: 1 1 250px; min-width: 0; display: flex; flex-direction: column; gap: 16px; font-size: 14px; line-height: 1.45">
+<div style="background: #fff; border: 1px solid #d9dde4; border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+<h2>Vaste momenten</h2>
+<ul class="lst">
+<li><strong>do 1 jan</strong> Dicht</li>
+<li><strong>vr 27 feb, 6 en 13 mrt</strong> Open 26.1 t/m 26.3<span>Vak blijft open tot de WOD bekend is.</span></li>
+<li><strong>ma 6 apr, 27 apr, 25 mei</strong> Dicht<span>Paasmaandag, Koningsdag, Pinkstermaandag</span></li>
+<li><strong>do 14 mei</strong> MURPH<span>Elk jaar op Hemelvaart</span></li>
+<li><strong>za 30 mei</strong> Box Throwdown</li>
+<li><strong>di 1 sep</strong> Woodline 9 jaarswod<span>Jubileum</span></li>
+<li><strong>za 5 dec</strong> Pietenwod</li>
+<li><strong>do 24 dec</strong> Kerst WOD<span>25 en 26 dec dicht</span></li>
+</ul>
+<button class="btn">Plaats een eigen WOD op een datum</button>
+<a href="Opzet.dc.html">Beheer vaste momenten in Opzet</a>
+</div>
+<div style="background: #fff; border: 1px solid #d9dde4; border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+<h2>Krachtblokken</h2>
+<ul class="lst">
+<li><strong>week 6 t/m 15</strong> 5x5 naar 5x2<span>Test in week 6, retest in week 15</span></li>
+<li><strong>week 23 t/m 33</strong> 8-6-4-2</li>
+<li><strong>week 34 t/m 43</strong> Powerblock 5RM<span>Test in week 34, retest in week 43</span></li>
+<li><strong>week 44 t/m 50</strong> Pull-up blok</li>
+</ul>
+</div>
+</aside>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1160}}'>
+class Component extends DCLogic {
+renderVals() {
+var T = ['ggmgc','gmgmg','mgcgg','gmggm','mggmg','gmggc','gmmgg','cggmg','gmgcg','mgmgg','gcggm','mggmg'];
+var K = { g: ['#7fd494', '#eaf8ee', '#1f7a3a'], m: ['#dc8fd6', '#fbeafa', '#8a1c83'], c: ['#6fcfe6', '#e6f7fb', '#0e6b82'], x: ['#aab1bd', '#eef0f3', '#4b5563'] };
+var M = ['jan', 'feb', 'mrt', 'apr', 'mei', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'];
+var EV = { '9-4': 1, '10-4': 1, '11-4': 1, '20-3': 1, '22-5': 1, '36-1': 1, '49-5': 1, '52-3': 1, '53-3': 1 };
+var DI = { '1-3': 1, '15-0': 1, '18-0': 1, '22-0': 1, '52-4': 1, '52-5': 1 };
+var blok = function (n) {
+if (n === 6 || n === 23 || n === 34) return 'test';
+if (n === 15 || n === 43) return 'retest';
+if (n > 6 && n < 15) return "5x5";
+if (n > 23 && n < 34) return '8-6-4-2';
+if (n > 34 && n < 43) return "5RM";
+if (n > 43 && n < 51) return 'pull-up';
+return '';
+};
+var weeks = [];
+for (var n = 1; n <= 53; n++) {
+var d = new Date(2025, 11, 29 + (n - 1) * 7);
+var pat = T[(((n - 16) % 12) + 12) % 12] + 'xx';
+var state = n <= 22 ? 0 : n <= 28 ? 1 : 2;
+var cells = [];
+for (var i = 0; i < 7; i++) {
+var k = K[pat[i]];
+var key = n + '-' + i;
+if (DI[key]) cells.push({ bg: '#3f4753', bd: 'none', t: '×' });
+else if (EV[key]) cells.push({ bg: '#f5a623', bd: 'none', t: '' });
+else if (state === 0) cells.push({ bg: k[0], bd: 'none', t: '' });
+else if (state === 1) cells.push({ bg: k[1], bd: '2px dashed ' + k[2], t: '' });
+else cells.push({ bg: '#fff', bd: '1px solid ' + k[2], t: '' });
+}
+var label = n + ' · ' + d.getDate() + ' ' + M[d.getMonth()];
+weeks.push({ label: label, aria: 'Open week ' + n + ', begint ' + d.getDate() + ' ' + M[d.getMonth()], cls: n === 20 ? 'wk nu' : 'wk', cells: cells, blok: blok(n) });
+}
+return { cols: [{ weeks: weeks.slice(0, 18) }, { weeks: weeks.slice(18, 36) }, { weeks: weeks.slice(36) }] };
+}
+}
+</script>
+</body>
+</html>

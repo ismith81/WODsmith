@@ -1,0 +1,542 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Workouts</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.lt{--bg:#F9F9FF;--sf:#EDEDF4;--sf2:#E7E8EE;--ln:#C4C6D0;--ln2:#74777F;--tx:#191C20;--tx2:#44474E;--tx3:#44474E;--fc:#415F91;--btn:#415F91;--btx:#FFFFFF;--pc:#D6E3FF;--onpc:#284777;--sc:#DAE2F9;--onsc:#3E4759;--inv:#2E3036;--oninv:#F0F0F7;--scr:rgba(0,0,0,.32);--hv:color-mix(in srgb,var(--tx) 8%,transparent);--sh:0 1px 2px rgba(0,0,0,.3),0 2px 6px 2px rgba(0,0,0,.15);--pr:#284777;--prbg:#D6E3FF;--at:#A04A08;--kt:50%;--gl:#FFE08B;--ongl:#241A00;--rd:#FFDAD6;--onrd:#410002;--atd:#F59E0B;--kort:#22A55A;--lang:#C026D3;--int:#0891B2;--wk:#71717A;--k5:#2563EB;--k6:#DC2626;--k7:#854D0E;--k8:#EC4899;--k9:#14532D;--k10:#18181B}
+.dk{color-scheme: dark; --bg:#111318;--sf:#1D2024;--sf2:#282A2F;--ln:#44474E;--ln2:#8E9099;--tx:#E2E2E9;--tx2:#C4C6D0;--tx3:#C4C6D0;--fc:#AAC7FF;--btn:#AAC7FF;--btx:#0A305F;--pc:#284777;--onpc:#D6E3FF;--sc:#3E4759;--onsc:#DAE2F9;--inv:#E2E2E9;--oninv:#2E3036;--scr:rgba(0,0,0,.5);--hv:color-mix(in srgb,var(--tx) 8%,transparent);--sh:0 1px 2px rgba(0,0,0,.3),0 2px 6px 2px rgba(0,0,0,.15);--pr:#D6E3FF;--prbg:#284777;--at:#FBBF24;--kt:32%;--gl:#574500;--ongl:#FFE08B;--rd:#93000A;--onrd:#FFDAD6;--atd:#FBBF24;--kort:#4ADE80;--lang:#E879F9;--int:#22D3EE;--wk:#A1A1AA;--k5:#60A5FA;--k6:#F87171;--k7:#B4762F;--k8:#FBCFE8;--k9:#15803D;--k10:#FFFFFF}
+.app{display:flex;align-items:flex-start;background:var(--bg);color:var(--tx);font:400 14px/20px Roboto,system-ui,sans-serif;min-height:860px;font-variant-numeric:tabular-nums}.app a{color:var(--tx2);text-decoration:none}.app a:hover{color:var(--tx)}
+.pg{flex:1 1 0;min-width:0}.rail{flex:0 0 80px;position:sticky;top:0;z-index:21;display:flex;flex-direction:column;align-items:center;gap:12px;padding:12px 0}.app .rail a{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:64px;border-radius:16px;font:500 12px/16px Roboto,system-ui,sans-serif;color:var(--tx2)}.rail a span{display:flex;width:56px;height:32px;border-radius:16px;align-items:center;justify-content:center}.rail a:hover span{background:var(--hv)}.app .rail a.on{color:var(--tx)}.rail a.on span{background:var(--sc);color:var(--onsc)}.rail .pop{top:0;left:calc(100% + 4px);right:auto}
+.brand{width:40px;height:40px;border-radius:12px;overflow:hidden;background:var(--pc);color:var(--onpc);display:flex;align-items:center;justify-content:center;font:500 16px/24px Roboto,system-ui,sans-serif;margin-bottom:4px}
+@media (max-width:700px){.app{flex-wrap:wrap}.pg{flex-basis:100%}.rail{position:static;flex:1 1 100%;flex-direction:row;justify-content:space-around;padding:8px}.brand{display:none}.rail .pop{top:calc(100% + 4px);left:auto;right:0}}
+.ib{width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:20px;background:transparent;color:var(--tx2);cursor:pointer;flex-shrink:0}.ib:hover{background:var(--hv);color:var(--tx)}
+.b{height:40px;padding:0 16px;display:inline-flex;align-items:center;gap:8px;border:1px solid var(--ln2);border-radius:20px;background:transparent;color:var(--btn);font:500 14px/20px Roboto,system-ui,sans-serif;cursor:pointer;white-space:nowrap}.b:hover{background:var(--hv)}.b.p{background:var(--btn);border-color:var(--btn);color:var(--btx)}.b.p:hover{background:color-mix(in srgb,var(--btx) 8%,var(--btn))}.b.g{border-color:transparent;padding:0 12px}
+@media (pointer:coarse){.ib,.b,.li,.sn,.cell{min-height:44px;min-width:44px}}
+.app button:focus-visible,.app a:focus-visible,.app input:focus-visible,.app select:focus-visible,.app textarea:focus-visible{outline:2px solid var(--fc);outline-offset:1px}
+.shw{position:fixed;inset:0;z-index:25;background:var(--scr)}.sheet{position:fixed;top:16px;right:16px;bottom:16px;z-index:26;width:360px;max-width:calc(100% - 32px);box-sizing:border-box;display:flex;flex-direction:column;background:var(--sf);border-radius:16px;box-shadow:var(--sh);outline:none;font-size:14px;color:var(--tx);text-align:left;white-space:normal;cursor:default}.shh{display:flex;align-items:center;gap:8px;padding:16px 12px 8px 24px}.shh h2{flex:1 1 auto;font-size:22px;line-height:28px;font-weight:400}.shb{flex:1 1 auto;overflow-y:auto;padding:8px 24px 16px;display:flex;flex-direction:column;gap:12px}.shb>*{flex-shrink:0}.shf{display:flex;align-items:center;gap:8px;padding:12px 12px;border-top:1px solid var(--ln)}@media (max-width:600px){.sheet{inset:0;width:auto;max-width:none;border-radius:0}}@media (max-width:600px){.tl{min-width:0!important}.tl thead{display:none}.tl tbody tr{display:block;position:relative;padding:8px 48px 8px 16px;border-bottom:1px solid var(--ln)}.tl tbody tr:last-child{border-bottom:0}.tl tbody tr>*{height:auto;padding:0;border:0;background:transparent!important}.tl tbody tr:hover,.tl tbody tr.on{background:var(--hv)}.tl tbody th{display:block}.tl tbody td{display:inline}.tl tbody td:nth-child(2),.tl tbody td:nth-child(3){color:var(--tx2)}.tl tbody td:nth-child(3)::before{content:" · "}.tl tbody td:last-child{position:absolute;right:4px;top:50%;transform:translateY(-50%)}.tl .leeg{display:none}}.t tr.klik{cursor:pointer}.t tr.klik:hover th,.t tr.klik:hover td,.t tr.klik.on th,.t tr.klik.on td{background:var(--hv)}
+.pop{position:absolute;top:calc(100% + 4px);right:0;z-index:20;background:var(--sf2);border-radius:4px;box-shadow:var(--sh);padding:6px;display:flex;flex-direction:column;gap:2px}
+.mi{display:flex;align-items:center;gap:8px;width:100%;height:32px;padding:0 10px;border:0;border-radius:8px;background:transparent;color:var(--tx);font:400 14px Roboto,system-ui,sans-serif;text-align:left;cursor:pointer}.mi:hover{background:var(--hv)}
+.seg{display:flex;border:1px solid var(--ln2);border-radius:20px;overflow:hidden}.seg :is(button,a){flex:1 1 0;height:38px;padding:0 8px;display:inline-flex;align-items:center;justify-content:center;gap:4px;border:0;background:transparent;color:var(--tx);font:500 14px/20px Roboto,system-ui,sans-serif;cursor:pointer;white-space:nowrap}.seg :is(button,a)+:is(button,a){border-left:1px solid var(--ln2)}.seg :is(button,a):hover{background:var(--hv)}.seg :is(button,a).on{background:var(--sc);color:var(--onsc);box-shadow:inset 0 0 0 2px var(--pr)}
+.seg>:first-child{border-radius:19px 0 0 19px}.seg>:last-child{border-radius:0 19px 19px 0}
+.tabs{display:flex;gap:4px;margin-right:8px}.app .tabs a{position:relative;height:40px;padding:0 12px;display:inline-flex;align-items:center;border-radius:8px;font:500 14px/20px Roboto,system-ui,sans-serif;color:var(--tx2);text-decoration:none}.app .tabs a:hover{background:var(--hv)}.app .tabs a.on{color:var(--pr)}.tabs a.on::after{content:"";position:absolute;left:12px;right:12px;bottom:0;height:3px;border-radius:3px 3px 0 0;background:var(--pr)}.app .seg :is(button,a):focus-visible{outline-offset:-2px}
+.vet{font-weight:500}.schuin{font-style:italic}.door{text-decoration:line-through}
+.edbox{border:1px solid var(--ln2);border-radius:4px}.edbox:focus-within{border-color:var(--fc);box-shadow:0 0 0 1px var(--fc)}.edbox .ed{border:0;border-radius:4px 4px 0 0}.edbox .ed:focus{outline:none}
+.obar{display:flex;flex-wrap:wrap;align-items:center;gap:0;padding:2px;border-top:1px solid var(--ln);border-radius:0 0 4px 4px;background:var(--sf2)}.obar .ib{width:28px;height:28px}.cm{width:8px;height:8px;border-radius:2px;display:inline-block;flex-shrink:0}.q{text-decoration:underline dotted var(--tx3) 1.5px;text-underline-offset:3px;cursor:pointer}.q:hover{color:var(--tx2)}.wb{padding:10px 10px 8px;display:flex;flex-direction:column;gap:8px}.wb+.wb{border-top:1px solid var(--ln)}
+.pr{display:grid;grid-template-columns:112px minmax(0,1fr);gap:8px;align-items:center;font-size:14px;line-height:20px;min-height:32px}.pr>span:first-child,.pr>label{color:var(--tx3)}
+.pv{justify-self:start;max-width:100%;height:28px;padding:0 6px;margin-left:-6px;border:0;border-radius:8px;background:transparent;color:var(--tx);font:400 14px Roboto,system-ui,sans-serif;cursor:pointer;text-align:left}.pv:hover{background:var(--hv)}
+.fld{height:40px;width:100%;box-sizing:border-box;border:1px solid var(--ln2);border-radius:4px;background:transparent;color:var(--tx);font:400 14px/20px Roboto,system-ui,sans-serif;padding:0 12px}.fld.grow{display:block;height:auto;min-height:40px;padding:9px 12px;resize:none;field-sizing:content}.fld option{background:var(--sf2);color:var(--tx)}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;font-size:14px}.t th,.t td{text-align:left;font-weight:400;padding:0 12px;height:36px;border-bottom:1px solid var(--ln)}.t thead th{font-size:12px;font-weight:500;color:var(--tx3);height:32px}.t tbody tr:last-child th,.t tbody tr:last-child td{border-bottom:0}.t tbody tr:hover th,.t tbody tr:hover td{background:var(--hv)}
+.sw{position:relative;width:32px;height:18px;border:0;border-radius:9px;background:var(--ln2);cursor:pointer;flex-shrink:0;padding:0}.sw::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:var(--sf);transition:left .12s}.sw.on{background:var(--btn)}.sw.on::after{left:16px;background:var(--btx)}
+.sn{display:flex;align-items:center;box-sizing:border-box;width:100%;height:40px;padding:0 16px;border:0;border-radius:20px;background:transparent;color:var(--tx2);font:500 14px/20px Roboto,system-ui,sans-serif;text-align:left;cursor:pointer}.sn:hover{background:var(--hv);color:var(--tx)}.sn.on{background:var(--sc);color:var(--onsc)}
+.li{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;width:100%;min-height:44px;padding:4px 10px;border:0;border-radius:8px;background:transparent;color:var(--tx);font:400 14px Roboto,system-ui,sans-serif;text-align:left;cursor:pointer}.li:hover{background:var(--hv)}.li.on{background:var(--sc);color:var(--onsc)}.li.on .nm{font-weight:500}.li .sub{font-size:12px;color:var(--tx3)}
+.mi.off,.b.off{color:var(--tx3);cursor:default}.mi.off:hover,.b.off:hover{background:transparent}.hint{font-size:12px;line-height:16px;color:var(--tx3)}
+.toast{position:fixed;left:0;right:0;bottom:24px;width:fit-content;margin:0 auto;z-index:30;display:flex;align-items:center;gap:4px;max-width:calc(100% - 48px);padding:4px 4px 4px 14px;border-radius:4px;background:var(--inv);color:var(--oninv);font-size:14px;box-shadow:var(--sh)}.toast .b{border-color:transparent;background:transparent;color:var(--oninv);text-decoration:underline;text-underline-offset:3px}.toast .ib{color:var(--oninv)}.toast .ib:hover,.toast .b:hover{background:transparent;color:var(--oninv)}
+.ch{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border:1px solid var(--ln2);border-radius:8px;background:transparent;color:var(--tx);font:500 14px/20px Roboto,system-ui,sans-serif;cursor:pointer;white-space:nowrap}.ch:hover{background:var(--hv)}.ch.on{background:var(--sc);border-color:transparent;color:var(--onsc)}.app a.ch{color:var(--tx)}.bdg{min-width:16px;height:16px;box-sizing:border-box;border-radius:8px;padding:0 4px;background:var(--at);color:var(--bg);font:500 11px/16px Roboto,system-ui,sans-serif;text-align:center}
+h1{margin:0;font-size:22px;line-height:28px;font-weight:400}h2{margin:0;font-size:16px;line-height:24px;font-weight:500}p{margin:0}
+.ed{display:block;width:100%;box-sizing:border-box;border:1px solid var(--ln2);border-radius:4px;background:transparent;color:var(--tx);resize:vertical;padding:8px;font:400 14px/22px Roboto,system-ui,sans-serif}
+.lb{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--tx3)}.al{display:inline-flex;align-items:center;height:26px;padding-left:8px;border-radius:8px;background:var(--hv);font-size:14px;color:var(--tx)}
+</style>
+</helmet>
+<div class="{{rootCls}}" tabindex="-1" style="outline: none" onClick="{{rootClick}}" onKeyDown="{{rootKey}}">
+<nav class="rail" aria-label="Main menu">
+<div class="brand"><img src="logo.png" alt="WODsmith" width="40" height="40" style="display: block"></div>
+<a href="WeekNieuw.dc.html"><span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg></span>Schedule</a>
+<a class="on" aria-current="page" href="OpzetNieuw.dc.html"><span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/></svg></span>Setup</a>
+<div style="position: relative">
+<button class="ib" aria-label="Menu" aria-expanded="{{appOpen}}" onClick="{{toggleApp}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></button>
+<sc-if value="{{appOpen}}" hint-placeholder-val="{{ false }}">
+<div class="pop" style="width: 288px">
+<button class="mi">Back up</button>
+<div style="height: 1px; background: var(--ln); margin: 4px 0"></div>
+<div style="padding: 4px 10px 2px; font-size: 12px; font-weight: 500; color: var(--tx3)">Theme</div>
+<div class="seg" role="group" aria-label="Theme" style="margin: 0 4px 4px">
+<button class="{{segLicht}}" onClick="{{setLicht}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>Light</button>
+<button class="{{segDonker}}" onClick="{{setDonker}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>Dark</button>
+<button class="{{segSys}}" onClick="{{setSys}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8M12 17v4"/></svg>System</button>
+</div>
+<div style="padding: 4px 10px; font-size: 12px; color: var(--tx3)">Saved on this device</div>
+</div>
+</sc-if>
+</div>
+</nav>
+<div class="pg">
+<div style="display: flex; flex-wrap: wrap; align-items: stretch">
+<nav aria-label="Parts of Setup" style="flex: 1 1 200px; max-width: 240px; padding: 16px 8px 16px 16px; display: flex; flex-direction: column; gap: 2px; box-sizing: border-box">
+<a class="sn" href="OpzetNieuw.dc.html#classes">Classes</a>
+<a class="sn" href="OpzetNieuw.dc.html#cycles">Cycles</a>
+<a class="sn" href="OpzetNieuw.dc.html#rotation">Rotation</a>
+<a class="sn" href="OpzetNieuw.dc.html#events">Events</a>
+<a class="sn" href="OpzetNieuw.dc.html#rules">Rules</a>
+<a class="sn on" aria-current="page">Workouts</a>
+<a class="sn" href="BewegingenNieuw.dc.html">Movements</a>
+</nav>
+<main style="flex: 999 1 640px; min-width: 0; padding: 16px 16px 40px 24px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px">
+<h1>Workouts</h1>
+<span style="color: var(--tx3); font-size: 14px">{{count}}</span>
+<div style="margin-left: auto; display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
+<button class="b p" onClick="{{nieuw}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>New workout</button>
+<div style="position: relative">
+<button class="ib" style="position: relative" aria-label="{{attLabel}}" title="Notices" aria-expanded="{{attOpen}}" onClick="{{toggleAtt}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><sc-if value="{{attShow}}" hint-placeholder-val="{{ true }}"><span class="bdg" aria-hidden="true" style="position: absolute; top: 4px; right: 2px">{{attN}}</span></sc-if></button>
+<sc-if value="{{attOpen}}" hint-placeholder-val="{{ false }}"><div class="pop" style="top: 44px; right: 0; left: auto; width: 360px; max-height: 560px; overflow: auto; padding: 4px">
+<sc-for list="{{bel}}" as="g" hint-placeholder-count="2"><div style="padding: 10px 10px 0; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--tx3)">{{g.kop}}</div>
+<sc-for list="{{g.items}}" as="w" hint-placeholder-count="2"><div class="wb">
+<div><div style="font-weight: 500">{{w.title}}</div><div style="color: var(--tx2); font-size: 14px">{{w.text}}</div></div>
+<div style="display: flex; flex-wrap: wrap; gap: 6px"><sc-if value="{{w.hasFix}}" hint-placeholder-val="{{ true }}"><button class="b" onClick="{{w.fix}}">{{w.fixLabel}}</button></sc-if><sc-if value="{{w.hasLink}}" hint-placeholder-val="{{ false }}"><a class="b" href="WeekNieuw.dc.html" onClick="{{w.fix}}">{{w.fixLabel}}</a></sc-if><sc-if value="{{w.hasIgn}}" hint-placeholder-val="{{ true }}"><button class="b g" onClick="{{w.ign}}">Ignore</button></sc-if></div>
+</div></sc-for></sc-for>
+<sc-if value="{{attLeeg}}" hint-placeholder-val="{{ false }}"><div style="padding: 8px 12px; font-size: 14px; color: var(--tx2)">{{attLeegText}}</div></sc-if>
+</div></sc-if>
+</div>
+</div>
+</div>
+<div role="group" aria-label="Filter by tag" style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{filters}}" as="f" hint-placeholder-count="5"><button class="{{f.cls}}" aria-pressed="{{f.on}}" onClick="{{f.go}}">{{f.label}}</button></sc-for><sc-if value="{{hasMeer}}" hint-placeholder-val="{{ true }}"><div style="position: relative"><button class="ch" aria-expanded="{{meerOpen}}" aria-haspopup="menu" onClick="{{toggleMeer}}">More tags<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><sc-if value="{{meerOpen}}" hint-placeholder-val="{{ false }}"><div class="pop" role="menu" style="left: 0; right: auto; width: 240px; max-height: 360px; overflow: auto"><sc-for list="{{meer}}" as="t" hint-placeholder-count="8"><button class="{{t.cls}}" role="menuitem" onClick="{{t.go}}"><span style="flex: 1 1 auto">{{t.label}}</span><span style="font-size: 12px; color: var(--tx3)">{{t.n}}</span></button></sc-for></div></sc-if></div></sc-if></div>
+<div style="background: var(--sf); border-radius: 12px; overflow: hidden">
+<table class="t tl">
+<thead><tr><th scope="col" style="width: 36%">Workout</th><th scope="col" style="width: 34%">Tags</th><th scope="col" style="width: 20%">Every year on</th><th scope="col" style="width: 10%"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Actions</span></th></tr></thead>
+<tbody>
+<sc-for list="{{items}}" as="x" hint-placeholder-count="10"><tr class="{{x.cls}} klik" onClick="{{x.pick}}"><th scope="row" style="font-weight: 500">{{x.naam}}</th><td style="color: var(--tx2)">{{x.tagsT}}</td><td class="{{x.wCls}}">{{x.jaarT}}</td>
+<td style="text-align: right"><button class="ib" style="width: 28px; height: 28px" aria-label="Edit {{x.naam}}" title="Edit"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"/></svg></button></td></tr></sc-for>
+</tbody>
+</table>
+<sc-if value="{{geenItems}}" hint-placeholder-val="{{ false }}"><div class="hint" style="padding: 12px 16px">No workouts yet.</div></sc-if>
+</div>
+<sc-if value="{{wd.open}}" hint-placeholder-val="{{ false }}"><div class="shw" onClick="{{wd.sluit}}"></div><div class="sheet" role="dialog" aria-modal="true" aria-label="{{wd.titel}}" tabindex="-1" ref="{{wd.ref}}" onKeyDown="{{wd.key}}"><div class="shh"><h2>{{wd.titel}}</h2><button class="ib" aria-label="Close" title="Close" onClick="{{wd.sluit}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div><div class="shb"><label class="lb">Name<input class="fld" ref="{{naamRef}}" value="{{cur.naam}}" placeholder="For example a birthday workout" onChange="{{setNaam}}"></label>
+<sc-if value="{{naamFout}}" hint-placeholder-val="{{ false }}"><div role="alert" style="font-size: 12px; color: var(--at)">A workout needs a name.</div></sc-if>
+<div class="lb">Workout<div class="edbox"><label><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Workout text</span><textarea class="ed" rows="12" value="{{cur.text}}" onChange="{{setText}}" onKeyDown="{{key}}"></textarea></label><div class="obar" role="toolbar" aria-label="Format" onMouseDown="{{hold}}"><button class="ib" aria-label="Bold" title="Bold (Ctrl+B)" onClick="{{ops.vet}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 12h9a4 4 0 0 1 0 8H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h7a4 4 0 0 1 0 8"/></svg></button><button class="ib" aria-label="Italic" title="Italic (Ctrl+I)" onClick="{{ops.schuin}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" x2="10" y1="4" y2="4"/><line x1="14" x2="5" y1="20" y2="20"/><line x1="15" x2="9" y1="4" y2="20"/></svg></button><button class="ib" aria-label="Strikethrough" title="Strikethrough" onClick="{{ops.door}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 4H9a3 3 0 0 0-2.83 4"/><path d="M14 12a4 4 0 0 1 0 8H6"/><line x1="4" x2="20" y1="12" y2="12"/></svg></button><button class="ib" aria-label="Bulleted list" title="Bulleted list" onClick="{{ops.bol}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h.01"/><path d="M3 18h.01"/><path d="M3 6h.01"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M8 6h13"/></svg></button><button class="ib" aria-label="Numbered list" title="Numbered list" onClick="{{ops.num}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 12h11"/><path d="M10 18h11"/><path d="M10 6h11"/><path d="M4 10h2"/><path d="M4 6h1v4"/><path d="M6 18H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg></button></div></div></div>
+<sc-if value="{{hasSug}}" hint-placeholder-val="{{ false }}"><div role="group" aria-label="Movements from your list" style="display: flex; flex-direction: column"><sc-for list="{{sugs}}" as="n" hint-placeholder-count="2"><button class="mi" style="height: 28px; padding: 0 8px" onMouseDown="{{n.hold}}" onClick="{{n.go}}"><span style="flex: 1 1 auto">{{n.naam}}</span><sc-if value="{{n.eerste}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: var(--tx3)">Tab</span></sc-if></button></sc-for></div></sc-if>
+<sc-if value="{{hasAsks}}" hint-placeholder-val="{{ false }}"><div style="border: 1px solid var(--ln); border-radius: 12px"><sc-for list="{{asks}}" as="a" hint-placeholder-count="1"><div class="wb">
+<div><div style="font-weight: 500">{{a.kop}}</div><div style="color: var(--tx2); font-size: 14px">{{a.text}}</div></div>
+<sc-if value="{{a.near}}" hint-placeholder-val="{{ false }}"><div><button class="b" onClick="{{a.fix}}">{{a.fixLabel}}</button></div></sc-if>
+<select class="fld" aria-label="Same as" value="" onChange="{{a.same}}"><option value="">Same as…</option><sc-for list="{{a.opts}}" as="n" hint-placeholder-count="4"><option value="{{n.v}}">{{n.v}}</option></sc-for></select>
+<div style="display: flex; flex-wrap: wrap; gap: 2px; margin-left: -10px"><button class="b g" onClick="{{a.nieuw}}">New movement</button><button class="b g" onClick="{{a.plat}}">Plain text</button></div>
+</div></sc-for></div></sc-if>
+<div class="lb" role="group" aria-label="Tags">Tags
+<div style="display: flex; flex-wrap: wrap; gap: 4px"><sc-for list="{{cur.tags}}" as="t" hint-placeholder-count="2"><span class="al">{{t.t}}<button class="ib" style="width: 24px; height: 24px" aria-label="{{t.wegLabel}}" onClick="{{t.weg}}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></span></sc-for></div>
+<div style="display: flex; gap: 6px"><input class="fld" aria-label="New tag" placeholder="Type a tag and press Enter" value="{{nt}}" onChange="{{setNt}}" onKeyDown="{{ntKey}}"><button class="ib" aria-label="Add tag" title="Add tag" onClick="{{addTag}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg></button></div>
+<sc-if value="{{hasTagSug}}" hint-placeholder-val="{{ true }}"><div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px">Used before:<sc-for list="{{tagSug}}" as="t" hint-placeholder-count="3"><button class="ch" style="height: 28px" onClick="{{t.go}}">{{t.t}}</button></sc-for></div></sc-if>
+</div>
+<div class="lb" role="group" aria-label="Comes back every year">
+<div style="display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--tx)"><button class="{{jaarSw}}" role="switch" aria-checked="{{cur.jaarlijks}}" aria-label="Comes back every year on a fixed date" onClick="{{flipJaar}}"></button>Comes back every year on a fixed date</div>
+<sc-if value="{{cur.jaarlijks}}" hint-placeholder-val="{{ false }}"><div style="display: flex; gap: 6px"><select class="fld" aria-label="Day" style="width: 80px" value="{{cur.dag}}" onChange="{{setDag}}"><sc-for list="{{dagen}}" as="o" hint-placeholder-count="31"><option value="{{o.v}}">{{o.v}}</option></sc-for></select><select class="fld" aria-label="Month" value="{{cur.maand}}" onChange="{{setMaand}}"><sc-for list="{{maanden}}" as="o" hint-placeholder-count="12"><option value="{{o.v}}">{{o.t}}</option></sc-for></select></div>
+<div class="hint">Every year that day gets this workout as a suggestion in the week. Good for a birthday. A day that moves, such as Ascension Day, is an event in Setup.</div></sc-if>
+</div></div><div class="shf"><button class="b g {{wd.wegOff}}" aria-disabled="{{wd.wegDis}}" onClick="{{wd.weg}}">Delete workout</button><span class="hint">{{wd.wegWaarom}}</span></div></div></sc-if>
+</main>
+</div>
+<sc-if value="{{undoShow}}" hint-placeholder-val="{{ false }}"><div class="toast" role="status">{{undoText}}<button class="b" onClick="{{undo}}">Undo</button><button class="ib" style="width: 28px; height: 28px" aria-label="Close message" onClick="{{closeUndo}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div></sc-if>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["licht","donker","systeem"],"default":"licht"},"$preview":{"width":1440,"height":860}}'>
+class Component extends DCLogic {
+base(st) {
+var s = st || this.state || {};
+// The published weeks, the version on screen, the open week and the rules with their numbers are what the screens share, so that they say the same.
+// shortcut: the session storage of the browser tab, and no sharing where a frame blocks it; the planner reads both screens from its stored plan.
+var DEEL = ['pub', 'zicht', 'wk', 'nums', 'rules'], deel = {};
+try { deel = JSON.parse(sessionStorage.getItem('coachplanner-deel')) || {}; } catch (e) {}
+s = Object.assign({}, deel, s);
+var set = (p) => { if (DEEL.some(function (k) { return k in p; })) { try { var g = {}; DEEL.forEach(function (k) { g[k] = k in p ? p[k] : s[k]; }); sessionStorage.setItem('coachplanner-deel', JSON.stringify(g)); } catch (e) {} } this.setState(p); };
+var zicht = s.zicht === 'pub';
+var theme = s.theme || this.props.theme || 'licht';
+var dark = theme === 'donker' || (theme === 'systeem' && typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+var menu = s.menu || null;
+var toggle = (m) => () => set({ menu: menu === m ? null : m });
+var keep = function (keys) { var o = {}; keys.forEach(function (k) { o[k] = s[k]; }); return o; };
+var act = function (text, patch, keys) { set(Object.assign({ undo: { text: text, snap: keep(keys) }, menu: null, editing: null }, patch)); };
+var editOn = function (id, keys) { return function () { if (s.editing !== id) set({ editing: id, esnap: keep(keys) }); }; };
+var editOff = function (text, keys, extra) { return function () { var e = s.esnap || {}; var ch = keys.some(function (k) { return JSON.stringify(s[k]) !== JSON.stringify(e[k]); }); set(Object.assign(ch ? { editing: null, esnap: null, undo: { text: text, snap: e } } : { editing: null, esnap: null }, extra || {})); }; };
+return { s: s, set: set, menu: menu, toggle: toggle, act: act, editOn: editOn, editOff: editOff, v: {
+undoShow: !!s.undo, undoText: s.undo ? s.undo.text : '', undo: () => set(Object.assign({ undo: null }, s.undo ? s.undo.snap : {})), closeUndo: () => set({ undo: null }),
+// A menu closes with a click next to it or with Escape, on every screen.
+rootClick: (e) => { if (menu && !e.target.closest('button, a, select, .pop, .q, [role="button"], .sheet, .klik')) set({ menu: null }); }, rootKey: (e) => { if (menu && e.key === 'Escape') set({ menu: null }); },
+toonPlan: !zicht, toonPub: zicht, segPlan: zicht ? '' : 'on', segPub: zicht ? 'on' : '', naarPlan: () => set({ zicht: null, menu: null }), naarPub: () => set({ zicht: 'pub', menu: null, editing: null }),
+rootCls: 'app ' + (dark ? 'dk' : 'lt'), appOpen: menu === 'app', toggleApp: toggle('app'),
+segLicht: theme === 'licht' ? 'on' : '', segDonker: theme === 'donker' ? 'on' : '', segSys: theme === 'systeem' ? 'on' : '',
+setLicht: () => set({ theme: 'licht' }), setDonker: () => set({ theme: 'donker' }), setSys: () => set({ theme: 'systeem' })
+} };
+}
+renderVals(st) {
+var b = this.base(st), s = b.s, set = b.set, menu = b.menu, toggle = b.toggle, act = b.act, editOn = b.editOn, editOff = b.editOff, v = b.v;
+// The coach's movements and how the coach writes them. Case, hyphens, spaces and plurals are normalised, so only real variants need an alias.
+// Row: [name, equipment, classes it stood in in the 48 schedules (r regular, 5 50+, p Powerlift, y Oly, o Ouder & kind; not used, kept so the columns keep their place), substitute 50+, on, times in the 48 schedules, spelling, variants]
+// Movements in CrossFit's three modalities: weightlifting, gymnastics and monostructural.
+var MOVES = [
+['Weightlifting', [
+['back squat', 'barbell, rack', 'r5p', 'box squat', 1, 57, 'backsquat', ''],
+['front squat', 'barbell, rack', 'rp', 'goblet squat', 1, 41, 'front squats', ''],
+['deadlift', 'barbell', 'r5p', 'KB deadlift', 1, 103, 'deadlifts', 'DL'],
+['sumo deadlift', 'barbell', 'r5', 'KB deadlift', 1, 14, 'sumo deadlift', ''],
+['romanian deadlift', 'barbell', 'p', 'KB deadlift', 1, 5, 'romanian deadlifts', 'RDL|stiffleg deadlift|split stance rom DL|split stance rom deadlift'],
+['KB deadlift', 'kettlebell', 'r5o', '', 1, 12, 'KB deadlifts', 'DB deadlift|DB/KB deadlift'],
+['box squat', 'barbell, box', '5', '', 1, 8, 'box squats', ''],
+['goblet squat', 'kettlebell', 'r5', '', 1, 19, 'goblet squats', 'DB goblet squat|KB goblet squat'],
+['cyclist squat', 'barbell', 'r5p', 'goblet squat', 1, 16, 'cyclist squats', 'goblet cyclist squat|barbell cyclist squat|KB cyclist squat'],
+['DB squat', 'dumbbells', 'r5', 'goblet squat', 1, 3, 'DB squats', 'DB FR squat'],
+['split squats', 'dumbbells', 'rpo', 'lunges', 1, 13, 'split squats', 'bulgarian split squat|bulg split squat|elevated split squat'],
+['wallballs', 'medball', 'r5', 'medball squat', 1, 100, 'wallballs', 'WB|wall ball shot'],
+['DB lunges', 'dumbbells', 'r', 'lunges', 1, 18, 'DB lunges', 'OH DB lunge|walking OH DB lunge|goblet lunge|DB FR lunge|OH KB lunge'],
+['plate OH lunges', 'plate', 'r5o', 'lunges', 1, 9, 'plate OH lunges', 'OH plate lunge|medball lunge'],
+['barbell lunges', 'barbell', 'r', 'lunges', 1, 4, 'barbell lunges', 'back rack lunge|FR lunge|front rack lunge|reverse barbell lunge'],
+['bench press', 'barbell, bench', 'r5p', 'DB bench press', 1, 64, 'bench press', 'bench'],
+['DB bench press', 'dumbbells, bench', 'rp', '', 1, 23, 'DB bench press', 'DB bench|incline DB bench|incline DB bench press|DB incline bench press|close grip DB bench|close grip incline DB bench|DB floor press|incline alt bench press|incline single arm bench press'],
+['strict press', 'barbell, rack', 'r5p', 'DB press', 1, 24, 'strict press', 'shoulder press'],
+['DB press', 'dumbbells', 'p', '', 1, 5, 'DB press', 'arnold press|DB arnold press|DB z press|z press'],
+['push press', 'barbell', 'r5p', 'DB push press', 1, 20, 'push press', 'BTN push press|BTN snatch grip push press'],
+['DB push press', 'dumbbells', 'r5', '', 1, 18, 'DB push press', 'KB push press'],
+['incline DB row', 'dumbbells, bench', 'r5p', '', 1, 20, 'incline DB row', 'DB row|3 point row|bent over row|gorilla row|landmine row'],
+['DB fly', 'dumbbells, bench', 'p', '', 1, 6, 'DB fly', 'reverse fly|incline reverse fly'],
+['DB side raises', 'dumbbells', 'p', '', 1, 6, 'DB side raises', 'side raise|seated side raise'],
+['french press', 'dumbbells', 'p', '', 1, 8, 'french press', 'DB french press|skullcrusher|DB skullcrusher'],
+['curls', 'barbell', 'p', '', 1, 2, 'curls', 'barbell curl'],
+['clean & jerk', 'barbell', 'ry', 'DB clean & jerk', 1, 72, 'clean & jerks', 'C&J|hang clean & jerk|hang C&J|squat clean & jerk|power clean & jerk|hang power clean & jerk'],
+['DB clean & jerk', 'dumbbells', 'r5o', '', 1, 36, 'DB C&J', 'DB C&J|DB hang C&J|DB hang clean & jerk'],
+['snatch', 'barbell', 'ry', 'DB snatch', 1, 76, 'snatches', 'squat snatch|hang snatch|hang squat snatch|hang sq snatch'],
+['power snatch', 'barbell', 'ry', 'DB snatch', 1, 47, 'power snatches', 'p snatch|hang power snatch|low hang power snatch|muscle snatch'],
+['DB snatch', 'dumbbell', 'r5', '', 1, 66, 'DB snatches', 'hang DB snatch|DB hang snatch|KB snatch'],
+['power clean', 'barbell', 'ry', 'DB clean', 1, 38, 'power cleans', 'p clean|hang power clean|H.P clean|muscle clean'],
+['squat clean', 'barbell', 'ry', 'DB clean', 1, 34, 'squat cleans', 'clean|SQ clean|SQ CL|hang clean|hang squat clean|tall clean'],
+['DB clean', 'dumbbells', 'r5', '', 1, 12, 'DB cleans', 'DB hang clean|H DB clean|DB squat clean|DB sq clean|DB hang power clean|KB clean|KB squat clean|medball clean'],
+['push jerk', 'barbell', 'ry', 'DB push press', 1, 31, 'push jerks', 'jerk|split jerk|DB push jerk'],
+['thrusters', 'barbell', 'r', 'DB thrusters', 1, 39, 'thrusters', ''],
+['DB thrusters', 'dumbbells', 'r5o', '', 1, 12, 'DB thrusters', 'thruster DB|PVC thruster'],
+['oh squat', 'barbell', 'ry', 'goblet squat', 1, 19, 'oh squats', 'overhead squat|OHS|OH SQ'],
+['snatch balance', 'barbell', 'y', '', 1, 6, 'snatch balance', ''],
+['snatch pull', 'barbell', 'ry', '', 1, 23, 'snatch pull', 'snatch grip deadlift|snatch deadlift|high pull'],
+['clean pull', 'barbell', 'y', '', 1, 14, 'clean pull', 'clean deadlift'],
+['SDHP', 'barbell', 'r', 'KB swings', 1, 9, 'SDHP', 'sumo deadlift high pull'],
+['KB swings', 'kettlebell', 'r5', '', 1, 84, 'KB swings', 'USA KB swing|KB swing USA|russian KB swing|american KB swing|kettlebell swing'],
+['devil press', 'dumbbells', 'r', 'DB push press', 1, 15, 'devil presses', 'DB devil press'],
+['plate G2OH', 'plate', 'r5o', '', 1, 11, 'plate G2OH', 'G2OH|plate GR2OH|plate g20h|plate ground 2 overhead']
+]],
+['Gymnastics', [
+['air squats', 'none', 'r5o', '', 1, 45, 'air squats', 'bw squat|bodyweight squat'],
+['jumping squats', 'none', 'o', 'air squats', 1, 6, 'jumping squats', ''],
+['lunges', 'none', 'r5po', 'step ups', 1, 23, 'lunges', 'bw lunge|walking lunge|samson lunge|static lunge'],
+['jumping lunges', 'none', 'ro', 'lunges', 1, 3, 'jumping lunges', ''],
+['box step ups', 'box', 'r5', '', 1, 15, 'box step ups', 'step up|DB step up|DB box step up'],
+['hip thrusters', 'bench', 'rp', '', 1, 6, 'hip thrusters', 'single leg hip thruster'],
+['push ups', 'none', 'r5', 'box push ups', 1, 89, 'push ups', 'HRPU|hand release push up|HR push up|box push up|kiddy bar push up|yoga push up|DB push up|knee push up'],
+['ring dips', 'rings', 'p', '', 1, 4, 'ring dips', ''],
+['pull ups', 'rig', 'r5', 'jumping pull ups', 1, 88, 'pull ups', 'PU|chin up|negative pull up|negative'],
+['jumping pull ups', 'rig', '5', '', 1, 16, 'jumping pull ups', ''],
+['chest 2 bar pull ups', 'rig', 'r', 'ring rows', 1, 13, 'chest 2 bar pull ups', 'C2B|Ch2B|chest 2 bar|C2B pull up|Ch2B pull up'],
+['bar muscle ups', 'rig', 'r', 'pull ups', 0, 3, 'bar muscle ups', 'BMU|muscle up'],
+['kipping swings', 'rig', 'r', '', 1, 9, 'kipping swings', 'swing|kip swing'],
+['ring rows', 'rings', '5o', '', 1, 20, 'ring rows', 'kiddy bar row|bodyweight kiddy bar row'],
+['toes 2 bar', 'rig', 'ro', 'knee raises', 1, 61, 'toes 2 bar', 'T2B|TTB'],
+['knee raises', 'rig', 'r5o', '', 1, 33, 'knee raises', 'knees 2 elbow|K2E|leg raise|knee tuck|knee tuck hold'],
+['HSPU', 'wall', 'r', 'DB push press', 1, 57, 'HSPU', 'handstand push up|deficit HSPU'],
+['handstand hold', 'wall', 'o', '', 1, 3, 'handstand hold', 'headstand hold|HS hold'],
+['handstand walk', 'wall', 'r', '', 1, 1, 'handstand walk', 'HS walk'],
+['wallclimbs', 'wall', 'ro', 'ring rows', 1, 40, 'wallclimbs', 'wall walk'],
+['rope climb', 'rope', 'r', 'ring rows', 0, 16, 'rope climbs', ''],
+['box jumps', 'box', 'r5o', 'step ups', 1, 52, 'box jumps', ''],
+['box jump overs', 'box', 'r', 'step ups', 1, 11, 'box jump overs', 'BJ over'],
+['plate jumps', 'plate', '5o', '', 1, 9, 'plate jumps', ''],
+['burpees', 'none', 'r5o', '', 1, 89, 'burpees', 'burp|reverse burpee|rev burpee|sh supp burpee|sh sup burpee|sh supp burp'],
+['burpees over bar', 'barbell', 'r5o', 'burpees', 1, 43, 'burpees o bar', 'burpee bar|bar facing burpee|burp over bar|burpee over DB|burpee over row|burp over row|burpee over buddy'],
+['burpees 2 target', 'rig', 'r5o', 'burpees', 1, 16, 'burpees 2 target', 'burpee 2 plate'],
+['burpee box jumps', 'box', 'r', 'burpees', 1, 8, 'burpee box jumps', 'burpee box jump over'],
+['burpee broad jumps', 'none', 'r', 'burpees', 1, 5, 'burpee broad jumps', ''],
+['burpee pull ups', 'rig', 'r', 'burpees', 1, 3, 'burpee pull ups', ''],
+['sit ups', 'none', 'r5o', '', 1, 47, 'sit ups', 'DB sit up|DB weighted sit up|medball sit up|high five sit up|zombie sit up'],
+['v ups', 'none', 'r', 'sit ups', 1, 5, 'v ups', 'v tuck|v rock|v hold'],
+['plank', 'none', 'o', '', 1, 3, 'plank', 'plank tuck|plank hold|hollow hold'],
+['shoulder taps', 'none', 'o', '', 1, 5, 'shoulder taps', ''],
+['calf raises', 'none', 'o', '', 1, 14, 'calf raises', 'toe touch'],
+['leg throws', 'none', 'o', '', 1, 6, 'leg throws', ''],
+['dead hang', 'rig', 'o', '', 1, 5, 'deadhang', '']
+]],
+['Monostructural', [
+['run', 'none', 'r5', 'row', 1, 61, 'run', 'sprint|hardlopen'],
+['shuttle sprints', 'none', 'r5', 'row', 1, 18, 'shuttle sprints', 'shuttle run'],
+['row', 'rower', 'r5', '', 1, 116, 'row', 'rower|roeien'],
+['ski', 'skierg', 'r5o', '', 1, 33, 'ski', 'ski erg|skiing'],
+['assault bike', 'bike', 'r5', '', 1, 45, 'assault bike', 'bike|assbike|echo bike|echo'],
+['double unders', 'jump rope', 'r', 'singles', 1, 71, 'double unders', 'DU'],
+['singles', 'jump rope', '5', '', 1, 11, 'singles', 'single under'],
+['jumping jacks', 'none', 'o', '', 1, 5, 'jumping jacks', 'star jump']
+]]
+];
+// Words around a movement that are not part of its name.
+var FILL = {};
+('amrap emom e mom rft round ronde for time cap tc rest rust min sec second s set every each side kant buddy up warming warmup skill game wod buy in cash out cashout cashin then rx rep m km k kg cal calorie something max maximal alt alternating alternate heavy light single double dbl triple strict banded band kipping kip elevated seated def unbroken synch sync weighted l r left right links rechts a b c d p of en of the or and & with met per keer x to 2 find build work rm top at total score samen together distance meter after before na voor switch team in on off aan uit between part afap minute minuten seconden remaining new no more any within go you i u complete full do exercise start end chipper tabata ladder effort more other od even first last rope touw time inch knee touw inc weight week little bit below etc xmax complex point w retest block test parallel as posible possible high make if needed this that')
+  .split(' ').forEach(function (w) { FILL[w] = 1; });
+delete FILL.rope; delete FILL.knee; delete FILL.up;
+
+var FOLD = { over: 'o', to: '2', and: '&', en: '&' };
+var one = function (w) {
+w = w.toLowerCase().replace(/'s$/, '');
+if (/(ch|sh|ss)es$/.test(w)) w = w.slice(0, -2); else if (w.length > 2 && /[^s]s$/.test(w)) w = w.slice(0, -1);
+return FOLD[w] || w;
+};
+var toks = function (line) {
+var out = [], re = /\d+(?:[.,]\d+)?|[a-zà-ÿ]+(?:'s)?|&/gi, m;
+while ((m = re.exec(line))) out.push({ w: one(m[0]), s: m.index, e: m.index + m[0].length });
+return out;
+};
+var keyOf = function (x) { return toks(x).map(function (t) { return t.w; }).join(''); };
+var variants = function (r) { return r[7] ? r[7].split('|') : []; };
+var ROW = {}, KEYS = {};
+MOVES.forEach(function (g) { g[1].forEach(function (r) { ROW[r[0]] = r; [r[0], r[6]].concat(variants(r)).forEach(function (x) { KEYS[keyOf(x)] = r[0]; }); }); });
+
+// Edit distance where two swapped letters count as one mistake.
+var dist = function (a, b) {
+var d = [], i, j;
+for (i = 0; i <= a.length; i++) { d[i] = [i]; for (j = 1; j <= b.length; j++) d[i][j] = i ? Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1), i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1] ? d[i - 2][j - 2] + 1 : 99) : j; }
+return d[a.length][b.length];
+};
+// Names under five letters (row, run, ski, T2B) are never guessed.
+var nearOf = function (key) {
+var best = '', bd = 9, lim = key.length < 5 ? 0 : key.length < 9 ? 1 : 2;
+if (lim) Object.keys(KEYS).forEach(function (k) { if (k.length < 5 || Math.abs(k.length - key.length) > lim + 1) return; var x = Math.min(dist(key, k), dist(key, k + 's')); if (x <= lim && x < bd) { bd = x; best = KEYS[k]; } });
+return best;
+};
+var fillish = function (w) { return /^\d/.test(w) || !!FILL[w] || (w.length > 4 && Object.keys(FILL).some(function (f) { return f.length > 4 && dist(w, f) < 2; })); };
+
+// ken = what the coach already answered: key -> movement name, or false for plain text.
+// Returns the pieces worth knowing about: { s, e, naam } counts, { s, e, vraag, key, near, has } does not.
+var recog = function (line, ken) {
+// The marks of bold, italic and struck text count as a space, so every position stays the same.
+var out = [], off = 0;
+line.replace(/[*_~]/g, ' ').split(/[,+:;]/).forEach(function (part) {
+var T = toks(part), hits = [], i = 0, j, k;
+while (i < T.length) {
+for (j = Math.min(T.length, i + 9), k = ''; j > i; j--) {
+k = T.slice(i, j).map(function (t) { return t.w; }).join('');
+if (ken && ken[k] === false) { hits.push({ i: i, j: j, stil: true }); break; }
+if ((ken && ken[k]) || (KEYS[k] && !(k === 'single' && !/s$/i.test(part.slice(T[i].s, T[i].e))))) { hits.push({ i: i, j: j, naam: (ken && ken[k]) || KEYS[k] }); break; }
+}
+if (j > i) i = j; else { if (!fillish(T[i].w)) hits.push({ i: i, j: i + 1, los: true }); i++; }
+}
+var amount = /^\s*(\d+\s*[.)]+\s*)?(max\b|\d)/i.test(part), run = [];
+var flush = function () {
+if (!run.length) return;
+var los = run.some(function (h) { return h.los; }), has = run.filter(function (h) { return h.naam; });
+if (!los) has.forEach(function (h) { out.push({ s: off + T[h.i].s, e: off + T[h.j - 1].e, naam: h.naam }); });
+else if (amount || has.length) {
+var a = run[0].i, b = run[run.length - 1].j, key = T.slice(a, b).map(function (t) { return t.w; }).join('');
+if (key.length > 2) out.push({ s: off + T[a].s, e: off + T[b - 1].e, vraag: part.slice(T[a].s, T[b - 1].e).replace(/\s+/g, ' '), key: key, near: nearOf(key), has: has.length ? has[has.length - 1].naam : '' });
+}
+run = [];
+};
+hits.forEach(function (h) {
+var prev = run[run.length - 1];
+if (prev && !(h.i === prev.j || (h.i === prev.j + 1 && T[prev.j].w === '2'))) flush();
+if (h.stil) { flush(); return; }
+run.push(h);
+});
+flush();
+off += part.length + 1;
+});
+return out;
+};
+var recogText = function (text, ken) { var out = []; (text || '').split('\n').forEach(function (l) { out = out.concat(recog(l, ken)); }); return out; };
+var movesIn = function (text, ken) { var out = []; recogText(text, ken).forEach(function (x) { if (x.naam && out.indexOf(x.naam) < 0) out.push(x.naam); }); return out; };
+var asksIn = function (text, ken) { var out = []; recogText(text, ken).forEach(function (x) { if (x.vraag && !out.some(function (o) { return o.key === x.key; })) out.push(x); }); return out; };
+
+var schrijf = function (naam) { return ROW[naam] ? ROW[naam][6] : naam; };
+// Replaces every piece the test accepts, last one first so the positions stay right.
+var swapIn = function (text, ken, test, to) {
+return text.split('\n').map(function (l) { recog(l, ken).filter(test).reverse().forEach(function (x) {
+// A piece that holds one bold mark gets it back, before or after the new name.
+var los = l.slice(x.s, x.e).split('**').length % 2 === 0, dicht = l.slice(0, x.s).split('**').length % 2 === 0; // shortcut: only a bold mark is carried over, not italic or struck.
+l = l.slice(0, x.s) + (los && !dicht ? '**' : '') + to + (los && dicht ? '**' : '') + l.slice(x.e);
+}); return l; }).join('\n');
+};
+// The markup the coach can type: **bold**, _italic_ and ~~struck~~, each within one line. A single star stays a star.
+// shortcut: marks do not nest, **_x_** shows the inner marks; nesting needs a real parser.
+var MARK = /\*\*([^\s*](?:[^*]*[^\s*])?)\*\*|~~([^\s~](?:[^~]*[^\s~])?)~~|_([^\s_](?:[^_]*[^\s_])?)_/g;
+var markVan = function (m) { return m.slice(0, 2) === '**' ? [2, 'vet'] : m.slice(0, 2) === '~~' ? [2, 'door'] : [1, 'schuin']; };
+// A line that starts with "- " shows a dot, as a list. A numbered line stays as typed.
+var bol = function (out) { if (out[0] && /^\s*- /.test(out[0].t)) out[0] = Object.assign({}, out[0], { t: out[0].t.replace(/^(\s*)- /, '$1• ') }); return out; };
+var vetRuns = function (line) {
+var out = [], at = 0; line.replace(MARK, function (m, x, y, z, i) { if (i > at) out.push({ t: line.slice(at, i) }); var k = markVan(m)[1]; out.push({ t: x || y || z, b: k === 'vet' ? 1 : 0, cls: k }); at = i + m.length; return m; });
+if (at < line.length || !out.length) out.push({ t: line.slice(at) }); return out;
+};
+var vetSegs = function (line) { return { segs: bol(vetRuns(line || ' ').map(function (r) { return { t: r.t, cls: r.cls || '' }; })) }; };
+// WhatsApp writes bold with one star and struck text with one tilde.
+var voorApp = function (text) { return text.replace(MARK, function (m, x, y, z) { return x ? '*' + x + '*' : y ? '~' + y + '~' : '_' + z + '_'; }); };
+// A mark button or its shortcut: the mark on or off for the selection, or for the word at the caret. Several lines each get their own marks.
+var zetMark = function (text, s, e, m) {
+var n = m.length, esc = m.replace(/[*~]/g, '\\$&'), heel = new RegExp('^\\s*' + esc + '[^' + esc.slice(0, n === 1 ? 1 : 2) + ']+' + esc + '\\s*$');
+if (s === e) { while (s && /\S/.test(text[s - 1])) s--; while (e < text.length && /\S/.test(text[e])) e++; }
+while (s < e && /\s/.test(text[s])) s++; while (e > s && /\s/.test(text[e - 1])) e--;
+if (s === e) return { text: text.slice(0, s) + m + m + text.slice(s), s: s + n, e: s + n };
+if (text.slice(s - n, s) === m && text.slice(e, e + n) === m) { s -= n; e += n; }
+var L = text.slice(s, e).split('\n'), vol = function (l) { return !l.trim() || heel.test(l); }, uit = L.every(vol);
+var nieuw = L.map(function (l) { var k = l.split(m).join(''); return uit || !k.trim() ? k : k.replace(/^(\s*)(.*?)(\s*)$/, function (x, a, b, c) { return a + m + b + m + c; }); }).join('\n'), rand = uit || L.length > 1 ? 0 : n;
+return { text: text.slice(0, s) + nieuw + text.slice(e), s: s + rand, e: s + nieuw.length - rand };
+};
+var zetVet = function (text, s, e) { return zetMark(text, s, e, '**'); };
+// The list buttons put "- " or "1. ", "2. " in front of every line of the selection, or take it off when every line has it.
+var LIJST = { bol: /^\s*[-•]\s+/, num: /^\s*\d+[.)]\s+/ };
+var zetLijst = function (text, s, e, soort) {
+var a = text.lastIndexOf('\n', s - 1) + 1, z = text.indexOf('\n', e > s && text[e - 1] === '\n' ? e - 1 : e); if (z < 0) z = text.length;
+var L = text.slice(a, z).split('\n'), uit = L.every(function (l) { return !l.trim() || LIJST[soort].test(l); }), i = 0;
+var nieuw = L.map(function (l) { var k = l.replace(LIJST.bol, '').replace(LIJST.num, ''); if (uit || (!k.trim() && L.length > 1)) return k; i++; return (soort === 'bol' ? '- ' : i + '. ') + k; }).join('\n');
+return { text: text.slice(0, a) + nieuw + text.slice(z), s: L.length > 1 ? a : a + nieuw.length, e: a + nieuw.length };
+};
+var segsOf = function (line, ken, cls, ask) {
+var out = [], stil = function () {}, van = 0, knip = [];
+line.replace(MARK, function (m, x, y, z, i) { var k = markVan(m); knip.push([i, i + m.length, k[0], k[1]]); return m; });
+// Cuts a piece at the marks, and leaves the marks out.
+var duw = function (tot, c, go) {
+knip.concat([[tot, tot, 0, '']]).forEach(function (b) {
+if (b[0] >= van && b[0] < tot) { if (b[0] > van) out.push({ t: line.slice(van, b[0]), cls: c, go: go }); van = b[0] + b[2]; }
+if (b[0] < van && b[1] > van && b[1] - b[2] <= tot && b[1] > b[0]) { if (b[1] - b[2] > van) out.push({ t: line.slice(van, b[1] - b[2]), cls: (c + ' ' + b[3]).trim(), go: go }); van = b[1]; }
+});
+if (tot > van) { var in1 = knip.filter(function (b) { return b[0] < van && b[1] > van; })[0]; out.push({ t: line.slice(van, tot), cls: (c + (in1 ? ' ' + in1[3] : '')).trim(), go: go }); van = tot; }
+};
+recog(line, ken).forEach(function (x) {
+var c = cls(x); if (!c) return;
+if (x.s > van) duw(x.s, '', stil);
+duw(x.e, c, x.vraag ? ask(x) : stil);
+});
+duw(line.length, '', stil); if (!out.length) out.push({ t: ' ', cls: '', go: stil });
+return { segs: bol(out) };
+};
+// Completes the words before the caret, only at the end of a line and only from the coach's own list.
+var sugsOf = function (text, pos, ken) {
+if (pos == null || /^[^\n]*\S/.test(text.slice(pos))) return [];
+var start = Math.max.apply(null, ['\n', ',', '+', ':'].map(function (c) { return text.lastIndexOf(c, pos - 1); })) + 1, T = toks(text.slice(start, pos)), i, key, got;
+if (!T.length || start + T[T.length - 1].e !== pos) return [];
+var all = [], vol = function (k) { return !!KEYS[k] || ken[k] != null; };
+Object.keys(ROW).forEach(function (n) { all.push([keyOf(n), n], [keyOf(schrijf(n)), n]); });
+Object.keys(ken).forEach(function (k) { if (ken[k]) all.push([keyOf(ken[k]), ken[k]]); });
+for (i = 0; i < T.length; i++) {
+key = T.slice(i).map(function (t) { return t.w; }).join('');
+if (vol(key)) return [];
+if (key.length < 3 || /^\d/.test(key)) continue;
+got = [];
+all.forEach(function (a) { if (a[0].indexOf(key) === 0 && got.indexOf(a[1]) < 0) got.push(a[1]); });
+if (got.length) return got.sort(function (a, b) { return (ROW[b] ? ROW[b][5] : 0) - (ROW[a] ? ROW[a][5] : 0); }).slice(0, 4).map(function (n) { return { naam: schrijf(n), text: text.slice(0, start + T[i].s) + schrijf(n) + text.slice(pos), pos: start + T[i].s + schrijf(n).length }; });
+}
+return [];
+};
+// ref for a field that the coach just opened: the caret goes to the end, once. The canvas runtime ignores autofocus.
+var focusOnce = function (el) { if (!el || el.getAttribute('data-open')) return; el.setAttribute('data-open', '1'); el.focus(); el.setSelectionRange(el.value.length, el.value.length); };
+var noFocus = function (el) { if (el) el.removeAttribute('data-open'); };
+// Typing help for one textarea. write(text) stores it; the caret goes back behind the inserted name.
+var typeHelp = function (text, pos, ken, write, stop) {
+var sugs = sugsOf(text, pos, ken);
+var doe = function (f, el) { if (!el || !el.setSelectionRange) return; var g = f(text, el.selectionStart, el.selectionEnd); write(g.text); setTimeout(function () { el.focus(); el.setSelectionRange(g.s, g.e); }, 0); };
+var schuinF = function (t, s, e) { return zetMark(t, s, e, '_'); }, vet = function (el) { doe(zetVet, el); }, schuin = function (el) { doe(schuinF, el); };
+var knop = function (f) { return function () { doe(f, typeof document !== 'undefined' ? document.activeElement : null); }; };
+var take = function (g) { var el = typeof document !== 'undefined' ? document.activeElement : null; write(g.text); if (el && el.setSelectionRange) setTimeout(function () { el.setSelectionRange(g.pos, g.pos); }, 0); };
+return { hasSug: sugs.length > 0, sugs: sugs.map(function (g, i) { return { naam: g.naam, eerste: i === 0, hold: function (e) { if (e && e.preventDefault) e.preventDefault(); }, go: function () { take(g); } }; }),
+hold: function (e) { if (e && e.preventDefault) e.preventDefault(); }, vet: function () { vet(document.activeElement); },
+ops: { vet: knop(zetVet), schuin: knop(schuinF), door: knop(function (t, s, e) { return zetMark(t, s, e, '~~'); }), bol: knop(function (t, s, e) { return zetLijst(t, s, e, 'bol'); }), num: knop(function (t, s, e) { return zetLijst(t, s, e, 'num'); }) },
+key: function (e) { if ((e.ctrlKey || e.metaKey) && !e.altKey && (e.key === 'b' || e.key === 'B')) { e.preventDefault(); return vet(e.target); } if ((e.ctrlKey || e.metaKey) && !e.altKey && (e.key === 'i' || e.key === 'I')) { e.preventDefault(); return schuin(e.target); } if (!sugs.length) return; if (e.key === 'Tab' && !e.shiftKey) { e.preventDefault(); take(sugs[0]); } else if (e.key === 'Escape') stop(); } };
+};
+// The question about one unknown piece. Every answer is stored in ken and then holds everywhere.
+var askOf = function (x, ken, act, keys, fix) {
+var leer = function (val, text) { var o = Object.assign({}, ken); o[x.key] = val; act(text, { ken: o }, keys); };
+var q = '“' + x.vraag + '”', eerst = [x.near, x.has].filter(function (n, i, l) { return n && l.indexOf(n) === i; });
+return { key: x.key, kop: q, text: x.near ? 'Do you mean ' + schrijf(x.near) + '? This way it does not count.' : 'Not in your movements and does not count.',
+near: !!x.near, fixLabel: 'Correct to ' + (x.near ? schrijf(x.near) : ''), fix: function () { fix(schrijf(x.near)); },
+opts: eerst.concat(Object.keys(ROW).sort().filter(function (n) { return eerst.indexOf(n) < 0; })).map(function (n) { return { v: n }; }),
+same: function (e) { if (e.target.value) leer(e.target.value, q + ' now counts as ' + e.target.value); },
+nieuw: function () { leer(x.vraag, q + ' is now in your movements'); }, plat: function () { leer(false, q + ' is plain text from now on'); } };
+};
+
+// The sample workouts: a name, free tags, the text, and for some a day and month on which they come back every year.
+// Workouts edits them; Events shows the ones with a yearly date.
+var WODS = [
+{ naam: 'MURPH', tags: ['Hero', 'Chipper'], text: 'For time\n1600 m run\n100 pull ups\n200 push ups\n300 air squats\n1600 m run' },
+{ naam: 'The Suus', tags: ['Hero', 'Chipper'], text: 'For time\n400 m run\n80 double unders\n70 KB swings\n60 wallballs\n50 sit ups\n40 burpees\n30 clean & jerks\n20 snatches\n10 oh squats\n400 m run' },
+{ naam: 'JADE', tags: ['Hero'], text: '5 RFT\n20 jumping lunges\n20 alt DB C&J\n20 DB squats\n20 (elevated) push ups\ncashout: 11 x 250 m run\nTC 40 min' },
+{ naam: 'The Nova', tags: ['Hero'], text: '20 min amrap\n12 power cleans\n9 pull ups\n6 front squats\n1 rope climb' },
+{ naam: 'Woodline 9 jaarswod', tags: ['Anniversary', 'Team'], jaar: { d: 1, m: 9 }, text: '9 rounds\n3 min amrap\n9 hang clean & jerks 70/55\n9 chest 2 bar pull ups\nmax wallballs\n3 min rest' },
+{ naam: 'Jeroen BDay wod', tags: ['Birthday', 'Partner'], jaar: { d: 22, m: 9 }, text: 'Buddy wod, 6 rounds for time\n24 plate G2OH\n20 plate OH lunges\n16 box jumps\n200 m synch run\n35 min cap' },
+{ naam: 'Optimus Prime', tags: ['Benchmark'], text: '8 rounds\n10 deadlifts\n8 hang power cleans\n6 front squats\n4 push jerks\nRX 80/55\n18 min time cap' },
+{ naam: 'Leaping fran', tags: ['Benchmark'], text: 'For time\n60 double unders\n21 thrusters\n21 pull ups\n60 double unders\n15 thrusters\n15 pull ups\n60 double unders\n9 thrusters\n9 pull ups\n15 min cap' },
+{ naam: 'Kerst WOD', tags: ['Holiday'], jaar: { d: 24, m: 12 }, text: '' },
+{ naam: 'Pietenwod', tags: ['Holiday'], jaar: { d: 5, m: 12 }, text: '' }
+];
+
+var W = WODS;
+var MAANDEN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+var ed = s.ed || {}, weg = s.weg || {}, extra = s.nieuw || [], tag = s.tag || 'All';
+var put = function (o, k, val) { var n = Object.assign({}, o); n[k] = val; return n; };
+var lijst = W.map(function (w, i) { return Object.assign({ id: 'w' + i }, w); }).concat(extra).filter(function (w) { return !weg[w.id]; }).map(function (w) { return Object.assign({}, w, ed[w.id] || {}); });
+var alleTags = []; lijst.forEach(function (w) { (w.tags || []).forEach(function (t) { if (alleTags.indexOf(t) < 0) alleTags.push(t); }); });
+alleTags.sort(function (x, y) { return x.localeCompare(y, 'en', { sensitivity: 'base' }); });
+if (tag !== 'All' && alleTags.indexOf(tag) < 0) tag = 'All';
+v.count = lijst.length + ' workouts';
+// One line of chips: the most used tags first, the rest behind More tags. A tag picked from the menu joins the line.
+var telTag = function (t) { return lijst.filter(function (w) { return (w.tags || []).indexOf(t) >= 0; }).length; };
+var opGebruik = alleTags.slice().sort(function (x, y) { return telTag(y) - telTag(x) || x.localeCompare(y, 'en', { sensitivity: 'base' }); });
+var RIJ = 6, inRij = opGebruik.slice(0, RIJ);
+if (tag !== 'All' && inRij.indexOf(tag) < 0) inRij.push(tag);
+var chip = function (t) { return { label: t === 'All' ? t : t + ' ' + telTag(t), on: tag === t, cls: tag === t ? 'ch on' : 'ch', go: () => set({ tag: t, menu: null }) }; };
+v.filters = ['All'].concat(inRij).map(chip);
+v.hasMeer = alleTags.length > RIJ; v.meerOpen = menu === 'tags'; v.toggleMeer = toggle('tags');
+v.meer = alleTags.map(function (t) { return { label: t, n: '' + telTag(t), cls: tag === t ? 'mi on' : 'mi', go: () => set({ tag: t, menu: null }) }; });
+var zicht = lijst.filter(function (w) { return tag === 'All' || (w.tags || []).indexOf(tag) >= 0; });
+// A to Z by name; a new workout without a name stays at the end until it gets one.
+zicht.sort(function (x, y) { return !x.naam !== !y.naam ? (x.naam ? -1 : 1) : (x.naam || '').localeCompare(y.naam || '', 'en', { sensitivity: 'base' }); });
+// One workout is open in the side sheet; everything in it saves at once, and closing it gives one undo for the whole visit.
+var sel = s.w && lijst.some(function (w) { return w.id === s.w; }) ? s.w : null;
+var TK = ['ed', 'nieuw', 'weg', 'ken'], keep = function () { return { ed: s.ed, nieuw: s.nieuw, weg: s.weg, ken: s.ken }; };
+var open = function (id) { set({ w: id, esnap: keep(), wnaam: (lijst.filter(function (x) { return x.id === id; })[0] || {}).naam || '', nt: '', tpos: null, menu: null }); };
+v.items = zicht.map(function (w) { return { naam: w.naam || 'New workout', tagsT: (w.tags || []).join(', '), jaarT: w.jaar ? w.jaar.d + ' ' + MAANDEN[w.jaar.m - 1] : '', wCls: w.jaar ? '' : 'leeg', cls: sel === w.id ? 'on' : '', pick: () => open(w.id) }; });
+v.geenItems = !zicht.length;
+var w = lijst.filter(function (x) { return x.id === sel; })[0] || { id: null, naam: '', text: '', tags: [] }, text = w.text || '', tags = w.tags || [];
+var zet = function (patch) { set({ ed: put(ed, w.id, Object.assign({}, ed[w.id] || {}, patch)) }); };
+var ken = s.ken || {};
+var write = function (t, pos) { set({ ed: put(ed, w.id, Object.assign({}, ed[w.id] || {}, { text: t })), tpos: pos }); };
+var help = typeHelp(text, sel ? s.tpos : null, ken, function (t) { write(t, null); }, function () { set({ tpos: null }); });
+v.hasSug = help.hasSug; v.sugs = help.sugs; v.vet = help.vet; v.hold = help.hold; v.ops = help.ops;
+// Escape that closes the suggestions must not close the sheet too.
+v.key = (e) => { if (e.key === 'Escape' && help.hasSug) e.stopPropagation(); help.key(e); };
+v.asks = sel ? asksIn(text, ken).map(function (x) { return askOf(x, ken, act, TK, function (to) { act('“' + x.vraag + '” is now ' + to, { ed: put(ed, w.id, Object.assign({}, ed[w.id] || {}, { text: swapIn(text, ken, function (y) { return y.key === x.key; }, to) })) }, TK); }); }) : [];
+v.hasAsks = v.asks.length > 0;
+var nm = w.naam || '';
+var e0 = s.esnap || {}, nieuwe = !!sel && !(e0.nieuw || []).some(function (x) { return x.id === sel; }) && extra.some(function (x) { return x.id === sel; });
+v.cur = { naam: nm, text: text, jaarlijks: !!w.jaar, dag: w.jaar ? '' + w.jaar.d : '1', maand: w.jaar ? '' + w.jaar.m : '1',
+tags: tags.map(function (t) { return { t: t, wegLabel: 'Remove tag ' + t, weg: () => zet({ tags: tags.filter(function (x) { return x !== t; }) }) }; }) };
+v.naamRef = nieuwe ? focusOnce : function () {};
+v.naamFout = !!sel && !nieuwe && !nm.trim();
+// Closing: a new workout without a name is dropped, an emptied name goes back to the old one, any change gives one undo.
+var sluit = function () {
+  var dicht = { w: null, esnap: null, wnaam: null, nt: '', tpos: null };
+  if (nieuwe && !nm.trim()) return set(Object.assign(dicht, { nieuw: extra.filter(function (x) { return x.id !== sel; }) }));
+  var p = {};
+  if (!nm.trim()) p.ed = put(ed, sel, Object.assign({}, ed[sel] || {}, { naam: s.wnaam }));
+  var na = Object.assign({}, s, p), ch = TK.some(function (k) { return JSON.stringify(na[k]) !== JSON.stringify(e0[k]); });
+  set(Object.assign(dicht, p, ch ? { undo: { text: (nieuwe ? (nm || s.wnaam) + ' added' : (nm.trim() ? nm : s.wnaam) + ' changed'), snap: e0 } } : {}));
+};
+v.wd = sel ? { open: true, titel: nm.trim() ? nm : (nieuwe ? 'New workout' : s.wnaam), sluit: sluit, key: (e) => { if (e.key === 'Escape') sluit(); },
+  ref: function (el) { if (el && !nieuwe && !el.getAttribute('data-open')) { el.setAttribute('data-open', '1'); el.focus(); } },
+  weg: () => act((nm || s.wnaam || 'The new workout') + ' deleted', { weg: put(weg, w.id, true), w: null, esnap: null, wnaam: null }, ['weg']), wegOff: '', wegDis: 'false', wegWaarom: '' } : { open: false };
+v.setNaam = (e) => zet({ naam: e.target.value });
+v.setText = (e) => write(e.target.value, e.target.selectionStart);
+var nt = s.nt || '';
+var voegTag = function (t) { t = (t || '').trim(); if (!t) return set({ nt: '' }); var al = alleTags.filter(function (x) { return x.toLowerCase() === t.toLowerCase(); })[0] || t; zet({ tags: tags.indexOf(al) >= 0 ? tags : tags.concat([al]) }); set({ nt: '' }); };
+v.nt = nt; v.setNt = (e) => set({ nt: e.target.value }); v.ntKey = (e) => { if (e.key === 'Enter') { e.preventDefault(); voegTag(nt); } }; v.addTag = () => voegTag(nt);
+v.tagSug = (nt ? alleTags.filter(function (t) { return t.toLowerCase().indexOf(nt.toLowerCase()) === 0; }) : opGebruik).filter(function (t) { return tags.indexOf(t) < 0; }).slice(0, nt ? 99 : RIJ).map(function (t) { return { t: t, go: () => voegTag(t) }; });
+v.hasTagSug = v.tagSug.length > 0;
+v.jaarSw = w.jaar ? 'sw on' : 'sw'; v.flipJaar = () => zet({ jaar: w.jaar ? null : { d: 1, m: 1 } });
+v.setDag = (e) => zet({ jaar: { d: +e.target.value, m: w.jaar ? w.jaar.m : 1 } }); v.setMaand = (e) => zet({ jaar: { d: w.jaar ? w.jaar.d : 1, m: +e.target.value } });
+v.dagen = Array.from({ length: 31 }, function (x, i) { return { v: '' + (i + 1) }; }); v.maanden = MAANDEN.map(function (m, i) { return { v: '' + (i + 1), t: m }; });
+// New workout opens an empty sheet; the open tag filter becomes its first tag.
+v.nieuw = () => { var id = 'n' + (Date.now() % 100000); set({ nieuw: extra.concat([{ id: id, naam: '', text: '', tags: tag === 'All' ? [] : [tag] }]), w: id, esnap: keep(), wnaam: '', nt: '', tpos: null, menu: null }); };
+var BELWEKEN = /*BEL*/[{"n":0,"kop":"Coming up","items":[{"title":"Ascension Day, Thu 14 May","text":"Workout: MURPH","wk":20},{"title":"Whit Monday, Mon 25 May","text":"Closed","wk":22}]},{"n":20,"kop":"Week 20, this week","items":[{"title":"Push ups are on 3 days","text":"Monday, Thursday and Sunday. Your rule is at most 2.","wk":20},{"title":"Two long workouts on weekdays","text":"Monday and Thursday (MURPH). Your rule is one.","wk":20}]}]/*BEL*/; if (typeof BEL === 'undefined') var BEL = [];
+BELWEKEN.forEach(function (g) { BEL.push({ kop: g.kop || 'Week ' + g.n, items: g.items.map(function (w) { return { title: w.title, text: w.text, hasLink: true, fixLabel: 'Open week ' + w.wk, fix: () => set({ wk: w.wk }) }; }) }); });
+var nBel = BEL.reduce(function (m, g) { return m + g.items.length; }, 0);
+v.bel = BEL; v.attN = nBel > 9 ? '9+' : nBel; v.attShow = nBel > 0; v.attLeeg = !nBel; v.attLeegText = 'No notices from this week to the end of the year.'; v.attLabel = nBel ? 'Notices, ' + nBel : 'Notices, none'; v.attOpen = menu === 'att'; v.toggleAtt = toggle('att');
+return v;
+}
+}
+</script>
+</body>
+</html>
