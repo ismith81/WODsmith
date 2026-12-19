@@ -80,13 +80,24 @@ h1{margin:0;font-size:22px;line-height:28px;font-weight:400}h2{margin:0;font-siz
 <a class="sn on" aria-current="page">Workouts</a>
 <a class="sn" href="BewegingenNieuw.dc.html">Movements</a>
 </nav>
-<main style="flex: 999 1 640px; min-width: 0; padding: 16px 24px 40px; display: flex; flex-direction: column; gap: 12px">
+<main style="flex: 999 1 640px; min-width: 0; padding: 16px 16px 40px 24px; display: flex; flex-direction: column; gap: 12px">
 <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px">
 <h1>Workouts</h1>
 <span style="color: var(--tx3); font-size: 14px">{{count}}</span>
 <div style="margin-left: auto; display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
 <label style="position: relative; display: block; width: 220px"><span style="position: absolute; left: 8px; top: 8px; color: var(--tx3); display: flex"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Search a workout</span><input class="fld" type="search" placeholder="Search" value="{{q}}" onChange="{{setQ}}" style="padding-left: 32px; width: 100%; box-sizing: border-box"></label>
 <button class="b p" onClick="{{nieuw}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>New workout</button>
+<div style="position: relative">
+<button class="ib" style="position: relative" aria-label="{{attLabel}}" title="Notices" aria-expanded="{{attOpen}}" onClick="{{toggleAtt}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><sc-if value="{{attShow}}" hint-placeholder-val="{{ true }}"><span class="bdg" aria-hidden="true" style="position: absolute; top: 4px; right: 2px">{{attN}}</span></sc-if></button>
+<sc-if value="{{attOpen}}" hint-placeholder-val="{{ false }}"><div class="pop" style="top: 44px; right: 0; left: auto; width: 360px; max-height: 560px; overflow: auto; padding: 4px">
+<sc-for list="{{bel}}" as="g" hint-placeholder-count="2"><div style="padding: 10px 10px 0; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--tx3)">{{g.kop}}</div>
+<sc-for list="{{g.items}}" as="w" hint-placeholder-count="2"><div class="wb">
+<div><div style="font-weight: 500">{{w.title}}</div><div style="color: var(--tx2); font-size: 14px">{{w.text}}</div></div>
+<div style="display: flex; flex-wrap: wrap; gap: 6px"><sc-if value="{{w.hasFix}}" hint-placeholder-val="{{ true }}"><button class="b" onClick="{{w.fix}}">{{w.fixLabel}}</button></sc-if><sc-if value="{{w.hasLink}}" hint-placeholder-val="{{ false }}"><a class="b" href="WeekNieuw.dc.html" onClick="{{w.fix}}">{{w.fixLabel}}</a></sc-if><sc-if value="{{w.hasIgn}}" hint-placeholder-val="{{ true }}"><button class="b g" onClick="{{w.ign}}">Ignore</button></sc-if></div>
+</div></sc-for></sc-for>
+<sc-if value="{{attLeeg}}" hint-placeholder-val="{{ false }}"><div style="padding: 8px 12px; font-size: 14px; color: var(--tx2)">{{attLeegText}}</div></sc-if>
+</div></sc-if>
+</div>
 </div>
 </div>
 <div role="group" aria-label="Filter by tag" style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{filters}}" as="f" hint-placeholder-count="5"><button class="{{f.cls}}" aria-pressed="{{f.on}}" onClick="{{f.go}}">{{f.label}}</button></sc-for><sc-if value="{{hasMeer}}" hint-placeholder-val="{{ true }}"><div style="position: relative"><button class="ch" aria-expanded="{{meerOpen}}" aria-haspopup="menu" onClick="{{toggleMeer}}">More tags<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><sc-if value="{{meerOpen}}" hint-placeholder-val="{{ false }}"><div class="pop" role="menu" style="left: 0; right: auto; width: 240px; max-height: 360px; overflow: auto"><sc-for list="{{meer}}" as="t" hint-placeholder-count="8"><button class="{{t.cls}}" role="menuitem" onClick="{{t.go}}"><span style="flex: 1 1 auto">{{t.label}}</span><span style="font-size: 12px; color: var(--tx3)">{{t.n}}</span></button></sc-for></div></sc-if></div></sc-if></div>
@@ -485,6 +496,8 @@ v.hasMeer = alleTags.length > RIJ; v.meerOpen = menu === 'tags'; v.toggleMeer = 
 v.meer = alleTags.map(function (t) { return { label: t, n: '' + telTag(t), cls: tag === t ? 'mi on' : 'mi', go: () => set({ tag: t, menu: null }) }; });
 v.q = s.q || ''; v.setQ = (e) => set({ q: e.target.value });
 var zicht = lijst.filter(function (w) { return (tag === 'All' || (w.tags || []).indexOf(tag) >= 0) && (!q || [w.naam || ''].concat(w.tags || []).some(function (x) { return x.toLowerCase().indexOf(q) >= 0; })); });
+// A to Z by name; a new workout without a name stays at the end until it gets one.
+zicht.sort(function (x, y) { return !x.naam !== !y.naam ? (x.naam ? -1 : 1) : (x.naam || '').localeCompare(y.naam || '', 'en', { sensitivity: 'base' }); });
 var sel = s.w && lijst.some(function (w) { return w.id === s.w; }) ? s.w : (zicht[0] || lijst[0] || {}).id;
 // A new workout that still has no name is dropped once the coach leaves it; one with a name stays, also without Done.
 var laatLos = function () { var leeg = extra.filter(function (x) { return x.id === sel && !((ed[x.id] || {}).naam || x.naam || '').trim(); }).length; return leeg ? { nieuw: extra.filter(function (x) { return x.id !== sel; }) } : {}; };
@@ -521,6 +534,10 @@ v.setDag = (e) => zet({ jaar: { d: +e.target.value, m: w.jaar ? w.jaar.m : 1 } }
 v.dagen = Array.from({ length: 31 }, function (x, i) { return { v: '' + (i + 1) }; }); v.maanden = MAANDEN.map(function (m, i) { return { v: '' + (i + 1), t: m }; });
 v.nieuw = () => { var los = laatLos().nieuw || extra, id = 'n' + (Date.now() % 100000); set({ nieuw: los.concat([{ id: id, naam: '', text: '', tags: tag === 'All' ? [] : [tag] }]), w: id, edit: true, editing: 'wod', esnap: { ed: s.ed, nieuw: s.nieuw, weg: s.weg, ken: s.ken }, q: '', nt: '', naamFout: false }); };
 v.del = () => act((nm || 'The new workout') + ' deleted', { weg: put(weg, w.id, true), edit: false, esnap: null, w: null }, ['weg', 'w']);
+var BELWEKEN = /*BEL*/[{"n":0,"kop":"Coming up","items":[{"title":"Ascension Day, Thu 14 May","text":"Workout: MURPH","wk":20},{"title":"Whit Monday, Mon 25 May","text":"Closed","wk":22}]},{"n":20,"kop":"Week 20, this week","items":[{"title":"Push ups are on 3 days","text":"Monday, Thursday and Sunday. Your rule is at most 2.","wk":20},{"title":"Two long workouts on weekdays","text":"Monday and Thursday (MURPH). Your rule is one.","wk":20}]}]/*BEL*/; if (typeof BEL === 'undefined') var BEL = [];
+BELWEKEN.forEach(function (g) { BEL.push({ kop: g.kop || 'Week ' + g.n, items: g.items.map(function (w) { return { title: w.title, text: w.text, hasLink: true, fixLabel: 'Open week ' + w.wk, fix: () => set({ wk: w.wk }) }; }) }); });
+var nBel = BEL.reduce(function (m, g) { return m + g.items.length; }, 0);
+v.bel = BEL; v.attN = nBel > 9 ? '9+' : nBel; v.attShow = nBel > 0; v.attLeeg = !nBel; v.attLeegText = 'No notices from this week to the end of the year.'; v.attLabel = nBel ? 'Notices, ' + nBel : 'Notices, none'; v.attOpen = menu === 'att'; v.toggleAtt = toggle('att');
 return v;
 }
 }

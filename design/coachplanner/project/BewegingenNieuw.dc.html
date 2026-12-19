@@ -77,11 +77,10 @@ h1{margin:0;font-size:22px;line-height:28px;font-weight:400}h2{margin:0;font-siz
 <a class="sn" href="WodsNieuw.dc.html">Workouts</a>
 <a class="sn on" aria-current="page">Movements</a>
 </nav>
-<main style="flex: 999 1 640px; min-width: 0; padding: 16px 24px 40px; display: flex; flex-direction: column; gap: 12px">
+<main style="flex: 999 1 640px; min-width: 0; padding: 16px 16px 40px 24px; display: flex; flex-direction: column; gap: 12px">
 <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px">
 <h1>Movements</h1>
 <span style="color: var(--tx3); font-size: 14px">{{count}}</span>
-<div class="seg" role="group" aria-label="Filter by category" style="flex: 0 1 460px; max-width: 100%; overflow-x: auto; scrollbar-width: none"><sc-for list="{{cats}}" as="f" hint-placeholder-count="4"><button class="{{f.cls}}" onClick="{{f.go}}">{{f.label}}</button></sc-for></div>
 <div style="margin-left: auto; display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
 <label style="position: relative; display: block; width: 220px"><span style="position: absolute; left: 8px; top: 8px; color: var(--tx3); display: flex"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Search a movement</span><input class="fld" type="search" placeholder="Search" value="{{q}}" onChange="{{setQ}}" style="padding-left: 30px"></label>
 <div style="position: relative"><button class="b p" aria-expanded="{{nb.open}}" onClick="{{nb.toggle}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>New movement</button>
@@ -97,8 +96,20 @@ h1{margin:0;font-size:22px;line-height:28px;font-weight:400}h2{margin:0;font-siz
 </div>
 <button class="b p" style="align-self: flex-end" onClick="{{nb.voeg}}">Add</button>
 </div></sc-if></div>
+<div style="position: relative">
+<button class="ib" style="position: relative" aria-label="{{attLabel}}" title="Notices" aria-expanded="{{attOpen}}" onClick="{{toggleAtt}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><sc-if value="{{attShow}}" hint-placeholder-val="{{ true }}"><span class="bdg" aria-hidden="true" style="position: absolute; top: 4px; right: 2px">{{attN}}</span></sc-if></button>
+<sc-if value="{{attOpen}}" hint-placeholder-val="{{ false }}"><div class="pop" style="top: 44px; right: 0; left: auto; width: 360px; max-height: 560px; overflow: auto; padding: 4px">
+<sc-for list="{{bel}}" as="g" hint-placeholder-count="2"><div style="padding: 10px 10px 0; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--tx3)">{{g.kop}}</div>
+<sc-for list="{{g.items}}" as="w" hint-placeholder-count="2"><div class="wb">
+<div><div style="font-weight: 500">{{w.title}}</div><div style="color: var(--tx2); font-size: 14px">{{w.text}}</div></div>
+<div style="display: flex; flex-wrap: wrap; gap: 6px"><sc-if value="{{w.hasFix}}" hint-placeholder-val="{{ true }}"><button class="b" onClick="{{w.fix}}">{{w.fixLabel}}</button></sc-if><sc-if value="{{w.hasLink}}" hint-placeholder-val="{{ false }}"><a class="b" href="WeekNieuw.dc.html" onClick="{{w.fix}}">{{w.fixLabel}}</a></sc-if><sc-if value="{{w.hasIgn}}" hint-placeholder-val="{{ true }}"><button class="b g" onClick="{{w.ign}}">Ignore</button></sc-if></div>
+</div></sc-for></sc-for>
+<sc-if value="{{attLeeg}}" hint-placeholder-val="{{ false }}"><div style="padding: 8px 12px; font-size: 14px; color: var(--tx2)">{{attLeegText}}</div></sc-if>
+</div></sc-if>
 </div>
 </div>
+</div>
+<div class="seg" role="group" aria-label="Filter by category" style="align-self: flex-start; max-width: 100%; overflow-x: auto; scrollbar-width: none"><sc-for list="{{cats}}" as="f" hint-placeholder-count="4"><button class="{{f.cls}}" onClick="{{f.go}}">{{f.label}}</button></sc-for></div>
 <sc-for list="{{groups}}" as="g" hint-placeholder-count="3">
 <div style="display: flex; flex-direction: column; gap: 6px; margin-top: 8px">
 <h2>{{g.cat}} <span style="font-weight: 400; color: var(--tx3)">{{g.n}}</span></h2>
@@ -497,6 +508,10 @@ v.nb = Object.assign({ open: !!nb, toggle: () => set({ nb: nb ? null : { naam: '
 naam: nbVal.naam, setNaam: (e) => set({ nb: Object.assign({}, nbVal, { naam: e.target.value }), nvFout: '' }), key: (e) => { if (e.key === 'Enter') voeg(); },
 cat: nbVal.cat, setCat: (e) => set({ nb: Object.assign({}, nbVal, { cat: e.target.value }) }), voeg: voeg },
 ookVan(nbVal.ook, nbVal.naam.trim(), function (l) { set({ nb: Object.assign({}, nbVal, { ook: l }), nv: '', nvFout: '' }); }, null));
+var BELWEKEN = /*BEL*/[{"n":0,"kop":"Coming up","items":[{"title":"Ascension Day, Thu 14 May","text":"Workout: MURPH","wk":20},{"title":"Whit Monday, Mon 25 May","text":"Closed","wk":22}]},{"n":20,"kop":"Week 20, this week","items":[{"title":"Push ups are on 3 days","text":"Monday, Thursday and Sunday. Your rule is at most 2.","wk":20},{"title":"Two long workouts on weekdays","text":"Monday and Thursday (MURPH). Your rule is one.","wk":20}]}]/*BEL*/; if (typeof BEL === 'undefined') var BEL = [];
+BELWEKEN.forEach(function (g) { BEL.push({ kop: g.kop || 'Week ' + g.n, items: g.items.map(function (w) { return { title: w.title, text: w.text, hasLink: true, fixLabel: 'Open week ' + w.wk, fix: () => set({ wk: w.wk }) }; }) }); });
+var nBel = BEL.reduce(function (m, g) { return m + g.items.length; }, 0);
+v.bel = BEL; v.attN = nBel > 9 ? '9+' : nBel; v.attShow = nBel > 0; v.attLeeg = !nBel; v.attLeegText = 'No notices from this week to the end of the year.'; v.attLabel = nBel ? 'Notices, ' + nBel : 'Notices, none'; v.attOpen = menu === 'att'; v.toggleAtt = toggle('att');
 return v;
 }
 }

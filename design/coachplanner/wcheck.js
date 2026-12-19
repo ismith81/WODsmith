@@ -34,10 +34,13 @@ for (const k of names(/\{\{\s*x\.\w+\s*\}\}/g)) assert.ok(k in v0.rijen[0].celle
 for (const k of names(/\{\{\s*h\.\w+\s*\}\}/g)) assert.ok(k in v0.rijen[0].cellen[0].heeft[0], 'lesson head hole ' + k);
 for (const k of names(/\{\{\s*w\.\w+\s*\}\}/g)) assert.ok(k in v0.warns[0] || k in v0.bel[0].items[0], 'warn hole ' + k);
 // The bell collects the weeks from now on: week 20 with its own fixes, week 21 opens that week, and an ignore there reaches week 21 only.
-assert.deepStrictEqual([v0.bel.map((g) => g.kop + ': ' + g.items.length), v0.attN, v0.attLabel, v0.bel[0].items[0].fixLabel], [['Week 20, this week: 2'], 2, 'Notices, 2', 'Suggest ring rows on Sunday']);
-{ inst.state = { weken: { 21: { plan: { ma: '25–45' } } } }; const v2 = r(); assert.deepStrictEqual([v2.bel.map((g) => g.kop + ': ' + g.items.length), v2.attN, v2.bel[1].items[0].fixLabel], [['Week 20, this week: 2', 'Week 21: 2'], 4, 'Open week 21'], 'another week changed in this tab');
-  v2.bel[1].items[0].ign(); const v1 = r(); assert.deepStrictEqual([v1.wk, v1.attN, v1.warns.length], [20, 3, 2], 'ignored in week 21 from week 20');
-  v1.bel[1].items[0].fix(); assert.deepStrictEqual([r().wk, r().warns.length, r().bel[0].kop], [21, 1, 'Week 20, this week'], 'opens week 21, which keeps its ignore'); fresh(); }
+assert.deepStrictEqual([v0.bel.map((g) => g.kop + ': ' + g.items.length), v0.attN, v0.attLabel, v0.bel[1].items[0].fixLabel], [['Coming up: 2', 'Week 20, this week: 2'], 4, 'Notices, 4', 'Suggest ring rows on Sunday']);
+// Reminders: two weeks ahead of an event or a workout with a fixed day; this week's needs no Open week; an ignore holds.
+assert.deepStrictEqual(v0.bel[0].items.map((i) => [i.title, i.text, i.hasFix ? i.fixLabel : '']), [['Ascension Day, Thu 14 May', 'Workout: MURPH', ''], ['Whit Monday, Mon 25 May', 'Closed', 'Open week 22']]);
+{ inst.state = {}; r().bel[0].items[1].ign(); assert.deepStrictEqual([r().attN, r().bel[0].items.length], [3, 1], 'an ignored reminder goes'); fresh(); }
+{ inst.state = { weken: { 21: { plan: { ma: '25–45' } } } }; const v2 = r(); assert.deepStrictEqual([v2.bel.map((g) => g.kop + ': ' + g.items.length), v2.attN, v2.bel[2].items[0].fixLabel], [['Coming up: 2', 'Week 20, this week: 2', 'Week 21: 2'], 6, 'Open week 21'], 'another week changed in this tab');
+  v2.bel[2].items[0].ign(); const v1 = r(); assert.deepStrictEqual([v1.wk, v1.attN, v1.warns.length], [20, 5, 2], 'ignored in week 21 from week 20');
+  v1.bel[2].items[0].fix(); assert.deepStrictEqual([r().wk, r().warns.length, r().bel[1].kop], [21, 1, 'Week 20, this week'], 'opens week 21, which keeps its ignore'); fresh(); }
 
 assert.deepStrictEqual(v0.days.map((d) => d.parts.map(state).join('+')), ['vast', 'voorstel', 'vast', 'vast', 'vast+voorstel', 'leeg', 'vast'], 'start states');
 assert.strictEqual(v0.warns.length, 2, 'two warnings at start');
@@ -455,16 +458,23 @@ console.log('week checks passed');
   {
   // Setup headers: a count beside the title of a list, one filled New button on the right; the running cycle in Rotation is plain text.
   const E = new (load('OpzetNieuw.dc.html').C)(), V = () => E.renderVals(), ob = load('OpzetNieuw.dc.html').body, val = (x) => ({ target: { value: x } });
-  assert.deepStrictEqual([V().typSub, V().blokSub, V().evSub], ['20 classes', '5 cycles', '8 events']);
+  assert.deepStrictEqual([V().typSub, V().blokSub, V().evSub], ['20 classes', '5 cycles', '12 events']);
   assert.ok(['New class', 'New cycle', 'New event'].every((t) => new RegExp('class="b p"[^>]*>[^<]*<svg[\\s\\S]{0,400}?' + t).test(ob)), 'every New button is filled');
   assert.ok(!ob.includes('{{naarBlok}}') && ob.includes('They signal, they never block'), 'Rotation shows the running cycle as text, Rules explains itself');
-  // Events: edit and delete per row; a workout with a yearly date comes from Workouts and is read-only here.
-  assert.deepStrictEqual(V().vanWods.map((y) => y.wanneer + ' ' + y.wat), ['1 September Woodline 9 jaarswod', '22 September Jeroen BDay wod', '5 December Pietenwod', '24 December Kerst WOD']);
-  assert.deepStrictEqual(V().events.map((x) => x.naam), ['Ascension Day', 'Open, three Fridays', 'Public holidays', 'Week 30 to 33']);
-  V().events[0].pick(); V().events[0].setWat(val('Murph light')); assert.deepStrictEqual([V().events[0].open, V().events[0].watT], [true, 'Murph light']);
-  V().events[2].weg(); assert.deepStrictEqual([V().undoText, V().events.length], ['Public holidays deleted', 3]); V().undo(); assert.strictEqual(V().events.length, 4);
-  V().nieuwEvent(); assert.deepStrictEqual([V().events.length, V().events[4].open], [5, true]); V().events[4].sluit(); assert.strictEqual(V().events.length, 4, 'a new event without a day is dropped');
-  V().nieuwEvent(); V().events[4].setWanneer(val('1 May')); V().events[4].setSoort(val('Closed')); V().events[4].sluit(); assert.deepStrictEqual([V().events[4].naam, V().events[4].soort, V().evSub], ['1 May', 'Closed', '9 events']);
+  // The bell is the last icon top right on every screen, with the same notices.
+  for (const f of ['WeekNieuw', 'JaarNieuw', 'OpzetNieuw', 'WodsNieuw', 'BewegingenNieuw']) { const bd = load(f + '.dc.html').body; assert.ok(bd.includes('title="Notices"'), 'bell on ' + f); if (f === 'WeekNieuw' || f === 'JaarNieuw') assert.ok(bd.indexOf('aria-label="Export"') < bd.indexOf('title="Notices"'), 'export before the bell on ' + f); }
+  assert.ok((ob.match(/title="Notices"/g) || []).length === 5, 'every section header of the Setup board has the bell');
+  for (const f of ['OpzetNieuw', 'WodsNieuw', 'BewegingenNieuw']) { const P = new (load(f + '.dc.html').C)(); assert.deepStrictEqual([P.renderVals().attLabel, P.renderVals().bel.map((g) => g.kop)], ['Notices, 4', ['Coming up', 'Week 20, this week']], f); }
+  // Events: every year on a date or a holiday, sorted on this year's date; a workout with a fixed day comes from Workouts, read-only.
+  const naam = () => V().events.map((x) => x.naam), rij = (n) => V().events.find((x) => x.naam === n);
+  assert.deepStrictEqual(V().events.map((x) => x.naam + ' ' + x.datum + ' ' + x.soort), ['New Year’s Day Thu 1 Jan Closed', 'Easter Monday Mon 6 Apr Closed', 'King’s Day Mon 27 Apr Closed', 'Ascension Day Thu 14 May Workout', 'Whit Monday Mon 25 May Closed', '1 September Tue 1 Sep From Workouts', '22 September Tue 22 Sep From Workouts', '1 December Tue 1 Dec Note', '5 December Sat 5 Dec From Workouts', '24 December Thu 24 Dec From Workouts', 'Christmas Day Fri 25 Dec Closed', 'Boxing Day Sat 26 Dec Closed']);
+  assert.ok(rij('22 September').grijs && !rij('22 September').eigen && rij('Ascension Day').eigen, 'From Workouts is read-only');
+  rij('Ascension Day').pick(); rij('Ascension Day').setWat(val('The Suus')); assert.deepStrictEqual([rij('Ascension Day').open, rij('Ascension Day').watT], [true, 'The Suus']);
+  rij('Ascension Day').setVorm(val('datum')); rij('1 January').setDag(val('5')); rij('5 January').setMaand(val('5')); assert.deepStrictEqual([rij('5 May').datum, naam().indexOf('5 May') < naam().indexOf('Whit Monday')], ['Tue 5 May', true], 'a date sorts in');
+  rij('5 May').setVorm(val('feest')); rij('New Year’s Day').sluit();
+  rij('Boxing Day').weg(); assert.deepStrictEqual([V().undoText, V().evSub], ['Boxing Day deleted', '11 events']); V().undo(); assert.strictEqual(V().evSub, '12 events');
+  V().nieuwEvent(); assert.strictEqual(V().evSub, '13 events'); V().events.find((x) => x.open).sluit(); assert.strictEqual(V().evSub, '12 events', 'a new event left unchanged is dropped');
+  V().nieuwEvent(); V().events.find((x) => x.open).setWat(val('Order new jump ropes')); V().events.find((x) => x.open).sluit(); assert.ok(naam().filter((n) => n === '1 January').length === 1 && V().evSub === '13 events', 'a changed new event stays');
 }
 console.log('opzet checks passed');
 }
@@ -472,6 +482,7 @@ console.log('opzet checks passed');
   const o = new (load('WodsNieuw.dc.html').C)(); const R = () => o.renderVals(), wb = load('WodsNieuw.dc.html').body, val = (x) => ({ target: { value: x } });
   const naamVan = () => R().items.map((x) => x.naam), kies = (n) => R().items.find((x) => x.naam === n).pick();
   // A workout is a name, a text and free tags; the tags filter the list, a search finds a name.
+  assert.deepStrictEqual(naamVan(), ['JADE', 'Jeroen BDay wod', 'Kerst WOD', 'Leaping fran', 'MURPH', 'Optimus Prime', 'Pietenwod', 'The Nova', 'The Suus', 'Woodline 9 jaarswod'], 'A to Z by name');
   assert.deepStrictEqual(R().filters.map((f) => f.label), ['All', 'Hero 4', 'Benchmark 2', 'Chipper 2', 'Holiday 2', 'Anniversary 1', 'Birthday 1'], 'one line: the most used tags first');
   assert.deepStrictEqual([R().hasMeer, R().meer.map((t) => t.label)], [true, ['Anniversary', 'Benchmark', 'Birthday', 'Chipper', 'Hero', 'Holiday', 'Partner', 'Team']], 'every tag behind More tags');
   R().toggleMeer(); R().meer.find((t) => t.label === 'Team').go(); assert.deepStrictEqual([R().meerOpen, R().filters.slice(-1)[0].label, R().filters.slice(-1)[0].on, R().items.map((x) => x.naam)], [false, 'Team 1', true, ['Woodline 9 jaarswod']], 'a tag from the menu joins the line'); R().filters[0].go();
@@ -488,8 +499,8 @@ console.log('opzet checks passed');
   // New workout: a name is needed; the open tag filter becomes its first tag.
   R().filters.find((f) => f.label === 'Birthday 1').go(); R().nieuw(); assert.deepStrictEqual([R().editing, R().cur.naam, R().cur.tags.map((t) => t.t)], [true, '', ['Birthday']]);
   R().klaar(); assert.ok(R().naamFout && R().editing, 'a workout needs a name'); R().setNaam(val('Ilse BDay wod')); R().flipJaar(); R().klaar();
-  assert.deepStrictEqual([R().undoText, naamVan(), R().filters[3].label], ['Ilse BDay wod added', ['Jeroen BDay wod', 'Ilse BDay wod'], 'Birthday 2']);
-  R().nieuw(); assert.strictEqual(naamVan().length, 3); R().items[0].pick(); assert.deepStrictEqual(naamVan(), ['Jeroen BDay wod', 'Ilse BDay wod'], 'a new workout without a name is dropped when left');
+  assert.deepStrictEqual([R().undoText, naamVan(), R().filters[3].label], ['Ilse BDay wod added', ['Ilse BDay wod', 'Jeroen BDay wod'], 'Birthday 2']);
+  R().nieuw(); assert.strictEqual(naamVan().length, 3); R().items[0].pick(); assert.deepStrictEqual(naamVan(), ['Ilse BDay wod', 'Jeroen BDay wod'], 'a new workout without a name is dropped when left');
   R().nieuw(); R().setNaam(val('Sam BDay wod')); R().items[0].pick(); assert.ok(naamVan().includes('Sam BDay wod') && R().viewing, 'one with a name stays without Done');
   kies('Ilse BDay wod');
   R().startEdit(); R().del(); assert.deepStrictEqual([R().undoText, naamVan()], ['Ilse BDay wod deleted', ['Jeroen BDay wod', 'Sam BDay wod']]); R().undo(); assert.ok(naamVan().includes('Ilse BDay wod'));
@@ -535,8 +546,8 @@ console.log('opzet checks passed');
   assert.strictEqual(W(24).blok, ''); assert.deepStrictEqual([W(52).blok, W(52).blokLine.endsWith('2 weeks later than planned')], ['retest', true]); assert.strictEqual(R().over, false);
   o.state = { skip: [20, 21, 25, 30] };
   assert.strictEqual(R().over, true); assert.ok(R().overText.startsWith('Pull-up cycle now runs to week 2 of 2027'));
-  assert.deepStrictEqual([R().cycChip, R().attN, R().attOpen, R().bel.map((g) => g.kop)], ['5 cycles in 2026', 3, false, ['The year', 'Week 20, this week']]); R().toggleAtt(); assert.deepStrictEqual([R().attOpen, R().attLabel, R().attLeeg], [true, 'Notices, 3', false], 'the notices open from the bell');
-  R().bel[1].items[0].fix(); assert.deepStrictEqual([R().bel[1].items[0].fixLabel, o.state.wk], ['Open week 20', 20], 'Open week 20 tells the week which week to open'); assert.ok(load('JaarNieuw.dc.html').body.includes('aria-label="{{attLabel}}" title="Notices"'), 'the bell is in the header');
+  assert.deepStrictEqual([R().cycChip, R().attN, R().attOpen, R().bel.map((g) => g.kop)], ['5 cycles in 2026', 5, false, ['The year', 'Coming up', 'Week 20, this week']]); R().toggleAtt(); assert.deepStrictEqual([R().attOpen, R().attLabel, R().attLeeg], [true, 'Notices, 5', false], 'the notices open from the bell');
+  R().bel[1].items[1].fix(); assert.deepStrictEqual([R().bel[1].items[1].fixLabel, o.state.wk], ['Open week 22', 22], 'Open week 20 tells the week which week to open'); assert.ok(load('JaarNieuw.dc.html').body.includes('aria-label="{{attLabel}}" title="Notices"'), 'the bell is in the header');
   {
   // A cycle with two classes a week takes the first two with room, never INT. The class the coach picked himself in week 20 wins.
   const B = new Function(fs.readFileSync(__dirname + '/plan-logic.js', 'utf8') + fs.readFileSync(__dirname + '/blok-logic.js', 'utf8') + ';return { BL, blokDagen, tplOf, typeVan, metKracht, DG };')(), pu = B.BL.find((x) => x.n === 'Pull-up cycle');

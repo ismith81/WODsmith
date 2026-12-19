@@ -77,6 +77,7 @@ h1{margin:0;font-size:22px;line-height:28px;font-weight:400}h2{margin:0;font-siz
 <div style="margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
 <sc-if value="{{pubKan}}" hint-placeholder-val="{{ true }}"><button class="b p" onClick="{{publiceer}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/></svg>{{pubKnop}}</button></sc-if>
 <div class="seg" role="group" aria-label="Version"><button class="{{segPlan}}" style="padding: 0 16px" aria-pressed="{{toonPlan}}" onClick="{{naarPlan}}">Planned</button><button class="{{segPub}}" style="padding: 0 16px" aria-pressed="{{toonPub}}" onClick="{{naarPub}}">Published</button></div>
+<button class="ib" aria-label="Export" title="Export" onClick="{{openExp}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg></button>
 <div style="position: relative">
 <button class="ib" style="position: relative" aria-label="{{attLabel}}" title="Notices" aria-expanded="{{attOpen}}" onClick="{{toggleAtt}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><sc-if value="{{attShow}}" hint-placeholder-val="{{ true }}"><span class="bdg" aria-hidden="true" style="position: absolute; top: 4px; right: 2px">{{attN}}</span></sc-if></button>
 <sc-if value="{{attOpen}}" hint-placeholder-val="{{ false }}"><div class="pop" style="top: 44px; right: 0; left: auto; width: 360px; max-height: 560px; overflow: auto; padding: 4px">
@@ -88,7 +89,6 @@ h1{margin:0;font-size:22px;line-height:28px;font-weight:400}h2{margin:0;font-siz
 <sc-if value="{{attLeeg}}" hint-placeholder-val="{{ false }}"><div style="padding: 8px 12px; font-size: 14px; color: var(--tx2)">{{attLeegText}}</div></sc-if>
 </div></sc-if>
 </div>
-<button class="ib" aria-label="Export" title="Export" onClick="{{openExp}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg></button>
 </div>
 </div>
 <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 14px; line-height: 20px; color: var(--tx2)">
@@ -359,10 +359,10 @@ var L = layout(skip, force), occ = L.occ;
 var endOf = function (lay, x) { return lay.blocks.filter(function (b) { return b.x === x; })[0].nz; };
 var late = L.blocks.filter(function (b) { return b.nz > 53; });
 v.over = late.length > 0; v.overText = late.map(function (b) { return b.x.n + ' now runs to week ' + wkNr(b.nz); }).join(', ') + ', after the end of the year. Put a skipped week back or shorten a cycle in Setup.';
-// shortcut: the notices of the sample weeks, filled in by week.js when the design is built; the planner computes them from its stored plan, as the week does.
-var BELWEKEN = /*BEL*/[{"n":20,"items":[{"title":"Push ups are on 3 days","text":"Monday, Thursday and Sunday. Your rule is at most 2."},{"title":"Two long workouts on weekdays","text":"Monday and Thursday (MURPH). Your rule is one."}]}]/*BEL*/, BEL = [];
+var BEL = [];
 if (v.over) BEL.push({ kop: 'The year', items: [{ title: 'A cycle runs past the end of the year', text: v.overText }] });
-BELWEKEN.forEach(function (g) { BEL.push({ kop: 'Week ' + g.n + (g.n === NU ? ', this week' : ''), items: g.items.map(function (w) { return { title: w.title, text: w.text, hasLink: true, fixLabel: 'Open week ' + g.n, fix: () => set({ wk: g.n }) }; }) }); });
+var BELWEKEN = /*BEL*/[{"n":0,"kop":"Coming up","items":[{"title":"Ascension Day, Thu 14 May","text":"Workout: MURPH","wk":20},{"title":"Whit Monday, Mon 25 May","text":"Closed","wk":22}]},{"n":20,"kop":"Week 20, this week","items":[{"title":"Push ups are on 3 days","text":"Monday, Thursday and Sunday. Your rule is at most 2.","wk":20},{"title":"Two long workouts on weekdays","text":"Monday and Thursday (MURPH). Your rule is one.","wk":20}]}]/*BEL*/; if (typeof BEL === 'undefined') var BEL = [];
+BELWEKEN.forEach(function (g) { BEL.push({ kop: g.kop || 'Week ' + g.n, items: g.items.map(function (w) { return { title: w.title, text: w.text, hasLink: true, fixLabel: 'Open week ' + w.wk, fix: () => set({ wk: w.wk }) }; }) }); });
 var nBel = BEL.reduce(function (m, g) { return m + g.items.length; }, 0);
 v.bel = BEL; v.attN = nBel > 9 ? '9+' : nBel; v.attShow = nBel > 0; v.attLeeg = !nBel; v.attLeegText = 'No notices from this week to the end of the year.'; v.attLabel = nBel ? 'Notices, ' + nBel : 'Notices, none'; v.attOpen = menu === 'att'; v.toggleAtt = toggle('att'); v.cycChip = L.blocks.length + ' cycles in 2026';
 var hov = s.hov == null ? null : s.hov;

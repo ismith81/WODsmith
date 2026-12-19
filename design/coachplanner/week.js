@@ -205,15 +205,17 @@ ${rijen}
 <sc-if value="{{noteShow}}" hint-placeholder-val="{{ false }}"><div class="note" role="status">{{noteText}}<button class="ib" style="width: 28px; height: 28px" aria-label="Close message" onClick="{{closeNote}}">${I('x', 14)}</button></div></sc-if>
 ${dialogs}`;
 
-page('WeekNieuw', 'Schedule, week view', 1040, DLGCSS + css, body, ['plan-logic', 'moves-logic', 'blok-logic', 'week-data', 'teken', 'week-logic', 'week-acties', 'bel-logic', 'export-logic'].map((f) => fs.readFileSync(path.join(__dirname, f + '.js'), 'utf8')).join('\n'));
-// The year does not hold the weeks' state, so it gets the notices of the sample weeks from the built week page.
+page('WeekNieuw', 'Schedule, week view', 1040, DLGCSS + css, body, ['plan-logic', 'moves-logic', 'blok-logic', 'week-data', 'teken', 'week-logic', 'week-acties', 'workouts-data', 'events-data', 'bel-logic', 'export-logic'].map((f) => fs.readFileSync(path.join(__dirname, f + '.js'), 'utf8')).join('\n'));
+// Year and Setup do not hold the weeks' state, so they get the notices of the sample weeks from the built week page.
 {
   const DCLogic = class { constructor() { this.state = {}; this.props = {}; } setState(p) { this.state = Object.assign({}, this.state, p); } };
   const src = fs.readFileSync(path.join(__dirname, 'project', 'WeekNieuw.dc.html'), 'utf8');
   const C = new Function('DCLogic', 'window', src.slice(src.indexOf('class Component'), src.lastIndexOf('</script>')) + ';return Component;')(DCLogic, undefined);
-  const bel = new C().renderVals().bel.map((g) => ({ n: g.n, items: g.items.map((w) => ({ title: w.title, text: w.text })) }));
-  const jf = path.join(__dirname, 'project', 'JaarNieuw.dc.html'), jaar = fs.readFileSync(jf, 'utf8');
-  if (jaar.split('/*BEL*/').length !== 3) throw new Error('JaarNieuw.dc.html has no notices slot; run build.js first');
-  fs.writeFileSync(jf, jaar.replace(/\/\*BEL\*\/[\s\S]*?\/\*BEL\*\//, '/*BEL*/' + JSON.stringify(bel).replace(/</g, '\\u003c') + '/*BEL*/'));
+  const bel = new C().renderVals().bel.map((g) => ({ n: g.n, kop: g.kop, items: g.items.map((w) => ({ title: w.title, text: w.text, wk: w.wk || g.n })) }));
+  for (const naam of ['JaarNieuw', 'OpzetNieuw', 'WodsNieuw', 'BewegingenNieuw']) {
+    const jf = path.join(__dirname, 'project', naam + '.dc.html'), pg = fs.readFileSync(jf, 'utf8');
+    if (pg.split('/*BEL*/').length !== 3) throw new Error(naam + '.dc.html has no notices slot; run build.js first');
+    fs.writeFileSync(jf, pg.replace(/\/\*BEL\*\/[\s\S]*?\/\*BEL\*\//, '/*BEL*/' + JSON.stringify(bel).replace(/</g, '\\u003c') + '/*BEL*/'));
+  }
 }
 console.log('week built');
