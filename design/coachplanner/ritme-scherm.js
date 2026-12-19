@@ -18,9 +18,6 @@ return { typen: typen.map(function (x) { return m[x.naam] ? Object.assign({}, x,
 var bestaat = function (n, zelf) { n = n.toLowerCase(); return typen.map(function (x) { return x.naam; }).filter(function (x) { return x !== zelf; }).concat(GEEN).some(function (x) { return x.toLowerCase() === n; }); };
 var enter = (e) => { if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); e.target.blur(); } };
 var focus1 = (el) => { if (el && !el.getAttribute('data-open')) { el.setAttribute('data-open', '1'); el.focus(); } };
-// Something new opens its sheet with the name selected; left unchanged, it is dropped again.
-var focusSel = (el) => { if (el && !el.getAttribute('data-open')) { el.setAttribute('data-open', '1'); el.focus(); if (el.select) el.select(); } };
-var markeer = (el) => { if (el) el.setAttribute('data-open', '1'); };
 var nieuweKlas = function (n) { return { naam: n, tijd: '', cat: '', kl: 'wk', uit: '', telt: true, nieuw: true, vers: n }; };
 var vrijNaam = function (basis, dub) { var n = basis, i = 1; while (dub(n)) n = basis + ' ' + (++i); return n; };
 
