@@ -108,8 +108,10 @@ drop policy if exists "Head coach changes setup" on public.setup;
 create policy "Head coach changes setup" on public.setup
   for update to authenticated using (public.is_head_coach()) with check (public.is_head_coach());
 
--- Explicit grants, so access does not depend on the project's default privileges.
--- week_versions gets no update or delete: published versions are append-only.
+-- Supabase opens every new table and function to anon and authenticated, so take all rights away first
+-- and grant back only what the app uses. week_versions gets no update or delete: published versions are append-only.
+revoke all on public.profiles, public.periods, public.weeks, public.week_versions, public.setup from anon, authenticated;
+revoke all on function public.is_head_coach(), public.has_profile(), public.publish_week(date, jsonb) from public, anon, authenticated;
 grant select on public.profiles to authenticated;
 grant select, insert, update, delete on public.periods to authenticated;
 grant select, insert, update, delete on public.weeks to authenticated;

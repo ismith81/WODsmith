@@ -25,6 +25,9 @@ before(async () => {
     create role anon;
     create role authenticated;
     grant usage on schema auth to anon, authenticated;
+    -- As on Supabase: every new table and function in public is open to both roles until the schema takes rights away.
+    alter default privileges in schema public grant all on tables to anon, authenticated;
+    alter default privileges in schema public grant all on functions to anon, authenticated;
   `);
   const schema = await readFile(new URL('../supabase/schema.sql', import.meta.url), 'utf8');
   await db.exec(schema);
