@@ -1,4 +1,4 @@
-import { addDays, addWeeks, isoWeek, mondayOf, sundayOf } from './weeks.js';
+import { addDays, addWeeks, isDay, isoWeek, longDay, mondayOf, sundayOf } from './weeks.js';
 
 export const snapPeriod = (period) => ({ ...period, starts_on: mondayOf(period.starts_on), ends_on: sundayOf(period.ends_on) });
 
@@ -23,6 +23,41 @@ export function checkPeriod(periods, candidate, filledWeeks) {
   const weeks = filledWeeks.filter((m) => m < period.starts_on || m > period.ends_on);
   if (weeks.length) return { ok: false, reason: 'orphans', weeks };
   return { ok: true, period };
+}
+
+const filledWeeksOf = (period, filledWeeks) => filledWeeks.filter((m) => period.starts_on <= m && m <= period.ends_on);
+const plannedWeeks = (n) => `${n} planned or published week${n === 1 ? '' : 's'}`;
+
+export function keepReason(period, filledWeeks) {
+  const n = filledWeeksOf(period, filledWeeks).length;
+  return n ? `This period holds ${plannedWeeks(n)}, so it cannot be deleted.` : null;
+}
+
+export function checkDraft(periods, draft, filledWeeks) {
+  const name = draft.name.trim();
+  if (!name) return { ok: false, field: 'name', message: 'Give the period a name.' };
+  if (!isDay(draft.starts_on)) return { ok: false, field: 'starts_on', message: 'Pick the first day of the period.' };
+  if (!isDay(draft.ends_on)) return { ok: false, field: 'ends_on', message: 'Pick the last day of the period.' };
+  // Only weeks the period holds now can fall out of it; a new period holds none yet.
+  const saved = periods.find((p) => p.id === draft.id);
+  const result = checkPeriod(periods, { ...draft, name }, saved ? filledWeeksOf(saved, filledWeeks) : []);
+  if (result.ok) return result;
+  if (result.reason === 'order') return { ok: false, field: 'ends_on', message: 'The end is before the start.' };
+  const starts_on = mondayOf(draft.starts_on);
+  if (result.reason === 'overlap') {
+    const other = result.with;
+    return {
+      ok: false,
+      field: other.starts_on <= starts_on ? 'starts_on' : 'ends_on',
+      message: `That overlaps ${other.name}, ${longDay(other.starts_on)} to ${longDay(other.ends_on)}. Periods never overlap, so every week belongs to one period.`,
+    };
+  }
+  const [first] = result.weeks;
+  return {
+    ok: false,
+    field: first < starts_on ? 'starts_on' : 'ends_on',
+    message: `${plannedWeeks(result.weeks.length)} would fall outside this period, the first in the week of ${longDay(first)}. Keep them inside.`,
+  };
 }
 
 const isoYearStart = (year) => mondayOf(`${year}-01-04`);

@@ -1,37 +1,26 @@
 import { useEffect, useState } from 'react';
 import { supabase } from './lib/supabase.js';
-import { mondayOf } from './lib/weeks.js';
-import { weeksOf } from './lib/periods.js';
-
-const dateFormat = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
-const longDay = (day) => dateFormat.format(new Date(`${day}T00:00:00Z`)).replace(',', '');
-
-function localToday() {
-  const now = new Date();
-  return new Date(now - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
-}
-
-function status(period, today) {
-  if (today < period.starts_on) return 'Upcoming';
-  if (today > period.ends_on) return 'Done';
-  const weeks = weeksOf(period);
-  return `Now, week ${weeks.indexOf(mondayOf(today)) + 1} of ${weeks.length}`;
-}
+import Icon from './Icon.jsx';
+import Periods from './Periods.jsx';
 
 async function load(userId) {
   const profile = await supabase.from('profiles').select('role').eq('user_id', userId).maybeSingle();
   if (profile.error) return { kind: 'failed', message: profile.error.message };
   if (!profile.data) return { kind: 'noAccess' };
-  const periods = await supabase.from('periods').select('id, name, starts_on, ends_on').order('starts_on');
-  if (periods.error) return { kind: 'failed', message: periods.error.message };
-  return { kind: 'ready', periods: periods.data };
+  const { role } = profile.data;
+  // The filled weeks guard period changes, which only the head coach makes; a coach never reads the plan.
+  const none = { data: [] };
+  const [periods, planned, published] = await Promise.all([
+    supabase.from('periods').select('id, name, starts_on, ends_on').order('starts_on'),
+    role === 'head_coach' ? supabase.from('weeks').select('monday') : none,
+    // Every published week has version 1, so this lists each week once.
+    role === 'head_coach' ? supabase.from('week_versions').select('monday').eq('nr', 1) : none,
+  ]);
+  const failed = [periods, planned, published].find((result) => result.error);
+  if (failed) return { kind: 'failed', message: failed.error.message };
+  const filledWeeks = [...new Set([...planned.data, ...published.data].map((week) => week.monday))];
+  return { kind: 'ready', role, periods: periods.data, filledWeeks };
 }
-
-const Icon = ({ children }) => (
-  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    {children}
-  </svg>
-);
 
 export default function App() {
   const [screen, setScreen] = useState(supabase ? { kind: 'loading' } : { kind: 'unconfigured' });
@@ -60,6 +49,11 @@ export default function App() {
     };
   }, [userId]);
 
+  const reload = () =>
+    load(userId)
+      .catch((error) => ({ kind: 'failed', message: error.message }))
+      .then(setScreen);
+
   async function sendLink(event) {
     event.preventDefault();
     const { error } = await supabase.auth.signInWithOtp({
@@ -81,7 +75,6 @@ export default function App() {
   );
 
   if (screen.kind === 'ready') {
-    const today = localToday();
     return (
       <div className="app lt">
         <nav className="rail" aria-label="Main menu">
@@ -108,40 +101,7 @@ export default function App() {
             Setup
           </a>
         </nav>
-        <main className="pg" style={{ padding: '16px 24px', display: 'flex', flexDirection: 'column', gap: 16 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <h1>Periods</h1>
-            <span className="msg" style={{ flex: '1 1 auto' }}>{screen.periods.length}</span>
-            {signOutButton}
-          </div>
-          <table className="t">
-            <thead>
-              <tr>
-                <th scope="col">Period</th>
-                <th scope="col">From</th>
-                <th scope="col">To</th>
-                <th scope="col">Weeks</th>
-                <th scope="col">Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              {screen.periods.length === 0 && (
-                <tr>
-                  <td colSpan="5">No periods yet.</td>
-                </tr>
-              )}
-              {screen.periods.map((period) => (
-                <tr key={period.id}>
-                  <th scope="row">{period.name}</th>
-                  <td>{longDay(period.starts_on)}</td>
-                  <td>{longDay(period.ends_on)}</td>
-                  <td>{weeksOf(period).length}</td>
-                  <td>{status(period, today)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </main>
+        <Periods role={screen.role} periods={screen.periods} filledWeeks={screen.filledWeeks} onChanged={reload} signOut={signOutButton} />
       </div>
     );
   }

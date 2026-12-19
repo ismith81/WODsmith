@@ -7,6 +7,12 @@ export function addDays(day, n) {
   return d.toISOString().slice(0, 10);
 }
 
+// A date input gives '' or a valid date; this also rejects years past 9999, which Date cannot parse.
+export const isDay = (value) => /^\d{4}-\d{2}-\d{2}$/.test(value);
+
+const dayFormat = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+export const longDay = (day) => dayFormat.format(parse(day)).replace(',', '');
+
 export const addWeeks = (day, n) => addDays(day, 7 * n);
 export const mondayOf = (day) => addDays(day, 1 - isoDay(day));
 export const sundayOf = (day) => addDays(day, 7 - isoDay(day));

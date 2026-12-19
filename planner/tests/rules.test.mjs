@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { addDays, addWeeks, isoWeek, mondayOf, sundayOf } from '../src/lib/weeks.js';
-import { checkPeriod, nextPeriod, periodOf, rotationWeek, snapPeriod, weeksOf } from '../src/lib/periods.js';
+import { addDays, addWeeks, isDay, isoWeek, longDay, mondayOf, sundayOf } from '../src/lib/weeks.js';
+import { checkDraft, checkPeriod, keepReason, nextPeriod, periodOf, rotationWeek, snapPeriod, weeksOf } from '../src/lib/periods.js';
 import { publishStatus, sameContent, weeksToPublish } from '../src/lib/publish.js';
 
 const y2026 = { id: 'a', name: '2026', starts_on: '2025-12-29', ends_on: '2027-01-03' };
@@ -90,6 +90,62 @@ test('checkPeriod rejects a range that leaves filled weeks outside', () => {
     reason: 'orphans',
     weeks: ['2027-06-28', '2027-12-27'],
   });
+});
+
+test('longDay and isDay', () => {
+  assert.equal(longDay('2027-06-28'), 'Mon 28 Jun 2027');
+  assert.equal(isDay('2027-06-28'), true);
+  assert.equal(isDay(''), false);
+  assert.equal(isDay('20270-06-28'), false);
+});
+
+test('checkDraft trims the name and snaps the dates of a new period', () => {
+  assert.deepEqual(checkDraft([y2026, y2027], { id: null, name: ' 2028 ', starts_on: '2028-01-05', ends_on: '2028-12-28' }, ['2026-03-02']), {
+    ok: true,
+    period: { id: null, name: '2028', starts_on: '2028-01-03', ends_on: '2028-12-31' },
+  });
+});
+
+test('checkDraft names the field to fix', () => {
+  const draft = { id: null, name: '2028', starts_on: '2028-01-03', ends_on: '2028-12-31' };
+  assert.deepEqual(checkDraft([], { ...draft, name: '  ' }, []), { ok: false, field: 'name', message: 'Give the period a name.' });
+  assert.deepEqual(checkDraft([], { ...draft, starts_on: '' }, []), { ok: false, field: 'starts_on', message: 'Pick the first day of the period.' });
+  assert.deepEqual(checkDraft([], { ...draft, ends_on: '' }, []), { ok: false, field: 'ends_on', message: 'Pick the last day of the period.' });
+  assert.deepEqual(checkDraft([], { ...draft, ends_on: '2027-12-26' }, []), { ok: false, field: 'ends_on', message: 'The end is before the start.' });
+});
+
+test('checkDraft puts an overlap at the date that runs into the other period', () => {
+  const overlap = 'That overlaps 2027, Mon 4 Jan 2027 to Sun 2 Jan 2028. Periods never overlap, so every week belongs to one period.';
+  assert.deepEqual(checkDraft([y2027], { id: null, name: 'x', starts_on: '2027-12-01', ends_on: '2028-06-25' }, []), {
+    ok: false,
+    field: 'starts_on',
+    message: overlap,
+  });
+  assert.deepEqual(checkDraft([y2027], { id: null, name: 'x', starts_on: '2026-06-01', ends_on: '2027-02-07' }, []), {
+    ok: false,
+    field: 'ends_on',
+    message: overlap,
+  });
+});
+
+test('checkDraft counts only the filled weeks the period holds now', () => {
+  const filled = ['2026-03-02', '2027-01-04', '2027-06-28', '2027-12-27'];
+  assert.deepEqual(checkDraft([y2026, y2027], { ...y2027, ends_on: '2027-06-27' }, filled), {
+    ok: false,
+    field: 'ends_on',
+    message: '2 planned or published weeks would fall outside this period, the first in the week of Mon 28 Jun 2027. Keep them inside.',
+  });
+  assert.deepEqual(checkDraft([y2026, y2027], { ...y2027, starts_on: '2027-01-11' }, filled), {
+    ok: false,
+    field: 'starts_on',
+    message: '1 planned or published week would fall outside this period, the first in the week of Mon 4 Jan 2027. Keep them inside.',
+  });
+});
+
+test('keepReason blocks deleting a period that holds filled weeks', () => {
+  assert.equal(keepReason(y2027, ['2026-03-02', '2027-01-04', '2028-01-03']), 'This period holds 1 planned or published week, so it cannot be deleted.');
+  assert.equal(keepReason(y2027, ['2027-01-04', '2027-12-27']), 'This period holds 2 planned or published weeks, so it cannot be deleted.');
+  assert.equal(keepReason(y2027, ['2026-03-02', '2028-01-03']), null);
 });
 
 test('nextPeriod continues after the latest period', () => {
