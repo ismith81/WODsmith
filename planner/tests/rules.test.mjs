@@ -1,0 +1,140 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { addDays, addWeeks, isoWeek, mondayOf, sundayOf } from '../src/lib/weeks.js';
+import { checkPeriod, nextPeriod, periodOf, rotationWeek, snapPeriod, weeksOf } from '../src/lib/periods.js';
+import { publishStatus, sameContent, weeksToPublish } from '../src/lib/publish.js';
+
+const y2026 = { id: 'a', name: '2026', starts_on: '2025-12-29', ends_on: '2027-01-03' };
+const y2027 = { id: 'b', name: '2027', starts_on: '2027-01-04', ends_on: '2028-01-02' };
+const season = { id: 'c', name: 'Year 2028', starts_on: '2028-01-03', ends_on: '2028-12-31' };
+const oneToN = (n) => Array.from({ length: n }, (_, i) => i + 1);
+
+test('day arithmetic stays on whole days across DST and leap days', () => {
+  assert.equal(mondayOf('2026-03-29'), '2026-03-23');
+  assert.equal(sundayOf('2026-03-23'), '2026-03-29');
+  assert.equal(mondayOf('2026-10-26'), '2026-10-26');
+  assert.equal(addDays('2028-02-28', 1), '2028-02-29');
+  assert.equal(addDays('2028-03-01', -1), '2028-02-29');
+  assert.equal(addWeeks('2026-12-28', 1), '2027-01-04');
+});
+
+test('ISO week numbers', () => {
+  assert.deepEqual(isoWeek('2025-12-29'), { year: 2026, week: 1 });
+  assert.deepEqual(isoWeek('2027-01-03'), { year: 2026, week: 53 });
+  assert.deepEqual(isoWeek('2027-01-04'), { year: 2027, week: 1 });
+  assert.deepEqual(isoWeek('2028-01-02'), { year: 2027, week: 52 });
+});
+
+test('2026 holds 53 weeks and 2027 holds 52', () => {
+  const weeks2026 = weeksOf(y2026);
+  assert.equal(weeks2026.length, 53);
+  assert.equal(weeks2026[0], '2025-12-29');
+  assert.equal(weeks2026[52], '2026-12-28');
+  assert.deepEqual(weeks2026.map((m) => isoWeek(m).week), oneToN(53));
+  assert.ok(weeks2026.every((m) => isoWeek(m).year === 2026));
+
+  const weeks2027 = weeksOf(y2027);
+  assert.equal(weeks2027.length, 52);
+  assert.equal(weeks2027[51], '2027-12-27');
+  assert.deepEqual(weeks2027.map((m) => isoWeek(m).week), oneToN(52));
+});
+
+test('a September to August season snaps to whole weeks and runs over New Year', () => {
+  const s = snapPeriod({ name: 'Season 27/28', starts_on: '2027-09-01', ends_on: '2028-08-31' });
+  assert.deepEqual(s, { name: 'Season 27/28', starts_on: '2027-08-30', ends_on: '2028-09-03' });
+
+  const weeks = weeksOf(s);
+  assert.equal(weeks.length, 53);
+  const i = weeks.indexOf('2027-12-20');
+  assert.deepEqual(weeks.slice(i, i + 4).map((m) => isoWeek(m).week), [51, 52, 1, 2]);
+  assert.deepEqual(weeks.slice(i, i + 4).map((m) => rotationWeek(s, m, 4)), [0, 1, 2, 3]);
+  assert.equal(rotationWeek(s, '2027-08-30', 4), 0);
+  assert.equal(rotationWeek(s, '2027-08-23', 4), -1);
+  assert.equal(rotationWeek(s, '2028-09-04', 4), -1);
+});
+
+test('periodOf finds the period that holds a day', () => {
+  assert.equal(periodOf([y2026, y2027], '2027-01-03'), y2026);
+  assert.equal(periodOf([y2026, y2027], '2027-01-04'), y2027);
+  assert.equal(periodOf([y2026, y2027], '2028-01-03'), null);
+});
+
+test('checkPeriod snaps and accepts an adjacent period', () => {
+  assert.deepEqual(checkPeriod([y2026], { name: '2027', starts_on: '2027-01-06', ends_on: '2027-12-29' }, []), {
+    ok: true,
+    period: { name: '2027', starts_on: '2027-01-04', ends_on: '2028-01-02' },
+  });
+});
+
+test('checkPeriod rejects an end before the start', () => {
+  assert.deepEqual(checkPeriod([], { name: 'x', starts_on: '2027-05-03', ends_on: '2027-05-02' }, []), {
+    ok: false,
+    reason: 'order',
+  });
+});
+
+test('checkPeriod rejects an overlap and ignores the period being changed', () => {
+  assert.deepEqual(checkPeriod([y2026, y2027], { name: 'x', starts_on: '2027-01-01', ends_on: '2027-03-01' }, []), {
+    ok: false,
+    reason: 'overlap',
+    with: y2026,
+  });
+  assert.equal(checkPeriod([y2026, y2027], { ...y2027, ends_on: '2028-02-01' }, []).ok, true);
+  assert.equal(checkPeriod([y2026, y2027, season], { ...y2027, ends_on: '2028-02-01' }, []).with, season);
+});
+
+test('checkPeriod rejects a range that leaves filled weeks outside', () => {
+  const shorter = { ...y2027, ends_on: '2027-06-27' };
+  assert.deepEqual(checkPeriod([y2026, y2027], shorter, ['2027-01-04', '2027-06-21', '2027-06-28', '2027-12-27']), {
+    ok: false,
+    reason: 'orphans',
+    weeks: ['2027-06-28', '2027-12-27'],
+  });
+});
+
+test('nextPeriod continues after the latest period', () => {
+  assert.deepEqual(nextPeriod([y2026], '2026-12-19'), { name: '2027', starts_on: '2027-01-04', ends_on: '2028-01-02' });
+  assert.deepEqual(nextPeriod([y2027, y2026], '2026-12-19'), { name: '2028', starts_on: '2028-01-03', ends_on: '2028-12-31' });
+  assert.deepEqual(nextPeriod([{ id: 'd', name: 'Season 27/28', starts_on: '2027-08-30', ends_on: '2028-09-03' }], '2026-12-19'), {
+    name: '',
+    starts_on: '2028-09-04',
+    ends_on: '2029-09-02',
+  });
+});
+
+test('nextPeriod with no periods covers the current ISO year, a 53-week year included', () => {
+  assert.deepEqual(nextPeriod([], '2026-12-19'), { name: '2026', starts_on: '2025-12-29', ends_on: '2027-01-03' });
+  assert.deepEqual(nextPeriod([], '2027-01-02'), { name: '2026', starts_on: '2025-12-29', ends_on: '2027-01-03' });
+});
+
+test('sameContent ignores key order but not array order', () => {
+  assert.equal(sameContent({ a: 1, b: { c: [1, 2], d: null } }, { b: { d: null, c: [1, 2] }, a: 1 }), true);
+  assert.equal(sameContent({ a: [1, 2] }, { a: [2, 1] }), false);
+  assert.equal(sameContent({ a: 1 }, { a: 1, b: undefined }), false);
+  assert.equal(sameContent({ a: '1' }, { a: 1 }), false);
+  assert.equal(sameContent([], {}), false);
+  assert.equal(sameContent({}, null), false);
+});
+
+test('publishStatus', () => {
+  assert.equal(publishStatus({ a: 1 }, null), 'unpublished');
+  assert.equal(publishStatus({ a: 1, b: 2 }, { nr: 3, content: { b: 2, a: 1 } }), 'published');
+  assert.equal(publishStatus({ a: 1 }, { nr: 3, content: { a: 2 } }), 'changed');
+});
+
+test('weeksToPublish skips unchanged and empty weeks', () => {
+  const plans = {
+    '2027-01-18': { mon: 'Fran' },
+    '2027-01-04': { mon: 'Grace', tue: 'Helen' },
+    '2027-01-11': { mon: 'Cindy' },
+    '2027-01-25': {},
+    '2027-02-01': null,
+  };
+  const latest = {
+    '2027-01-04': { nr: 2, content: { tue: 'Helen', mon: 'Grace' } },
+    '2027-01-11': { nr: 1, content: { mon: 'Murph' } },
+  };
+  assert.deepEqual(weeksToPublish(plans, latest), ['2027-01-11', '2027-01-18']);
+  const after = { ...latest, '2027-01-11': { nr: 2, content: plans['2027-01-11'] }, '2027-01-18': { nr: 1, content: plans['2027-01-18'] } };
+  assert.deepEqual(weeksToPublish(plans, after), []);
+});

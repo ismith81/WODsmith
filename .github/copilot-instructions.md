@@ -19,4 +19,12 @@ WODsmith is a mobile-first CrossFit workout generator: one static `index.html` w
 - The engine takes an injected `rng`; never use `Math.random` inside it.
 - Never show internal numbers (seconds per movement, scores, weights) in the UI.
 - Update `PROGRAMMING.md` when a programming rule or number changes.
-- Keep the MVP scope: no accounts, logging, timers, persistence, weight recommendations or AI integrations without approval.
+- Keep the generator's scope: no accounts, logging, timers, persistence, weight recommendations or AI integrations in `index.html` without approval.
+
+## Planner
+
+`planner/` is the coach planner, a separate Vite and React app with Supabase for sign-in and storage, deployed to Vercel. The owner approved accounts, persistence and AI integrations there on 19 December 2026, and only there.
+
+- `npm test` in `planner/` runs the rules and checks `supabase/schema.sql` against an in-process Postgres.
+- A week is addressed by the date of its Monday. Periods hold whole weeks and never overlap.
+- A coach must never read the plan, only published versions; row level security enforces it. Published versions are append-only.

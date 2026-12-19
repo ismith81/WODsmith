@@ -2,7 +2,7 @@
 
 This file guides coding agents (Codex, Claude Code, Copilot, Cursor and others) working in this repository. `CLAUDE.md` imports it, so edit this file only.
 
-WODsmith is a mobile-first CrossFit workout generator. It is a single static `index.html` with no build step, no dependencies and no backend, and it deploys to GitHub Pages as is.
+WODsmith is a mobile-first CrossFit workout generator. It is a single static `index.html` with no build step, no dependencies and no backend, and it deploys to GitHub Pages as is. The repo also holds the coach planner, a separate app in `planner/`; see Planner below.
 
 ## Commands
 
@@ -25,8 +25,20 @@ Rules for changing the engine:
 - Never surface internal numbers in the UI: seconds per movement, scores, weights or disclaimers. The test asserts this on the `describe()` output.
 - [PROGRAMMING.md](PROGRAMMING.md) separates established CrossFit principles from the engine's own assumptions (pace, fatigue scores, caps, rounding). Update it when you change a rule or a number.
 
+## Planner
+
+`planner/` is the coach planner, a separate app: Vite and React, with Supabase for sign-in and storage, deployed to Vercel with `planner/` as root directory. It has its own `package.json` and never touches `index.html`. `design/coachplanner/` holds the design the app follows. [planner/README.md](planner/README.md) has the one-time setup.
+
+- `npm test` in `planner/` runs the rules for weeks, periods and publishing, and runs `supabase/schema.sql` against an in-process Postgres to check the constraints and the access rules.
+- `npm run dev` and `npm run build` in `planner/` run and build the app.
+- A week is addressed by the date of its Monday, as a `YYYY-MM-DD` string. Periods hold whole weeks and never overlap.
+- A coach must never read the plan, only published versions. Row level security in `supabase/schema.sql` enforces that; change an access rule only together with its test.
+- Published versions are append-only.
+
 ## Scope
 
-The MVP is the generator only. Do not add accounts, logging, history, timers, benchmark libraries, weight recommendations, persistence or AI integrations without explicit approval.
+The generator in `index.html` stays the generator only. Do not add accounts, logging, history, timers, benchmark libraries, weight recommendations, persistence or AI integrations to it without explicit approval.
+
+The owner approved accounts, persistence and AI integrations for the planner on 19 December 2026. They belong in `planner/` only.
 
 `.github/copilot-instructions.md` carries a short version of this guidance for Copilot code review, which does not read `AGENTS.md`; keep the two in step.
