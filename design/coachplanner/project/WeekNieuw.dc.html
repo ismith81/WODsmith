@@ -21,6 +21,7 @@ body{margin:0}
 .b{height:40px;padding:0 16px;display:inline-flex;align-items:center;gap:8px;border:1px solid var(--ln2);border-radius:20px;background:transparent;color:var(--btn);font:500 14px/20px Roboto,system-ui,sans-serif;cursor:pointer;white-space:nowrap}.b:hover{background:var(--hv)}.b.p{background:var(--btn);border-color:var(--btn);color:var(--btx)}.b.p:hover{background:color-mix(in srgb,var(--btx) 8%,var(--btn))}.b.g{border-color:transparent;padding:0 12px}
 @media (pointer:coarse){.ib,.b,.li,.sn,.cell{min-height:44px;min-width:44px}}
 .app button:focus-visible,.app a:focus-visible,.app input:focus-visible,.app select:focus-visible,.app textarea:focus-visible{outline:2px solid var(--fc);outline-offset:1px}
+.shw{position:fixed;inset:0;z-index:25;background:var(--scr)}.sheet{position:fixed;top:16px;right:16px;bottom:16px;z-index:26;width:360px;max-width:calc(100% - 32px);box-sizing:border-box;display:flex;flex-direction:column;background:var(--sf);border-radius:16px;box-shadow:var(--sh);outline:none;font-size:14px;color:var(--tx);text-align:left;white-space:normal;cursor:default}.shh{display:flex;align-items:center;gap:8px;padding:16px 12px 8px 24px}.shh h2{flex:1 1 auto;font-size:22px;line-height:28px;font-weight:400}.shb{flex:1 1 auto;overflow-y:auto;padding:8px 24px 16px;display:flex;flex-direction:column;gap:12px}.shb>*{flex-shrink:0}.shf{display:flex;align-items:center;gap:8px;padding:12px 12px;border-top:1px solid var(--ln)}@media (max-width:600px){.sheet{inset:0;width:auto;max-width:none;border-radius:0}}@media (max-width:600px){.tl{min-width:0!important}.tl thead{display:none}.tl tbody tr{display:flex;flex-wrap:wrap;align-items:baseline;position:relative;padding:8px 48px 8px 16px;border-bottom:1px solid var(--ln)}.tl tbody tr:last-child{border-bottom:0}.tl tbody tr>*{height:auto;padding:0;border:0;background:transparent!important}.tl tbody tr:hover,.tl tbody tr.on{background:var(--hv)}.tl tbody th{flex:1 1 100%}.tl tbody td:nth-child(2),.tl tbody td:nth-child(3){color:var(--tx2)}.tl tbody td:nth-child(3)::before{content:" · "}.tl tbody td:last-child{position:absolute;right:4px;top:50%;transform:translateY(-50%)}.tl .leeg{display:none}}.t tr.klik{cursor:pointer}.t tr.klik:hover th,.t tr.klik:hover td,.t tr.klik.on th,.t tr.klik.on td{background:var(--hv)}
 .pop{position:absolute;top:calc(100% + 4px);right:0;z-index:20;background:var(--sf2);border-radius:4px;box-shadow:var(--sh);padding:6px;display:flex;flex-direction:column;gap:2px}
 .mi{display:flex;align-items:center;gap:8px;width:100%;height:32px;padding:0 10px;border:0;border-radius:8px;background:transparent;color:var(--tx);font:400 14px Roboto,system-ui,sans-serif;text-align:left;cursor:pointer}.mi:hover{background:var(--hv)}
 .seg{display:flex;border:1px solid var(--ln2);border-radius:20px;overflow:hidden}.seg :is(button,a){flex:1 1 0;height:38px;padding:0 8px;display:inline-flex;align-items:center;justify-content:center;gap:4px;border:0;background:transparent;color:var(--tx);font:500 14px/20px Roboto,system-ui,sans-serif;cursor:pointer;white-space:nowrap}.seg :is(button,a)+:is(button,a){border-left:1px solid var(--ln2)}.seg :is(button,a):hover{background:var(--hv)}.seg :is(button,a).on{background:var(--sc);color:var(--onsc);box-shadow:inset 0 0 0 2px var(--pr)}
@@ -292,7 +293,7 @@ var editOff = function (text, keys, extra) { return function () { var e = s.esna
 return { s: s, set: set, menu: menu, toggle: toggle, act: act, editOn: editOn, editOff: editOff, v: {
 undoShow: !!s.undo, undoText: s.undo ? s.undo.text : '', undo: () => set(Object.assign({ undo: null }, s.undo ? s.undo.snap : {})), closeUndo: () => set({ undo: null }),
 // A menu closes with a click next to it or with Escape, on every screen.
-rootClick: (e) => { if (menu && !e.target.closest('button, a, select, .pop, .q, [role="button"]')) set({ menu: null }); }, rootKey: (e) => { if (menu && e.key === 'Escape') set({ menu: null }); },
+rootClick: (e) => { if (menu && !e.target.closest('button, a, select, .pop, .q, [role="button"], .sheet, .klik')) set({ menu: null }); }, rootKey: (e) => { if (menu && e.key === 'Escape') set({ menu: null }); },
 toonPlan: !zicht, toonPub: zicht, segPlan: zicht ? '' : 'on', segPub: zicht ? 'on' : '', naarPlan: () => set({ zicht: null, menu: null }), naarPub: () => set({ zicht: 'pub', menu: null, editing: null }),
 rootCls: 'app ' + (dark ? 'dk' : 'lt'), appOpen: menu === 'app', toggleApp: toggle('app'),
 segLicht: theme === 'licht' ? 'on' : '', segDonker: theme === 'donker' ? 'on' : '', segSys: theme === 'systeem' ? 'on' : '',
@@ -308,8 +309,11 @@ var TYPEN = [['0–3 INT', '0–3', 'INT', 'int', 'Short pieces at a high pace, 
 .concat([['50+', '50', 'Workout, sometimes with strength', ''], ['Powerlift', 'pl', 'Own cycles with percentages', ''], ['Oly', 'oly', 'Own cycles with percentages', 'OLY'], ['Ouder & kind', 'ok', 'Warm-up, skill, workout and game', '']].map(function (x) { return { naam: x[0], tijd: '', cat: x[3], kl: 'wk', uit: x[2], telt: false, slot: x[1] }; }));
 // A place in the first row that holds no lesson.
 var GEEN = 'No class';
-// The lessons below the first row, the same every week: 'row,day'. id is the name of any lesson type; met is the one it takes turns with, week by week.
+// The lessons below the first row: 'row,day'. id is the name of any lesson type. n: it repeats every n weeks (1 to 4); met: the class in the weeks between, if any.
+// Without n a place with met repeats every 2 weeks, so older data keeps working.
 var ROOSTER = { '2,0': { id: '50+' }, '3,0': { id: 'Powerlift', met: 'Oly' }, '2,2': { id: '50+' }, '3,2': { id: 'Oly', met: 'Powerlift' }, '2,4': { id: '50+' }, '2,5': { id: 'Ouder & kind' } };
+// The class a place holds in week i of the rotation, counted from 0; '' is no class that week.
+var beurt = function (x, i) { var n = x.n || (x.met ? 2 : 1); return i % n === 0 ? x.id : x.met || ''; };
 var typeVan = function (naam, lijst) { return (lijst || TYPEN).filter(function (x) { return x.naam === naam; })[0] || { naam: naam, tijd: '', cat: '', kl: 'wk', uit: '' }; };
 // The coach's own categories, each with a name, an abbreviation and a description. A type points at the id, so a rename breaks nothing.
 var CATS = [['LBS', 'Lower Body Strength', 'Squats and lifts, strength from the legs.'], ['UBS', 'Upper Body Strength', 'Push and pull with the upper body.'], ['GYM', 'Gymnastics', 'Exercises with your own body weight.'], ['OLY', 'Olympic Weightlifting', 'Clean, jerk and snatch.'], ['INT', 'Interval Training', 'Work on your conditioning.']].map(function (x) { return { id: x[0], naam: x[1], kort: x[0], uit: x[2] }; });
@@ -806,9 +810,9 @@ var m = MOMENTWOD[n + '-' + i], j = bd.indexOf(i);
 parts.push({ id: d.k + '.kr', k: d.k, slot: 'kracht', base: j >= 0 && !EV[n + '-' + i] ? blokDeel(blok, j) : maak(inh[d.k + '.kr']) });
 parts.push({ id: d.k + '.wod', k: d.k, slot: 'wod', base: m ? { naam: m.naam, text: m.text, bron: 'moment', voor: d.moment } : maak(inh[d.k], d.plan) });
 });
-// Lessons that take turns change places every week. No Powerlift and Oly in the holiday weeks.
-var les = Object.keys(ROOSTER).filter(function (key) { return +key[0] < 3 || n < 30 || n > 33; }).map(function (key) {
-var x = ROOSTER[key], t = typeVan(x.met && tplNr(n) % 2 === 0 ? x.met : x.id), k = KS[+key[2]], slot = t.slot || 'r' + key[0];
+// A place that repeats every few weeks holds its class, the one in between, or nothing. No Powerlift and Oly in the holiday weeks.
+var les = Object.keys(ROOSTER).filter(function (key) { return (+key[0] < 3 || n < 30 || n > 33) && beurt(ROOSTER[key], tplNr(n) - 1); }).map(function (key) {
+var t = typeVan(beurt(ROOSTER[key], tplNr(n) - 1)), k = KS[+key[2]], slot = t.slot || 'r' + key[0];
 return { id: k + '.' + slot, k: k, r: +key[0], slot: slot, les: t.naam, base: maak(inh[k + '.' + slot]) };
 });
 var p = {}; if (n === 20) { p['di.wod'] = { i: 0 }; p['vr.wod'] = { i: 0 }; } else if (n > 22 && n < 29) KS.forEach(function (k, i) { if (!days[i].moment) p[k + '.wod'] = { i: n % 2 }; });
@@ -1030,7 +1034,8 @@ act(tekst, Object.assign(klaar, { c: nc, p: np, delen: nd, les: nl, lesNr: nr, p
 var wodVan = function (l) { return partOf(l.r === 1 ? l.k + '.wod' : l.key); };
 // Another type on the same place. The content stays, a warning tells when it no longer fits.
 var zetType = function (l, naam) { return l.r === 1 ? { plan: put(plan, l.k, eigenPlan(l.k, naam)) } : { les: les.map(function (y) { return y.id === l.key ? Object.assign({}, y, { les: naam }) : y; }) }; };
-var plekNaam = function (l) { return l.r === 1 ? cap(dayOf(l.k).dag) : 'Class ' + l.r + ' on ' + dayOf(l.k).dag; };
+// A lesson is named by its class and day, never by its row.
+var plekNaam = function (l) { return l.type + ' on ' + dayOf(l.k).dag; };
 var isBlokVol = function (q) { return curOf(q).bron === 'blok' && !!curOf(q).text; };
 var weg = function (l) {
 var ds = delenVan(l.key), nc = Object.assign({}, c), np = Object.assign({}, p), over = ds.some(isBlokVol) && !PARTS.some(function (q) { return ds.indexOf(q) < 0 && isBlokVol(q); });
@@ -1164,7 +1169,7 @@ LL.forEach(function (l) {
 var q = wodVan(l), cu = curOf(q), now = l.type, key = 'mm:' + q.id + ':' + cu.voor + '>' + now;
 if (cu.text && cu.voor && cu.voor !== now && !p[q.id] && !ign[key]) {
 var o = {}; o[key] = true;
-warns.push({ k: q.k, title: plekNaam(l) + ' is ' + now, text: 'The workout was made for ' + cu.voor + '.', fixLabel: 'Get a suggestion for ' + now,
+warns.push({ k: q.k, title: cap(dayOf(l.k).dag) + ' is ' + now, text: 'The workout was made for ' + cu.voor + '.', fixLabel: 'Get a suggestion for ' + now,
 fix: function () { return { p: put(p, q.id, { i: nextI(q) }) }; }, ign: o });
 }
 });

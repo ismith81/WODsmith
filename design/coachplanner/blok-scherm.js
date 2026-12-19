@@ -1,13 +1,13 @@
-// The blocks part of Setup: the list, the panel of the chosen block, and a new block. Everything saves directly, with one undo.
+// The blocks part of Setup: the list, the side sheet of the open block, and a new block. Everything saves directly, with one undo.
 var ws = s.waar || CATS, catT = function (f) { return toonCat(f, ws); };
 if (s.blokken) BL = s.blokken;
 (function () {
 var BK = ['blokken', 'blk'], lay = layout([], []), en = function (l) { return l.join(', ').replace(/, ([^,]*)$/, ' and $1'); };
-var cur = lay.blocks.filter(function (b) { return b.x.id === s.blk; })[0] || lay.blocks.filter(function (b) { return b.nz >= NU; })[0] || lay.blocks[0], X = cur.x, bt = s.bt || {};
+var open = lay.blocks.filter(function (b) { return b.x.id === s.blk; })[0], cur = open || lay.blocks.filter(function (b) { return b.nz >= NU; })[0] || lay.blocks[0], X = cur.x, bt = s.bt || {};
 // Done, running or still to come. The coach does not have to know which week it is.
 var nu = lay.occ[NU], staat = function (b) { return b.nz < NU ? 'done' : b.weken[0] > NU ? 'upcoming' : nu && nu.x === b.x && !nu.gap ? 'now in week ' + nu.i + ' of ' + nu.need : 'now, this week skipped'; };
 v.blokSub = lay.blocks.length + ' cycles';
-v.blocks = lay.blocks.map(function (b) { return { naam: b.x.n, weken: 'Week ' + wekenTekst(b.weken) + ', ' + staat(b), cls: b === cur ? 'li on' : 'li', pick: () => set({ blk: b.x.id, bt: null }) }; });
+v.blocks = lay.blocks.map(function (b) { return { naam: b.x.n, wekenT: 'Week ' + wekenTekst(b.weken), staat: staat(b), weken: 'Week ' + wekenTekst(b.weken) + ', ' + staat(b), cls: (b === open ? 'on ' : '') + 'klik', pick: () => set({ blk: b.x.id, bt: null }) }; });
 // The other blocks that move to other weeks because of a change.
 var schuift = function (lijst, id) { return layout([], [], lijst).blocks.filter(function (b) { return b.x.id !== id && lay.blocks.some(function (o) { return o.x.id === b.x.id && (o.weken[0] !== b.weken[0] || o.nz !== b.nz); }); }); };
 var bewaar = function (lijst, tekst, id, extra) {
@@ -21,6 +21,7 @@ var veld = function (k, nu, klaar, o) {
 var w = bt.k === k ? bt.w : nu;
 return Object.assign({ w: w, zet: (e) => set({ bt: { k: k, w: e.target.value } }), uit: () => { if (bt.k !== k) return; var n = w.trim(); if (n === nu) set({ bt: null }); else klaar(n); }, key: (e) => { if (e.key === 'Enter' || e.key === 'Escape') e.target.blur(); } }, o);
 };
+var nieuwId = function () { return BL.reduce(function (m, x) { return Math.max(m, x.id); }, 0) + 1; };
 var duur = function (n) { return n === 1 ? '1 week' : n + ' weeks'; };
 var startOpts = function (l) { return l.map(function (o) { return { v: '' + o.w, t: 'Week ' + wkNr(o.w) + ', ' + wkDatum(o.w) + (o.voor ? ', before ' + o.voor.n : '') }; }); };
 var over = lay.blocks.filter(function (b) { return b.nz > 53; });
@@ -55,19 +56,18 @@ wegCls: weg ? 'ib' : 'ib off', wegDis: weg ? 'false' : 'true', wegAria: 'Delete 
 weg: () => { if (weg) zetRijen(X.rows.filter(function (y, j) { return j !== i; }), 'Week ' + wk + ' removed from ' + X.n); } };
 }),
 regel: () => zetRijen(X.rows.concat([['', '']]), X.n + ' now takes ' + duur(lang + 1)),
-opnieuw: () => set({ menu: 'nb', nb: { van: '' + X.id } }),
+// Use again: a copy after the last cycle, open in its own sheet; Starts in moves it.
+opnieuw: () => { var c = metRijen(Object.assign({}, X, { id: nieuwId(), n: X.n + ' (2)', vers: null }), startWeken(BL, NU + 1).na, X.rows), l = plaatsBlok(BL, c); bewaar(l, c.n + ' added in week ' + wekenTekst(layout([], [], l).blocks.filter(function (b) { return b.x === c; })[0].weken), c.id); },
 wegCls: begonnen ? 'ib off' : 'ib', wegDis: begonnen ? 'true' : 'false', wegTitel: af ? 'This cycle is done' : begonnen ? 'This cycle already runs. Delete the weeks you do not want.' : 'Delete cycle', weg: () => { if (!begonnen) bewaar(rest, X.n + ' deleted', null); } };
 
-// A new block: empty, or from a block the coach already has. It starts after the last block unless the coach picks another week.
-var nb = s.nb || {}, zetNb = function (p) { set({ nb: Object.assign({}, nb, p) }); }, bron = BL.filter(function (x) { return '' + x.id === nb.van; })[0], vrij = startWeken(BL, NU + 1), nw = nb.weken || 8;
-var nStart = nb.start || vrij.na, nNaam = (nb.naam || '').trim() || (bron ? bron.n + ' (2)' : 'New cycle');
-var leeg = []; while (leeg.length < nw) leeg.push(['', '']);
-var nx = metRijen(Object.assign({ per: 0, lift: [] }, bron, { id: BL.reduce(function (m, x) { return Math.max(m, x.id); }, 0) + 1, n: nNaam }), nStart, bron ? bron.rows : leeg);
-var nl = plaatsBlok(BL, nx), nWeken = layout([], [], nl).blocks.filter(function (b) { return b.x === nx; })[0].weken;
-var voeg = () => bewaar(nl, nNaam + ' added in week ' + wekenTekst(nWeken), nx.id, { nb: null });
-v.nb = { open: menu === 'nb', toggle: () => set({ menu: menu === 'nb' ? null : 'nb', nb: null }), naam: nb.naam || '', ph: nNaam, setNaam: (e) => zetNb({ naam: e.target.value }), key: (e) => { if (e.key === 'Enter') voeg(); },
-van: bron ? nb.van : '', bron: [{ v: '', t: 'An empty scheme' }].concat(BL.map(function (x) { return { v: '' + x.id, t: 'Copy of ' + x.n + ', ' + duur(x.rows.length) }; })), setVan: (e) => zetNb({ van: e.target.value }), leeg: !bron,
-weken: '' + nw, wOpts: [3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(function (n) { return { v: '' + n }; }), setWeken: (e) => zetNb({ weken: +e.target.value }),
-start: '' + nStart, starts: startOpts(vrij.l), setStart: (e) => zetNb({ start: +e.target.value }),
-tekst: 'Runs week ' + wekenTekst(nWeken) + '.' + schuift(nl, nx.id).map(function (b) { return ' ' + b.x.n + ' goes to week ' + wekenTekst(b.weken) + '.'; }).join(''), voeg: voeg };
+// New cycle: eight empty weeks after the last cycle, open in its sheet. Closed unchanged, it is dropped again.
+var pakVers = function (x) { return JSON.stringify(Object.assign({}, x, { vers: undefined })); };
+var leeg = !!open && !!X.vers && pakVers(X) === X.vers;
+v.nieuwBlok = () => { var rijen = []; while (rijen.length < 8) rijen.push(['', '']); var x = metRijen({ per: 0, lift: [], id: nieuwId(), n: 'New cycle' }, startWeken(BL, NU + 1).na, rijen); x.vers = pakVers(x); set({ blokken: plaatsBlok(BL, x), blk: x.id, bt: null, menu: null }); };
+// The sheet: closing keeps a text that is still being typed.
+var velden = [v.blk.titel, v.blk.lift].concat([].concat.apply([], v.blk.rows.map(function (r) { return [r.schema, r.last]; })));
+var sluit = () => { if (bt.k) velden.forEach(function (f) { f.uit(); }); set(leeg && !bt.k ? { blokken: BL.filter(function (y) { return y !== X; }), blk: null, bt: null } : { blk: null, bt: null }); };
+v.bk = Object.assign({}, v.blk, { open: !!open, kanWeek: !af, kanOpnieuw: !leeg, titel: X.n, naamVeld: v.blk.titel, sluit: sluit, key: (e) => { if (e.key === 'Escape') sluit(); },
+ref: function (el) { if (el && !el.getAttribute('data-open')) { el.setAttribute('data-open', '1'); el.focus(); } },
+wegOff: begonnen ? 'off' : '', wegWaarom: begonnen ? v.blk.wegTitel : '' });
 })();

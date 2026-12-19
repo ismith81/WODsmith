@@ -93,9 +93,9 @@ var m = MOMENTWOD[n + '-' + i], j = bd.indexOf(i);
 parts.push({ id: d.k + '.kr', k: d.k, slot: 'kracht', base: j >= 0 && !EV[n + '-' + i] ? blokDeel(blok, j) : maak(inh[d.k + '.kr']) });
 parts.push({ id: d.k + '.wod', k: d.k, slot: 'wod', base: m ? { naam: m.naam, text: m.text, bron: 'moment', voor: d.moment } : maak(inh[d.k], d.plan) });
 });
-// Lessons that take turns change places every week. No Powerlift and Oly in the holiday weeks.
-var les = Object.keys(ROOSTER).filter(function (key) { return +key[0] < 3 || n < 30 || n > 33; }).map(function (key) {
-var x = ROOSTER[key], t = typeVan(x.met && tplNr(n) % 2 === 0 ? x.met : x.id), k = KS[+key[2]], slot = t.slot || 'r' + key[0];
+// A place that repeats every few weeks holds its class, the one in between, or nothing. No Powerlift and Oly in the holiday weeks.
+var les = Object.keys(ROOSTER).filter(function (key) { return (+key[0] < 3 || n < 30 || n > 33) && beurt(ROOSTER[key], tplNr(n) - 1); }).map(function (key) {
+var t = typeVan(beurt(ROOSTER[key], tplNr(n) - 1)), k = KS[+key[2]], slot = t.slot || 'r' + key[0];
 return { id: k + '.' + slot, k: k, r: +key[0], slot: slot, les: t.naam, base: maak(inh[k + '.' + slot]) };
 });
 var p = {}; if (n === 20) { p['di.wod'] = { i: 0 }; p['vr.wod'] = { i: 0 }; } else if (n > 22 && n < 29) KS.forEach(function (k, i) { if (!days[i].moment) p[k + '.wod'] = { i: n % 2 }; });

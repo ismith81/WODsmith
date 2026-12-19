@@ -114,7 +114,7 @@ assert.strictEqual(D('ma').label, '8–15 OLY'); assert.ok(ID('ma.wod').isProp &
 assert.ok(!r().warns.some((w) => /long workout|Monday is /.test(w.title)), 'solving one warning does not raise another');
 r().undo(); assert.strictEqual(D('ma').label, '15–25 OLY'); assert.strictEqual(state(ID('ma.wod')), 'vast');
 zetT('za', 'Buddy');
-assert.strictEqual(r().undoText, 'Saturday is now Buddy');
+assert.strictEqual(r().undoText, '25–45 on Saturday is now Buddy');
 assert.strictEqual(r().warns.find((w) => w.title === 'No long workout in the weekend').fixLabel, 'Make Saturday 25–45');
 ID('za.wod').regen(); ID('za.wod').accept();
 zetT('za', '25–45');
@@ -226,7 +226,7 @@ sleep(2, 'wo', 1, 'do'); assert.ok(r().noteShow && LESSEN()[2] === '50++Oly', 'a
 // The case the coach ran into: the WOD of Monday down to the next row. Nothing ends up under another type.
 fresh(); const maWod = text(ID('ma.wod')), ma50 = text(ID('ma.50')); ID('ma.wod').deelStart({}); cel(2, 'ma').dragOver({}); assert.ok(cel(2, 'ma').cls.includes(' drop') && cel(1, 'ma').cls.includes(' drag')); cel(2, 'ma').drop({});
 assert.deepStrictEqual([D('ma').label, LESSEN()[0], text(ID('ma.wod')), text(D('ma').lessen[0]), D('ma').lessen[0].naam, D('ma').lessen[0].tag], ['50+', '15–25 OLY+Powerlift', ma50, maWod, 'JADE', 'saved workout']); assert.strictEqual(r().undoText, '15–25 OLY on Monday swapped with 50+ on Monday');
-assert.ok(!r().warns.some((w) => /Monday is|Class 2/.test(w.title)) && r().warns.some((w) => /^Push ups are on 3/.test(w.title)), 'a WOD counts on every row'); sleep(2, 'ma', 1, 'ma'); assert.deepStrictEqual([D('ma').label, text(ID('ma.wod')), LESSEN()[0]], ['15–25 OLY', maWod, '50++Powerlift']); assert.ok(!lesOp(1, 'ma').custom, 'back is really back');
+assert.ok(!r().warns.some((w) => /Monday is/.test(w.title)) && r().warns.some((w) => /^Push ups are on 3/.test(w.title)), 'a WOD counts on every row'); sleep(2, 'ma', 1, 'ma'); assert.deepStrictEqual([D('ma').label, text(ID('ma.wod')), LESSEN()[0]], ['15–25 OLY', maWod, '50++Powerlift']); assert.ok(!lesOp(1, 'ma').custom, 'back is really back');
 // Down to a free place leaves the first row free, and the block goes along.
 fresh(); sleep(1, 'vr', 3, 'vr'); assert.deepStrictEqual([LESSEN()[4], cel(1, 'vr').plus, cel(1, 'vr').heeft.length, D('vr').blok], ['50++8–15 UBS', true, 0, 'Accessory, week 5 of 7']); assert.ok(D('vr').lessen.some((q) => q.naam === 'Incline DB row') && D('vr').lessen.some((q) => q.isProp && /HSPU/.test(q.propText)));
 r().verder(); assert.ok(r().days.some((d) => d.blok === 'Accessory, week 6 of 7'), 'the block did not skip'); r().terug(); sleep(3, 'vr', 1, 'vr'); assert.deepStrictEqual([D('vr').label, LESSEN()[4], D('vr').parts.length, D('vr').blok], ['8–15 UBS', '50+', 2, 'Accessory, week 5 of 7']);
@@ -248,7 +248,7 @@ sleep(1, 'di', 1, 'vr'); assert.strictEqual(D('vr').label, '8–15 GYM'); assert
 // Add: any lesson type of Setup, this week only until the coach sets it for every week.
 fresh(); cel(2, 'di').togglePlus(); assert.ok(cel(2, 'di').plusOpen); keus(cel(2, 'di'), 'Oly').go(); assert.strictEqual(LESSEN()[1], 'Oly'); const nw = D('di').lessen[0]; assert.ok(lesOp(2, 'di').extra && state(nw) === 'bewerken'); nw.setDraft({ target: { value: 'power clean 5 x 3' } }); D('di').lessen[0].blur(); assert.strictEqual(text(D('di').lessen[0]), 'power clean 5 x 3');
 lesOp(2, 'di').zetVast(); assert.ok(!lesOp(2, 'di').extra);
-assert.ok(!keus(cel(4, 'ma'), '50+') && !keus(cel(4, 'ma'), '15–25 OLY'), 'not twice on one day'); zetT('ma', 'Oly', 2); assert.deepStrictEqual([LESSEN()[0], r().undoText], ['Oly+Powerlift', 'Class 2 on Monday is now Oly']); lesOp(3, 'ma').weg(); assert.strictEqual(LESSEN()[0], 'Oly'); r().undo(); assert.strictEqual(LESSEN()[0], 'Oly+Powerlift');
+assert.ok(!keus(cel(4, 'ma'), '50+') && !keus(cel(4, 'ma'), '15–25 OLY'), 'not twice on one day'); zetT('ma', 'Oly', 2); assert.deepStrictEqual([LESSEN()[0], r().undoText], ['Oly+Powerlift', '50+ on Monday is now Oly']); lesOp(3, 'ma').weg(); assert.strictEqual(LESSEN()[0], 'Oly'); r().undo(); assert.strictEqual(LESSEN()[0], 'Oly+Powerlift');
 // Hidden lessons get no proposals.
 fresh(); keus(cel(2, 'di'), '50+').go(); D('di').lessen[0].blur(); D('di').lessen[0].regen(); assert.ok(D('di').lessen[0].isProp);
 // A typed WOD has no separate name, so no old name can stay above a new WOD.
@@ -347,34 +347,25 @@ console.log('week checks passed');
 // Other screens: the same undo and the plan rule.
 {
   const o = new (load('OpzetNieuw.dc.html').C)(); const R = () => o.renderVals();
-  const ga = (l) => R().secs.find((x) => x.label === l).go(), tv = (x) => ({ target: { value: x, blur() {} } }), T0 = (n) => R().typen.find((x) => x.naam === n), veld = (n, i) => T0(n).velden[i], brief = () => R().recepten.map((x) => x.l + ':' + x.weken).join(' | ');
+  const ga = (l) => R().secs.find((x) => x.label === l).go(), tv = (x) => ({ target: { value: x, blur() {} } }), T0 = (n) => R().typen.find((x) => x.naam === n), veld = (n, i) => T0(n).velden[i];
   // Every hole inside the loops exists.
   ga('Rotation'); R().rows[0].cells[2].pick(); const ob = load('OpzetNieuw.dc.html').body, gaten = (naam, obj, deel) => [...new Set((deel.match(new RegExp('\\{\\{\\s*' + naam + '\\.\\w+', 'g')) || []).map((h) => h.split('.')[1]))].forEach((k) => assert.ok(k in obj, naam + '.' + k));
-  const stuk = (a, b) => ob.slice(ob.indexOf(a), ob.indexOf(b)), ritmeDeel = stuk('{{secRitme}}', '{{spRijen}}') + stuk('{{spHint}}', '{{secRegels}}'), eind = ob.indexOf('</main>');
-  gaten('r', R().rows[0], ritmeDeel); gaten('c', Object.assign({ n: 0, titel: 0, st: 0, zet: 0 }, R().rows[0].cells[0]), ritmeDeel); gaten('x', Object.assign({}, R().recepten[0], R().balans[0]), ritmeDeel); gaten('x', R().typen[0], stuk('{{typen}}', '{{nw.open}}')); gaten('x', R().cats[0], stuk('{{cats}}', '{{nc.open}}')); gaten('f', Object.assign({}, R().typen[0].velden[0], R().typen[0].standen[0]), stuk('{{secTypen}}', '{{secRitme}}')); gaten('k', R().typen[0].kleuren[0], stuk('{{secTypen}}', '{{secRitme}}')); for (const n of ['nw', 'nc']) gaten(n, R()[n], ob); gaten('r', R().rules[0], ob.slice(ob.indexOf('{{secRegels}}'), eind));
-  // Recipes are read from the weeks.
-  assert.strictEqual(brief(), 'A:Used in week 1, 5 and 9 | B:Used in week 2, 4, 6, 8, 10 and 12 | C:Used in week 3 | D:Used in week 7 | E:Used in week 11');
-  // Swapping days keeps the recipe, another type gives another one.
+  const stuk = (a, b) => ob.slice(ob.indexOf(a), ob.indexOf(b)), ritmeDeel = stuk('{{secRitme}}', '{{spRijen}}') + stuk('You make an exception', '{{secRegels}}'), eind = ob.indexOf('</main>');
+  gaten('r', R().rows[0], ritmeDeel); gaten('c', Object.assign({ n: 0, titel: 0, st: 0, zet: 0 }, R().rows[0].cells[0]), ritmeDeel); gaten('x', R().typen[0], stuk('{{typen}}', '{{cats}}')); gaten('x', R().cats[0], stuk('{{cats}}', '{{nieuwCat}}')); gaten('f', Object.assign({}, R().typen[0].velden[0], R().typen[0].standen[0]), stuk('{{secTypen}}', '{{secRitme}}')); gaten('k', R().typen[0].kleuren[0], stuk('{{secTypen}}', '{{secRitme}}')); assert.ok(ob.includes('onClick="{{nieuwKlas}}"') && ob.includes('onClick="{{nieuwCat}}"') && !ob.includes('{{nw.') && !ob.includes('{{nc.'), 'New opens the sheet, no name popover'); gaten('r', R().rules[0], ob.slice(ob.indexOf('{{secRegels}}'), eind));
+  // No recipes, letters or dumbbells: the grid is the one place to read and change the rotation. The running row says which week of the year it is.
+  assert.ok(!/recipe/i.test(ritmeDeel) && !ritmeDeel.includes('{{c.kr}}') && !ritmeDeel.includes('{{nuBlok}}') && !/Balance/.test(ritmeDeel) && !('recepten' in R()) && !('nuBlok' in R()) && !('balans' in R()), 'Rotation is the two grids without recipes or balance');
+  assert.ok(!/week 16|week 2[01]|now/.test(ritmeDeel) && !('nu' in R().rows[0]) && !('ritmeSub' in R()), 'Rotation does not know the year'); assert.ok(R().rows[0].cells[0].uitleg.endsWith('A cycle can land here') && !R().rows[0].cells[4].uitleg.includes('cycle'));
+  // Swapping days within a week, or another class on one day.
   const rij = (n) => R().rows[n].cells.map((c) => c.label), was = rij(0);
-  R().rows[0].cells[0].wissel.find((x) => x.dag === 'Friday').go(); assert.strictEqual(R().undoText, 'Week 1 of the rotation: 3–8 LBS on Monday swapped with 0–3 INT on Friday'); assert.strictEqual(R().rows[0].l, 'A'); R().undo(); assert.deepStrictEqual(rij(0), was);
+  R().rows[0].cells[0].wissel.find((x) => x.dag === 'Friday').go(); assert.strictEqual(R().undoText, 'Week 1 of the rotation: 3–8 LBS on Monday swapped with 0–3 INT on Friday'); R().undo(); assert.deepStrictEqual(rij(0), was);
   let pd = 0; R().rows[0].cells[0].start({}); R().rows[0].cells[4].over({ preventDefault() { pd++; } }); R().rows[1].cells[4].over({ preventDefault() { pd++; } }); assert.strictEqual(pd, 1, 'only within its own week'); R().rows[0].cells[4].drop({}); assert.strictEqual(rij(0)[4], '3–8 LBS'); R().undo();
   R().rows[0].cells[2].pick(); if (!R().rows[0].cells[2].open) R().rows[0].cells[2].pick(); const cell = () => R().rows[0].cells[2];
-  cell().zet(tv('0–3 INT')); assert.ok(cell().open && cell().dup && cell().dupText.includes('Friday')); assert.deepStrictEqual([R().rows[0].l, R().rows[4].l, R().undoText], ['F', 'A', 'Week 1 of the rotation, Wednesday is now 0–3 INT']); R().undo(); assert.strictEqual(R().rows[0].l, 'A');
+  cell().zet(tv('0–3 INT')); assert.ok(cell().open && cell().dup && cell().dupText.includes('Friday')); assert.strictEqual(R().undoText, 'Week 1 of the rotation, Wednesday is now 0–3 INT'); R().undo(); assert.deepStrictEqual(rij(0), was);
   // One menu at a time, closed by a click next to it or Escape.
-  cell().pick(); R().recepten[0].les[0].pick(); assert.ok(!cell().open && R().recepten[0].les[0].open); cell().pick(); assert.ok(cell().open && !R().recepten[0].les[0].open); R().rootKey({ key: 'Escape' }); assert.ok(!cell().open);
-  // Changing a recipe reaches every week that has it, on the same day, and keeps its letter.
-  const chip = (l, n) => R().recepten.find((x) => x.l === l).les.find((x) => x.label === n);
-  chip('A', '3–8 LBS').zet(tv('8–15 LBS')); assert.deepStrictEqual([0, 4, 8].map((n) => rij(n).indexOf('8–15 LBS')), [0, 2, 2]); assert.ok(brief().startsWith('A:Used in week 1, 5 and 9') && R().recepten.length === 5); R().undo(); assert.deepStrictEqual(rij(0), was);
-  chip('D', '3–8 UBS').zet(tv('8–15 UBS')); chip('D', '8–15 LBS').zet(tv('3–8 LBS')); assert.strictEqual(R().undoText, 'Recipe D: 8–15 LBS is now 3–8 LBS. That is the same as recipe A'); assert.strictEqual(R().rows[6].l, 'A'); R().undo(); R().undo();
-  // Another recipe for one week: what both hold keeps its day.
-  o.state = {}; R().rows[0].kies.find((x) => x.l === 'B').go(); assert.strictEqual(R().rows[0].l, 'B'); assert.deepStrictEqual([rij(0)[1], rij(0)[4], rij(0)[6]], ['8–15 UBS', '0–3 INT', 'Buddy']); R().undo();
-  // Start over with one week, two weeks in turn, and a week added in the same rhythm.
-  R().begin[0].go(); assert.deepStrictEqual([R().rows.length, R().ritmeSub, R().recepten.length, R().rows[0].wegDis], [1, 'Every week the same', 1, 'true']); R().begin[1].go(); assert.strictEqual(R().rows.length, 2); R().begin[2].go(); assert.strictEqual(R().rows.length, 12);
-  R().begin[1].go(); assert.deepStrictEqual(R().rows.map((x) => x.l), ['A', 'B']); R().weekErbij(); assert.deepStrictEqual(R().rows.map((x) => x.l), ['A', 'B', 'A']); R().rows[2].weg(); assert.strictEqual(R().rows.length, 2);
-  // Balance: counts per weekday and the longest gap for the days of one member.
-  o.state = {}; const B1 = (n) => R().balans.find((x) => x.naam === n); assert.deepStrictEqual(R().balDagen.map((x) => x.label), ['Mon', 'Tue', 'Wed', 'Thu', 'Fri']); assert.deepStrictEqual(B1('LBS').cellen.map((x) => x.n), ['3×', '3×', '3×', '2×', '1×']); assert.ok(!R().balans.some((b) => b.st || b.cellen.some((c) => /--at/.test(c.st))), 'the balance is a mirror without a rule on weeks away'); assert.strictEqual(B1('LBS').cellen[4].titel, 'LBS on Friday: longest 11 weeks without');
-  R().balDagen[0].go(); R().balDagen[2].go(); assert.strictEqual(B1('LBS').gat, '11 weeks'); assert.ok(R().balTekst.startsWith('A member who trains on Friday misses LBS the longest: 11 weeks in a row.')); R().balDagen[4].go(); assert.ok(R().balDagen[4].on, 'at least one day');
-  assert.strictEqual(R().balOpts.length, 2); R().balOpts[1].go(); assert.deepStrictEqual([R().balDagen.length, R().balans.map((x) => x.naam).join()], [7, '0–3,3–8,8–15,15–25,25–45']); R().balOpts[0].go();
+  const ander = () => R().rows[1].cells[0]; cell().pick(); ander().pick(); assert.ok(!cell().open && ander().open); cell().pick(); assert.ok(cell().open && !ander().open); R().rootKey({ key: 'Escape' }); assert.ok(!cell().open);
+  // Start over keeps week 1 as the only week; a new week is a copy of the one before the last.
+  R().opnieuw(); assert.deepStrictEqual([R().rows.length, rij(0), R().rows[0].wegDis, R().undoText], [1, was, 'true', 'New rotation: every week the same as week 1']); R().undo(); assert.strictEqual(R().rows.length, 12);
+  R().opnieuw(); R().weekErbij(); assert.deepStrictEqual([rij(1), R().undoText], [was, 'Week 2 of the rotation added, a copy of week 1']); R().rows[1].weg(); assert.strictEqual(R().rows.length, 1); o.state = {};
   // Rules: four, each on or off. Where a cycle lands is a setting of Cycles.
   const RG = (t) => R().rules.find((x) => x.label.includes(t));
   assert.deepStrictEqual(R().rules.map((x) => x.a), ['The same movement at most', 'Every category once from Monday to Friday', 'One long workout on weekdays and one in the weekend']);
@@ -385,96 +376,124 @@ console.log('week checks passed');
   assert.deepStrictEqual([R().secs.map((x) => x.label).join(), R().secTypen, R().typSub], ['Classes,Cycles,Rotation,Events,Rules', true, '20 classes']);
   assert.deepStrictEqual([kol('3–8 LBS'), kol('15–25'), kol('Oly'), kol('50+')], [['LBS', '3–8', true], ['', '15–25', true], ['OLY', '', false], ['', '', false]]);
   assert.deepStrictEqual(['50+', 'Powerlift', 'Oly', 'Ouder & kind'].map((n) => T0(n).gebruik), ['Mon, Wed, Fri', 'Mon or Wed', 'Mon or Wed', 'Sat']);
-  R().nw.toggle(); assert.ok(R().nw.open && !R().nc.open); R().nw.set(tv(' Zware dag ')); R().nw.voeg(); assert.ok(T0('Zware dag').open && !R().nw.open && R().typen.filter((x) => x.open).length === 1, 'a new type opens its window'); assert.deepStrictEqual([T0('Zware dag').gebruik, T0('Zware dag').wegDis, T0('Buddy').wegDis, kol('Zware dag')], ['Not yet', 'false', 'true', ['', '', true]]); T0('Buddy').weg(); assert.ok(T0('Buddy'));
-  for (const n of ['zware dag', 'no class', 'oly', '50+']) { R().nw.set(tv(n)); R().nw.voeg(); assert.ok(/already exists/.test(R().nw.hint), n); } assert.strictEqual(R().typen.length, 21); R().nw.set(tv('LBS')); assert.ok(!/bestaat/.test(R().nw.hint), 'a category is no lesson type'); T0('Zware dag').pick(); if (!T0('Zware dag').open) T0('Zware dag').pick();
+  R().nieuwKlas(); assert.deepStrictEqual([R().kl.open, R().kl.titel, R().typen.length, R().undoShow], [true, 'New class', 21, false], 'New class opens its sheet'); R().kl.sluit(); assert.deepStrictEqual([R().typen.length, R().kl.open], [20, false], 'left unchanged, it is dropped');
+  R().nieuwKlas(); R().kl.setNaam(tv(' Zware dag ')); R().kl.sluit(); assert.deepStrictEqual([R().undoText, !!T0('Zware dag'), R().kl.open], ['Zware dag added', true, false], 'a name still being typed counts when the sheet closes');
+  R().nieuwKlas(); R().nieuwKlas(); assert.ok(T0('New class') && T0('New class 2'), 'never the same name twice'); R().kl.sluit(); T0('New class').pick(); R().kl.sluit(); assert.strictEqual(R().typen.length, 21);
+  T0('Zware dag').pick(); assert.ok(T0('Zware dag').open && R().typen.filter((x) => x.open).length === 1, 'one window'); assert.deepStrictEqual([T0('Zware dag').gebruik, T0('Zware dag').wegDis, T0('Buddy').wegDis, kol('Zware dag')], ['Not yet', 'false', 'true', ['', '', true]]); T0('Buddy').weg(); assert.ok(T0('Buddy'));
+  for (const n of ['oly', '50+']) { T0('Zware dag').setNaam(tv(n)); assert.ok(/already exists/.test(T0('Zware dag').naamHint), n); T0('Zware dag').naamUit(); } assert.ok(T0('Zware dag') && R().typen.length === 21); if (!T0('Zware dag').open) T0('Zware dag').pick();
   // Category and time: pick one or type a new one, also for a lesson that does not count.
   veld('Zware dag', 0).zet(tv('+')); assert.ok(veld('Zware dag', 0).typ); veld('Zware dag', 0).klaar(tv(' Squat ')); assert.deepStrictEqual([veld('Zware dag', 0).val, T0('Zware dag').catT, R().undoText, T0('Zware dag').open], ['Squat', 'Squat', 'Zware dag: category is now Squat', true]); assert.ok(veld('Buddy', 0).opts.some((x) => x.v === 'Squat') && R().cats.some((x) => x.naam === 'Squat'), 'a new category is offered everywhere and can be edited');
   veld('50+', 1).zet(tv('+')); veld('50+', 1).klaar(tv('45–60')); assert.ok(T0('50+').tijdT === '45–60' && veld('Buddy', 1).opts.length === 6); veld('50+', 1).zet(tv('')); assert.ok(veld('Buddy', 1).opts.length === 5 && R().undoText === '50+: time is now empty', 'a time of one type goes with it');
   veld('Buddy', 0).zet(tv('+')); veld('Buddy', 0).klaar(tv('gymnastics')); assert.deepStrictEqual([veld('Buddy', 0).val, R().cats.length], ['GYM', 6], 'typing a name that exists picks it');
   T0('25–45 OLY').weg(); assert.strictEqual(R().undoText, '25–45 OLY deleted from the list, old weeks keep this class'); R().undo(); T0('Zware dag').weg(); assert.ok(!T0('Zware dag') && R().undoText === 'Zware dag deleted', 'a type that never stood in a week is just gone'); R().undo(); assert.ok(T0('Zware dag'));
-  o.state = {}; T0('3–8 LBS').pick(); assert.strictEqual(T0('3–8 LBS').naamHint, 'A new name also counts for old weeks.'); T0('3–8 LBS').setNaam(tv('Powerlift')); assert.strictEqual(T0('3–8 LBS').naamHint, 'Powerlift already exists.'); T0('3–8 LBS').naamUit(); assert.ok(T0('3–8 LBS')); T0('3–8 LBS').setNaam(tv('Korte benen')); T0('3–8 LBS').naamUit(); assert.ok(R().undoText === '3–8 LBS is now called Korte benen' && T0('Korte benen').open, 'the window stays open'); assert.ok(rij(0).includes('Korte benen') && R().rows[0].l === 'A'); R().undo(); assert.ok(rij(0).includes('3–8 LBS'));
+  o.state = {}; T0('3–8 LBS').pick(); assert.strictEqual(T0('3–8 LBS').naamHint, 'A new name also counts for old weeks.'); T0('3–8 LBS').setNaam(tv('Powerlift')); assert.strictEqual(T0('3–8 LBS').naamHint, 'Powerlift already exists.'); T0('3–8 LBS').naamUit(); assert.ok(T0('3–8 LBS')); T0('3–8 LBS').setNaam(tv('Korte benen')); T0('3–8 LBS').naamUit(); assert.ok(R().undoText === '3–8 LBS is now called Korte benen' && T0('Korte benen').open, 'the window stays open'); assert.ok(rij(0).includes('Korte benen')); R().undo(); assert.ok(rij(0).includes('3–8 LBS'));
   // The colour belongs to the lesson type.
   o.state = {}; const kies = (n, k) => T0(n).kleuren.find((x) => x.label === k).go(); assert.strictEqual(T0('3–8 LBS').kleuren.length, 10); assert.ok(!T0('3–8 LBS').kleuren.some((x) => /Orange|Purple/.test(x.label)));
   T0('3–8 LBS').pick(); kies('3–8 LBS', 'Red'); assert.deepStrictEqual([T0('3–8 LBS').open, T0('3–8 LBS').col, T0('8–15 LBS').col, R().rows[0].cells[0].col, R().undoText], [true, 'var(--k6)', 'var(--kort)', 'var(--k6)', '3–8 LBS is now red']);
   // Counting and a strength part are two switches on every type.
-  o.state = {}; const stand = (n, i) => T0(n).standen[i], bal = (n) => R().balans.find((x) => x.naam === n); assert.deepStrictEqual([stand('3–8 LBS', 0).on, stand('50+', 0).on], ['true', 'false']); assert.strictEqual(bal('OLY').cellen[0].titel.includes('langst 0'), false);
-  stand('Oly', 0).zet(); assert.ok(R().undoText === 'Oly now follows the rules' && T0('Oly').telt && bal('OLY').cellen[0].n !== (R().undo(), bal('OLY').cellen[0].n), 'counts in the balance from then on');
+  o.state = {}; const stand = (n, i) => T0(n).standen[i]; assert.deepStrictEqual([stand('3–8 LBS', 0).on, stand('50+', 0).on], ['true', 'false']);
+  stand('Oly', 0).zet(); assert.ok(R().undoText === 'Oly now follows the rules' && T0('Oly').telt); R().undo();
   assert.ok(R().rows[0].cells[0].kr); T0('3–8 LBS').velden.find((x) => x.naam === 'Time').zet(tv('25–45')); assert.ok(R().undoText === '3–8 LBS: time is now 25–45' && !R().rows[0].cells[0].kr, 'where a cycle lands looks at the time of the workout'); R().undo(); assert.ok(R().rows[0].cells[0].kr && !('sein' in R().rows[0]) && !('vsMaak' in R()), 'no signal and no other order in Rotation');
-  { const lbs = bal('LBS').cellen.map((x) => x.n).join(); stand('3–8 LBS', 0).zet(); assert.notStrictEqual(bal('LBS').cellen.map((x) => x.n).join(), lbs); R().undo(); }
   // A cycle lands where the workout is short enough. The rule holds the limit, and a cycle on every class skips INT. Week 1 is 3–8 LBS, 8–15 UBS, 15–25 OLY, 8–15 GYM, 0–3 INT, 25–45, Buddy.
   { const mark = () => R().rows[0].cells.map((c) => c.kr), rm = () => R().ruimte; assert.ok(!R().rules.some((x) => x.a.startsWith('A cycle')) && rm().a === 'A cycle only lands next to a workout of at most', 'a setting of Cycles');
     assert.deepStrictEqual(mark(), [true, true, false, true, false, false, false]); assert.strictEqual(rm().num, '15');
     rm().setNum(tv('25')); assert.deepStrictEqual(mark(), [true, true, true, true, false, false, false], 'a higher limit gives a longer workout room'); rm().setNum(tv('15'));
     rm().flip(); assert.deepStrictEqual(mark(), [true, true, true, true, false, false, false], 'with the rule off the time does not count'); R().undo(); assert.strictEqual(mark()[2], false);
     assert.ok(R().rows[0].cells[0].aria.endsWith(', a cycle can land here') && !R().rows[0].cells[2].aria.includes('cycle'));
-    assert.strictEqual(R().nuBlok, 'Now: Accessory cycle, week 5 of 7'); R().naarBlok(); assert.ok(R().secBlokken); o.state = {}; }
+    o.state = {}; }
   // The coach's order is the order of every menu. Drag a row, or move it from its window.
   o.state = {}; const dE = { preventDefault() {} }; T0('Buddy').start({}); assert.ok(T0('Buddy').rijCls.endsWith('weg')); T0('0–3 INT').over(dE); assert.ok(T0('0–3 INT').rijCls.endsWith('voor')); T0('0–3 INT').drop(dE); assert.deepStrictEqual([namen()[0], namen()[1], R().undoText, T0('0–3 INT').rijCls], ['Buddy', '0–3 INT', 'Buddy is now at the top', 'tr']);
-  R().rows[0].cells[2].pick(); assert.deepStrictEqual([R().rows[0].cells[2].opts[0].v, brief().startsWith('A:Used in week 1, 5 and 9')], ['Buddy', true]); R().undo(); assert.strictEqual(namen()[0], '0–3 INT');
+  R().rows[0].cells[2].pick(); assert.strictEqual(R().rows[0].cells[2].opts[0].v, 'Buddy'); R().undo(); assert.strictEqual(namen()[0], '0–3 INT');
   T0('0–3 INT').start({}); T0('3–8 UBS').over(dE); assert.ok(T0('3–8 UBS').rijCls.endsWith('na')); T0('3–8 UBS').drop(dE); assert.deepStrictEqual([namen().slice(0, 3), R().undoText], [['3–8 LBS', '3–8 UBS', '0–3 INT'], '0–3 INT is now below 3–8 UBS']); R().undo();
   T0('Oly').start({}); T0('Oly').drop(dE); assert.ok(T0('Oly').rijCls === 'tr' && !R().undoShow, 'dropped on itself'); T0('Oly').start({}); T0('Oly').einde(); assert.strictEqual(T0('Oly').rijCls, 'tr');
   T0('Oly').pick(); assert.strictEqual(T0('Oly').sleep, 'false'); T0('Oly').hoger(); assert.ok(T0('Oly').open && namen()[17] === 'Oly', 'the window goes along'); T0('Oly').lager(); assert.ok(T0('Oly').open && namen()[18] === 'Oly'); assert.deepStrictEqual([T0('0–3 INT').hoogDis, T0('Ouder & kind').laagDis], ['true', 'true']); T0('0–3 INT').hoger(); assert.strictEqual(namen()[0], '0–3 INT');
   // The legend of Year: one name for the lessons with a strength part, otherwise the types.
   const L = new Function(fs.readFileSync(__dirname + '/plan-logic.js', 'utf8') + ';return { kleurUitleg, T: TYPEN.filter((x) => x.telt) };')(); assert.deepStrictEqual(L.kleurUitleg(L.T).map((x) => x.naam), ['With cycle', '0–3 INT', '15–25 GYM, 15–25 OLY, 25–45 GYM, 25–45 OLY', '15–25, 25–45, Buddy']);
   assert.deepStrictEqual(L.kleurUitleg(L.T.map((x) => x.naam === '15–25 OLY' ? { ...x, kl: 'int' } : x)).slice(1, 3).map((x) => x.naam), ['0–3 INT, 15–25 OLY', '15–25 GYM, 25–45 GYM, 25–45 OLY']);
-  // Categories work like lesson types. An abbreviation goes along into types, rhythm, balance and blocks.
-  o.state = {}; const bf = brief(), cat = (n) => R().cats.find((x) => x.naam === n), BEEN = 'Lower Body Strength', schrijf = (n, f, w) => { cat(n).v[f].zet(tv(w)); cat(n).v[f].uit(); }; assert.deepStrictEqual(R().cats.map((x) => x.kortT), ['LBS', 'UBS', 'GYM', 'OLY', 'INT']);
+  // Categories work like lesson types. An abbreviation goes along into types, rhythm and blocks.
+  o.state = {}; const cat = (n) => R().cats.find((x) => x.naam === n), BEEN = 'Lower Body Strength', schrijf = (n, f, w) => { cat(n).v[f].zet(tv(w)); cat(n).v[f].uit(); }; assert.deepStrictEqual(R().cats.map((x) => x.kortT), ['LBS', 'UBS', 'GYM', 'OLY', 'INT']);
   cat(BEEN).pick(); assert.deepStrictEqual([cat(BEEN).open, cat(BEEN).gebruik.startsWith('2 classes'), cat(BEEN).wegDis], [true, true, 'true']); cat(BEEN).weg(); assert.ok(cat(BEEN)); schrijf(BEEN, 'kort', 'BEN'); assert.ok(cat(BEEN).open, 'stays open');
-  assert.strictEqual(R().undoText, 'Abbreviation of Lower Body Strength is now BEN, also in 2 classes'); assert.ok(T0('3–8 BEN') && !T0('3–8 LBS') && rij(0)[0] === '3–8 BEN' && brief() === bf); assert.ok(bal('BEN')); assert.ok(T0('3–8 BEN').catT === 'BEN' && veld('3–8 BEN', 0).opts.some((x) => x.t === 'BEN')); R().undo(); assert.ok(T0('3–8 LBS') && rij(0)[0] === '3–8 LBS');
+  assert.strictEqual(R().undoText, 'Abbreviation of Lower Body Strength is now BEN, also in 2 classes'); assert.ok(T0('3–8 BEN') && !T0('3–8 LBS') && rij(0)[0] === '3–8 BEN'); assert.ok(T0('3–8 BEN').catT === 'BEN' && veld('3–8 BEN', 0).opts.some((x) => x.t === 'BEN')); R().undo(); assert.ok(T0('3–8 LBS') && rij(0)[0] === '3–8 LBS');
   o.state = {}; cat(BEEN).v.kort.zet(tv('ubs')); assert.strictEqual(cat(BEEN).hint, 'ubs already exists.'); cat(BEEN).v.kort.uit(); assert.ok(!R().undoShow && cat(BEEN).v.kort.w === 'LBS'); schrijf(BEEN, 'naam', '  '); assert.strictEqual(cat(BEEN).v.naam.w, BEEN); schrijf(BEEN, 'uit', 'Zware benen'); assert.ok(/Zware benen/.test(T0('3–8 LBS').uitleg) && R().undoText === 'Description of LBS changed');
-  o.state = {}; R().nc.set(tv('oly')); assert.ok(/already exists/.test(R().nc.hint)); R().nc.voeg(); assert.strictEqual(R().cats.length, 5); R().nc.set(tv('Conditie')); R().nc.voeg(); assert.ok(cat('Conditie').open && cat('Conditie').gebruik === 'Not yet'); cat('Conditie').weg(); assert.ok(!cat('Conditie')); R().undo(); assert.ok(cat('Conditie'));
+  o.state = {}; R().nieuwCat(); assert.deepStrictEqual([R().ct.open, R().ct.titel, R().cats.length], [true, 'New category', 6]); R().ct.sluit(); assert.strictEqual(R().cats.length, 5, 'left unchanged, it is dropped');
+  R().nieuwCat(); cat('New category').v.naam.zet(tv('oly')); assert.strictEqual(cat('New category').hint, 'oly already exists.'); cat('New category').v.naam.zet(tv('Conditie')); R().ct.sluit(); assert.deepStrictEqual([R().undoText, R().cats.length, R().ct.open], ['Conditie added', 6, false]); cat('Conditie').pick(); assert.ok(cat('Conditie').open && cat('Conditie').gebruik === 'Not yet'); cat('Conditie').weg(); assert.ok(!cat('Conditie')); R().undo(); assert.ok(cat('Conditie'));
   // A cycle lands in a number of classes a week, the first ones with room, or in every class with room.
   o.state = {}; R().blocks[3].pick(); assert.deepStrictEqual([R().blk.lift.w, R().blk.per, R().blk.rows[1].dagen], ['Bench press, Deadlift, Back squat', '0', 'Mon, Wed, Fri']); R().blk.setPer(tv('1')); assert.deepStrictEqual([R().undoText, R().blk.per, R().blk.rows[1].dagen], ['Powerblock 5RM now lands in 1 class a week', '1', 'Mon']); R().undo(); assert.strictEqual(R().blk.per, '0'); o.state = {};
   // The rows below the first take every lesson type, in the same order.
   o.state = {}; const sp = T0, plek = (r, c) => R().spRijen[r].cellen[c], opDag = (c) => R().spRijen.map((r) => r.cellen[c].naam).filter(Boolean).join('+'), keusS = (q) => q.keuze, tikS = (n, zet, uit, w) => { sp(n)[zet](tv(w)); sp(n)[uit](); };
-  R().nw.set(tv('Teens')); R().nw.voeg(); sp('Teens').standen[0].zet(); tikS('Teens', 'setUit', 'uitKlaar', 'Techniek and spel'); assert.strictEqual(sp('Teens').uitNu, 'Techniek and spel'); sp('Teens').kleuren.find((x) => x.label === 'Red').go(); assert.deepStrictEqual([sp('Teens').col, sp('Teens').telt, R().undoText], ['var(--k6)', false, 'Teens is now red']);
+  R().nieuwKlas(); R().kl.setNaam(tv('Teens')); R().kl.naamUit(); sp('Teens').standen[0].zet(); tikS('Teens', 'setUit', 'uitKlaar', 'Techniek and spel'); assert.strictEqual(sp('Teens').uitNu, 'Techniek and spel'); sp('Teens').kleuren.find((x) => x.label === 'Red').go(); assert.deepStrictEqual([sp('Teens').col, sp('Teens').telt, R().undoText], ['var(--k6)', false, 'Teens is now red']);
   sp('50+').weg(); assert.ok(sp('50+'), 'still in the rhythm'); sp('Teens').weg(); assert.ok(!sp('Teens')); R().undo();
   // Place, replace, move and remove.
   assert.deepStrictEqual([0, 1, 2, 4, 5].map(opDag), ['50++Powerlift', '', '50++Oly', '50+', 'Ouder & kind']); assert.ok(plek(0, 1).plus && !plek(1, 1).plus && plek(2, 0).plus); plek(2, 0).pick(); assert.deepStrictEqual(keusS(plek(2, 0)).map((g) => g.naam).slice(15), ['Buddy', 'Ouder & kind', 'Teens'], 'not twice on one day, also not by turns');
   plek(0, 1).pick(); assert.ok(plek(0, 1).kies && !plek(0, 1).open); keusS(plek(0, 1)).find((x) => x.naam === 'Teens').go(); assert.deepStrictEqual([opDag(1), sp('Teens').gebruik, R().undoText, plek(0, 1).col], ['Teens', 'Tue', 'Teens is now every week on Tuesday', 'var(--k6)']);
   plek(0, 1).pick(); plek(0, 1).doelen.find((x) => x.dag === 'Saturday').go(); assert.deepStrictEqual([opDag(1), opDag(5)], ['Ouder & kind', 'Teens']); R().undo(); let pd2 = 0; plek(0, 1).start({}); plek(0, 3).over({ preventDefault() { pd2++; } }); plek(0, 3).drop({}); assert.deepStrictEqual([pd2, opDag(1), opDag(3)], [1, '', 'Teens']); R().undo();
-  plek(0, 1).zet(tv('Ouder & kind')); assert.deepStrictEqual([opDag(1), R().undoText], ['Ouder & kind', 'Class 2 on Tuesday is now Ouder & kind instead of Teens']); R().undo(); plek(0, 1).weg(); assert.strictEqual(opDag(1), ''); R().undo();
+  plek(0, 1).zet(tv('Ouder & kind')); assert.deepStrictEqual([opDag(1), R().undoText], ['Ouder & kind', 'Teens on Tuesday is now Ouder & kind']); R().undo(); plek(0, 1).weg(); assert.strictEqual(opDag(1), ''); R().undo();
   plek(0, 4).pick(); assert.ok(!plek(0, 4).doelen.some((x) => x.dag === 'Monday') && plek(0, 4).doelen.some((x) => x.dag === 'Thursday'));
+  // The Day list moves a class without dragging, and names what it swaps with.
+  plek(1, 0).pick(); assert.ok(plek(1, 0).doelen.some((x) => x.label === 'Wednesday · swap with Oly / Powerlift')); plek(0, 4).naarDag(tv('3')); assert.deepStrictEqual([opDag(3), opDag(4), R().undoText], ['50+', '', '50+ is now every week on Thursday']); R().undo();
   // Taking turns is a setting on both lessons, and ends on both.
-  assert.ok(plek(1, 0).omEnOm && plek(1, 2).omEnOm && !plek(0, 0).omEnOm); assert.deepStrictEqual([plek(1, 0).metUitleg, R().spHint], ['Powerlift and Oly swap days every week.', 'You see week 20. Classes with arrows take turns: in week 21 they are the other way round. ']);
-  plek(1, 0).zetMet(tv('')); assert.ok(!plek(1, 0).omEnOm && !plek(1, 2).omEnOm && sp('Oly').gebruik === 'Wed' && R().spHint === ''); plek(1, 2).zetMet(tv('Powerlift')); assert.ok(plek(1, 0).omEnOm && plek(1, 2).omEnOm);
-  plek(0, 1).zetMet(tv('Oly')); assert.strictEqual(plek(0, 1).metUitleg, 'One week Teens, the other week Oly.'); R().undo(); plek(1, 2).weg(); assert.ok(!plek(1, 0).omEnOm, 'the other one stays on its day'); R().undo();
+  // A place shows both classes that take turns there; places never change each other.
+  assert.deepStrictEqual([plek(1, 0).toon, plek(1, 2).toon, plek(0, 0).toon, plek(1, 0).metUitleg, plek(0, 0).metUitleg], ['Powerlift / Oly', 'Oly / Powerlift', '50+', 'One week Powerlift, the next week Oly.', 'Every week the same.']);
+  plek(1, 0).zetN(tv('1')); assert.deepStrictEqual([plek(1, 0).toon, plek(1, 0).herhaalt, plek(1, 2).toon, R().undoText], ['Powerlift', false, 'Oly / Powerlift', 'Powerlift is now every week on Monday']); R().undo(); assert.strictEqual(plek(1, 0).toon, 'Powerlift / Oly');
+  // Repeats every n weeks, with a class or nothing in between. Ouder & kind runs every three weeks.
+  plek(0, 5).zetN(tv('3')); assert.deepStrictEqual([plek(0, 5).toon, plek(0, 5).herh, plek(0, 5).metUitleg, R().undoText, o.state.rooster['2,5']], ['Ouder & kind', '3 wk', 'Ouder & kind every 3 weeks, nothing in the weeks between.', 'Ouder & kind now repeats every 3 weeks on Saturday', { id: 'Ouder & kind', n: 3 }]);
+  plek(0, 5).zetMet(tv('Buddy')); assert.deepStrictEqual([plek(0, 5).toon, plek(0, 5).herh, o.state.rooster['2,5']], ['Ouder & kind / Buddy', '3 wk', { id: 'Ouder & kind', n: 3, met: 'Buddy' }]); R().undo(); R().undo();
+  plek(1, 0).zetMet(tv('')); assert.deepStrictEqual([plek(1, 0).toon, plek(1, 0).herh, o.state.rooster['3,0']], ['Powerlift', '2 wk', { id: 'Powerlift', n: 2 }]); R().undo();
+  { const P = {}; require('vm').runInNewContext(fs.readFileSync(__dirname + '/plan-logic.js', 'utf8'), P); assert.deepStrictEqual([0, 1, 2, 3, 4].map((i) => P.beurt({ id: 'A', n: 3 }, i)), ['A', '', '', 'A', '']); assert.deepStrictEqual([0, 1].map((i) => P.beurt({ id: 'A', met: 'B' }, i)), ['A', 'B'], 'older data: every 2 weeks'); assert.deepStrictEqual([0, 1, 2].map((i) => P.beurt({ id: 'A', n: 3, met: 'B' }, i)), ['A', 'B', 'B']); }
+  plek(0, 1).zetN(tv('2')); plek(0, 1).zetMet(tv('Oly')); assert.deepStrictEqual([plek(0, 1).metUitleg, plek(0, 1).toon, plek(0, 1).herh, R().undoText], ['One week Teens, the next week Oly.', 'Teens / Oly', '', 'Teens and Oly now take turns on Tuesday']); R().undo(); R().undo(); plek(1, 2).weg(); assert.strictEqual(plek(1, 0).toon, 'Powerlift / Oly', 'the other one stays as it is'); R().undo();
   // A rename keeps the place; a name that exists does not go through.
-  tikS('Powerlift', 'setNaam', 'naamUit', 'Barbell'); assert.ok(opDag(0) === '50++Barbell' && sp('Barbell').gebruik === 'Mon or Wed' && plek(1, 2).omTitel === 'Taking turns with Barbell'); tikS('Barbell', 'setNaam', 'naamUit', '50+'); assert.ok(sp('Barbell')); tikS('Barbell', 'setNaam', 'naamUit', ' '); assert.ok(sp('Barbell')); sp('Barbell').setNaam(tv('buddy')); assert.strictEqual(sp('Barbell').naamHint, 'buddy already exists.');
-  // Every hole of the new parts exists, and the balance does not count them.
-  o.state = {}; assert.ok(!R().balans.some((x) => /50|Oly$|Power/.test(x.naam))); { const d = stuk('{{spRijen}}', '{{spHint}}'); plek(1, 0).pick(); gaten('r', R().spRijen[0], d); gaten('c', plek(1, 0), d); gaten('o', Object.assign({ naam: 0, v: 0 }, plek(1, 0).doelen[0]), d); gaten('e', plek(1, 0).keuze[0], d); }
-  // A WOD below the first row counts in the balance, in the signals and in what is in use. It renames along.
+  tikS('Powerlift', 'setNaam', 'naamUit', 'Barbell'); assert.ok(opDag(0) === '50++Barbell' && sp('Barbell').gebruik === 'Mon or Wed' && plek(1, 2).toon === 'Oly / Barbell'); tikS('Barbell', 'setNaam', 'naamUit', '50+'); assert.ok(sp('Barbell')); tikS('Barbell', 'setNaam', 'naamUit', ' '); assert.ok(sp('Barbell')); sp('Barbell').setNaam(tv('buddy')); assert.strictEqual(sp('Barbell').naamHint, 'buddy already exists.');
+  // Every hole of the new parts exists.
+  o.state = {}; { const d = stuk('{{spRijen}}', 'You make an exception'); plek(1, 0).pick(); gaten('r', R().spRijen[0], d); gaten('c', plek(1, 0), d); gaten('o', Object.assign({ naam: 0, v: 0 }, plek(1, 0).doelen[0]), d); gaten('e', plek(1, 0).keuze[0], d); }
+  // A WOD below the first row counts in the signals and in what is in use. It renames along.
   o.state = {}; plek(0, 1).pick(); keusS(plek(0, 1)).find((x) => x.naam === '8–15 LBS').go(); assert.deepStrictEqual([opDag(1), T0('8–15 LBS').gebruik, T0('8–15 LBS').wegDis], ['8–15 LBS', '9 weeks and every Tue', 'true']);
-  assert.deepStrictEqual(R().balans.find((x) => x.naam === 'LBS').cellen[1], { n: '12×', st: 'color: var(--tx3)', titel: 'LBS on Tuesday: longest 0 weeks without' }); assert.ok(R().rows[0].cells[0].dup && R().rows[0].cells[0].dupText.includes('Tuesday')); T0('8–15 LBS').setNaam(tv('Zwaar')); o.setState({ menu: null }); T0('8–15 LBS').pick(); T0('8–15 LBS').setNaam(tv('Zwaar')); T0('8–15 LBS').naamUit(); assert.strictEqual(opDag(1), 'Zwaar'); R().undo();
-  plek(0, 1).zetMet(tv('50+')); assert.strictEqual(R().balans.find((x) => x.naam === 'LBS').cellen[1].n, '8×', 'by turns: only the weeks it is there');
+  assert.ok(R().rows[0].cells[0].dup && R().rows[0].cells[0].dupText.includes('Tuesday')); T0('8–15 LBS').setNaam(tv('Zwaar')); o.setState({ menu: null }); T0('8–15 LBS').pick(); T0('8–15 LBS').setNaam(tv('Zwaar')); T0('8–15 LBS').naamUit(); assert.strictEqual(opDag(1), 'Zwaar'); R().undo();
+  plek(0, 1).zetN(tv('2')); plek(0, 1).zetMet(tv('50+')); assert.ok(R().rows[0].cells[0].dupText.includes('Tuesday') && !R().rows[1].cells[2].dupText.includes('Tuesday'), 'by turns: only the weeks it is there');
   // A lesson that does not count, or no lesson, can stand in the first row too.
   o.state = {}; const c1 = () => R().rows[0].cells[1]; c1().pick(); assert.deepStrictEqual(c1().opts.map((x) => x.v).slice(15), ['Buddy', '50+', 'Powerlift', 'Oly', 'Ouder & kind']); R().rows[0].cells[0].pick(); assert.deepStrictEqual(R().rows[0].cells[0].opts.map((x) => x.v).slice(15), ['Buddy', 'Ouder & kind']);
   c1().zet(tv('Powerlift')); assert.deepStrictEqual([rij(0)[1], sp('Powerlift').gebruik], ['Powerlift', '1 week and every Mon or Wed']); assert.ok(!c1().wissel.some((x) => x.dag === 'Monday' || x.dag === 'Wednesday') && c1().wissel.length === 4); plek(0, 1).pick(); assert.ok(!keusS(plek(0, 1)).some((x) => x.naam === 'Powerlift'));
   c1().zet(tv('No class')); assert.deepStrictEqual([c1().label, c1().col], ['No class', 'transparent']); R().undo(); assert.strictEqual(rij(0)[1], 'Powerlift');
-  o.state = {}; assert.strictEqual(R().recepten[0].weken, 'Used in week 1, 5 and 9');
   // Every lesson type shows a description: from its category and the strength switch, or the coach's own.
   o.state = {}; const TY = (n) => R().typen.find((x) => x.naam === n); assert.ok(R().typen.every((x) => x.uitToon && x.uitPh)); assert.strictEqual(TY('8–15 OLY').uitPh, 'Clean, jerk and snatch.');
   TY('8–15 OLY').setUit({ target: { value: ' Techniek eerst ' } }); TY('8–15 OLY').uitKlaar(); assert.strictEqual(TY('8–15 OLY').uitNu, 'Techniek eerst'); assert.strictEqual(TY('8–15 OLY').uitleg, 'Techniek eerst'); assert.strictEqual(R().undoText, 'Description of 8–15 OLY changed'); R().undo(); assert.strictEqual(TY('8–15 OLY').uitNu, ''); o.state = {};
   {
-  // Setup headers: a count beside the title of a list, one filled New button on the right; the running cycle in Rotation is plain text.
+  // Setup headers: a count beside the title of a list, one filled New button on the right.
   const E = new (load('OpzetNieuw.dc.html').C)(), V = () => E.renderVals(), ob = load('OpzetNieuw.dc.html').body, val = (x) => ({ target: { value: x } });
   assert.deepStrictEqual([V().typSub, V().blokSub, V().evSub], ['20 classes', '5 cycles', '12 events']);
   assert.ok(['New class', 'New cycle', 'New event'].every((t) => new RegExp('class="b p"[^>]*>[^<]*<svg[\\s\\S]{0,400}?' + t).test(ob)), 'every New button is filled');
-  assert.ok(!ob.includes('{{naarBlok}}') && ob.includes('They signal, they never block'), 'Rotation shows the running cycle as text, Rules explains itself');
+  assert.ok(!ob.includes('{{naarBlok}}') && ob.includes('They signal, they never block'), 'Rotation has no link to Cycles, Rules explains itself');
   // The bell is the last icon top right on every screen, with the same notices.
   for (const f of ['WeekNieuw', 'JaarNieuw', 'OpzetNieuw', 'WodsNieuw', 'BewegingenNieuw']) { const bd = load(f + '.dc.html').body; assert.ok(bd.includes('title="Notices"'), 'bell on ' + f); if (f === 'WeekNieuw' || f === 'JaarNieuw') assert.ok(bd.indexOf('aria-label="Export"') < bd.indexOf('title="Notices"'), 'export before the bell on ' + f); }
   assert.ok((ob.match(/title="Notices"/g) || []).length === 5, 'every section header of the Setup board has the bell');
   for (const f of ['OpzetNieuw', 'WodsNieuw', 'BewegingenNieuw']) { const P = new (load(f + '.dc.html').C)(); assert.deepStrictEqual([P.renderVals().attLabel, P.renderVals().bel.map((g) => g.kop)], ['Notices, 4', ['Coming up', 'Week 20, this week']], f); }
+  const obE = load('OpzetNieuw.dc.html').body, stuk2 = (a, b) => obE.slice(obE.indexOf(a), obE.indexOf(b));
   // Events: every year on a date or a holiday, sorted on this year's date; a workout with a fixed day comes from Workouts, read-only.
   const naam = () => V().events.map((x) => x.naam), rij = (n) => V().events.find((x) => x.naam === n);
-  assert.deepStrictEqual(V().events.map((x) => x.naam + ' ' + x.datum + ' ' + x.soort), ['New Year’s Day Thu 1 Jan Closed', 'Easter Monday Mon 6 Apr Closed', 'King’s Day Mon 27 Apr Closed', 'Ascension Day Thu 14 May Workout', 'Whit Monday Mon 25 May Closed', '1 September Tue 1 Sep From Workouts', '22 September Tue 22 Sep From Workouts', '1 December Tue 1 Dec Note', '5 December Sat 5 Dec From Workouts', '24 December Thu 24 Dec From Workouts', 'Christmas Day Fri 25 Dec Closed', 'Boxing Day Sat 26 Dec Closed']);
+  assert.deepStrictEqual(V().events.map((x) => x.naam + ' ' + x.soort), ['New Year’s Day Closed', 'Easter Monday Closed', 'King’s Day Closed', 'Ascension Day Workout', 'Whit Monday Closed', '1 September From Workouts', '22 September From Workouts', '1 December Note', '5 December From Workouts', '24 December From Workouts', 'Christmas Day Closed', 'Boxing Day Closed']);
   assert.ok(rij('22 September').grijs && !rij('22 September').eigen && rij('Ascension Day').eigen, 'From Workouts is read-only');
   rij('Ascension Day').pick(); rij('Ascension Day').setWat(val('The Suus')); assert.deepStrictEqual([rij('Ascension Day').open, rij('Ascension Day').watT], [true, 'The Suus']);
-  rij('Ascension Day').setVorm(val('datum')); rij('1 January').setDag(val('5')); rij('5 January').setMaand(val('5')); assert.deepStrictEqual([rij('5 May').datum, naam().indexOf('5 May') < naam().indexOf('Whit Monday')], ['Tue 5 May', true], 'a date sorts in');
+  rij('Ascension Day').setVorm(val('datum')); rij('1 January').setDag(val('5')); rij('5 January').setMaand(val('5')); assert.ok(naam().indexOf('King’s Day') < naam().indexOf('5 May') && naam().indexOf('5 May') < naam().indexOf('Whit Monday') && !('datum' in rij('5 May')), 'a date sorts in, no year shown');
+  // On a phone each event is two lines (when, then kind · workout); a closed day shows no dash there.
+  assert.ok(obE.includes('class="t tv tl"') && /@media \(max-width:600px\)\{\.tl\{/.test(obE) && rij('New Year’s Day').wCls === 'leeg' && rij('1 December').wCls === '', 'Events fits a phone');
   rij('5 May').setVorm(val('feest')); rij('New Year’s Day').sluit();
   rij('Boxing Day').weg(); assert.deepStrictEqual([V().undoText, V().evSub], ['Boxing Day deleted', '11 events']); V().undo(); assert.strictEqual(V().evSub, '12 events');
   V().nieuwEvent(); assert.strictEqual(V().evSub, '13 events'); V().events.find((x) => x.open).sluit(); assert.strictEqual(V().evSub, '12 events', 'a new event left unchanged is dropped');
+  // One side sheet edits an event: a row click opens it, delete sits at its bottom, Escape and the scrim close it. A row from Workouts opens Workouts.
+  { const ev = stuk2('{{secMomenten}}', '{{secBlokken}}'); assert.ok(ev.includes('class="sheet"') && ev.includes('Delete event') && ev.includes('Open in Workouts') && !ev.includes('{{x.weg}}') && ev.includes('{{ev.weg}}'), 'sheet with delete, no delete in the row'); }
+  assert.strictEqual(V().ev.open, false); rij('22 September').pick(); assert.strictEqual(V().ev.open, false, 'a Workouts row opens no sheet');
+  rij('Christmas Day').pick(); assert.deepStrictEqual([V().ev.titel, V().ev.open, rij('Christmas Day').cls], ['Christmas Day', true, 'on klik']); V().ev.key({ key: 'Escape' }); assert.strictEqual(V().ev.open, false);
+  V().nieuwEvent(); assert.strictEqual(V().ev.titel, 'New event'); V().ev.sluit();
   V().nieuwEvent(); V().events.find((x) => x.open).setWat(val('Order new jump ropes')); V().events.find((x) => x.open).sluit(); assert.ok(naam().filter((n) => n === '1 January').length === 1 && V().evSub === '13 events', 'a changed new event stays');
+}
+{
+  // Every Setup record edits in the one side sheet: a click on the row or cell opens it, delete sits at its bottom, no delete in a row.
+  const S = new (load('OpzetNieuw.dc.html').C)(), V = () => S.renderVals(), ob = load('OpzetNieuw.dc.html').body, go = (l) => V().secs.find((x) => x.label === l).go();
+  assert.ok(!ob.includes('{{x.weg}}') && ['kl', 'ct', 'cel', 'spc', 'ev'].every((o) => ob.includes('{{' + o + '.titel}}')) && ob.includes('Delete class') && ob.includes('Delete category') && ob.includes('Remove class'), 'one sheet per kind, no delete in rows');
+  go('Classes'); assert.strictEqual(V().kl.open, false); V().typen[0].pick(); assert.deepStrictEqual([V().kl.titel, V().kl.wegOff, V().kl.wegWaarom], ['0–3 INT', 'off', 'Still in the rotation']); V().kl.key({ key: 'Escape' }); assert.strictEqual(V().kl.open, false);
+  V().cats[0].pick(); assert.strictEqual(V().ct.titel, V().cats[0].naam); V().ct.sluit(); assert.strictEqual(V().ct.open, false);
+  go('Rotation'); V().rows[0].cells[0].pick(); assert.deepStrictEqual([V().cel.titel, V().cel.sub, V().cel.wissel.find((x) => x.j === 4).t], ['3–8 LBS on Monday', 'Week 1 of the rotation', 'Friday · swap with 0–3 INT']);
+  V().cel.wisselNaar({ target: { value: '4' } }); assert.strictEqual(V().undoText, 'Week 1 of the rotation: 3–8 LBS on Monday swapped with 0–3 INT on Friday'); V().undo();
+  V().spRijen[0].cellen[0].pick(); assert.deepStrictEqual([V().spc.titel, V().spc.open, V().cel.open], ['50+ on Monday', true, false]); V().spc.key({ key: 'Escape' }); assert.strictEqual(V().spc.open, false);
 }
 console.log('opzet checks passed');
 }
@@ -486,24 +505,26 @@ console.log('opzet checks passed');
   assert.deepStrictEqual(R().filters.map((f) => f.label), ['All', 'Hero 4', 'Benchmark 2', 'Chipper 2', 'Holiday 2', 'Anniversary 1', 'Birthday 1'], 'one line: the most used tags first');
   assert.deepStrictEqual([R().hasMeer, R().meer.map((t) => t.label)], [true, ['Anniversary', 'Benchmark', 'Birthday', 'Chipper', 'Hero', 'Holiday', 'Partner', 'Team']], 'every tag behind More tags');
   R().toggleMeer(); R().meer.find((t) => t.label === 'Team').go(); assert.deepStrictEqual([R().meerOpen, R().filters.slice(-1)[0].label, R().filters.slice(-1)[0].on, R().items.map((x) => x.naam)], [false, 'Team 1', true, ['Woodline 9 jaarswod']], 'a tag from the menu joins the line'); R().filters[0].go();
-  R().setQ(val('birth')); assert.deepStrictEqual(R().items.map((x) => x.naam), ['Jeroen BDay wod'], 'the search finds a tag'); R().setQ(val(''));
-  assert.ok(['Place on a date', 'Make a 50+ version', 'Duplicate', '>Kind<', 'Scheduled'].every((t) => !wb.includes(t)), 'no date to place, no kind, no extra menu');
-  R().filters.find((f) => f.label === 'Birthday 1').go(); assert.deepStrictEqual([naamVan(), R().items[0].sub], [['Jeroen BDay wod'], 'Birthday, Partner · Every year on 22 September']); R().filters[0].go();
-  R().setQ(val('fran')); assert.deepStrictEqual(naamVan(), ['Leaping fran']); R().setQ(val(''));
-  // Edit is one session with one undo.
-  kies('The Suus'); assert.ok(R().viewing); R().startEdit(); assert.ok(R().editing); R().setText(val('For time\n100 burpees')); R().klaar();
-  assert.deepStrictEqual([R().viewing, R().undoText, R().cur.text], [true, 'The Suus changed', 'For time\n100 burpees']); R().undo(); assert.ok(R().cur.text.startsWith('For time\n400 m run'));
-  R().startEdit(); R().setNt(val('partner')); R().addTag(); assert.deepStrictEqual(R().cur.tags.map((t) => t.t), ['Hero', 'Chipper', 'Partner'], 'an existing tag keeps its spelling');
-  R().flipJaar(); R().setDag(val('24')); R().setMaand(val('12')); assert.deepStrictEqual([R().cur.jaarlijks, R().cur.jaarTekst], [true, 'Every year on 24 December']); R().klaar();
-  assert.strictEqual(R().items.find((x) => x.naam === 'The Suus').sub, 'Hero, Chipper, Partner · Every year on 24 December'); R().undo(); assert.strictEqual(R().items.find((x) => x.naam === 'The Suus').sub, 'Hero, Chipper');
-  // New workout: a name is needed; the open tag filter becomes its first tag.
-  R().filters.find((f) => f.label === 'Birthday 1').go(); R().nieuw(); assert.deepStrictEqual([R().editing, R().cur.naam, R().cur.tags.map((t) => t.t)], [true, '', ['Birthday']]);
-  R().klaar(); assert.ok(R().naamFout && R().editing, 'a workout needs a name'); R().setNaam(val('Ilse BDay wod')); R().flipJaar(); R().klaar();
+  assert.ok(!R().setQ && !wb.includes('type="search"'), 'Workouts has no search, only the tag filter');
+  assert.ok(['Place on a date', 'Make a 50+ version', 'Duplicate', '>Kind<', 'Scheduled', '{{startEdit}}', '{{klaar}}'].every((t) => !wb.includes(t)), 'no date to place, no kind, no extra menu, no Edit or Done');
+  R().filters.find((f) => f.label === 'Birthday 1').go(); assert.deepStrictEqual([naamVan(), R().items[0].tagsT, R().items[0].jaarT], [['Jeroen BDay wod'], 'Birthday, Partner', '22 September']); R().filters[0].go();
+  // One side sheet edits a workout, like Events: a row click opens it, everything saves at once, closing gives one undo.
+  assert.ok(wb.includes('class="t tl"') && /<tr class="\{\{x\.cls\}\} klik" onClick="\{\{x\.pick\}\}">/.test(wb) && wb.includes('>Delete workout</button>'), 'a table that fits a phone, a sheet with delete at its bottom');
+  assert.strictEqual(R().wd.open, false, 'nothing is open at first');
+  kies('The Suus'); assert.deepStrictEqual([R().wd.open, R().wd.titel], [true, 'The Suus']); R().setText(val('For time\n100 burpees')); assert.strictEqual(R().cur.text, 'For time\n100 burpees', 'saved at once'); R().wd.sluit();
+  assert.deepStrictEqual([R().wd.open, R().undoText], [false, 'The Suus changed']); R().undo(); kies('The Suus'); assert.ok(R().cur.text.startsWith('For time\n400 m run'));
+  R().setNt(val('partner')); R().addTag(); assert.deepStrictEqual(R().cur.tags.map((t) => t.t), ['Hero', 'Chipper', 'Partner'], 'an existing tag keeps its spelling');
+  R().flipJaar(); R().setDag(val('24')); R().setMaand(val('12')); assert.strictEqual(R().cur.jaarlijks, true); R().wd.key({ key: 'Escape' });
+  const suus = () => R().items.find((x) => x.naam === 'The Suus');
+  assert.deepStrictEqual([suus().tagsT, suus().jaarT, R().undoText], ['Hero, Chipper, Partner', '24 December', 'The Suus changed'], 'Escape closes, one undo'); R().undo(); assert.deepStrictEqual([suus().tagsT, suus().jaarT, suus().wCls], ['Hero, Chipper', '', 'leeg']);
+  R().closeUndo(); kies('The Suus'); R().wd.sluit(); assert.strictEqual(R().undoShow, false, 'no change, no undo');
+  kies('The Suus'); R().setNaam(val('')); assert.ok(R().naamFout, 'a workout needs a name'); R().wd.sluit(); assert.ok(naamVan().includes('The Suus'), 'an emptied name goes back');
+  // New workout opens an empty sheet; the open tag filter becomes its first tag; without a name it is dropped.
+  R().filters.find((f) => f.label === 'Birthday 1').go(); R().nieuw(); assert.deepStrictEqual([R().wd.open, R().wd.titel, R().cur.naam, R().cur.tags.map((t) => t.t), R().naamFout], [true, 'New workout', '', ['Birthday'], false]);
+  R().setNaam(val('Ilse BDay wod')); R().flipJaar(); R().wd.sluit();
   assert.deepStrictEqual([R().undoText, naamVan(), R().filters[3].label], ['Ilse BDay wod added', ['Ilse BDay wod', 'Jeroen BDay wod'], 'Birthday 2']);
-  R().nieuw(); assert.strictEqual(naamVan().length, 3); R().items[0].pick(); assert.deepStrictEqual(naamVan(), ['Ilse BDay wod', 'Jeroen BDay wod'], 'a new workout without a name is dropped when left');
-  R().nieuw(); R().setNaam(val('Sam BDay wod')); R().items[0].pick(); assert.ok(naamVan().includes('Sam BDay wod') && R().viewing, 'one with a name stays without Done');
-  kies('Ilse BDay wod');
-  R().startEdit(); R().del(); assert.deepStrictEqual([R().undoText, naamVan()], ['Ilse BDay wod deleted', ['Jeroen BDay wod', 'Sam BDay wod']]); R().undo(); assert.ok(naamVan().includes('Ilse BDay wod'));
+  R().nieuw(); assert.strictEqual(naamVan().length, 3); R().wd.sluit(); assert.deepStrictEqual(naamVan(), ['Ilse BDay wod', 'Jeroen BDay wod'], 'a new workout without a name is dropped when closed');
+  kies('Ilse BDay wod'); R().wd.weg(); assert.deepStrictEqual([R().undoText, naamVan(), R().wd.open], ['Ilse BDay wod deleted', ['Jeroen BDay wod'], false]); R().undo(); assert.ok(naamVan().includes('Ilse BDay wod') && !R().wd.open);
   console.log('wods checks passed');
 }
 {
@@ -521,9 +542,13 @@ console.log('opzet checks passed');
   if (!rij('row').open) rij('row').pick(); o.setState({ nv: 'erg' }); rij('row').addOok(); assert.deepStrictEqual([R().undoText, rij('row').ookT], ['“erg” now counts as row', 'rower, roeien, erg']);
   o.setState({ nv: 'T2B' }); rij('row').addOok(); assert.strictEqual(rij('row').fout, '“T2B” already belongs to toes 2 bar.');
   rij('row').weg(); assert.ok(!rij('row') && R().count === '89 movements'); R().undo(); assert.ok(rij('row'));
-  o.state = {}; R().nb.toggle(); assert.ok(R().nb.open); R().nb.setNaam(val('sled push')); R().nb.setCat(val('Monostructural')); o.setState({ nv: 'prowler' }); R().nb.addOok(); R().nb.voeg();
-  assert.deepStrictEqual([R().undoText, R().nb.open, groep('Monostructural').includes('sled push'), rij('sled push').ookT, R().count], ['sled push added to Monostructural', false, true, 'prowler', '91 movements']);
-  R().nb.toggle(); R().nb.setNaam(val('Back Squat')); R().nb.voeg(); assert.strictEqual(R().nb.fout, 'Back Squat already exists as back squat.');
+  // New movement opens the same sheet as a row, empty, in the category on screen; closed without a name it is dropped.
+  o.state = {}; R().cats.find((c) => c.label === 'Monostructural').go(); R().nieuwMv(); assert.deepStrictEqual([R().mv.open, R().mv.titel, R().mv.cat, R().mv.hasNaamFout], [true, 'New movement', 'Monostructural', false]); R().mv.sluit(); assert.deepStrictEqual([R().mv.open, R().count], [false, '90 movements']);
+  R().nieuwMv(); R().mv.on(); R().mv.setNaam(val('sled push')); R().mv.off(); o.setState({ nv: 'prowler' }); R().mv.addOok(); R().mv.sluit();
+  assert.deepStrictEqual([groep('Monostructural').includes('sled push'), rij('sled push').ookT, R().count, R().mv.open], [true, 'prowler', '91 movements', false]);
+  R().nieuwMv(); R().mv.setNaam(val('Back Squat')); assert.deepStrictEqual([R().mv.hasNaamFout, R().mv.naamFout], [true, 'That name already belongs to back squat.']);
+  R().mv.setCat(val('Gymnastics')); assert.ok(R().mv.open, 'a new category keeps the sheet open'); assert.ok(!bb.includes('{{nb.') && bb.includes('onClick="{{nieuwMv}}"'), 'no New popover');
+  { const M = new (load('BewegingenNieuw.dc.html').C)(), MV = () => M.renderVals(); assert.ok(!bb.includes('{{x.weg}}') && bb.includes('Delete movement') && bb.includes('{{mv.titel}}')); const x0 = MV().groups[0].rows[0]; x0.pick(); assert.deepStrictEqual([MV().mv.open, MV().mv.titel], [true, x0.naam]); MV().mv.weg(); assert.ok(MV().undoText.endsWith(' deleted') && !MV().mv.open); }
   console.log('bewegingen checks passed');
 }
 
@@ -625,8 +650,8 @@ console.log('jaar checks passed');
 
   // Workouts asks the same question.
   const w = new (load('WodsNieuw.dc.html').C)(), V = () => w.renderVals();
-  V().items.forEach((it, i) => { V().items[i].pick(); assert.strictEqual(V().hasAsks, false, V().cur.naam); });
-  V().items[1].pick(); V().startEdit(); V().setText({ target: { value: '21 trusters\n10 pull ups', selectionStart: 3 } }); V().klaar();
+  V().items.forEach((it, i) => { V().items[i].pick(); assert.strictEqual(V().hasAsks, false, V().cur.naam); V().wd.sluit(); });
+  V().items[1].pick(); V().setText({ target: { value: '21 trusters\n10 pull ups', selectionStart: 3 } });
   assert.strictEqual(V().asks[0].fixLabel, 'Correct to thrusters'); V().asks[0].fix(); assert.strictEqual(V().cur.text, '21 thrusters\n10 pull ups'); assert.strictEqual(V().hasAsks, false);
 
   // Movements: spellings per movement, each with one owner.
@@ -752,17 +777,23 @@ console.log('jaar checks passed');
   for (const c of oz.renderVals().rows.flatMap((x) => x.cells)) if (c.label === '0–3 INT') assert.strictEqual(c.col, 'var(--int)');
   console.log('week check rules passed');
 
-  // A new block lands after the last one, and is chosen.
+  // A new cycle lands after the last one and opens in the side sheet, like every New in Setup; closed unchanged, it is dropped.
   const O = () => oz.renderVals(), val = (x) => ({ target: { value: x } }), tik = (q, x) => { q().zet(val(x)); q().uit(); }, wk4 = () => O().blocks.map((x) => x.naam + ' ' + x.weken.split(',')[0]);
-  oz.state = {}; const oud = wk4(); assert.strictEqual(O().blk.naam, 'Accessory', 'starts on the block that runs now');
-  O().nb.toggle(); assert.strictEqual(O().nb.tekst, 'Runs week 52 to week 6 of 2027.'); O().nb.setWeken(val('3')); O().nb.setNaam(val('Squat')); O().nb.setWeken(val('2')); O().nb.voeg();
-  assert.strictEqual(O().undoText, 'Squat added in week 52 and 53'); assert.ok(!O().nb.open); assert.strictEqual(O().blocks[5].cls, 'li on'); assert.deepStrictEqual(O().blk.rows.map((x) => x.wk + x.schema.w + x.last.w), ['52', '53'], 'a new cycle has an empty row per week'); assert.ok(!O().overBlok);
-  O().undo(); assert.deepStrictEqual(wk4(), oud);
-  // A copy before another block pushes that one and the ones after it, and says so first.
-  O().blocks[0].pick(); assert.ok(O().blk.af); O().blk.opnieuw(); assert.ok(O().nb.open && !O().nb.leeg); assert.ok(O().nb.starts.some((x) => x.t === 'Week 35, 24 Aug, before Powerblock 5RM')); assert.ok(!O().nb.starts.some((x) => +x.v <= 23 || (+x.v > 24 && +x.v < 35)), 'not inside a block, not in the past');
-  O().nb.setStart(val('35')); assert.strictEqual(O().nb.tekst, 'Runs week 35 to 44. Powerblock 5RM goes to week 45 to week 1 of 2027. Pull-up cycle goes to week 2 to 8 of 2027.'); O().nb.voeg();
-  assert.strictEqual(O().undoText, '5x5 to 5x2 (2) added in week 35 to 44. Powerblock 5RM and Pull-up cycle move along'); assert.strictEqual(O().overBlokText, 'Powerblock 5RM and Pull-up cycle run on until week 8 of 2027.');
+  oz.state = {}; const oud = wk4(); assert.deepStrictEqual([O().blk.naam, O().bk.open], ['Accessory', false], 'nothing open, the running cycle is at hand');
+  const ozb = load('OpzetNieuw.dc.html').body; assert.ok(ozb.includes('onClick="{{nieuwBlok}}"') && !ozb.includes('{{nb.') && ozb.includes('>Delete cycle</button>') && !ozb.includes('{{blk.'), 'Cycles uses the side sheet');
+  O().nieuwBlok(); assert.deepStrictEqual([O().bk.open, O().bk.titel, O().bk.weken, O().blocks.length, O().undoShow, O().bk.kanOpnieuw], [true, 'New cycle', 'Week 52 to week 6 of 2027 (8 weeks)', 6, false, false]); O().bk.sluit(); assert.deepStrictEqual([O().bk.open, wk4()], [false, oud], 'left unchanged, it is dropped');
+  O().nieuwBlok(); tik(() => O().bk.naamVeld, 'Squat'); while (O().bk.rows.length > 2) O().bk.rows[2].weg(); assert.deepStrictEqual([O().bk.titel, O().bk.rows.map((x) => x.wk + x.schema.w + x.last.w), O().blocks[5].cls], ['Squat', ['52', '53'], 'on klik']);
+  O().bk.key({ key: 'Escape' }); assert.deepStrictEqual([O().bk.open, O().blocks.length, O().overBlok], [false, 6, false], 'a changed new cycle stays');
+  oz.state = {}; assert.deepStrictEqual(wk4(), oud);
+  // Use again: a copy after the last cycle, in its own sheet. Starts in moves it before another cycle, which moves along.
+  O().blocks[0].pick(); assert.ok(O().bk.open && O().blk.af); O().bk.opnieuw(); assert.deepStrictEqual([O().bk.titel, O().undoText], ['5x5 to 5x2 (2)', '5x5 to 5x2 (2) added in week 52 to week 8 of 2027']);
+  assert.ok(O().bk.starts.some((x) => x.t === 'Week 35, 24 Aug, before Powerblock 5RM')); assert.ok(!O().bk.starts.some((x) => +x.v <= 23 || (+x.v > 24 && +x.v < 35)), 'not inside a block, not in the past');
+  O().bk.setStart(val('35')); assert.strictEqual(O().undoText, '5x5 to 5x2 (2) now starts in week 35. Powerblock 5RM and Pull-up cycle move along'); assert.strictEqual(O().overBlokText, 'Powerblock 5RM and Pull-up cycle run on until week 8 of 2027.');
   assert.deepStrictEqual(O().blk.rows.map((x) => x.wk), ['35', '36', '37', '38', '39', '40', '41', '42', '43', '44']); O().blocks[4].pick(); assert.strictEqual(O().blk.gepland, 'Week 34 to 43. Moved up by 5x5 to 5x2 (2).');
+  { const deel = ozb.slice(ozb.indexOf('{{secBlokken}}'), ozb.indexOf('{{secTypen}}')), heeft = (n, obj) => [...new Set((deel.match(new RegExp('\\{\\{' + n + '\\.\\w+', 'g')) || []).map((h) => h.split('.')[1]))].forEach((k) => assert.ok(k in obj, n + '.' + k));
+    heeft('bk', O().bk); heeft('r', O().bk.rows[0]); heeft('x', O().blocks[0]); }
+  // Delete sits at the bottom of the sheet, off with its reason while a cycle runs.
+  O().blocks[1].pick(); assert.deepStrictEqual([O().bk.wegOff, O().bk.wegWaarom], ['off', 'This cycle already runs. Delete the weeks you do not want.']); O().blocks[2].pick(); assert.deepStrictEqual([O().bk.wegOff, O().bk.wegWaarom], ['', '']);
   // Move the copy behind everything: the others go back to their own weeks.
   O().blocks[3].pick(); O().blk.setStart(val('52')); assert.deepStrictEqual(wk4().slice(0, 5), oud); assert.ok(O().undoText.startsWith('5x5 to 5x2 (2) now starts in week 52. Powerblock 5RM and Pull-up')); assert.strictEqual(O().blk.naam, '5x5 to 5x2 (2)'); O().blk.weg(); assert.deepStrictEqual(wk4(), oud);
   // One row is one week, so the rows decide the length. Later blocks move along. The list says what is done, what runs and what comes.

@@ -1,52 +1,55 @@
 // Lesson types. A new name goes along into the rhythm, so a type is known everywhere.
-var typen = s.typen || TYPEN, ritme = s.ritme || T, rooster = s.rooster || ROOSTER, rnBasis = {}, DN = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']; recepten(T, {}).forEach(function (x) { rnBasis[x.k] = x.l; });
-var rn = s.rn || rnBasis, RK = ['typen', 'ritme', 'rooster', 'rn', 'waar'], PROP = [['cat', 'Category'], ['tijd', 'Time']];
+var typen = s.typen || TYPEN, ritme = s.ritme || T, rooster = s.rooster || ROOSTER, DN = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+var RK = ['typen', 'ritme', 'rooster', 'waar'], PROP = [['cat', 'Category'], ['tijd', 'Time']];
 // The lessons below the first row, with their row and day as numbers.
-var LAAG = Object.keys(rooster).map(function (k) { var x = rooster[k], d = k.split(','); return { key: k, r: +d[0], c: +d[1], id: x.id, met: x.met }; });
+var LAAG = Object.keys(rooster).map(function (k) { var x = rooster[k], d = k.split(','); return { key: k, r: +d[0], c: +d[1], id: x.id, met: x.met, n: x.n }; });
 var ty = function (x) { return typeVan(x, typen); }, kl = function (x) { return x === GEEN ? 'transparent' : 'var(--' + ty(x).kl + ')'; }, opZet = function (lijst, i, w) { var n = lijst.slice(); n[i] = w; return n; };
 var laagOp = function (c, n, zelf) { return LAAG.some(function (x) { return x.key !== zelf && x.c === c && (x.id === n || x.met === n); }); };
 // Every lesson of a day that counts, in one list, whatever the row. The turns follow the even and odd weeks.
 // shortcut: in a rhythm with an odd number of weeks the turns shift every round and only the first round is counted. Count two rounds when a coach uses that.
-var breed = function (R) { return R.map(function (rij, r) { return rij.map(function (n, c) { return [n].concat(LAAG.filter(function (x) { return x.c === c; }).map(function (x) { return x.met && (r + 1) % 2 === 0 ? x.met : x.id; })).filter(function (y) { return ty(y).telt; }); }); }); };
+var breed = function (R) { return R.map(function (rij, r) { return rij.map(function (n, c) { return [n].concat(LAAG.filter(function (x) { return x.c === c; }).map(function (x) { return beurt(x, r); })).filter(function (y) { return y && ty(y).telt; }); }); }); };
 var keer = function (n) { return n + (n === 1 ? ' week' : ' weeks'); }, lt = function (n) { return n === 1 ? '1 class' : n + ' classes'; };
-// Renaming types goes along into every row of the rhythm and keeps the letters of the recipes.
+// Renaming types goes along into every row of the rhythm.
 var hernoem = function (m) {
-var nr = ritme.map(function (r) { return r.map(function (y) { return m[y] || y; }); }), nn = {}, ro = {}; recepten(ritme, rn).forEach(function (y) { nn[sleutel(nr[y.weken[0]])] = y.l; });
-LAAG.forEach(function (x) { ro[x.key] = x.met ? { id: m[x.id] || x.id, met: m[x.met] || x.met } : { id: m[x.id] || x.id }; });
-return { typen: typen.map(function (x) { return m[x.naam] ? Object.assign({}, x, { naam: m[x.naam] }) : x; }), ritme: nr, rooster: ro, rn: nn };
+var nr = ritme.map(function (r) { return r.map(function (y) { return m[y] || y; }); }), ro = {};
+LAAG.forEach(function (x) { ro[x.key] = Object.assign({}, rooster[x.key], { id: m[x.id] || x.id }, x.met ? { met: m[x.met] || x.met } : {}); });
+return { typen: typen.map(function (x) { return m[x.naam] ? Object.assign({}, x, { naam: m[x.naam] }) : x; }), ritme: nr, rooster: ro };
 };
 var bestaat = function (n, zelf) { n = n.toLowerCase(); return typen.map(function (x) { return x.naam; }).filter(function (x) { return x !== zelf; }).concat(GEEN).some(function (x) { return x.toLowerCase() === n; }); };
 var enter = (e) => { if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); e.target.blur(); } };
 var focus1 = (el) => { if (el && !el.getAttribute('data-open')) { el.setAttribute('data-open', '1'); el.focus(); } };
-// The name of something new. It opens its window right away, so the rest is filled in there.
-var nieuwVan = function (id, dub, voegToe) {
-var n = (s.ntNaam || '').trim(), fout = n && dub(n), voeg = () => { if (n && !fout) voegToe(n); };
-return { open: menu === id, toggle: () => set({ menu: menu === id ? null : id, ntNaam: '' }), naam: s.ntNaam || '', set: (e) => set({ ntNaam: e.target.value }), key: (e) => { if (e.key === 'Enter') voeg(); }, hint: fout ? n + ' already exists.' : 'You fill in the rest after that.', voeg: voeg, ref: focus1 };
-};
+// Something new opens its sheet with the name selected; left unchanged, it is dropped again.
+var focusSel = (el) => { if (el && !el.getAttribute('data-open')) { el.setAttribute('data-open', '1'); el.focus(); if (el.select) el.select(); } };
+var markeer = (el) => { if (el) el.setAttribute('data-open', '1'); };
+var nieuweKlas = function (n) { return { naam: n, tijd: '', cat: '', kl: 'wk', uit: '', telt: true, nieuw: true, vers: n }; };
+var vrijNaam = function (basis, dub) { var n = basis, i = 1; while (dub(n)) n = basis + ' ' + (++i); return n; };
 
 // Categories: the third thing on the same screen, with the same row and window.
 var dubC = function (n, id) { n = n.toLowerCase(); return n && ws.filter(function (x) { return x.id !== id && (x.naam.toLowerCase() === n || x.kort.toLowerCase() === n); })[0]; };
 var voegC = function (n) { var id = n; while (catIds(ws).indexOf(id) >= 0) id += '·'; return { id: id, ws: ws.concat([{ id: id, naam: n, kort: '', uit: '' }]) }; };
 var wt = s.wt || {};
 v.cats = ws.map(function (x, ci) {
-var cid = 'ca:' + ci, oud = toonCat(x.id, ws), hier = typen.filter(function (y) { return y.cat === x.id; }).length, vast = hier > 0;
+var cid = 'ca:' + ci, oud = toonCat(x.id, ws), hier = typen.filter(function (y) { return y.cat === x.id; }).length, vast = hier > 0, leeg = !!x.vers && x.naam === x.vers && !x.kort && !x.uit && !hier;
 var veld = function (f) {
-var aan = wt.id === cid && wt.f === f, nu = aan ? wt.w : x[f], klaar = function () {
+var aan = wt.id === cid && wt.f === f, nu = aan ? wt.w : x[f], klaar = function (dicht) {
 if (!aan) return;
-var n = nu.trim(); if (n === x[f] || (f === 'naam' && !n) || (f !== 'uit' && dubC(n, x.id))) return set({ wt: null });
+var n = nu.trim(); if (n === x[f] || (f === 'naam' && !n) || (f !== 'uit' && dubC(n, x.id))) return set(dicht ? { wt: null, menu: null } : { wt: null });
 var patch = {}; patch[f] = n; var y2 = Object.assign({}, x, patch), nieuw = y2.kort || y2.naam, m = {}, aantal = 0;
 // "3–8 LBS" follows when LBS gets another abbreviation.
 if (nieuw !== oud) typen.forEach(function (y) { var t = y.naam.split(' ').map(function (w) { return w === oud ? nieuw : w; }).join(' '); if (y.cat === x.id && t !== y.naam && !bestaat(t, y.naam)) { m[y.naam] = t; aantal++; } });
 var ook = aantal ? ', also in ' + lt(aantal) : '';
-act(f === 'uit' ? 'Description of ' + oud + ' changed' : f === 'kort' ? (n ? 'Abbreviation of ' + x.naam + ' is now ' + n : x.naam + ' no longer has an abbreviation') + ook : x.naam + ' is now called ' + n + ook, Object.assign({ waar: opZet(ws, ci, y2), wt: null, menu: menu }, aantal ? hernoem(m) : {}), RK);
+act(f === 'naam' && leeg ? n + ' added' : f === 'uit' ? 'Description of ' + oud + ' changed' : f === 'kort' ? (n ? 'Abbreviation of ' + x.naam + ' is now ' + n : x.naam + ' no longer has an abbreviation') + ook : x.naam + ' is now called ' + n + ook, Object.assign({ waar: opZet(ws, ci, y2), wt: null, menu: dicht ? null : menu }, aantal ? hernoem(m) : {}), RK);
 };
-return { w: nu, zet: (e) => set({ wt: { id: cid, f: f, w: e.target.value } }), uit: klaar, key: enter };
+return { w: nu, zet: (e) => set({ wt: { id: cid, f: f, w: e.target.value } }), uit: () => klaar(false), dicht: () => klaar(true), key: enter };
 };
 var d = wt.id === cid && wt.f !== 'uit' ? dubC(wt.w.trim(), x.id) : null;
-return { naam: x.naam, kortT: x.kort, uitT: x.uit, v: { naam: veld('naam'), kort: veld('kort'), uit: veld('uit') }, hint: d ? wt.w.trim() + ' already exists.' : '', open: menu === cid, pick: toggle(cid), sluit: () => set({ menu: null }), ref: focus1,
+var vs = { naam: veld('naam'), kort: veld('kort'), uit: veld('uit') };
+// Closing keeps what is still being typed.
+var sluit = () => { if (wt.id === cid && vs[wt.f]) return vs[wt.f].dicht(); if (leeg) return set({ waar: ws.filter(function (y) { return y !== x; }), menu: null, wt: null }); set({ menu: null }); };
+return { naam: x.naam, kortT: x.kort, uitT: x.uit, v: vs, hint: d ? wt.w.trim() + ' already exists.' : '', open: menu === cid, pick: toggle(cid), sluit: sluit, ref: x.vers ? markeer : focus1, naamRef: leeg ? focusSel : markeer,
 gebruik: hier ? lt(hier) : 'Not yet', wegCls: vast ? 'ib off' : 'ib', wegDis: vast ? 'true' : 'false', wegTitel: vast ? 'Still in use' : 'Delete', weg: () => { if (!vast) act(oud + ' deleted', { waar: ws.filter(function (y) { return y !== x; }), wt: null }, RK); } };
 });
-v.nc = nieuwVan('nt:c', dubC, function (n) { act(n + ' added', { waar: voegC(n).ws, ntNaam: '', menu: 'ca:' + ws.length }, RK); });
+v.nieuwCat = () => { var n = vrijNaam('New category', function (y) { return dubC(y); }), c = voegC(n), w2 = c.ws.slice(); w2[w2.length - 1] = Object.assign({}, w2[w2.length - 1], { vers: n }); set({ waar: w2, menu: 'ca:' + ws.length, wt: null }); };
 
 // Where a type stands in the rhythm: the weeks of the first row, and the fixed days below it.
 var gebruikVan = function (n) {
@@ -59,13 +62,17 @@ var sleepTy = s.sleepTy == null ? -1 : s.sleepTy, overTy = s.overTy == null ? -1
 // A row is only for reading. The pencil opens one window with everything of that lesson type. It stays open while the coach edits.
 v.typen = typen.map(function (x, i) {
 var bid = 'be:' + i, open = menu === bid, tn = s.tn && s.tn.id === bid ? s.tn : null, gb = gebruikVan(x.naam), typ = function (p) { return !!tn && tn.p === p; }, basis = omschrijf(x, ws);
+var leeg = !!x.vers && JSON.stringify(x) === JSON.stringify(nieuweKlas(x.vers)) && !gb;
+// Closing keeps a name that is still being typed.
+var hernoemNaar = function (dicht) { var n = tn.w.trim(), m = {}; if (!n || n === x.naam || bestaat(n, x.naam)) return set(dicht ? { tn: null, menu: null } : { tn: null }); m[x.naam] = n; act(leeg ? n + ' added' : x.naam + ' is now called ' + n, Object.assign(hernoem(m), { tn: null, menu: dicht ? null : menu }), RK); };
 var zetX = function (patch, tekst, extra) { act(tekst, Object.assign({ typen: opZet(typen, i, Object.assign({}, x, patch)), tn: null, menu: menu }, extra), RK); };
 var zetV = function (p, naam, w, cs) { var o = {}; o[p] = w; zetX(o, x.naam + ': ' + naam.toLowerCase() + ' is now ' + (w ? (p === 'cat' ? toonCat(w, cs || ws) : w) : 'empty'), { waar: cs || ws }); };
-return { naam: x.naam, col: kl(x.naam), uitleg: uitlegVan(x, ws), uitToon: x.uit || basis, uitSt: x.uit ? 'color: var(--tx2)' : 'color: var(--tx3)', gebruik: gb || 'Not yet', telt: !!x.telt, open: open, pick: toggle(bid), sluit: () => set({ menu: null }), ref: focus1,
+return { naam: x.naam, col: kl(x.naam), uitleg: uitlegVan(x, ws), uitToon: x.uit || basis, uitSt: x.uit ? 'color: var(--tx2)' : 'color: var(--tx3)', gebruik: gb || 'Not yet', telt: !!x.telt, open: open, pick: toggle(bid), ref: x.vers ? markeer : focus1, naamRef: leeg ? focusSel : markeer,
+sluit: () => { if (typ('naam')) return hernoemNaar(true); if (leeg) return set({ typen: typen.filter(function (y) { return y !== x; }), menu: null, tn: null }); set({ menu: null, tn: null }); },
 catT: x.cat ? toonCat(x.cat, ws) : '', catTitel: x.cat ? catVanId(x.cat, ws).naam : '', tijdT: x.tijd,
 wegCls: gb ? 'ib off' : 'ib', wegDis: gb ? 'true' : 'false', wegTitel: gb ? 'Still in the rotation' : x.nieuw ? 'Delete' : 'Delete from the list, old weeks keep this class', weg: () => { if (!gb) act(x.naam + (x.nieuw ? ' deleted' : ' deleted from the list, old weeks keep this class'), { typen: typen.filter(function (y) { return y !== x; }), tn: null }, RK); },
 naamNu: typ('naam') ? tn.w : x.naam, setNaam: (e) => set({ tn: { id: bid, p: 'naam', w: e.target.value } }), naamKey: enter, naamHint: typ('naam') && bestaat(tn.w.trim(), x.naam) ? tn.w.trim() + ' already exists.' : 'A new name also counts for old weeks.', naamSt: typ('naam') && bestaat(tn.w.trim(), x.naam) ? 'color: var(--at)' : '',
-naamUit: () => { if (!typ('naam')) return; var n = tn.w.trim(), m = {}; if (!n || n === x.naam || bestaat(n, x.naam)) return set({ tn: null }); m[x.naam] = n; act(x.naam + ' is now called ' + n, Object.assign(hernoem(m), { tn: null, menu: menu }), RK); },
+naamUit: () => { if (typ('naam')) hernoemNaar(false); },
 uitNu: typ('uit') ? tn.w : x.uit, uitPh: basis || 'Add a description', setUit: (e) => set({ tn: { id: bid, p: 'uit', w: e.target.value } }), uitKey: enter,
 uitKlaar: () => { if (!typ('uit')) return; var w = tn.w.trim(); if (w === x.uit) set({ tn: null }); else zetX({ uit: w }, 'Description of ' + x.naam + ' changed'); },
 kleuren: PALET.map(function (k) { return { col: 'var(--' + k[0] + ')', cls: 'vk' + (x.kl === k[0] ? ' on' : ''), on: x.kl === k[0], label: k[1].charAt(0).toUpperCase() + k[1].slice(1), go: () => { if (x.kl !== k[0]) zetX({ kl: k[0] }, x.naam + ' is now ' + k[1]); } }; }),
@@ -80,8 +87,10 @@ hoogCls: i ? 'b' : 'b off', hoogDis: i ? 'false' : 'true', hoger: () => { if (i)
 sleep: open ? 'false' : 'true', rijCls: 'tr' + (sleepTy === i ? ' weg' : sleepTy >= 0 && overTy === i ? (sleepTy < i ? ' na' : ' voor') : ''), start: (e) => { if (e && e.dataTransfer) { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', x.naam); } set({ sleepTy: i, overTy: null, menu: null }); },
 over: (e) => { if (sleepTy < 0) return; e.preventDefault(); if (overTy !== i) set({ overTy: i }); }, drop: (e) => { if (sleepTy < 0) return; e.preventDefault(); if (sleepTy === i) set({ sleepTy: null, overTy: null }); else zetPlek(sleepTy, i); }, einde: () => set({ sleepTy: null, overTy: null }) };
 });
-v.typSub = lt(typen.length);
-v.nw = nieuwVan('nt', bestaat, function (n) { act(n + ' added', { typen: typen.concat([{ naam: n, tijd: '', cat: '', kl: 'wk', uit: '', telt: true, nieuw: true }]), ntNaam: '', menu: 'be:' + typen.length }, RK); });
+// The open row feeds the one edit sheet: its name as title, Escape closes it, delete can be off with its reason beside it.
+var sheetVan = function (l) { var x = l.filter(function (y) { return y.open; })[0]; if (!x) return { open: false }; var uit = x.wegDis === 'true'; return Object.assign({}, x, { titel: x.titel || x.naam, key: (e) => { if (e.key === 'Escape') x.sluit(); }, wegOff: uit ? 'off' : '', wegWaarom: uit ? x.wegTitel : '' }); };
+v.typSub = lt(typen.length); v.kl = sheetVan(v.typen); v.ct = sheetVan(v.cats);
+v.nieuwKlas = () => set({ typen: typen.concat([nieuweKlas(vrijNaam('New class', function (y) { return bestaat(y); }))]), menu: 'be:' + typen.length, tn: null });
 
 // Rules: on or off. A rule that is on gives a notice and steers what WODsmith proposes.
 var RULES = [['max', 'The same movement at most', ' times a week, cycles do not count', '' + MAX_KEER, 2], ['cat', 'Every category once from Monday to Friday', '', null, 2], ['lang', 'One long workout on weekdays and one in the weekend', '', null, 2]];
@@ -99,70 +108,33 @@ aan: st, sw: st ? 'sw on' : 'sw', flip: () => { var o = Object.assign({}, ru); o
 };
 v.rules = RULES.map(regelRij); v.ruimte = regelRij(RUIMTE);
 
-// The rhythm. Recipes are read from the weeks, so there is one source.
-var rec = recepten(ritme, rn), lang = ritme.length, nuRij = (20 - 16) % lang;
-var letter = function (r) { return rec.filter(function (x) { return x.weken.indexOf(r) >= 0; })[0].l; };
-var zetRitme = function (tekst, nieuw, extra, houd) { var n = Object.assign({}, rn, extra || {}), uit = {}; recepten(nieuw, n).forEach(function (x) { uit[x.k] = x.l; }); act(tekst, { ritme: nieuw, rn: Object.assign(n, uit), menu: houd ? menu : null }, RK); };
-var volgNr = {}; volgNr[GEEN] = 99; typen.forEach(function (x, i) { volgNr[x.naam] = i; });
+// The rhythm: a list of weeks, each with seven lesson types.
+var lang = ritme.length;
+var zetRitme = function (tekst, nieuw, houd) { act(tekst, { ritme: nieuw, menu: houd ? menu : null }, RK); };
 // What a place can hold. A lesson that does not count stands once on a day, so it is not on offer where it already stands below the first row.
 var eenmaal = function (n) { return !!n && n !== GEEN && !ty(n).telt; };
 var vrijOp = function (cs) { return typen.filter(function (y) { return y.telt || !cs.some(function (c) { return laagOp(c, y.naam); }); }).map(function (y) { return { v: y.naam }; }); };
-v.ritmeSub = lang === 1 ? 'Every week the same' : lang + ' weeks, starts in week 16 and repeats';
-// The rotation shows where a cycle can land. Which cycle runs depends on the week of the year, so only the running one is named.
-var nuB = layout([], [], s.blokken || BL).occ[NU], nuN = nuB ? (/cycle$/i.test(nuB.x.n) ? nuB.x.n : nuB.x.n + ' cycle') : '';
-v.nuBlok = !nuB ? 'Now: no cycle' : nuB.gap ? 'Now: ' + nuN + ', week skipped' : 'Now: ' + nuN + ', week ' + nuB.i + ' of ' + nuB.need; v.naarBlok = () => set({ sec: 'blokken', menu: null });
-v.krUitleg = blokMin === Infinity ? 'A cycle can land here. The time of a workout does not count, as set in Cycles.' : 'A cycle can land here: the workout is at most ' + blokMin + ' minutes. You set that in Cycles.';
-v.recepten = rec.map(function (x) {
-var les = x.rij.slice().sort(function (a, b) { return volgNr[a] - volgNr[b]; });
-return { l: x.l, weken: lang === 1 ? 'Used in every week' : 'Used in week ' + x.weken.map(function (i) { return i + 1; }).join(', ').replace(/, ([^,]*)$/, ' and $1'),
-hint: x.weken.length === 1 ? 'Counts for week ' + (x.weken[0] + 1) + ' of the rotation' + '. The day stays the same.' : 'Counts for all ' + x.weken.length + ' weeks with recipe ' + x.l + '. The days stay the same.',
-les: les.map(function (n, j) {
-var id = 'rc:' + x.l + ':' + j;
-return { label: n, uitleg: uitlegVan(ty(n), ws), col: kl(n), open: menu === id, pick: toggle(id), aria: n + ' in recipe ' + x.l, opts: menu === id ? vrijOp(x.weken.map(function (i) { return ritme[i].indexOf(n); })) : [], zet: (e) => {
-var w = e.target.value, nieuw = ritme.map(function (r, i) { return x.weken.indexOf(i) < 0 ? r : opZet(r, r.indexOf(n), w); }), k = sleutel(nieuw[x.weken[0]]), zelfde = rec.filter(function (y) { return y.k === k && y !== x; })[0], o = {};
-if (!zelfde) o[k] = x.l;
-zetRitme('Recipe ' + x.l + ': ' + n + ' is now ' + w + (zelfde ? '. That is the same as recipe ' + zelfde.l : ''), nieuw, o);
-} };
-}) };
-});
 var toon = ritme, alles = breed(toon), heeft = function (l, p, w) { return l.some(function (n) { return ty(n)[p] === w; }); }, catVan = function (n) { return ty(n).telt ? ty(n).cat : ''; }, kracht = function (n) { return krVan(ty(n), blokMin); };
 v.rows = toon.map(function (rij, r) {
-var rid = 'rij:' + r, nm = 'Week ' + (r + 1) + ' of the rotation', L = letter(r);
-return { nr: r + 1, l: L, nrSt: r === nuRij ? 'color: var(--tx); background: var(--hv)' : 'color: var(--tx3)', aria: nm + ', recipe ' + L, open: menu === rid, pick: toggle(rid),
-kies: rec.map(function (x) { var hier = x.l === L; return { l: x.l, sub: hier ? 'now' : x.rij.filter(function (n) { return rij.indexOf(n) < 0; }).join(', '), cls: hier ? 'mi off' : 'mi', dis: hier ? 'true' : 'false', go: () => { if (!hier) zetRitme(nm + ' now has recipe ' + x.l, opZet(ritme, r, zetRecept(ritme[r], x.rij))); } }; }),
+var rid = 'rij:' + r, nm = 'Week ' + (r + 1) + ' of the rotation';
+return { nr: r + 1, aria: nm, open: menu === rid, pick: toggle(rid),
 wegCls: lang === 1 ? 'mi off' : 'mi', wegDis: lang === 1 ? 'true' : 'false', weg: () => { if (lang > 1) zetRitme(nm + ' is out of the rotation. The rotation is now ' + keer(lang - 1), ritme.filter(function (x, i) { return i !== r; })); },
 cells: rij.map(function (l, c) {
 var id = 'cel:' + r + ':' + c, open = menu === id, dag = DN[c], sl = s.sleep, mag = function (i) { return ![[i, c], [c, i]].some(function (x) { return eenmaal(rij[x[0]]) && laagOp(x[1], rij[x[0]]); }); };
 var wissel = function (j) { var n = ritme[r].slice(), a = n[c], b = n[j]; n[c] = b; n[j] = a; zetRitme(nm + ': ' + a + ' on ' + dag + ' swapped with ' + b + ' on ' + DN[j], opZet(ritme, r, n)); };
 var twin = regel('cat') && c < 5 && catVan(l) ? DN.slice(0, 5).filter(function (d, j) { return j !== c && heeft(alles[r][j], 'cat', catVan(l)); }) : [];
-return { label: l, uitleg: uitlegVan(ty(l), ws), col: kl(l), open: open, cls: 'cell' + (open ? ' on' : ''), kr: c < 5 && kracht(l), aria: nm + ', ' + dag + ', ' + l + (c < 5 && kracht(l) ? ', a cycle can land here' : ''), sleep: 'true',
-pick: () => set({ menu: open ? null : id }),
+return { label: l, uitleg: uitlegVan(ty(l), ws) + (c < 5 && kracht(l) ? '\nA cycle can land here' : ''), col: kl(l), open: open, cls: 'cell' + (open ? ' on' : ''), kr: c < 5 && kracht(l), aria: nm + ', ' + dag + ', ' + l + (c < 5 && kracht(l) ? ', a cycle can land here' : ''), sleep: 'true',
+pick: () => set({ menu: open ? null : id }), titel: l + ' on ' + dag, sub: nm, dag: dag, sluit: () => set({ menu: null }), ref: focus1, wisselNaar: (e) => { var j = e.target.value; if (j !== '') wissel(+j); },
 start: (e) => { if (e && e.dataTransfer) { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', l); } set({ sleep: [r, c], sleepSp: null, menu: null }); },
 over: (e) => { if (sl && sl[0] === r && mag(sl[1]) && e && e.preventDefault) e.preventDefault(); }, drop: (e) => { if (e && e.preventDefault) e.preventDefault(); if (sl && sl[0] === r && sl[1] !== c && mag(sl[1])) wissel(sl[1]); },
-wissel: DN.map(function (d, j) { return { dag: d, label: rij[j], col: kl(rij[j]), j: j, go: () => wissel(j) }; }).filter(function (o) { return o.j !== c && mag(o.j); }),
-opts: open ? vrijOp([c]) : [], zet: (e) => zetRitme(nm + ', ' + dag + ' is now ' + e.target.value, opZet(ritme, r, opZet(ritme[r], c, e.target.value)), null, true),
-dup: twin.length > 0, dupText: toonCat(catVan(l), ws) + ' is also on ' + twin.join(' and ') + ' this week. Your rule is each one once.',
-side: c >= 4 ? 'right: 0; left: auto;' : 'left: 0; right: auto;' };
+wissel: DN.map(function (d, j) { return { dag: d, label: rij[j], t: d + ' · swap with ' + rij[j], col: kl(rij[j]), j: j, go: () => wissel(j) }; }).filter(function (o) { return o.j !== c && mag(o.j); }),
+opts: open ? vrijOp([c]) : [], zet: (e) => zetRitme(nm + ', ' + dag + ' is now ' + e.target.value, opZet(ritme, r, opZet(ritme[r], c, e.target.value)), true),
+dup: twin.length > 0, dupText: toonCat(catVan(l), ws) + ' is also on ' + twin.join(' and ') + ' this week. Your rule is each one once.' };
 }) };
 });
+v.cel = sheetVan([].concat.apply([], v.rows.map(function (r) { return r.cells; })));
 // A new week goes on where the rhythm would go on: after A, B comes A.
-v.weekErbij = () => { var i = lang > 1 ? lang - 2 : 0; zetRitme('Week ' + (lang + 1) + ' of the rotation added with recipe ' + letter(i), ritme.concat([ritme[i].slice()])); };
-v.beginOpen = menu === 'begin'; v.beginToggle = toggle('begin');
-v.begin = [['Every week the same', 'Starts with the classes of week 20', [ritme[nuRij]]], ['Two weeks taking turns', 'Starts with the classes of week 20 and 21', [ritme[nuRij], ritme[(nuRij + 1) % lang]]], ['Example of 12 weeks', 'Five recipes with changing days', T]].map(function (x) { return { label: x[0], sub: x[1], go: () => zetRitme('New rotation: ' + x[0].toLowerCase(), x[2]) }; });
-
-// Balance: how often a value stands on a weekday, and how long a member with fixed days goes without it.
-var bp = s.balP || 'cat', toonP = function (w) { return bp === 'cat' ? toonCat(w, ws) : w; }, propNaam = function (p) { return PROP.filter(function (x) { return x[0] === p; })[0][1]; };
-var bw = (bp === 'cat' ? catIds(ws) : v.typen[0].velden[1].opts.map(function (o) { return o.v; })).filter(function (w) { return alles.some(function (r) { return r.some(function (l) { return heeft(l, bp, w); }); }); });
-var dagIx = bp === 'cat' && !alles.some(function (r) { return r[5].concat(r[6]).some(catVan); }) ? [0, 1, 2, 3, 4] : [0, 1, 2, 3, 4, 5, 6], lid = (s.lid || [0, 2, 4]).filter(function (d) { return dagIx.indexOf(d) >= 0; });
-if (!lid.length) lid = [0];
-v.balOpts = ['cat', 'tijd'].map(function (p) { return { label: propNaam(p), cls: bp === p ? 'on' : '', on: bp === p, go: () => set({ balP: p }) }; }); v.balKop = propNaam(bp);
-v.balDagen = dagIx.map(function (d) { var on = lid.indexOf(d) >= 0; return { label: DN[d].slice(0, 3), cls: on ? 'on' : '', on: on, st: on ? 'color: var(--tx)' : '', go: () => { var n = on ? lid.filter(function (x) { return x !== d; }) : lid.concat([d]).sort(); if (n.length) set({ lid: n }); } }; });
-var zonder = function (R, dagen, w, p) { return langstZonder(R, dagen, function (l) { return heeft(l, p, w); }); }, erg = { g: -1 };
-v.balans = bw.map(function (w) {
-var g = zonder(alles, lid, w, bp), nooit = !alles.some(function (r) { return lid.some(function (d) { return heeft(r[d], bp, w); }); }); if (g > erg.g) erg = { g: g, w: w, nooit: nooit };
-return { naam: toonP(w), titel: bp === 'cat' ? catVanId(w, ws).naam : w + ' minutes', gat: nooit ? 'never' : g ? keer(g) : 'every week', st: '',
-cellen: dagIx.map(function (d) { var n = alles.filter(function (r) { return heeft(r[d], bp, w); }).length, z = zonder(alles, [d], w, bp); return { n: n + '×', st: lid.indexOf(d) >= 0 ? '' : 'color: var(--tx3)', titel: toonP(w) + ' on ' + DN[d] + ': ' + (n ? 'longest ' + keer(z) + ' without' : 'never') }; }) };
-});
-var lidT = 'A member who trains on ' + lid.map(function (d) { return DN[d]; }).join(', ').replace(/, ([^,]*)$/, ' and $1') + ' ';
-v.balTekst = (erg.g < 0 ? 'No class in the rotation has a ' + propNaam(bp).toLowerCase() + '.' : lidT + (erg.nooit ? 'never gets ' + toonP(erg.w) + '.' : erg.g ? 'misses ' + toonP(erg.w) + ' the longest: ' + keer(erg.g) + ' in a row.' : 'gets everything every week.'));
+v.weekErbij = () => { var i = lang > 1 ? lang - 2 : 0; zetRitme('Week ' + (lang + 1) + ' of the rotation added, a copy of week ' + (i + 1), ritme.concat([ritme[i].slice()])); };
+// Start over keeps week 1 as the only week; the coach clicks the rest together.
+v.opnieuw = () => zetRitme('New rotation: every week the same as week 1', [ritme[0].slice()]);
 

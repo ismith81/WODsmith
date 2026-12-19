@@ -5,8 +5,11 @@ var TYPEN = [['0–3 INT', '0–3', 'INT', 'int', 'Short pieces at a high pace, 
 .concat([['50+', '50', 'Workout, sometimes with strength', ''], ['Powerlift', 'pl', 'Own cycles with percentages', ''], ['Oly', 'oly', 'Own cycles with percentages', 'OLY'], ['Ouder & kind', 'ok', 'Warm-up, skill, workout and game', '']].map(function (x) { return { naam: x[0], tijd: '', cat: x[3], kl: 'wk', uit: x[2], telt: false, slot: x[1] }; }));
 // A place in the first row that holds no lesson.
 var GEEN = 'No class';
-// The lessons below the first row, the same every week: 'row,day'. id is the name of any lesson type; met is the one it takes turns with, week by week.
+// The lessons below the first row: 'row,day'. id is the name of any lesson type. n: it repeats every n weeks (1 to 4); met: the class in the weeks between, if any.
+// Without n a place with met repeats every 2 weeks, so older data keeps working.
 var ROOSTER = { '2,0': { id: '50+' }, '3,0': { id: 'Powerlift', met: 'Oly' }, '2,2': { id: '50+' }, '3,2': { id: 'Oly', met: 'Powerlift' }, '2,4': { id: '50+' }, '2,5': { id: 'Ouder & kind' } };
+// The class a place holds in week i of the rotation, counted from 0; '' is no class that week.
+var beurt = function (x, i) { var n = x.n || (x.met ? 2 : 1); return i % n === 0 ? x.id : x.met || ''; };
 var typeVan = function (naam, lijst) { return (lijst || TYPEN).filter(function (x) { return x.naam === naam; })[0] || { naam: naam, tijd: '', cat: '', kl: 'wk', uit: '' }; };
 // The coach's own categories, each with a name, an abbreviation and a description. A type points at the id, so a rename breaks nothing.
 var CATS = [['LBS', 'Lower Body Strength', 'Squats and lifts, strength from the legs.'], ['UBS', 'Upper Body Strength', 'Push and pull with the upper body.'], ['GYM', 'Gymnastics', 'Exercises with your own body weight.'], ['OLY', 'Olympic Weightlifting', 'Clean, jerk and snatch.'], ['INT', 'Interval Training', 'Work on your conditioning.']].map(function (x) { return { id: x[0], naam: x[1], kort: x[0], uit: x[2] }; });

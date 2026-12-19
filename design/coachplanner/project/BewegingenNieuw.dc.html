@@ -21,6 +21,7 @@ body{margin:0}
 .b{height:40px;padding:0 16px;display:inline-flex;align-items:center;gap:8px;border:1px solid var(--ln2);border-radius:20px;background:transparent;color:var(--btn);font:500 14px/20px Roboto,system-ui,sans-serif;cursor:pointer;white-space:nowrap}.b:hover{background:var(--hv)}.b.p{background:var(--btn);border-color:var(--btn);color:var(--btx)}.b.p:hover{background:color-mix(in srgb,var(--btx) 8%,var(--btn))}.b.g{border-color:transparent;padding:0 12px}
 @media (pointer:coarse){.ib,.b,.li,.sn,.cell{min-height:44px;min-width:44px}}
 .app button:focus-visible,.app a:focus-visible,.app input:focus-visible,.app select:focus-visible,.app textarea:focus-visible{outline:2px solid var(--fc);outline-offset:1px}
+.shw{position:fixed;inset:0;z-index:25;background:var(--scr)}.sheet{position:fixed;top:16px;right:16px;bottom:16px;z-index:26;width:360px;max-width:calc(100% - 32px);box-sizing:border-box;display:flex;flex-direction:column;background:var(--sf);border-radius:16px;box-shadow:var(--sh);outline:none;font-size:14px;color:var(--tx);text-align:left;white-space:normal;cursor:default}.shh{display:flex;align-items:center;gap:8px;padding:16px 12px 8px 24px}.shh h2{flex:1 1 auto;font-size:22px;line-height:28px;font-weight:400}.shb{flex:1 1 auto;overflow-y:auto;padding:8px 24px 16px;display:flex;flex-direction:column;gap:12px}.shb>*{flex-shrink:0}.shf{display:flex;align-items:center;gap:8px;padding:12px 12px;border-top:1px solid var(--ln)}@media (max-width:600px){.sheet{inset:0;width:auto;max-width:none;border-radius:0}}@media (max-width:600px){.tl{min-width:0!important}.tl thead{display:none}.tl tbody tr{display:flex;flex-wrap:wrap;align-items:baseline;position:relative;padding:8px 48px 8px 16px;border-bottom:1px solid var(--ln)}.tl tbody tr:last-child{border-bottom:0}.tl tbody tr>*{height:auto;padding:0;border:0;background:transparent!important}.tl tbody tr:hover,.tl tbody tr.on{background:var(--hv)}.tl tbody th{flex:1 1 100%}.tl tbody td:nth-child(2),.tl tbody td:nth-child(3){color:var(--tx2)}.tl tbody td:nth-child(3)::before{content:" · "}.tl tbody td:last-child{position:absolute;right:4px;top:50%;transform:translateY(-50%)}.tl .leeg{display:none}}.t tr.klik{cursor:pointer}.t tr.klik:hover th,.t tr.klik:hover td,.t tr.klik.on th,.t tr.klik.on td{background:var(--hv)}
 .pop{position:absolute;top:calc(100% + 4px);right:0;z-index:20;background:var(--sf2);border-radius:4px;box-shadow:var(--sh);padding:6px;display:flex;flex-direction:column;gap:2px}
 .mi{display:flex;align-items:center;gap:8px;width:100%;height:32px;padding:0 10px;border:0;border-radius:8px;background:transparent;color:var(--tx);font:400 14px Roboto,system-ui,sans-serif;text-align:left;cursor:pointer}.mi:hover{background:var(--hv)}
 .seg{display:flex;border:1px solid var(--ln2);border-radius:20px;overflow:hidden}.seg :is(button,a){flex:1 1 0;height:38px;padding:0 8px;display:inline-flex;align-items:center;justify-content:center;gap:4px;border:0;background:transparent;color:var(--tx);font:500 14px/20px Roboto,system-ui,sans-serif;cursor:pointer;white-space:nowrap}.seg :is(button,a)+:is(button,a){border-left:1px solid var(--ln2)}.seg :is(button,a):hover{background:var(--hv)}.seg :is(button,a).on{background:var(--sc);color:var(--onsc);box-shadow:inset 0 0 0 2px var(--pr)}
@@ -83,19 +84,7 @@ h1{margin:0;font-size:22px;line-height:28px;font-weight:400}h2{margin:0;font-siz
 <span style="color: var(--tx3); font-size: 14px">{{count}}</span>
 <div style="margin-left: auto; display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
 <label style="position: relative; display: block; width: 220px"><span style="position: absolute; left: 8px; top: 8px; color: var(--tx3); display: flex"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Search a movement</span><input class="fld" type="search" placeholder="Search" value="{{q}}" onChange="{{setQ}}" style="padding-left: 30px"></label>
-<div style="position: relative"><button class="b p" aria-expanded="{{nb.open}}" onClick="{{nb.toggle}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>New movement</button>
-<sc-if value="{{nb.open}}" hint-placeholder-val="{{ false }}"><div class="pop" role="group" aria-label="New movement" style="width: 328px; box-sizing: border-box; padding: 12px; gap: 10px; font-size: 14px; color: var(--tx)">
-<div style="display: flex; align-items: center; justify-content: space-between; margin: -4px -4px -4px 0"><strong style="font-weight: 500">New movement</strong><button class="ib" style="width: 28px; height: 28px" aria-label="Close" onClick="{{nb.toggle}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>
-<label class="lb">Name<input class="fld" ref="{{nb.ref}}" value="{{nb.naam}}" onChange="{{nb.setNaam}}" onKeyDown="{{nb.key}}"></label>
-<label class="lb">Category<select class="fld" value="{{nb.cat}}" onChange="{{nb.setCat}}"><option>Weightlifting</option><option>Gymnastics</option><option>Monostructural</option></select></label>
-<div class="lb" role="group" aria-label="Also written as">Also written as
-<div style="display: flex; flex-wrap: wrap; gap: 4px"><sc-for list="{{nb.ook}}" as="a" hint-placeholder-count="2"><span class="al">{{a.t}}<button class="ib" style="width: 24px; height: 24px" aria-label="{{a.wegLabel}}" onClick="{{a.weg}}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></span></sc-for></div>
-<div style="display: flex; gap: 6px"><input class="fld" aria-label="New spelling" placeholder="For example T2B" value="{{nb.nv}}" onChange="{{nb.setNv}}" onKeyDown="{{nb.nvKey}}"><button class="ib" aria-label="Add spelling" title="Add spelling" onClick="{{nb.addOok}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg></button></div>
-<sc-if value="{{nb.hasFout}}" hint-placeholder-val="{{ false }}"><div role="alert" style="font-size: 12px; color: var(--at)">{{nb.fout}}</div></sc-if>
-<div class="hint">Capitals, hyphens, spaces and plurals count by themselves.</div>
-</div>
-<button class="b p" style="align-self: flex-end" onClick="{{nb.voeg}}">Add</button>
-</div></sc-if></div>
+<button class="b p" onClick="{{nieuwMv}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>New movement</button>
 <div style="position: relative">
 <button class="ib" style="position: relative" aria-label="{{attLabel}}" title="Notices" aria-expanded="{{attOpen}}" onClick="{{toggleAtt}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><sc-if value="{{attShow}}" hint-placeholder-val="{{ true }}"><span class="bdg" aria-hidden="true" style="position: absolute; top: 4px; right: 2px">{{attN}}</span></sc-if></button>
 <sc-if value="{{attOpen}}" hint-placeholder-val="{{ false }}"><div class="pop" style="top: 44px; right: 0; left: auto; width: 360px; max-height: 560px; overflow: auto; padding: 4px">
@@ -117,25 +106,22 @@ h1{margin:0;font-size:22px;line-height:28px;font-weight:400}h2{margin:0;font-siz
 <table class="t">
 <thead><tr><th scope="col" style="width: 36%">Movement</th><th scope="col" style="width: 52%">Also written as</th><th scope="col" style="width: 12%"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Actions</span></th></tr></thead>
 <tbody>
-<sc-for list="{{g.rows}}" as="x" hint-placeholder-count="8"><tr class="{{x.cls}}"><th scope="row" style="font-weight: 500">{{x.naam}}</th><td style="color: var(--tx2)">{{x.ookT}}</td>
-<td style="position: relative; white-space: nowrap; text-align: right; padding-left: 0"><button class="ib" style="width: 28px; height: 28px" aria-label="Edit {{x.naam}}" title="Edit" aria-expanded="{{x.open}}" onClick="{{x.pick}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"/></svg></button><button class="{{x.wegCls}}" style="width: 28px; height: 28px" aria-label="Delete {{x.naam}}" title="{{x.wegTitel}}" aria-disabled="{{x.wegDis}}" onClick="{{x.weg}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
-<sc-if value="{{x.open}}" hint-placeholder-val="{{ false }}"><div class="pop" role="group" tabindex="-1" ref="{{x.ref}}" aria-label="Edit {{x.naam}}" style="outline: none; width: 328px; box-sizing: border-box; padding: 12px; gap: 10px; white-space: normal; text-align: left; font-size: 14px; color: var(--tx); cursor: default">
-<div style="display: flex; align-items: center; justify-content: space-between; margin: -4px -4px -4px 0"><strong style="font-weight: 500">Movement</strong><button class="ib" style="width: 28px; height: 28px" aria-label="Close" onClick="{{x.sluit}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div>
-<label class="lb">Name<input class="fld" value="{{x.naamNu}}" onChange="{{x.setNaam}}" onFocus="{{x.on}}" onBlur="{{x.off}}"></label>
-<sc-if value="{{x.hasNaamFout}}" hint-placeholder-val="{{ false }}"><div role="alert" style="font-size: 12px; color: var(--at)">{{x.naamFout}}</div></sc-if>
-<label class="lb">Category<select class="fld" value="{{x.cat}}" onChange="{{x.setCat}}"><option>Weightlifting</option><option>Gymnastics</option><option>Monostructural</option></select></label>
-<div class="lb" role="group" aria-label="Also written as">Also written as
-<div style="display: flex; flex-wrap: wrap; gap: 4px"><sc-for list="{{x.ook}}" as="a" hint-placeholder-count="2"><span class="al">{{a.t}}<button class="ib" style="width: 24px; height: 24px" aria-label="{{a.wegLabel}}" onClick="{{a.weg}}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></span></sc-for></div>
-<div style="display: flex; gap: 6px"><input class="fld" aria-label="New spelling" placeholder="For example T2B" value="{{x.nv}}" onChange="{{x.setNv}}" onKeyDown="{{x.nvKey}}"><button class="ib" aria-label="Add spelling" title="Add spelling" onClick="{{x.addOok}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg></button></div>
-<sc-if value="{{x.hasFout}}" hint-placeholder-val="{{ false }}"><div role="alert" style="font-size: 12px; color: var(--at)">{{x.fout}}</div></sc-if>
-<div class="hint">Capitals, hyphens, spaces and plurals count by themselves.</div>
-</div>
-</div></sc-if></td></tr></sc-for>
+<sc-for list="{{g.rows}}" as="x" hint-placeholder-count="8"><tr class="{{x.cls}} klik" onClick="{{x.pick}}"><th scope="row" style="font-weight: 500">{{x.naam}}</th><td style="color: var(--tx2)">{{x.ookT}}</td>
+<td style="text-align: right"><button class="ib" style="width: 28px; height: 28px" aria-label="Edit {{x.naam}}" title="Edit"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"/></svg></button></td></tr></sc-for>
 </tbody>
 </table>
 </div>
 </div>
 </sc-for>
+<sc-if value="{{mv.open}}" hint-placeholder-val="{{ false }}"><div class="shw" onClick="{{mv.sluit}}"></div><div class="sheet" role="dialog" aria-modal="true" aria-label="{{mv.titel}}" tabindex="-1" ref="{{mv.ref}}" onKeyDown="{{mv.key}}"><div class="shh"><h2>{{mv.titel}}</h2><button class="ib" aria-label="Close" title="Close" onClick="{{mv.sluit}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div><div class="shb"><label class="lb">Name<input class="fld" ref="{{mv.naamRef}}" value="{{mv.naamNu}}" onChange="{{mv.setNaam}}" onFocus="{{mv.on}}" onBlur="{{mv.off}}"></label>
+<sc-if value="{{mv.hasNaamFout}}" hint-placeholder-val="{{ false }}"><div role="alert" style="font-size: 12px; color: var(--at)">{{mv.naamFout}}</div></sc-if>
+<label class="lb">Category<select class="fld" value="{{mv.cat}}" onChange="{{mv.setCat}}"><option>Weightlifting</option><option>Gymnastics</option><option>Monostructural</option></select></label>
+<div class="lb" role="group" aria-label="Also written as">Also written as
+<div style="display: flex; flex-wrap: wrap; gap: 4px"><sc-for list="{{mv.ook}}" as="a" hint-placeholder-count="2"><span class="al">{{a.t}}<button class="ib" style="width: 24px; height: 24px" aria-label="{{a.wegLabel}}" onClick="{{a.weg}}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></span></sc-for></div>
+<div style="display: flex; gap: 6px"><input class="fld" aria-label="New spelling" placeholder="For example T2B" value="{{mv.nv}}" onChange="{{mv.setNv}}" onKeyDown="{{mv.nvKey}}"><button class="ib" aria-label="Add spelling" title="Add spelling" onClick="{{mv.addOok}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg></button></div>
+<sc-if value="{{mv.hasFout}}" hint-placeholder-val="{{ false }}"><div role="alert" style="font-size: 12px; color: var(--at)">{{mv.fout}}</div></sc-if>
+<div class="hint">Capitals, hyphens, spaces and plurals count by themselves.</div>
+</div></div><div class="shf"><button class="b g {{mv.wegOff}}" aria-disabled="{{mv.wegDis}}" onClick="{{mv.weg}}">Delete movement</button><span class="hint">{{mv.wegWaarom}}</span></div></div></sc-if>
 </main>
 </div>
 <sc-if value="{{undoShow}}" hint-placeholder-val="{{ false }}"><div class="toast" role="status">{{undoText}}<button class="b" onClick="{{undo}}">Undo</button><button class="ib" style="width: 28px; height: 28px" aria-label="Close message" onClick="{{closeUndo}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div></sc-if>
@@ -164,7 +150,7 @@ var editOff = function (text, keys, extra) { return function () { var e = s.esna
 return { s: s, set: set, menu: menu, toggle: toggle, act: act, editOn: editOn, editOff: editOff, v: {
 undoShow: !!s.undo, undoText: s.undo ? s.undo.text : '', undo: () => set(Object.assign({ undo: null }, s.undo ? s.undo.snap : {})), closeUndo: () => set({ undo: null }),
 // A menu closes with a click next to it or with Escape, on every screen.
-rootClick: (e) => { if (menu && !e.target.closest('button, a, select, .pop, .q, [role="button"]')) set({ menu: null }); }, rootKey: (e) => { if (menu && e.key === 'Escape') set({ menu: null }); },
+rootClick: (e) => { if (menu && !e.target.closest('button, a, select, .pop, .q, [role="button"], .sheet, .klik')) set({ menu: null }); }, rootKey: (e) => { if (menu && e.key === 'Escape') set({ menu: null }); },
 toonPlan: !zicht, toonPub: zicht, segPlan: zicht ? '' : 'on', segPub: zicht ? 'on' : '', naarPlan: () => set({ zicht: null, menu: null }), naarPub: () => set({ zicht: 'pub', menu: null, editing: null }),
 rootCls: 'app ' + (dark ? 'dk' : 'lt'), appOpen: menu === 'app', toggleApp: toggle('app'),
 segLicht: theme === 'licht' ? 'on' : '', segDonker: theme === 'donker' ? 'on' : '', segSys: theme === 'systeem' ? 'on' : '',
@@ -458,7 +444,7 @@ nieuw: function () { leer(x.vraag, q + ' is now in your movements'); }, plat: fu
 
 // The movements are a word list: a name, a category, and the other ways the coach writes a movement. The week reads them to recognise what the coach types.
 var CATS = MOVES.map(function (g) { return g[0]; });
-var ed = s.ed || {}, weg = s.weg || {}, extra = s.nieuw || [], q = (s.q || '').toLowerCase(), m = s.m == null ? null : s.m, nb = s.nb || null, nv = s.nv || '';
+var ed = s.ed || {}, weg = s.weg || {}, extra = s.nieuw || [], q = (s.q || '').toLowerCase(), m = s.m == null ? null : s.m, nv = s.nv || '';
 var put = function (o, k, val) { var n = Object.assign({}, o); n[k] = val; return n; };
 var lijst = [];
 MOVES.forEach(function (g) { g[1].forEach(function (r) { lijst.push({ id: r[0], naam: r[0], cat: g[0], ook: variants(r), schrijf: r[6] }); }); });
@@ -466,7 +452,7 @@ extra.forEach(function (x) { lijst.push(x); });
 lijst = lijst.filter(function (x) { return !weg[x.id]; }).map(function (x) { return Object.assign({}, x, ed[x.id] || {}); });
 // Who already holds a spelling or a name, so one word never counts for two movements.
 var eigenaar = function (k, behalve) { var hit = null; lijst.forEach(function (x) { if (!hit && x.id !== behalve && [x.naam, x.schrijf].concat(x.ook).some(function (w) { return w && keyOf(w) === k; })) hit = x; }); return hit; };
-var focusVeld = function (el) { if (el && !el.getAttribute('data-open')) { el.setAttribute('data-open', '1'); el.focus(); } };
+var focusVeld = function (el) { if (el && !el.getAttribute('data-open')) { el.setAttribute('data-open', '1'); el.focus(); } }, markeer = function (el) { if (el) el.setAttribute('data-open', '1'); };
 var ookVan = function (lijstNu, naam, zet, behalve) {
 var add = function () {
 var w = nv.trim(), k = keyOf(w), wie = k ? eigenaar(k, behalve) : null;
@@ -485,29 +471,23 @@ v.q = s.q || ''; v.setQ = (e) => set({ q: e.target.value });
 var past = function (x) { return !q || [x.naam].concat(x.ook).some(function (w) { return w.toLowerCase().indexOf(q) >= 0 || (keyOf(q) && keyOf(w).indexOf(keyOf(q)) === 0); }); };
 v.groups = CATS.filter(function (c) { return q || f === 'All' || f === c; }).map(function (c) {
 var rows = lijst.filter(function (x) { return x.cat === c && past(x); }).sort(function (x, y) { return x.naam.localeCompare(y.naam, 'en', { sensitivity: 'base' }); }).map(function (x) {
-var open = m === x.id, dubbel = eigenaar(keyOf(x.naam), x.id);
+var open = m === x.id, dubbel = eigenaar(keyOf(x.naam), x.id), basis = extra.filter(function (y) { return y.id === x.id; })[0], vers = !!basis && !basis.naam, leeg = vers && !x.naam.trim();
 var zetEd = function (patch, tekst) { var o = put(ed, x.id, Object.assign({}, ed[x.id] || {}, patch)); if (tekst) act(tekst, { ed: o, nv: '', nvFout: '' }, ['ed']); else set({ ed: o }); };
-return Object.assign({ naam: x.naam, ookT: x.ook.join(', ') || '–', cls: open ? 'on' : '', open: open, ref: focusVeld,
-pick: () => set({ m: open ? null : x.id, nv: '', nvFout: '' }), sluit: () => set({ m: null }),
+// A new movement starts in its name; closed without one, it is dropped.
+return Object.assign({ naam: x.naam.trim() ? x.naam : 'New movement', titel: x.naam.trim() || 'New movement', ookT: x.ook.join(', ') || '–', cls: open ? 'on' : '', open: open, ref: vers ? markeer : focusVeld, naamRef: vers ? focusVeld : markeer,
+pick: () => set({ m: open ? null : x.id, nv: '', nvFout: '' }), sluit: () => set(leeg ? { m: null, nieuw: extra.filter(function (y) { return y.id !== x.id; }) } : { m: null }),
 wegCls: 'ib', wegTitel: 'Delete', wegDis: 'false', weg: () => act(x.naam + ' deleted', { weg: put(weg, x.id, true), m: null }, ['weg']),
-naamNu: x.naam, setNaam: (e) => zetEd({ naam: e.target.value }), on: editOn('naam:' + x.id, ['ed']), off: editOff('Name changed to ' + x.naam, ['ed']),
-hasNaamFout: !!dubbel || !x.naam.trim(), naamFout: !x.naam.trim() ? 'A movement needs a name.' : dubbel ? 'That name already belongs to ' + dubbel.naam + '.' : '',
-cat: x.cat, setCat: (e) => zetEd({ cat: e.target.value }, x.naam + ' is now in ' + e.target.value) },
+naamNu: x.naam, setNaam: (e) => zetEd({ naam: e.target.value }), on: editOn('naam:' + x.id, ['ed']), off: editOff(vers ? x.naam + ' added to ' + x.cat : 'Name changed to ' + x.naam, ['ed']),
+hasNaamFout: !!dubbel || (!x.naam.trim() && !vers), naamFout: !x.naam.trim() ? 'A movement needs a name.' : dubbel ? 'That name already belongs to ' + dubbel.naam + '.' : '',
+cat: x.cat, setCat: (e) => { var c = e.target.value; act((x.naam || 'The new movement') + ' is now in ' + c, { ed: put(ed, x.id, Object.assign({}, ed[x.id] || {}, { cat: c })), f: f === 'All' ? f : c, nv: '', nvFout: '' }, ['ed', 'f']); } },
 open ? ookVan(x.ook, x.naam, function (l, tekst) { zetEd({ ook: l }, tekst); }, x.id) : { ook: [], nv: '', fout: '', hasFout: false });
 });
 return { cat: c, n: rows.length, rows: rows };
 }).filter(function (g) { return g.rows.length; });
-var nbVal = nb || { naam: '', cat: CATS[0], ook: [] };
-var voeg = function () {
-var naam = nbVal.naam.trim(), wie = naam ? eigenaar(keyOf(naam), null) : null;
-if (!naam) return set({ nvFout: 'A movement needs a name.' });
-if (wie) return set({ nvFout: naam + ' already exists as ' + wie.naam + '.' });
-act(naam + ' added to ' + nbVal.cat, { nieuw: extra.concat([{ id: 'nieuw:' + naam, naam: naam, cat: nbVal.cat, ook: nbVal.ook, schrijf: '' }]), nb: null, f: nbVal.cat, q: '', nv: '', nvFout: '' }, ['nieuw']);
-};
-v.nb = Object.assign({ open: !!nb, toggle: () => set({ nb: nb ? null : { naam: '', cat: f === 'All' ? CATS[0] : f, ook: [] }, m: null, nv: '', nvFout: '' }), ref: focusVeld,
-naam: nbVal.naam, setNaam: (e) => set({ nb: Object.assign({}, nbVal, { naam: e.target.value }), nvFout: '' }), key: (e) => { if (e.key === 'Enter') voeg(); },
-cat: nbVal.cat, setCat: (e) => set({ nb: Object.assign({}, nbVal, { cat: e.target.value }) }), voeg: voeg },
-ookVan(nbVal.ook, nbVal.naam.trim(), function (l) { set({ nb: Object.assign({}, nbVal, { ook: l }), nv: '', nvFout: '' }); }, null));
+// The open row feeds the one edit sheet: its name as title, Escape closes it, delete can be off with its reason beside it.
+var sheetVan = function (l) { var x = l.filter(function (y) { return y.open; })[0]; if (!x) return { open: false }; var uit = x.wegDis === 'true'; return Object.assign({}, x, { titel: x.titel || x.naam, key: (e) => { if (e.key === 'Escape') x.sluit(); }, wegOff: uit ? 'off' : '', wegWaarom: uit ? x.wegTitel : '' }); };
+v.mv = sheetVan([].concat.apply([], v.groups.map(function (g) { return g.rows; })));
+v.nieuwMv = () => { var id = 'nm' + (Date.now() % 100000); set({ nieuw: extra.concat([{ id: id, naam: '', cat: f === 'All' ? CATS[0] : f, ook: [], schrijf: '' }]), m: id, q: '', nv: '', nvFout: '' }); };
 var BELWEKEN = /*BEL*/[{"n":0,"kop":"Coming up","items":[{"title":"Ascension Day, Thu 14 May","text":"Workout: MURPH","wk":20},{"title":"Whit Monday, Mon 25 May","text":"Closed","wk":22}]},{"n":20,"kop":"Week 20, this week","items":[{"title":"Push ups are on 3 days","text":"Monday, Thursday and Sunday. Your rule is at most 2.","wk":20},{"title":"Two long workouts on weekdays","text":"Monday and Thursday (MURPH). Your rule is one.","wk":20}]}]/*BEL*/; if (typeof BEL === 'undefined') var BEL = [];
 BELWEKEN.forEach(function (g) { BEL.push({ kop: g.kop || 'Week ' + g.n, items: g.items.map(function (w) { return { title: w.title, text: w.text, hasLink: true, fixLabel: 'Open week ' + w.wk, fix: () => set({ wk: w.wk }) }; }) }); });
 var nBel = BEL.reduce(function (m, g) { return m + g.items.length; }, 0);

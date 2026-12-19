@@ -148,7 +148,8 @@ act(tekst, Object.assign(klaar, { c: nc, p: np, delen: nd, les: nl, lesNr: nr, p
 var wodVan = function (l) { return partOf(l.r === 1 ? l.k + '.wod' : l.key); };
 // Another type on the same place. The content stays, a warning tells when it no longer fits.
 var zetType = function (l, naam) { return l.r === 1 ? { plan: put(plan, l.k, eigenPlan(l.k, naam)) } : { les: les.map(function (y) { return y.id === l.key ? Object.assign({}, y, { les: naam }) : y; }) }; };
-var plekNaam = function (l) { return l.r === 1 ? cap(dayOf(l.k).dag) : 'Class ' + l.r + ' on ' + dayOf(l.k).dag; };
+// A lesson is named by its class and day, never by its row.
+var plekNaam = function (l) { return l.type + ' on ' + dayOf(l.k).dag; };
 var isBlokVol = function (q) { return curOf(q).bron === 'blok' && !!curOf(q).text; };
 var weg = function (l) {
 var ds = delenVan(l.key), nc = Object.assign({}, c), np = Object.assign({}, p), over = ds.some(isBlokVol) && !PARTS.some(function (q) { return ds.indexOf(q) < 0 && isBlokVol(q); });
@@ -282,7 +283,7 @@ LL.forEach(function (l) {
 var q = wodVan(l), cu = curOf(q), now = l.type, key = 'mm:' + q.id + ':' + cu.voor + '>' + now;
 if (cu.text && cu.voor && cu.voor !== now && !p[q.id] && !ign[key]) {
 var o = {}; o[key] = true;
-warns.push({ k: q.k, title: plekNaam(l) + ' is ' + now, text: 'The workout was made for ' + cu.voor + '.', fixLabel: 'Get a suggestion for ' + now,
+warns.push({ k: q.k, title: cap(dayOf(l.k).dag) + ' is ' + now, text: 'The workout was made for ' + cu.voor + '.', fixLabel: 'Get a suggestion for ' + now,
 fix: function () { return { p: put(p, q.id, { i: nextI(q) }) }; }, ign: o });
 }
 });
