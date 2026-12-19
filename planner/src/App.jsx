@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { supabase } from './lib/supabase.js';
 import Icon from './Icon.jsx';
 import Periods from './Periods.jsx';
+import Schedule from './Schedule.jsx';
 
 async function load(userId) {
   const profile = await supabase.from('profiles').select('role').eq('user_id', userId).maybeSingle();
@@ -26,6 +27,7 @@ export default function App() {
   const [screen, setScreen] = useState(supabase ? { kind: 'loading' } : { kind: 'unconfigured' });
   // undefined until Supabase reports the session, then null when signed out.
   const [userId, setUserId] = useState(undefined);
+  const [page, setPage] = useState('schedule');
 
   useEffect(() => {
     if (!supabase) return;
@@ -54,6 +56,12 @@ export default function App() {
       .catch((error) => ({ kind: 'failed', message: error.message }))
       .then(setScreen);
 
+  // Reloading on every switch keeps the filled weeks that guard the periods up to date.
+  function go(next) {
+    setPage(next);
+    reload();
+  }
+
   async function sendLink(event) {
     event.preventDefault();
     const { error } = await supabase.auth.signInWithOtp({
@@ -81,7 +89,7 @@ export default function App() {
           <div className="brand">
             <img src="/logo.png" alt="WODsmith" width="40" height="40" style={{ display: 'block' }} />
           </div>
-          <a>
+          <button type="button" className={page === 'schedule' ? 'on' : undefined} aria-current={page === 'schedule' ? 'page' : undefined} onClick={() => go('schedule')}>
             <span>
               <Icon>
                 <path d="M8 2v4" />
@@ -91,17 +99,21 @@ export default function App() {
               </Icon>
             </span>
             Schedule
-          </a>
-          <a className="on" aria-current="page">
+          </button>
+          <button type="button" className={page === 'setup' ? 'on' : undefined} aria-current={page === 'setup' ? 'page' : undefined} onClick={() => go('setup')}>
             <span>
               <Icon>
                 <path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4" />
               </Icon>
             </span>
             Setup
-          </a>
+          </button>
         </nav>
-        <Periods role={screen.role} periods={screen.periods} filledWeeks={screen.filledWeeks} onChanged={reload} signOut={signOutButton} />
+        {page === 'schedule' ? (
+          <Schedule role={screen.role} periods={screen.periods} onSetup={() => go('setup')} signOut={signOutButton} />
+        ) : (
+          <Periods role={screen.role} periods={screen.periods} filledWeeks={screen.filledWeeks} onChanged={reload} signOut={signOutButton} />
+        )}
       </div>
     );
   }

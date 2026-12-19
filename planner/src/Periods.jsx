@@ -1,9 +1,10 @@
 import { useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { supabase } from './lib/supabase.js';
-import { isDay, longDay, mondayOf, sundayOf } from './lib/weeks.js';
+import { isDay, localToday, longDay, mondayOf, sundayOf } from './lib/weeks.js';
 import { checkDraft, keepReason, nextPeriod, snapPeriod, weeksOf } from './lib/periods.js';
 import Icon from './Icon.jsx';
+import Sheet from './Sheet.jsx';
 
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 const column = { display: 'flex', flexDirection: 'column', gap: 4 };
@@ -14,11 +15,6 @@ const DB_MESSAGES = {
   '42501': 'This account may not change periods.',
 };
 const dbMessage = (error) => DB_MESSAGES[error.code] ?? `The change did not go through: ${error.message}`;
-
-function localToday() {
-  const now = new Date();
-  return new Date(now - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
-}
 
 function status(period, today) {
   if (today < period.starts_on) return 'Upcoming';
@@ -131,7 +127,6 @@ function PeriodSheet({ start, periods, filledWeeks, onClose, onChanged }) {
   const [dbError, setDbError] = useState(null);
   const [busy, setBusy] = useState(false);
   const [confirming, setConfirming] = useState(false);
-  const sheet = useRef(null);
   const deleteButton = useRef(null);
   const keep = start.id ? keepReason(start, filledWeeks) : null;
   const span = isDay(draft.starts_on) && isDay(draft.ends_on) && draft.starts_on <= draft.ends_on ? snapPeriod(draft) : null;
@@ -190,22 +185,6 @@ function PeriodSheet({ start, periods, filledWeeks, onClose, onChanged }) {
     deleteButton.current.focus();
   }
 
-  function onKeyDown(event) {
-    if (event.key === 'Escape') return onClose(false);
-    if (event.key !== 'Tab') return;
-    const items = sheet.current.querySelectorAll('input, button');
-    const first = items[0];
-    const last = items[items.length - 1];
-    const active = document.activeElement;
-    if (event.shiftKey && (active === first || active === sheet.current)) {
-      event.preventDefault();
-      last.focus();
-    } else if (!event.shiftKey && active === last) {
-      event.preventDefault();
-      first.focus();
-    }
-  }
-
   const describedBy = (name) => [moved[name] && `${name}-moved`, problem?.field === name && `${name}-problem`].filter(Boolean).join(' ') || undefined;
   const field = (name) => ({
     name,
@@ -231,93 +210,81 @@ function PeriodSheet({ start, periods, filledWeeks, onClose, onChanged }) {
   );
 
   return (
-    <>
-      <div className="shw" onClick={() => onClose(false)} />
-      <div ref={sheet} className="sheet" role="dialog" aria-modal="true" aria-labelledby="period-sheet-title" tabIndex={-1} onKeyDown={onKeyDown}>
-        <div className="shh">
-          <h2 id="period-sheet-title">{start.id ? start.name : 'New period'}</h2>
-          <button type="button" className="ib" aria-label="Close" title="Close" onClick={() => onClose(false)}>
-            <Icon>
-              <path d="M18 6 6 18" />
-              <path d="m6 6 12 12" />
-            </Icon>
-          </button>
+    <Sheet titleId="period-sheet-title" title={start.id ? start.name : 'New period'} onClose={() => onClose(false)}>
+      <form id="period-form" className="shb" onSubmit={save} noValidate>
+        <div style={column}>
+          <label className="lb">
+            Name
+            <input {...field('name')} autoFocus autoComplete="off" />
+          </label>
+          {notes('name')}
         </div>
-        <form id="period-form" className="shb" onSubmit={save} noValidate>
-          <div style={column}>
-            <label className="lb">
-              Name
-              <input {...field('name')} autoFocus autoComplete="off" />
-            </label>
-            {notes('name')}
-          </div>
-          <div style={column}>
-            <label className="lb">
-              From
-              <input {...field('starts_on')} type="date" onBlur={(event) => snap(event, mondayOf)} />
-            </label>
-            {notes('starts_on')}
-          </div>
-          <div style={column}>
-            <label className="lb">
-              To
-              <input {...field('ends_on')} type="date" onBlur={(event) => snap(event, sundayOf)} />
-            </label>
-            {notes('ends_on')}
-          </div>
-          {span && (
-            <p className="hint">
-              {longDay(span.starts_on)} to {longDay(span.ends_on)} · {plural(weeksOf(span).length, 'week')}
-            </p>
-          )}
-          <p className="hint">A period starts on a Monday and ends on a Sunday, so a week never belongs to two periods.</p>
-          {dbError && (
-            <p className="msg" role="alert" style={{ color: 'var(--at)' }}>
-              {dbError}
-            </p>
-          )}
-        </form>
-        <div className="shf" style={{ flexWrap: 'wrap' }}>
-          {confirming ? (
-            <>
-              <span id="delete-question" className="msg" style={{ flex: '1 1 100%', padding: '0 12px' }}>
-                Delete {start.name}? This cannot be undone.
+        <div style={column}>
+          <label className="lb">
+            From
+            <input {...field('starts_on')} type="date" onBlur={(event) => snap(event, mondayOf)} />
+          </label>
+          {notes('starts_on')}
+        </div>
+        <div style={column}>
+          <label className="lb">
+            To
+            <input {...field('ends_on')} type="date" onBlur={(event) => snap(event, sundayOf)} />
+          </label>
+          {notes('ends_on')}
+        </div>
+        {span && (
+          <p className="hint">
+            {longDay(span.starts_on)} to {longDay(span.ends_on)} · {plural(weeksOf(span).length, 'week')}
+          </p>
+        )}
+        <p className="hint">A period starts on a Monday and ends on a Sunday, so a week never belongs to two periods.</p>
+        {dbError && (
+          <p className="msg" role="alert" style={{ color: 'var(--at)' }}>
+            {dbError}
+          </p>
+        )}
+      </form>
+      <div className="shf" style={{ flexWrap: 'wrap' }}>
+        {confirming ? (
+          <>
+            <span id="delete-question" className="msg" style={{ flex: '1 1 100%', padding: '0 12px' }}>
+              Delete {start.name}? This cannot be undone.
+            </span>
+            <button type="button" className="b g" style={{ marginLeft: 'auto' }} autoFocus aria-describedby="delete-question" onClick={stopConfirming}>
+              Keep
+            </button>
+            <button type="button" className="b" aria-describedby="delete-question" onClick={remove}>
+              {busy ? 'Deleting…' : 'Delete'}
+            </button>
+          </>
+        ) : (
+          <>
+            {start.id && (
+              <button
+                ref={deleteButton}
+                type="button"
+                className={keep ? 'b g off' : 'b g'}
+                aria-disabled={keep ? true : undefined}
+                aria-describedby={keep ? 'keep-reason' : undefined}
+                onClick={() => {
+                  if (!keep) setConfirming(true);
+                }}
+              >
+                Delete period
+              </button>
+            )}
+            {keep && (
+              <span id="keep-reason" className="hint" style={{ flex: '1 1 120px' }}>
+                {keep}
               </span>
-              <button type="button" className="b g" style={{ marginLeft: 'auto' }} autoFocus aria-describedby="delete-question" onClick={stopConfirming}>
-                Keep
-              </button>
-              <button type="button" className="b" aria-describedby="delete-question" onClick={remove}>
-                {busy ? 'Deleting…' : 'Delete'}
-              </button>
-            </>
-          ) : (
-            <>
-              {start.id && (
-                <button
-                  ref={deleteButton}
-                  type="button"
-                  className={keep ? 'b g off' : 'b g'}
-                  aria-disabled={keep ? true : undefined}
-                  aria-describedby={keep ? 'keep-reason' : undefined}
-                  onClick={() => {
-                    if (!keep) setConfirming(true);
-                  }}
-                >
-                  Delete period
-                </button>
-              )}
-              {keep && (
-                <span id="keep-reason" className="hint" style={{ flex: '1 1 120px' }}>
-                  {keep}
-                </span>
-              )}
-              <button type="submit" form="period-form" className="b p" style={{ marginLeft: 'auto' }}>
-                {busy ? 'Saving…' : 'Save'}
-              </button>
-            </>
-          )}
-        </div>
+            )}
+            <button type="submit" form="period-form" className="b p" style={{ marginLeft: 'auto' }}>
+              {busy ? 'Saving…' : 'Save'}
+            </button>
+          </>
+        )}
       </div>
-    </>
+    </Sheet>
   );
 }

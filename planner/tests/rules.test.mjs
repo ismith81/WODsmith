@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { addDays, addWeeks, isDay, isoWeek, longDay, mondayOf, sundayOf } from '../src/lib/weeks.js';
+import { addDays, addWeeks, isDay, isoWeek, longDay, mondayOf, sundayOf, weekRange } from '../src/lib/weeks.js';
 import { checkDraft, checkPeriod, keepReason, nextPeriod, periodOf, rotationWeek, snapPeriod, weeksOf } from '../src/lib/periods.js';
-import { publishStatus, sameContent, weeksToPublish } from '../src/lib/publish.js';
+import { lessonsOf, planOf, publishStatus, resolveWeek, sameContent, weeksToPublish, withLesson } from '../src/lib/publish.js';
 
 const y2026 = { id: 'a', name: '2026', starts_on: '2025-12-29', ends_on: '2027-01-03' };
 const y2027 = { id: 'b', name: '2027', starts_on: '2027-01-04', ends_on: '2028-01-02' };
@@ -193,4 +193,68 @@ test('weeksToPublish skips unchanged and empty weeks', () => {
   assert.deepEqual(weeksToPublish(plans, latest), ['2027-01-11', '2027-01-18']);
   const after = { ...latest, '2027-01-11': { nr: 2, content: plans['2027-01-11'] }, '2027-01-18': { nr: 1, content: plans['2027-01-18'] } };
   assert.deepEqual(weeksToPublish(plans, after), []);
+});
+
+test('weekRange names the days of a week, with both years when it runs into the next year', () => {
+  assert.equal(weekRange('2026-05-11'), 'Mon 11 May to Sun 17 May 2026');
+  assert.equal(weekRange('2026-12-28'), 'Mon 28 Dec 2026 to Sun 3 Jan 2027');
+});
+
+const timetable = [
+  { id: 'cf', name: 'CrossFit', days: ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] },
+  { id: '50', name: '50+', days: ['mon', 'wed', 'fri'] },
+  { id: 'pl', name: 'Powerlift', days: ['mon'] },
+];
+const plan = { 'mon.pl': { text: '5 x 5 back squat' }, 'mon.cf': { text: 'Fran' }, 'sun.cf': { text: 'Murph' } };
+
+test('lessonsOf lists every lesson of the week in timetable order, empty ones too', () => {
+  const days = lessonsOf('2026-05-11', plan, timetable);
+  assert.deepEqual(days.map((d) => d.day), ['2026-05-11', '2026-05-12', '2026-05-13', '2026-05-14', '2026-05-15', '2026-05-16', '2026-05-17']);
+  assert.deepEqual(days[0].lessons, [
+    { key: 'mon.cf', class: 'CrossFit', text: 'Fran' },
+    { key: 'mon.50', class: '50+', text: '' },
+    { key: 'mon.pl', class: 'Powerlift', text: '5 x 5 back squat' },
+  ]);
+  assert.deepEqual(days[1].lessons, [{ key: 'tue.cf', class: 'CrossFit', text: '' }]);
+});
+
+test('resolveWeek gives all seven days with only the lessons that have text', () => {
+  assert.deepEqual(resolveWeek('2026-12-28', plan, timetable), {
+    days: [
+      {
+        day: '2026-12-28',
+        lessons: [
+          { key: 'mon.cf', class: 'CrossFit', text: 'Fran' },
+          { key: 'mon.pl', class: 'Powerlift', text: '5 x 5 back squat' },
+        ],
+      },
+      { day: '2026-12-29', lessons: [] },
+      { day: '2026-12-30', lessons: [] },
+      { day: '2026-12-31', lessons: [] },
+      { day: '2027-01-01', lessons: [] },
+      { day: '2027-01-02', lessons: [] },
+      { day: '2027-01-03', lessons: [{ key: 'sun.cf', class: 'CrossFit', text: 'Murph' }] },
+    ],
+  });
+});
+
+test('planOf gives back the plan a snapshot was made from', () => {
+  assert.deepEqual(planOf(resolveWeek('2026-05-11', plan, timetable)), plan);
+  assert.deepEqual(planOf(resolveWeek('2026-05-11', {}, timetable)), {});
+});
+
+test('withLesson stores a lesson only while it has text', () => {
+  assert.deepEqual(withLesson({}, 'tue.cf', 'Grace'), { 'tue.cf': { text: 'Grace' } });
+  assert.deepEqual(withLesson(plan, 'mon.cf', 'Helen\n'), { ...plan, 'mon.cf': { text: 'Helen\n' } });
+  assert.deepEqual(withLesson(plan, 'mon.cf', ' \n '), { 'mon.pl': { text: '5 x 5 back squat' }, 'sun.cf': { text: 'Murph' } });
+  assert.deepEqual(withLesson({ 'mon.cf': { text: 'Fran' } }, 'mon.cf', ''), {});
+});
+
+test('the status of a week compares its snapshot with the latest version', () => {
+  const snapshot = resolveWeek('2026-05-11', plan, timetable);
+  assert.equal(publishStatus(snapshot, null), 'unpublished');
+  const stored = JSON.parse(JSON.stringify(snapshot));
+  assert.equal(publishStatus(snapshot, { nr: 2, content: stored }), 'published');
+  const edited = resolveWeek('2026-05-11', withLesson(plan, 'tue.cf', 'Grace'), timetable);
+  assert.equal(publishStatus(edited, { nr: 2, content: stored }), 'changed');
 });
