@@ -23,7 +23,7 @@ var zetBlok = function (x, tekst) { bewaar(BL.map(function (y) { return y === X 
 // A text saves when the coach leaves the field.
 var veld = function (k, nu, klaar, o) {
 var w = bt.k === k ? bt.w : nu;
-return Object.assign({ w: w, zet: (e) => set({ bt: { k: k, w: e.target.value } }), uit: () => { if (bt.k !== k) return; var n = w.trim(); if (n === nu) set({ bt: null }); else klaar(n); }, key: (e) => { if (e.key === 'Enter' || e.key === 'Escape') e.target.blur(); } }, o);
+return Object.assign({ w: w, zet: (e) => set({ bt: { k: k, w: e.target.value } }), uit: () => { if (bt.k !== k) return; var n = w.trim(); if (n === nu) set({ bt: null }); else klaar(n); }, key: (e) => { if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); e.target.blur(); } } }, o);
 };
 var nieuwId = function () { return BL.reduce(function (m, x) { return Math.max(m, x.id); }, 0) + 1; };
 var duur = function (n) { return n === 1 ? '1 week' : n + ' weeks'; };
