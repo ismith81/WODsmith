@@ -20,6 +20,10 @@ export const weekRange = (monday) => {
   return `${monday.slice(0, 4) === sunday.slice(0, 4) ? shortFormat.format(parse(monday)) : longDay(monday)} to ${longDay(sunday)}`;
 };
 
+const dayMonth = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+// '14 Dec to 20 Dec', for a list of weeks that names the year apart.
+export const shortRange = (monday) => `${dayMonth.format(parse(monday))} to ${dayMonth.format(parse(addDays(monday, 6)))}`;
+
 export const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
 
 export function localToday() {

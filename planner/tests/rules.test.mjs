@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { addDays, addWeeks, isDay, isoWeek, longDay, mondayOf, sundayOf, weekRange } from '../src/lib/weeks.js';
-import { checkDraft, checkPeriod, keepReason, nextPeriod, periodOf, rotationWeek, snapPeriod, weeksOf } from '../src/lib/periods.js';
-import { lessonsOf, planOf, publishStatus, resolveWeek, sameContent, weeksToPublish, withLesson } from '../src/lib/publish.js';
+import { addDays, addWeeks, isDay, isoWeek, longDay, mondayOf, shortRange, sundayOf, weekRange } from '../src/lib/weeks.js';
+import { checkDraft, checkPeriod, keepReason, newYearAt, nextPeriod, periodOf, rotationWeek, snapPeriod, weeksOf } from '../src/lib/periods.js';
+import { canPublish, lessonsOf, planOf, publishStatus, resolveWeek, sameContent, weekStatus, withLesson } from '../src/lib/publish.js';
 
 const y2026 = { id: 'a', name: '2026', starts_on: '2025-12-29', ends_on: '2027-01-03' };
 const y2027 = { id: 'b', name: '2027', starts_on: '2027-01-04', ends_on: '2028-01-02' };
@@ -178,21 +178,30 @@ test('publishStatus', () => {
   assert.equal(publishStatus({ a: 1 }, { nr: 3, content: { a: 2 } }), 'changed');
 });
 
-test('weeksToPublish skips unchanged and empty weeks', () => {
-  const plans = {
-    '2027-01-18': { mon: 'Fran' },
-    '2027-01-04': { mon: 'Grace', tue: 'Helen' },
-    '2027-01-11': { mon: 'Cindy' },
-    '2027-01-25': {},
-    '2027-02-01': null,
-  };
-  const latest = {
-    '2027-01-04': { nr: 2, content: { tue: 'Helen', mon: 'Grace' } },
-    '2027-01-11': { nr: 1, content: { mon: 'Murph' } },
-  };
-  assert.deepEqual(weeksToPublish(plans, latest), ['2027-01-11', '2027-01-18']);
-  const after = { ...latest, '2027-01-11': { nr: 2, content: plans['2027-01-11'] }, '2027-01-18': { nr: 1, content: plans['2027-01-18'] } };
-  assert.deepEqual(weeksToPublish(plans, after), []);
+test('weekStatus tells an empty week from one that is not published, and canPublish follows it', () => {
+  const fran = { 'mon.cf': { text: 'Fran' } };
+  const published = { nr: 1, content: resolveWeek('2027-01-04', fran, timetable) };
+  const statuses = [
+    weekStatus('2027-01-04', {}, null, timetable),
+    weekStatus('2027-01-04', fran, null, timetable),
+    weekStatus('2027-01-04', fran, published, timetable),
+    weekStatus('2027-01-04', { 'mon.cf': { text: 'Grace' } }, published, timetable),
+    weekStatus('2027-01-04', {}, published, timetable),
+  ];
+  assert.deepEqual(statuses, ['empty', 'unpublished', 'published', 'changed', 'changed']);
+  assert.deepEqual(statuses.map(canPublish), [false, true, false, true, true]);
+});
+
+test('shortRange names the days of a week without weekdays or year', () => {
+  assert.equal(shortRange('2026-12-14'), '14 Dec to 20 Dec');
+  assert.equal(shortRange('2026-12-28'), '28 Dec to 3 Jan');
+});
+
+test('newYearAt marks only the first week of a new ISO year after the first row', () => {
+  const marks = (period) => weeksOf(period).flatMap((m, i, all) => (newYearAt(all, i) ? [[m, newYearAt(all, i)]] : []));
+  assert.deepEqual(marks(snapPeriod({ starts_on: '2027-09-01', ends_on: '2028-08-31' })), [['2028-01-03', 2028]]);
+  assert.deepEqual(marks(y2026), []);
+  assert.deepEqual(marks({ starts_on: '2026-12-28', ends_on: '2027-01-17' }), [['2027-01-04', 2027]]);
 });
 
 test('weekRange names the days of a week, with both years when it runs into the next year', () => {

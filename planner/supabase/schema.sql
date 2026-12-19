@@ -70,6 +70,13 @@ begin
 end;
 $$;
 
+-- The newest version of each week, so a period reads one row per week however many versions pile up.
+-- security_invoker applies the row level security of week_versions to the caller.
+create or replace view public.latest_week_versions with (security_invoker = true) as
+  select distinct on (monday) monday, nr, content, published_at
+  from public.week_versions
+  order by monday, nr desc;
+
 alter table public.profiles enable row level security;
 alter table public.periods enable row level security;
 alter table public.weeks enable row level security;
@@ -110,11 +117,12 @@ create policy "Head coach changes setup" on public.setup
 
 -- Supabase opens every new table and function to anon and authenticated, so take all rights away first
 -- and grant back only what the app uses. week_versions gets no update or delete: published versions are append-only.
-revoke all on public.profiles, public.periods, public.weeks, public.week_versions, public.setup from anon, authenticated;
+revoke all on public.profiles, public.periods, public.weeks, public.week_versions, public.latest_week_versions, public.setup from anon, authenticated;
 revoke all on function public.is_head_coach(), public.has_profile(), public.publish_week(date, jsonb) from public, anon, authenticated;
 grant select on public.profiles to authenticated;
 grant select, insert, update, delete on public.periods to authenticated;
 grant select, insert, update, delete on public.weeks to authenticated;
 grant select, insert on public.week_versions to authenticated;
+grant select on public.latest_week_versions to authenticated;
 grant select, insert, update on public.setup to authenticated;
 grant execute on function public.is_head_coach(), public.has_profile(), public.publish_week(date, jsonb) to authenticated;

@@ -95,16 +95,29 @@ test('a coach reads published versions but never the plan, and cannot write', as
   assert.equal((await db.query(`update public.periods set name = 'Mine'`)).affectedRows, 0);
 });
 
+test('latest_week_versions gives a coach the newest version of each week only', async () => {
+  await as(HEAD);
+  await db.query(`select public.publish_week('2026-01-12', '{"mon": "Cindy"}')`);
+  await as(COACH);
+  assert.deepEqual(await rows('select monday::text, nr, content from public.latest_week_versions order by monday'), [
+    { monday: '2026-01-05', nr: 2, content: { mon: 'Fran', tue: 'Helen' } },
+    { monday: '2026-01-12', nr: 1, content: { mon: 'Cindy' } },
+  ]);
+  // Without its own revoke the view would still fail for a visitor, but one step later, on week_versions.
+  await asAnon();
+  await assert.rejects(count('latest_week_versions'), /permission denied for view latest_week_versions/);
+});
+
 test('a signed-in user without a profile reads nothing', async () => {
   await as(STRANGER);
-  for (const table of ['profiles', 'periods', 'weeks', 'week_versions', 'setup']) {
+  for (const table of ['profiles', 'periods', 'weeks', 'week_versions', 'latest_week_versions', 'setup']) {
     assert.equal(await count(table), 0, table);
   }
 });
 
 test('a visitor who is not signed in reaches no table', async () => {
   await asAnon();
-  for (const table of ['profiles', 'periods', 'weeks', 'week_versions', 'setup']) {
+  for (const table of ['profiles', 'periods', 'weeks', 'week_versions', 'latest_week_versions', 'setup']) {
     await assert.rejects(count(table), /permission denied/, table);
   }
 });
@@ -112,7 +125,7 @@ test('a visitor who is not signed in reaches no table', async () => {
 test('the owner still sees every row, so the reads above were filtered by policy', async () => {
   await asOwner();
   assert.deepEqual(
-    await Promise.all(['profiles', 'periods', 'weeks', 'week_versions', 'setup'].map(count)),
-    [2, 2, 2, 2, 1],
+    await Promise.all(['profiles', 'periods', 'weeks', 'week_versions', 'latest_week_versions', 'setup'].map(count)),
+    [2, 2, 2, 3, 2, 1],
   );
 });

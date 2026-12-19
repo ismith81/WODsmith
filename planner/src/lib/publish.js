@@ -35,9 +35,10 @@ export function publishStatus(content, latest) {
   return sameContent(content, latest.content) ? 'published' : 'changed';
 }
 
-const isEmpty = (content) => content == null || sameContent(content, {});
+// 'empty' has nothing planned and nothing published; a week emptied after publishing is 'changed'.
+export function weekStatus(monday, plan, latest, timetable) {
+  if (!latest && Object.keys(plan).length === 0) return 'empty';
+  return publishStatus(resolveWeek(monday, plan, timetable), latest);
+}
 
-export const weeksToPublish = (plans, latest) =>
-  Object.keys(plans)
-    .filter((monday) => !isEmpty(plans[monday]) && publishStatus(plans[monday], latest[monday]) !== 'published')
-    .sort();
+export const canPublish = (status) => status === 'changed' || status === 'unpublished';

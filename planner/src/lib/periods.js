@@ -8,6 +8,12 @@ export function weeksOf({ starts_on, ends_on }) {
   return mondays;
 }
 
+// The ISO year to show above week i of a list, only where it differs from the week before.
+export function newYearAt(mondays, i) {
+  const { year } = isoWeek(mondays[i]);
+  return i > 0 && year !== isoWeek(mondays[i - 1]).year ? year : null;
+}
+
 export const periodOf = (periods, day) => periods.find((p) => p.starts_on <= day && day <= p.ends_on) ?? null;
 
 export function rotationWeek(period, monday, length) {
